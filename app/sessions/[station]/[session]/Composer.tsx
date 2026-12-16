@@ -12,11 +12,11 @@ import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import { cancel, prompt } from "./actions";
+import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 import { useDictation } from "./dictation";
 
-type Props = { at: { station: string; session: string }; session: DrivenView; name: string; maxText: number; settings: ReactNode; t: SessionCopy };
+type Props = { session: DrivenView; name: string; maxText: number; settings: ReactNode; t: SessionCopy };
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -25,8 +25,9 @@ const useAppend = (setText: (f: (x: string) => string) => void) =>
   useCallback((more: string) => setText(x => (x.trim() ? `${x.trimEnd()} ${more}` : more)), [setText]);
 
 /** The composer's text, a dictated phrase put after it (a space between), and its two actions, each saying how it went. */
-function useComposer(at: Props["at"], t: SessionCopy) {
+function useComposer(t: SessionCopy) {
   const say = useToast();
+  const source = useSessionSource();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   async function run(action: () => Promise<Result>, done: string, after: () => void) {
@@ -43,14 +44,14 @@ function useComposer(at: Props["at"], t: SessionCopy) {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     return run(
-      () => prompt({ ...at, text }),
+      () => source.prompt(text),
       t.sent,
       () => setText(""),
     );
   };
   const stopTurn = () =>
     run(
-      () => cancel(at),
+      () => source.cancel(),
       t.cancelled,
       () => {},
     );
@@ -189,8 +190,8 @@ function Notes({ slash, dictationError, offline, t }: NotesProps) {
 const isWorking = (s: DrivenView) => s.stationOnline && (s.status === "busy" || s.status === "working" || s.status === "waiting");
 
 /** The composer, at the foot of the conversation. */
-export function Composer({ at, session, name, maxText, settings, t }: Props) {
-  const { text, setText, add, busy, submit, stopTurn } = useComposer(at, t);
+export function Composer({ session, name, maxText, settings, t }: Props) {
+  const { text, setText, add, busy, submit, stopTurn } = useComposer(t);
   const off = !session.stationOnline;
   const working = isWorking(session);
   // A station with slash commands off refuses them: say so, and where they were turned off, before sending.

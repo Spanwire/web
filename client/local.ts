@@ -1,0 +1,77 @@
+// This machine's stations, straight from their local doors, when the UI runs in Spanwire's app (#320, ADR 0065): what the app's bridge
+// gives as window.spanwireNative.stations, and "spanwire:local" on window after every change (Spanwire/native). Nothing of them goes to the
+// hub: they are read only here, and no call of client/hub.ts takes them.
+import { useEffect, useState } from "react";
+
+/** Where a station's sessions may go: to the hub, only its presence, or nowhere off its machine (station ADR 0017). */
+export type Boundary = "connected" | "presence" | "local";
+
+/** A session as a station's door reports it: what the station works out itself, its state and what it waits on included. */
+export type DoorSession = {
+  sessionId: string;
+  shortId: string;
+  name: string;
+  status: string;
+  state: string;
+  stateReason: string;
+  firstRequest: string | null;
+  cwd: string;
+  [more: string]: unknown;
+};
+
+/** A station's door as the bridge gives it: its hello, its sessions, or why the door isn't open. */
+export type DoorStation = {
+  hello: { name: string; boundary: Boundary; version: string; [more: string]: unknown } | null;
+  sessions: DoorSession[] | null;
+  error: string | null;
+};
+
+/** One of this machine's stations, as the UI shows it. */
+export type LocalStation = {
+  name: string;
+  /** Null while its door hasn't said hello. */
+  boundary: Boundary | null;
+  version: string | null;
+  sessions: DoorSession[];
+  needsYou: number;
+  error: string | null;
+};
+
+/** The bridge's stations, by name. */
+export function localStationsOf(doors: Record<string, DoorStation>): LocalStation[] {
+  return Object.entries(doors)
+    .map(([name, d]) => {
+      const sessions = d.sessions ?? [];
+      return {
+        name,
+        boundary: d.hello?.boundary ?? null,
+        version: d.hello?.version ?? null,
+        sessions,
+        needsYou: sessions.filter(s => s.state === "needs_you").length,
+        error: d.error,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** This machine's stations in Spanwire's app; null in a browser, which has no way to them. */
+export function localStations(): LocalStation[] | null {
+  const doors = typeof window === "undefined" ? undefined : window.spanwireNative?.stations;
+  return doors ? localStationsOf(doors) : null;
+}
+
+/** The machine's platform in Spanwire's app; null in a browser. */
+export function localPlatform(): "macos" | "windows" | "linux" | null {
+  return (typeof window === "undefined" ? undefined : window.spanwireNative?.platform) ?? null;
+}
+
+/** This machine's stations, again after every change the bridge tells; null in a browser. */
+export function useLocalStations(): LocalStation[] | null {
+  const [stations, setStations] = useState(localStations);
+  useEffect(() => {
+    const changed = () => setStations(localStations());
+    window.addEventListener("spanwire:local", changed);
+    return () => window.removeEventListener("spanwire:local", changed);
+  }, []);
+  return stations;
+}

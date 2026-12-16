@@ -15,7 +15,7 @@ import { stop } from "../../actions";
 import { Dialog } from "../../SessionDialogs";
 import { useWorkspacesPicker, type Place } from "../../Workspaces";
 import type { WorkspacesWords } from "../../workspaces-words";
-import { reload, mode as setMode } from "./actions";
+import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 
 const BYPASS = "bypassPermissions";
@@ -27,6 +27,7 @@ export type StopWords = { label: string; title: string; kept: string; keep: stri
 /** The permission mode, switched at once; bypass only where the station allows it. */
 function ModeField({ session, current, t }: { session: DrivenView; current: string; t: SessionCopy }) {
   const say = useToast();
+  const source = useSessionSource();
   const [busy, setBusy] = useState(false);
   const modes = session.modes.filter(m => m.id !== BYPASS || session.allowBypass);
   if (!modes.some(m => m.id === current)) {
@@ -34,7 +35,7 @@ function ModeField({ session, current, t }: { session: DrivenView; current: stri
   }
   async function change(next: string) {
     setBusy(true);
-    const r = await setMode({ station: session.stationId, session: session.sessionId, mode: next });
+    const r = await source.mode(next);
     setBusy(false);
     say(r.ok, r.ok ? fill(t.modeChanged, { mode: next }) : `${t.failed} ${r.error}`);
   }
@@ -100,11 +101,12 @@ function useStop(session: DrivenView, words: StopWords) {
 /** Reloading the session (#245): it restarts and reads its plugins, skills and MCP servers again; only while it is idle or stopped. */
 function useReload(session: DrivenView, t: SessionCopy) {
   const say = useToast();
+  const source = useSessionSource();
   const [busy, setBusy] = useState(false);
   const ready = session.stationOnline && session.status !== "working" && session.status !== "waiting";
   async function run() {
     setBusy(true);
-    const r = await reload({ station: session.stationId, session: session.sessionId });
+    const r = await source.reload();
     setBusy(false);
     say(r.ok, r.ok ? t.reloaded : `${t.failed} ${r.error}`);
   }

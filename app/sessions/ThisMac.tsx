@@ -1,0 +1,72 @@
+import type { Boundary, LocalStation } from "@/client/local";
+import { useLocalStations, localPlatform } from "@/client/local";
+import { fill } from "@/components/fill";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { SessionsCopy } from "./copy";
+
+/** What a station's boundary is called. */
+function boundaryText(boundary: Boundary | null, t: SessionsCopy): string {
+  if (boundary === "connected") {
+    return t.boundaryConnected;
+  }
+  if (boundary === "presence") {
+    return t.presenceOnly;
+  }
+  return boundary === "local" ? t.boundaryLocal : t.boundaryUnknown;
+}
+
+/** One of this machine's stations: its name, its boundary, its sessions and how many need the person, or why its door is shut. */
+function LocalRow({ s, t }: { s: LocalStation; t: SessionsCopy }) {
+  return (
+    <TableRow data-testid="local-station">
+      <TableCell className="font-medium">{s.name}</TableCell>
+      <TableCell>
+        <Badge variant="neutral">{boundaryText(s.boundary, t)}</Badge>
+      </TableCell>
+      <TableCell className="tabular-nums">{s.error ? "—" : s.sessions.length}</TableCell>
+      <TableCell className="tabular-nums">{s.error ? fill(t.doorError, { error: s.error }) : s.needsYou || "—"}</TableCell>
+    </TableRow>
+  );
+}
+
+/** This machine's stations as a table. */
+function LocalTable({ stations, t }: { stations: LocalStation[]; t: SessionsCopy }) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t.station}</TableHead>
+          <TableHead>{t.colBoundary}</TableHead>
+          <TableHead>{t.colSessions}</TableHead>
+          <TableHead>{t.colNeedsYou}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {stations.map(s => (
+          <LocalRow key={s.name} s={s} t={t} />
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+/**
+ * "This Mac" in Spanwire's app (#320, ADR 0065): the stations on this machine, straight from their local doors, with each one's boundary.
+ * In a browser there is no way to them, and it doesn't show.
+ */
+export function ThisMac({ t }: { t: SessionsCopy }) {
+  const stations = useLocalStations();
+  if (!stations) {
+    return null;
+  }
+  return (
+    <section aria-labelledby="this-mac" className="grid gap-2" data-testid="this-mac">
+      <h2 id="this-mac" className="text-[15px] font-semibold">
+        {t.thisMac[localPlatform() ?? "macos"]}
+      </h2>
+      <p className="text-sm text-muted-foreground">{stations.length ? t.thisMacIntro : t.thisMacNone}</p>
+      {stations.length > 0 && <LocalTable stations={stations} t={t} />}
+    </section>
+  );
+}

@@ -7,22 +7,22 @@ import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { answer } from "./actions";
+import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 
-type At = { station: string; session: string };
 type Property = { type?: string; title?: string; description?: string; enum?: string[]; oneOf?: { const: string; title?: string }[] };
 type Form = { properties?: Record<string, Property>; required?: string[] };
 
 /** Sends the answer and says how that went. */
-function useAnswer(at: At, q: OpenRequest, t: SessionCopy) {
+function useAnswer(q: OpenRequest, t: SessionCopy) {
   const say = useToast();
+  const source = useSessionSource();
   const [busy, setBusy] = useState(false);
   return {
     busy,
     send: async (a: { option?: string; values?: Record<string, unknown> }) => {
       setBusy(true);
-      const r = await answer({ ...at, request: String(q.id), ...a });
+      const r = await source.answer({ request: String(q.id), ...a });
       setBusy(false);
       say(r.ok, r.ok ? t.answered : `${t.failed} ${r.error}`);
     },
@@ -30,8 +30,8 @@ function useAnswer(at: At, q: OpenRequest, t: SessionCopy) {
 }
 
 /** A permission prompt: one button per option. */
-function Permission({ q, at, t }: { q: OpenRequest; at: At; t: SessionCopy }) {
-  const { busy, send } = useAnswer(at, q, t);
+function Permission({ q, t }: { q: OpenRequest; t: SessionCopy }) {
+  const { busy, send } = useAnswer(q, t);
   return (
     <div className="flex flex-wrap gap-2">
       {(q.options ?? []).map(o => (
@@ -95,8 +95,8 @@ function valuesOf(form: Form, data: FormData): Record<string, unknown> {
 }
 
 /** A question: its form, answered or declined. */
-function Question({ q, at, t }: { q: OpenRequest; at: At; t: SessionCopy }) {
-  const { busy, send } = useAnswer(at, q, t);
+function Question({ q, t }: { q: OpenRequest; t: SessionCopy }) {
+  const { busy, send } = useAnswer(q, t);
   const form = (q.schema ?? {}) as Form;
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -120,15 +120,15 @@ function Question({ q, at, t }: { q: OpenRequest; at: At; t: SessionCopy }) {
 }
 
 /** How a request is answered: who did, or its options or form. */
-function Answer({ q, at, t }: { q: OpenRequest; at: At; t: SessionCopy }) {
+function Answer({ q, t }: { q: OpenRequest; t: SessionCopy }) {
   if (q.answeredBy) {
     return <p className="text-sm text-muted-foreground">{fill(t.answeredBy, { name: q.answeredBy })}</p>;
   }
-  return q.kind === "permission" ? <Permission q={q} at={at} t={t} /> : <Question q={q} at={at} t={t} />;
+  return q.kind === "permission" ? <Permission q={q} t={t} /> : <Question q={q} t={t} />;
 }
 
 /** The requests the session waits on, newest last; nothing when it waits on none. */
-export function NeedsYou({ requests, at, t }: { requests: OpenRequest[]; at: At; t: SessionCopy }) {
+export function NeedsYou({ requests, t }: { requests: OpenRequest[]; t: SessionCopy }) {
   if (!requests.length) {
     return null;
   }
@@ -140,7 +140,7 @@ export function NeedsYou({ requests, at, t }: { requests: OpenRequest[]; at: At;
       {requests.map(q => (
         <div key={String(q.id)} className="grid gap-2" data-testid="request" data-kind={q.kind}>
           <p className="text-sm font-medium break-words">{fill(q.kind === "permission" ? t.permissionTitle : t.questionTitle, { title: q.title })}</p>
-          <Answer q={q} at={at} t={t} />
+          <Answer q={q} t={t} />
         </div>
       ))}
     </section>

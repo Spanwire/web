@@ -2,7 +2,7 @@
 // the components take, and says a refusal in the page's language.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { add, closeTmux, configure, dismiss, joinWorkspaces, reissue, remove, start, stop, takeOver, wake } from "@/app/sessions/actions";
-import { answer, cancel, history, mode, prompt, reload } from "@/app/sessions/[station]/[session]/actions";
+import { hubSession } from "@/app/sessions/[station]/[session]/session-source";
 import { given } from "@/app/sessions/run-as";
 import { readSessionsPage } from "@/app/sessions/sessions-page";
 import { readDrivenPage } from "@/app/sessions/[station]/[session]/session-page";
@@ -63,12 +63,13 @@ describe("the Stations pages' actions", () => {
 
   it("drive a session: history, prompt, answer, mode, cancel and reload", async () => {
     const asked = hub([200, { page: { items: [] }, seq: 7, session: {} }]);
-    expect(await history({ station: "box", session: "s1", before: null })).toEqual({ ok: true, value: { page: { items: [] }, seq: 7 } });
-    await prompt({ station: "box", session: "s1", text: "hi" });
-    await answer({ station: "box", session: "s1", request: "r1", values: { ok: true } });
-    await mode({ station: "box", session: "s1", mode: "plan" });
-    await cancel({ station: "box", session: "s1" });
-    await reload({ station: "box", session: "s1" });
+    const s1 = hubSession({ station: "box", session: "s1" });
+    expect(await s1.history(null)).toEqual({ ok: true, value: { page: { items: [] }, seq: 7 } });
+    await s1.prompt("hi");
+    await s1.answer({ request: "r1", values: { ok: true } });
+    await s1.mode("plan");
+    await s1.cancel();
+    await s1.reload();
     expect(asked.map(([m, u]) => `${m} ${u}`)).toEqual([
       "GET /api/v1/sessions/s1?station=box",
       "POST /api/v1/sessions/s1/prompt",
