@@ -5,8 +5,10 @@ import { followSession } from "@/app/sessions/[station]/[session]/live-session";
 import { hubSession, type SessionEvents, type SessionSource } from "@/app/sessions/[station]/[session]/session-source";
 import { fold, stepOf, type Step } from "@/app/sessions/[station]/[session]/timeline";
 import type { HistoryPage } from "@/client/types";
-import type { AcpBatch } from "@/backend/domain/wire";
 import { fixture } from "./fake-station";
+
+/** The station's batch of a driven session's ACP messages (wire/fixtures/acp-batch.json). */
+type AcpBatch = { messages: { seq: number; message: { method?: string; params?: unknown } }[] };
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const BATCH = fixture<AcpBatch>("acp-batch.json").messages;
