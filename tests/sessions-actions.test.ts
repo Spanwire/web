@@ -1,0 +1,130 @@
+// The Stations pages' actions (#316): each is one call to the hub with the session in the path and its station in the body, answers what
+// the components take, and says a refusal in the page's language.
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { add, closeTmux, configure, dismiss, joinWorkspaces, reissue, remove, start, stop, takeOver, wake } from "@/app/sessions/actions";
+import { answer, cancel, history, mode, prompt, reload } from "@/app/sessions/[station]/[session]/actions";
+import { given } from "@/app/sessions/run-as";
+import { readSessionsPage } from "@/app/sessions/sessions-page";
+import { readDrivenPage } from "@/app/sessions/[station]/[session]/session-page";
+import { copyFor } from "@/components/copy";
+import { hub } from "./fake-hub";
+
+const AT = { stationId: "box", sessionId: "s1" };
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("the Stations pages' actions", () => {
+  it("call the hub's session operations with the station in the body", async () => {
+    const asked = hub();
+    await stop(AT);
+    await takeOver(AT);
+    await wake({ ...AT, message: "go on" });
+    await dismiss(AT);
+    await dismiss({ ...AT, back: true });
+    await remove({ ...AT, discardUnpushed: "" });
+    await start({ station: "box", prompt: "", bindAgent: "fixer", driven: true });
+    expect(asked).toEqual([
+      ["POST", "/api/v1/sessions/s1/stop", { station: "box" }],
+      ["POST", "/api/v1/sessions/s1/take-over", { station: "box" }],
+      ["POST", "/api/v1/sessions/s1/wake", { station: "box", message: "go on" }],
+      ["PUT", "/api/v1/sessions/s1/dismissal", { station: "box" }],
+      ["DELETE", "/api/v1/sessions/s1/dismissal?station=box", undefined],
+      ["POST", "/api/v1/sessions/s1/remove", { station: "box" }],
+      ["POST", "/api/v1/sessions", { station: "box", bindAgent: "fixer", driven: true }],
+    ]);
+  });
+
+  it("call the hub's station operations and answer an install command once", async () => {
+    const asked = hub([201, { station: { name: "box" }, install: "curl …" }], [200, { station: { name: "box" }, install: "curl again" }], [200, {}], [200, {}]);
+    expect(await add({ name: "box", orgId: "", startDir: "", claudeCommand: "", claudeConfigDir: "" })).toEqual({
+      ok: true,
+      value: { name: "box", install: "curl …" },
+    });
+    expect(await reissue("st1")).toEqual({ ok: true, value: { name: "box", install: "curl again" } });
+    await configure({ stationId: "st1", allowSlashCommands: true, allowBypass: false, defaultMode: "default", roots: [] });
+    await closeTmux({ stationId: "st1", name: "old" });
+    expect(asked.map(([m, u, b]) => [m, u, b])).toEqual([
+      ["POST", "/api/v1/stations", { name: "box" }],
+      ["POST", "/api/v1/stations/st1/token", undefined],
+      ["PATCH", "/api/v1/stations/st1/settings", { allowSlashCommands: true, allowBypass: false, defaultMode: "default" }],
+      ["DELETE", "/api/v1/stations/st1/tmux/old", undefined],
+    ]);
+  });
+
+  it("put an agent into each workspace ticked, and stop at a refusal in the page's language", async () => {
+    hub([201, {}], [201, {}]);
+    expect(await joinWorkspaces({ agent: "fixer", workspaces: ["w1", "w2"] })).toEqual({ ok: true, value: { agent: "fixer", joined: ["w1", "w2"] } });
+    hub([404, { error: "no such workspace", code: "not_found" }]);
+    expect(await joinWorkspaces({ agent: "fixer", workspaces: ["w9"] })).toEqual({
+      ok: false,
+      error: `${copyFor("en").errors.not_found} (no such workspace)`,
+    });
+  });
+
+  it("drive a session: history, prompt, answer, mode, cancel and reload", async () => {
+    const asked = hub([200, { page: { items: [] }, seq: 7, session: {} }]);
+    expect(await history({ station: "box", session: "s1", before: null })).toEqual({ ok: true, value: { page: { items: [] }, seq: 7 } });
+    await prompt({ station: "box", session: "s1", text: "hi" });
+    await answer({ station: "box", session: "s1", request: "r1", values: { ok: true } });
+    await mode({ station: "box", session: "s1", mode: "plan" });
+    await cancel({ station: "box", session: "s1" });
+    await reload({ station: "box", session: "s1" });
+    expect(asked.map(([m, u]) => `${m} ${u}`)).toEqual([
+      "GET /api/v1/sessions/s1?station=box",
+      "POST /api/v1/sessions/s1/prompt",
+      "POST /api/v1/sessions/s1/answer",
+      "POST /api/v1/sessions/s1/mode",
+      "POST /api/v1/sessions/s1/cancel",
+      "POST /api/v1/sessions/s1/reload",
+    ]);
+    expect(asked[2]![2]).toEqual({ station: "box", request: "r1", values: { ok: true } });
+  });
+
+  it("leave out what was not given", () => {
+    expect(given({ a: "", b: " ", c: "x", d: undefined, e: false })).toEqual({ c: "x", e: false });
+  });
+});
+
+describe("the Stations pages' reads", () => {
+  it("read everything, the admin organizations only, and nothing for a station that is not the person's", async () => {
+    hub(
+      [200, { stations: [{ id: "st1" }], sessions: [] }],
+      [200, { agents: [{ id: "a1", name: "fixer", workspaces: [{ workspaceId: "w1" }] }], sort: "recent" }],
+      [
+        200,
+        {
+          organizations: [
+            { id: "o1", name: "Acme", role: "admin" },
+            { id: "o2", name: "Other", role: "member" },
+          ],
+        },
+      ],
+      [200, { workspaces: [], defaults: [] }],
+    );
+    expect(await readSessionsPage()).toEqual({
+      initial: { stations: [{ id: "st1" }], sessions: [] },
+      agents: [{ id: "a1", name: "fixer", workspaces: ["w1"] }],
+      choices: { workspaces: [], defaults: [] },
+      orgs: [{ id: "o1", name: "Acme" }],
+    });
+    hub([200, { stations: [], sessions: [] }], [200, { agents: [] }], [200, { organizations: [] }], [200, { workspaces: [], defaults: [] }]);
+    expect(await readSessionsPage("nope")).toBeNull();
+  });
+
+  it("read a driven session with the agent it works as and its workspaces", async () => {
+    const state = { session: { stationId: "st1", sessionId: "s1", station: "box" }, requests: [] };
+    hub(
+      [200, state],
+      [200, { stations: [], sessions: [{ sessionId: "s1", agent: "fixer", agentWorkspaces: [{ id: "w1", name: "ops" }] }] }],
+      [200, { workspaces: [{ id: "w1", name: "ops", org: "Acme" }], defaults: [] }],
+    );
+    expect(await readDrivenPage("box", "s1")).toEqual({
+      state,
+      agent: "fixer",
+      places: [{ id: "w1", name: "ops" }],
+      choices: [{ id: "w1", name: "ops", org: "Acme" }],
+    });
+    hub([404, { error: "no such session", code: "not_found" }]);
+    expect(await readDrivenPage("box", "gone")).toBeNull();
+  });
+});

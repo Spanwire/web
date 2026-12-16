@@ -1,0 +1,16 @@
+# The ADRs keep their own formatting.
+docs/**/*.md
+# The brand is its own repository (a submodule).
+brand/
+# The hub's descriptions, copied from Spanwire/spanwire as they are (README.md, "The hub's API").
+openapi.json
+openapi.agent.json
+live.schema.json
+live.md
+dist/
+dist-native/
+coverage/
+playwright-report/
+test-results/
+# The station wire fixtures stay byte for byte what the station tests against (Spanwire ADR 0037).
+wire/fixtures/

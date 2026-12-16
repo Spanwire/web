@@ -1,0 +1,10 @@
+.git
+node_modules
+.env*
+!.env.example
+docs
+test-results
+playwright-report
+coverage
+dist
+dist-native

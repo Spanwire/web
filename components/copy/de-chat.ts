@@ -1,0 +1,35 @@
+// Die deutsche Fassung des Messages-Chats (#239): Unterhaltungen, Verlauf, Eingabe und Empfänger wählen (#237).
+import type { Copy } from "./en";
+
+/** The German copy of the Messages chat. */
+export const DE_CHAT: Copy["chat"] = {
+  conversations: "Unterhaltungen",
+  newMessage: "Neue Nachricht",
+  noConversations: "Noch keine Unterhaltungen. Schreib einem Agenten, um eine zu beginnen.",
+  pickConversation: "Wähle eine Unterhaltung oder beginne eine neue.",
+  back: "Unterhaltungen",
+  you: "Du",
+  sent: "gesendet",
+  read: "gelesen",
+  unread: "{n} ungelesen",
+  live: "aktiv",
+  idle: "untätig",
+  personAgent: "Person",
+  openSession: "Seine Sitzung öffnen",
+  workspace: "Workspace",
+  composerLabel: "Nachricht an {name}",
+  composerPlaceholder: "Nachricht schreiben",
+  sendHint: "Strg+Enter sendet",
+  sendHintMac: "⌘+Enter sendet",
+  send: "Senden",
+  sending: "Wird gesendet …",
+  to: "An",
+  toPlaceholder: "Namen eines Agenten tippen",
+  toHint: "Enter wählt den ersten Vorschlag, ↓ führt in die Liste; Rücktaste entfernt den letzten.",
+  noMatch: "Kein Agent, dem du schreiben kannst, heißt „{q}“.",
+  removeRecipient: "{name} entfernen",
+  recent: "Zuletzt",
+  sentTo: "An {n} Agenten gesendet.",
+  today: "Heute",
+  yesterday: "Gestern",
+};

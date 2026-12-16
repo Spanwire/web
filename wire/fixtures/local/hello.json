@@ -1,0 +1,19 @@
+{
+  "type": "hello",
+  "protocol": 1,
+  "name": "devbox",
+  "boundary": "presence",
+  "version": "0.1.0",
+  "settings": {
+    "allowSlashCommands": true,
+    "allowBypass": false,
+    "defaultMode": "auto",
+    "roots": ["/home/you/projects"],
+    "stopIdleAfterMinutes": 60
+  },
+  "limits": {
+    "allowSlashCommands": true,
+    "allowBypass": false,
+    "roots": ["/home/you/projects"]
+  }
+}

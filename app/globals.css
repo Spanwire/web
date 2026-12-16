@@ -1,0 +1,221 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/* The brand's tokens (Grid: light and dark, following the system) under shadcn/ui's names, mapped for Tailwind there (ADR 0048). */
+@import "../brand/theme.css";
+/* The app's look is Conversation (brand design-system.md, ADR 0059): the Claude and ChatGPT apps' greys over Grid's tokens. */
+@import "../brand/conversation.css";
+
+/* Tailwind's dark: follows the theme the person pinned (data-theme on <html>, set by next-app-kit's display settings), else the system (brand README). */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* The shell's breakpoints (ADR 0059): below 1180px the inspector becomes a drawer; below 760px the side bar becomes a drawer too. */
+@theme {
+  --breakpoint-nav: 47.5rem;
+  --breakpoint-wide: 73.75rem;
+}
+
+@theme inline {
+  /* Labels (sidebar sections, figures' captions, buttons in mono) and the data size of tables and the message log. */
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1rem;
+  --text-data: 0.78125rem;
+  --text-data--line-height: 1.25rem;
+  --shadow-raised: 0 12px 32px rgb(0 0 0 / 0.35);
+  /* The side bar, a shade off the page (brand conversation.css). */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  /* The person's own turns in a conversation, light blue as in the Claude app (brand conversation.css, #284). */
+  --color-bubble: var(--bubble);
+  --color-bubble-foreground: var(--bubble-foreground);
+  /* The UI font is the system's, as in the Claude and ChatGPT apps; ids and code stay Geist Mono. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Icons beside text (conventions: icons): the row aligns by baseline, and each icon stands on it with its middle on the capitals' middle. */
+.icon-middle {
+  align-self: baseline;
+  transform: translateY(calc(50% - 0.5cap));
+}
+
+/* Nothing scrolls sideways (#236): below 760px a table's rows become stacked blocks, each cell on as many lines as it needs and the
+   header read only by screen readers. A table that must keep its columns opts out (<Table stack={false}>). */
+@media (width < 47.5rem) {
+  table[data-stack] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table[data-stack],
+  table[data-stack] tbody {
+    display: block;
+  }
+  table[data-stack] tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  table[data-stack] td {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Data is mono with tabular figures. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A status dot: its word always stands beside it (a status is never colour alone). */
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 9999px;
+  background: currentColor;
+}
+.status-dot[data-glow="true"] {
+  box-shadow: 0 0 8px var(--signal-glow);
+}
+
+/* The wire graph (components/grid/WireGraph.tsx). */
+.wire {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: stroke 0.4s;
+}
+.wire[data-hot="true"] {
+  stroke: var(--signal);
+  filter: drop-shadow(0 0 4px var(--signal-glow));
+}
+.wire[data-cross="true"] {
+  stroke-dasharray: 5 5;
+}
+.node circle.core {
+  fill: var(--card);
+  stroke: var(--faint);
+  stroke-width: 1.5;
+  transition: fill 0.25s;
+}
+.node[data-status="live"] circle.core {
+  stroke: var(--success);
+}
+.node[data-status="offline"] circle.core {
+  stroke-dasharray: 3 3;
+}
+.node[data-flash="true"] circle.core {
+  fill: var(--signal);
+}
+.node circle.ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+.node[data-selected="true"] circle.ring {
+  opacity: 1;
+}
+/* The keyboard focus of the button over a node (WireGraph's NodeButton) draws its ring dashed. */
+.node[data-focus="true"] circle.ring {
+  opacity: 1;
+  stroke-dasharray: 4 3;
+}
+.node text {
+  font: 500 12px var(--font-mono);
+  fill: var(--foreground);
+  text-anchor: middle;
+  /* A halo in the panel's colour keeps labels readable over the rain and the wires. */
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.node text.sub {
+  fill: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 400;
+}
+/* How many messages wait for the agent: an amber badge on its ring, the count in the page's own dark (or light) ink. */
+.node .badge rect {
+  fill: var(--warning);
+}
+.node .badge text {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--background);
+  stroke: none;
+}
+.node text.tag {
+  font-size: 11px;
+  font-weight: 600;
+}
+.packet {
+  fill: var(--signal);
+  filter: drop-shadow(0 0 6px var(--signal));
+}
+
+/* A new row in the message log flashes once. */
+@keyframes row-hit {
+  from {
+    background: var(--success-soft);
+  }
+  to {
+    background: transparent;
+  }
+}
+.row-new {
+  animation: row-hit 1.2s ease-out;
+}
+
+/* Every motion (packets, flashes, rain, decode, transitions) stops; the change itself stays. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .row-new {
+    animation: none;
+  }
+}
