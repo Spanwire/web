@@ -24,6 +24,8 @@ function fakeSource() {
     answer: async () => ({ ok: true, value: undefined }),
     mode: async () => ({ ok: true, value: undefined }),
     reload: async () => ({ ok: true, value: undefined }),
+    stop: async () => ({ ok: true, value: undefined }),
+    href: id => id,
     follow: (after, events) => {
       followed.push(after);
       on = events;

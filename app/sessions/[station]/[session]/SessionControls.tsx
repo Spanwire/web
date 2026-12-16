@@ -11,7 +11,6 @@ import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { stop } from "../../actions";
 import { Dialog } from "../../SessionDialogs";
 import { useWorkspacesPicker, type Place } from "../../Workspaces";
 import type { WorkspacesWords } from "../../workspaces-words";
@@ -82,14 +81,15 @@ function StopDialog({ open, busy, words, onClose, onStop }: StopDialogProps) {
 }
 
 /** Stopping the session: whether its confirmation is open, and the stop itself. */
-function useStop(session: DrivenView, words: StopWords) {
+function useStop(words: StopWords) {
   const say = useToast();
+  const source = useSessionSource();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   async function confirm() {
     setBusy(true);
-    const r = await stop({ stationId: session.stationId, sessionId: session.sessionId });
+    const r = await source.stop();
     setBusy(false);
     setOpen(false);
     say(r.ok, r.ok ? words.done : r.error);
@@ -127,7 +127,7 @@ export function SessionMenu({
   workspaces: AgentWorkspaces;
   t: SessionCopy;
 }) {
-  const { open, setOpen, busy, confirm } = useStop(session, words);
+  const { open, setOpen, busy, confirm } = useStop(words);
   const reloading = useReload(session, t);
   const router = useRouter();
   // The page's intro names the agent's workspaces: it is drawn again once the agent joined more.

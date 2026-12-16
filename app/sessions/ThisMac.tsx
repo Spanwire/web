@@ -1,4 +1,5 @@
-import type { Boundary, LocalStation } from "@/client/local";
+import type { Boundary, DoorSession, LocalStation } from "@/client/local";
+import Link from "@/components/Link";
 import { useLocalStations, localPlatform } from "@/client/local";
 import { fill } from "@/components/fill";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,53 @@ function LocalTable({ stations, t }: { stations: LocalStation[]; t: SessionsCopy
   );
 }
 
+const STATES = ["needs_you", "working", "unsaved", "pr_open", "done", "stopped"] as const;
+
+/** What a session's state is called; unknown for one the UI doesn't know yet. */
+function stateText(x: DoorSession, t: SessionsCopy): string {
+  const state = STATES.find(s => s === (x.status === "stopped" ? "stopped" : x.state)) ?? "unknown";
+  return t[`state_${state}`];
+}
+
+/** The local page of a station's session, read and steered over its door (#320). */
+export const localPageOf = (station: string, session: string) => `/local/${encodeURIComponent(station)}/${encodeURIComponent(session)}`;
+
+/** The sessions of this machine's stations: a driven one opens on its local page, read over the station's door. */
+function LocalSessions({ stations, t }: { stations: LocalStation[]; t: SessionsCopy }) {
+  const rows = stations.flatMap(st => st.sessions.map(x => ({ station: st.name, x })));
+  if (!rows.length) {
+    return null;
+  }
+  return (
+    <Table aria-label={t.thisMacSessions}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t.colSession}</TableHead>
+          <TableHead>{t.station}</TableHead>
+          <TableHead>{t.colState}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map(({ station, x }) => (
+          <TableRow key={`${station}/${x.sessionId}`} data-testid="local-session">
+            <TableCell className="font-medium">
+              {x.kind === "driven" ? (
+                <Link href={localPageOf(station, x.sessionId)} className="underline">
+                  {x.name || x.shortId}
+                </Link>
+              ) : (
+                x.name || x.shortId
+              )}
+            </TableCell>
+            <TableCell>{station}</TableCell>
+            <TableCell>{stateText(x, t)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 /**
  * "This Mac" in Spanwire's app (#320, ADR 0065): the stations on this machine, straight from their local doors, with each one's boundary.
  * In a browser there is no way to them, and it doesn't show.
@@ -67,6 +115,7 @@ export function ThisMac({ t }: { t: SessionsCopy }) {
       </h2>
       <p className="text-sm text-muted-foreground">{stations.length ? t.thisMacIntro : t.thisMacNone}</p>
       {stations.length > 0 && <LocalTable stations={stations} t={t} />}
+      <LocalSessions stations={stations} t={t} />
     </section>
   );
 }

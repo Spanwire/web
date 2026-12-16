@@ -11,11 +11,22 @@ const local = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname
 const HELLO = local("hello.json");
 const SESSIONS = local("sessions.json").snapshot.sessions as { sessionId: string; name: string }[];
 
-/** Makes the page Spanwire's app as far as This Mac goes, with `doors` as its stations; returns every request to /api/ from then on. */
-async function asTheApp(page: Page, doors: unknown): Promise<string[]> {
-  await page.addInitScript(stations => {
-    (window as unknown as { spanwireNative: unknown }).spanwireNative = { platform: "macos", stations };
-  }, doors);
+/**
+ * Makes the page Spanwire's app as far as This Mac goes, with `doors` as its stations, each door answering an action with `answers[action]`
+ * (window.asked records what they were asked); returns every request to /api/ from then on.
+ */
+async function asTheApp(page: Page, doors: unknown, answers: Record<string, unknown> = {}): Promise<string[]> {
+  await page.addInitScript(
+    ({ stations, answers }) => {
+      const asked: { action: string; args: unknown }[] = [];
+      const request = async (_station: string, action: string, args: unknown) => {
+        asked.push({ action, args });
+        return answers[action] ?? { ok: true, result: null };
+      };
+      Object.assign(window, { asked, spanwireNative: { platform: "macos", stations, request } });
+    },
+    { stations: doors, answers },
+  );
   const sent: string[] = [];
   page.on("request", r => {
     if (new URL(r.url()).pathname.startsWith("/api/")) {
@@ -50,6 +61,30 @@ test("the app shows this machine's stations with their boundaries, and nothing o
 
   expect(sent.length).toBeGreaterThan(0);
   for (const what of [...SESSIONS.flatMap(s => [s.sessionId, s.name]), "cqse", "apple"]) {
+    expect(sent.filter(r => r.includes(what))).toEqual([]);
+  }
+});
+
+test("a driven session of this machine opens on its local page, read and steered over its door, and nothing of it goes to the hub", async ({ page }) => {
+  await signInWithWorkspace(page, "door@example.com", "Door");
+  const doors = { apple: { hello: { ...HELLO, name: "apple", boundary: "local" }, sessions: SESSIONS, error: null } };
+  const sent = await asTheApp(page, doors, { history: local("response-history.json"), replay: local("response-replay.json") });
+  await page.goto("/sessions");
+  const driven = SESSIONS[0];
+  await page.getByTestId("local-session").getByRole("link", { name: driven.name }).click();
+  await expect(page).toHaveURL(`/local/apple/${driven.sessionId}`);
+  await expect(page.getByText("I'll start by running the test a few times")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Prompt" }).fill("Also run the linter before you push.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { asked: { action: string; args: { message?: { method?: string } } }[] }).asked.map(a => a.args.message?.method ?? a.action),
+      ),
+    )
+    .toContain("session/prompt");
+  for (const what of [driven.sessionId, driven.name, "Also run the linter"]) {
     expect(sent.filter(r => r.includes(what))).toEqual([]);
   }
 });

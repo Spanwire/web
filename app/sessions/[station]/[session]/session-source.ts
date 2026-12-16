@@ -30,6 +30,10 @@ export type SessionSource = {
   mode: (mode: string) => Promise<Done<unknown>>;
   /** Restarts it on its station, so it reads its plugins, skills and MCP servers again (#245). */
   reload: () => Promise<Done<unknown>>;
+  /** Stops it; its conversation stays on its station. */
+  stop: () => Promise<Done<unknown>>;
+  /** Where another session of the same station is shown: the one it went on as after /clear (#267). */
+  href: (sessionId: string) => string;
   /** Follows what comes live after `after` (null: from now), telling `live` how the connection goes, until the returned function is called. */
   follow: (after: number | null, on: SessionEvents, live: (s: StreamState) => void) => () => void;
 };
@@ -46,6 +50,8 @@ export function hubSession({ station, session }: { station: string; session: str
       done(call("answerSession", { params, body: { station, ...rest, ...(values && { values: values as AnswerSessionBody["values"] }) } })),
     mode: mode => done(call("setSessionMode", { params, body: { station, mode } })),
     reload: () => done(call("reloadSession", { params, body: { station } })),
+    stop: () => done(call("stopSession", { params, body: { station } })),
+    href: id => `/sessions/${encodeURIComponent(station)}/${encodeURIComponent(id)}`,
     follow: (after, on, live) =>
       follow(
         "/api/live/session",

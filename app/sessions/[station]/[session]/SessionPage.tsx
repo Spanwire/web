@@ -16,7 +16,7 @@ import { SessionPanels } from "./SessionPanels";
 import { SessionTimeline } from "./SessionTimeline";
 import { nameOf, stoppedText } from "./name";
 import { useLive, type Live, type State } from "./live-session";
-import { hubSession, SESSION_SOURCE, type SessionSource } from "./session-source";
+import { hubSession, SESSION_SOURCE, useSessionSource, type SessionSource } from "./session-source";
 import { fold, type Step, type Timeline, type Update } from "./timeline";
 
 const stepsOf = (page: HistoryPage): Step[] => page.entries.map(e => ({ update: e.update as Update }));
@@ -57,6 +57,7 @@ function useHistory(source: SessionSource, say: (ok: boolean, text: string) => v
 
 /** What keeps the page from being live: the station offline (a banner: nothing new comes or goes until it is back), the stream lost, the session stopped. */
 function Notices({ session: s, live, t }: { session: DrivenView; live: Live; t: SessionCopy }) {
+  const source = useSessionSource();
   return (
     <>
       {!s.stationOnline && (
@@ -67,7 +68,7 @@ function Notices({ session: s, live, t }: { session: DrivenView; live: Live; t: 
       {s.continuedAs && (
         <p className="text-sm text-muted-foreground" data-testid="continued">
           {t.continued}{" "}
-          <Link href={pageOf(s.stationId, s.continuedAs)} className="underline">
+          <Link href={source.href(s.continuedAs)} className="underline">
             {t.openContinued}
           </Link>
         </p>
@@ -76,20 +77,17 @@ function Notices({ session: s, live, t }: { session: DrivenView; live: Live; t: 
   );
 }
 
-/** A driven session's page. */
-const pageOf = (stationId: string, sessionId: string) => `/sessions/${encodeURIComponent(stationId)}/${encodeURIComponent(sessionId)}`;
-
 /**
  * Follows the conversation after /clear (#267): when the session open here goes on as a new one while the page is open, the page moves to
  * that one. A cleared session opened later stays, to be read, with a link to where it went on.
  */
-function useFollow(s: DrivenView, opened: string | null) {
+function useFollow(source: SessionSource, s: DrivenView, opened: string | null) {
   const router = useRouter();
   useEffect(() => {
     if (s.continuedAs && s.continuedAs !== opened) {
-      router.replace(pageOf(s.stationId, s.continuedAs));
+      router.replace(source.href(s.continuedAs));
     }
-  }, [s.continuedAs, s.stationId, opened, router]);
+  }, [source, s.continuedAs, opened, router]);
 }
 
 /** Loads the newest history once, when the page opens. */
@@ -129,20 +127,31 @@ function SessionHeader({ title, session: s, timeline, live, stopWords, workspace
   return <PageHeader title={title} back actions={actions} />;
 }
 
-type PageProps = { initial: State; title: string; intro: string; t: SessionCopy; maxText: number; stopWords: StopWords; workspaces: AgentWorkspaces };
+type PageProps = {
+  initial: State;
+  title: string;
+  intro: string;
+  t: SessionCopy;
+  maxText: number;
+  stopWords: StopWords;
+  workspaces: AgentWorkspaces;
+  /** Where the session is read and steered; the hub's by default, a local door's for this machine's stations (#320). */
+  local?: SessionSource;
+};
 
 /** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
-export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces }: PageProps) {
+export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, local }: PageProps) {
   const say = useToast();
   const [state, setState] = useState<State>(initial);
   const s = state.session;
-  const source = useMemo(() => hubSession({ station: s.stationId, session: s.sessionId }), [s.stationId, s.sessionId]);
+  const hub = useMemo(() => hubSession({ station: s.stationId, session: s.sessionId }), [s.stationId, s.sessionId]);
+  const source = local ?? hub;
   const h = useHistory(source, say, t);
   const { load } = h;
   const onReload = useCallback(() => load(null), [load]);
   const { live, steps } = useLive(source, s.sessionId, { ready: h.loaded, after: h.seq, generation: h.generation, onReload }, setState);
   useFirstLoad(load);
-  useFollow(s, initial.session.continuedAs);
+  useFollow(source, s, initial.session.continuedAs);
   const timeline = useMemo(() => fold([...h.older, ...steps]), [h.older, steps]);
   return (
     <SESSION_SOURCE value={source}>

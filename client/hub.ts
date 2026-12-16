@@ -29,7 +29,13 @@ declare global {
   /** The browser's window, with what the native app adds to it. */
   interface Window {
     /** Set by the native app (Spanwire/native): its way to the hub, and this machine's stations by their door's name (client/local.ts). */
-    spanwireNative?: { hub: NativeHub; platform?: "macos" | "windows" | "linux"; stations?: Record<string, DoorStation> };
+    spanwireNative?: {
+      hub: NativeHub;
+      platform?: "macos" | "windows" | "linux";
+      stations?: Record<string, DoorStation>;
+      /** One request to a station's local door, resolving with its response frame (Spanwire/native's bridge). */
+      request?: (station: string, action: string, args: Record<string, unknown>) => Promise<{ ok?: boolean; result?: unknown; error?: string }>;
+    };
   }
 }
 

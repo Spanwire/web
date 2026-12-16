@@ -43,6 +43,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   thisMac: { macos: "Dieser Mac", windows: "Dieser Computer", linux: "Dieser Computer" },
   thisMacIntro: "Die Stationen auf diesem Rechner, direkt über ihre Tür: Was sie auf diesem Rechner behalten, bleibt hier.",
   thisMacNone: "Keine Station auf diesem Rechner hat ihre Tür offen.",
+  thisMacSessions: "Die Sitzungen auf diesen Stationen",
   boundaryConnected: "Mit Spanwire verbunden",
   boundaryLocal: "Nur dieser Rechner",
   boundaryUnknown: "Öffnet ihre Tür …",
