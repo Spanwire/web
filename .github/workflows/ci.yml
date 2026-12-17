@@ -1,0 +1,125 @@
+name: CI
+
+# Lint, format, types, unit tests, both builds and the e2e tests against the hub image on every push and pull request; from main, the web
+# image once they passed.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+# A newer push to a pull request cancels its older runs; pushes to main and tags always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The Spanwire organization's self-hosted runners (Spanwire ADR 0061), each with its own Docker-in-Docker; the image is amd64, so its job
+  # asks for X64.
+  checks:
+    name: Checks
+    runs-on: [self-hosted, docker]
+    steps:
+      # clean: false keeps node_modules; the workspace action cleans the rest (Spanwire ADR 0063). The brand is a submodule the pages import.
+      - uses: actions/checkout@v5
+        with: { submodules: true, clean: false }
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/workspace
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run build
+      # The build Spanwire/native bundles (ADR 0074).
+      - run: npm run build:native
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: [self-hosted, docker]
+    steps:
+      - uses: actions/checkout@v5
+        with: { submodules: true, clean: false }
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/workspace
+      - run: npx vitest run --coverage
+
+  # The built UI against the hub image with a throwaway Postgres (e2e/compose.yaml, e2e/server.mjs; Spanwire ADR 0073).
+  e2e-tests:
+    name: E2E Tests
+    # X64: the hub image (ghcr.io/spanwire/spanwire) is built for linux/amd64 only.
+    runs-on: [self-hosted, X64, docker]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v5
+        with: { submodules: true, clean: false }
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/workspace
+      # The hub image is a private package of the organization.
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The stack's containers run where DOCKER_HOST points (the Docker-in-Docker sidecar on a self-hosted runner); the push sidecar reaches
+      # the tests' push service at this job's own address.
+      - name: Push host
+        run: echo "E2E_PUSH_HOST=$(hostname -i | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      # A run cancelled while apt ran leaves dpkg half-configured in the runner's kept container (Spanwire #348).
+      - name: Finish an interrupted dpkg
+        run: if [ "$(id -u)" = 0 ]; then sudo=; else sudo="sudo -n"; fi; $sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true # December's artifact storage is used up (Spanwire #352).
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
+
+  # ghcr.io/spanwire/web: Caddy with the built UI and the Caddyfile, which sends the hub's paths to the hub (Spanwire ADR 0073).
+  image:
+    if: github.event_name == 'push'
+    needs: [checks, unit-tests, e2e-tests]
+    runs-on: [self-hosted, X64, docker]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with: { submodules: true, clean: false }
+      - uses: ./.github/actions/workspace
+        with: { install: "false" }
+      # The runner's own Docker daemon builds it, so its layers stay for the next build (Spanwire ADR 0063).
+      - uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/spanwire/web
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

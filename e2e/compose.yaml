@@ -1,0 +1,58 @@
+# The hub the e2e tests run against (#316; Spanwire ADR 0073): the published hub image, as the stack runs it, with a throwaway Postgres.
+# e2e/server.mjs starts it, and the built UI in front of it (vite preview, whose proxy sends the hub's paths here). The hub calls itself
+# http://localhost:3100, the address the browser opens, which it accepts as plain http only on loopback. SPANWIRE_E2E turns on the test
+# sign-in (/api/test/*) and lets push go to a plain-http push service on loopback (e2e/push.spec.ts, through `push`). The passwords and keys are this stack's own.
+services:
+  hub:
+    image: ${SPANWIRE_HUB_IMAGE:-ghcr.io/spanwire/spanwire:main}
+    environment:
+      SPANWIRE_ROLE: hub
+      PUBLIC_URL: http://localhost:${E2E_PORT:-3100}
+      SPANWIRE_DATABASE_OWNER_URL: postgres://spanwire_owner:e2e-owner@postgres:5432/spanwire
+      DATABASE_URL: postgres://spanwire_app:e2e-app@postgres:5432/spanwire
+      SPANWIRE_SECRET: e2e-secret-that-is-at-least-32-characters-long
+      SPANWIRE_ALLOWED_EMAILS: "@example.com"
+      SPANWIRE_SMTP_URL: smtp://mailpit:1025
+      SPANWIRE_SMTP_FROM: Spanwire <spanwire@localhost>
+      # The test switches (sign-in by /api/test/sign-in, push to plain http) exist only outside production; the image sets production.
+      NODE_ENV: development
+      SPANWIRE_E2E: "1"
+      SPANWIRE_VAPID_PUBLIC_KEY: BDO98WZRVwwlO5INytSZdv_D08tazrBuXJDlX9mQD3rFbmU1GhPic8-pisK9eS2MxcjTV1MvMtjLMx5EqfcXuvw
+      SPANWIRE_VAPID_PRIVATE_KEY: o0YuhszNmYmmZ0B74fhn6PgHJmwgKQKAnJqAIo1zybA
+      SPANWIRE_VAPID_SUBJECT: mailto:e2e@example.com
+    ports: ["${E2E_HUB_PORT:-3101}:3001"]
+    # Where the tests run, for the push sidecar (E2E_PUSH_HOST): on a developer's machine, the Docker host.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    tmpfs: [/data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      retries: 60
+
+  # The hub pushes over plain http only to 127.0.0.1 (SPANWIRE_E2E, outside production): this shares the hub's network and forwards that
+  # port to the push service e2e/push.spec.ts runs where the tests run.
+  push:
+    image: alpine/socat:latest
+    network_mode: service:hub
+    command: TCP-LISTEN:${E2E_PUSH_PORT:-3102},bind=127.0.0.1,fork,reuseaddr TCP:${E2E_PUSH_HOST:-host.docker.internal}:${E2E_PUSH_PORT:-3102}
+    depends_on: [hub]
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: spanwire
+      POSTGRES_PASSWORD: e2e-superuser
+      SPANWIRE_OWNER_PASSWORD: e2e-owner
+    tmpfs: [/var/lib/postgresql]
+    volumes:
+      - ./postgres/init-owner.sh:/docker-entrypoint-initdb.d/init-owner.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d spanwire"]
+      interval: 2s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest

@@ -1,0 +1,226 @@
+// The Sessions page's stations: a card each (or how to add the first), on a station's own page with its tmux leftovers.
+import Link from "@/components/Link";
+import { useDates } from "next-app-kit-ui";
+import type { SessionsList, StationView } from "@/client/types";
+import { fill } from "@/components/fill";
+import { ACTION_ICONS, Icon } from "@/components/icons";
+import { RowMenu } from "@/components/RowMenu";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { SessionsCopy } from "./copy";
+import { refresh } from "./actions";
+import type { Closing, Say } from "./SessionDialogs";
+import { CARD, LINKED, stationDetail } from "./session-text";
+
+/** What the stations section takes: the stations, the time, the words and what its menus open. */
+export type StationsProps = {
+  stations: StationView[];
+  now: number;
+  t: SessionsCopy;
+  onAdd: () => void;
+  onEdit: (s: StationView) => void;
+  onReissue: (s: StationView) => void;
+  onRevoke: (s: StationView) => void;
+  onSettings: (s: StationView) => void;
+  /** Asks the station for its sessions again. */
+  onRefresh: (s: StationView) => void;
+  /** Opens the dialog that closes a tmux leftover. */
+  onCloseTmux: (c: Closing) => void;
+  /** On the station's own page, whose header has Start session already. */
+  single?: boolean;
+};
+type RowProps = Pick<StationsProps, "now" | "t" | "onEdit" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh" | "onCloseTmux" | "single"> & {
+  s: StationView;
+};
+
+/**
+ * A station's ⋯ menu: refreshing it (while online), its settings (a driving station's), editing it, a new install command and revoking it.
+ * A presence-only station takes no command (ADR 0065): no refreshing it, and no settings.
+ */
+export function StationMenu({ s, t, onEdit, onReissue, onRevoke, onSettings, onRefresh }: Omit<RowProps, "now" | "single" | "onCloseTmux">) {
+  return (
+    <RowMenu
+      label={fill(t.moreFor, { name: s.name })}
+      actions={[
+        s.online && s.boundary !== "presence" && { label: t.refresh, icon: ACTION_ICONS.refresh, onSelect: () => onRefresh(s) },
+        Boolean(s.drives && s.host) && { label: t.settings, icon: ACTION_ICONS.settings, onSelect: () => onSettings(s) },
+        { label: t.edit, icon: ACTION_ICONS.edit, onSelect: () => onEdit(s) },
+        { label: t.reissue, icon: ACTION_ICONS.install, onSelect: () => onReissue(s) },
+        { label: t.revoke, icon: ACTION_ICONS.revoke, danger: true, onSelect: () => onRevoke(s) },
+      ]}
+    />
+  );
+}
+
+/** The badge of a presence-only station (ADR 0065): it keeps its sessions on its machine. */
+export function PresenceBadge({ s, t }: { s: StationView; t: SessionsCopy }) {
+  if (s.boundary !== "presence") {
+    return null;
+  }
+  return (
+    <Badge variant="neutral" data-testid="presence-only">
+      {t.presenceOnly}
+    </Badge>
+  );
+}
+
+/** Start session on a station: its page, with the start form open. */
+export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
+  return (
+    <Button asChild size="sm" variant="secondary" className="max-nav:order-last max-nav:w-full">
+      <Link href={`/sessions/${encodeURIComponent(s.id)}?start=session`}>
+        <Icon icon={ACTION_ICONS.start} />
+        {t.startButton}
+      </Link>
+    </Button>
+  );
+}
+
+/** One station's card: its name, whether it is online, what it runs, Start session while it can, in its ⋯ menu refreshing it, its
+ * settings, editing it, a new install command and revoking it, and on its own page the tmux leftovers of an online one. */
+function StationCard({ s, now, t, onEdit, onReissue, onRevoke, onSettings, onRefresh, onCloseTmux, single }: RowProps) {
+  return (
+    <li
+      id={`station-${s.id}`}
+      data-testid="station"
+      data-online={s.online}
+      className={`${CARD} ${LINKED} flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3`}
+    >
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <span className="flex min-w-0 items-center gap-2">
+          <Link href={`/sessions/${encodeURIComponent(s.id)}`} className="truncate font-medium hover:underline">
+            {s.name}
+          </Link>
+          <Badge variant={s.online ? "success" : "neutral"} dot>
+            {s.online ? t.online : t.offline}
+          </Badge>
+          <PresenceBadge s={s} t={t} />
+        </span>
+        <small className="truncate tabular-nums text-label text-muted-foreground">{stationDetail(s, now, t)}</small>
+      </span>
+      {s.online && s.drives && !single && <StartLink s={s} t={t} />}
+      <StationMenu s={s} t={t} onEdit={onEdit} onReissue={onReissue} onRevoke={onRevoke} onSettings={onSettings} onRefresh={onRefresh} />
+      {single && s.boundary === "presence" && <p className="basis-full border-t border-border pt-2 text-sm text-muted-foreground">{t.presenceIntro}</p>}
+      {single && s.online && s.leftovers.length > 0 && (
+        <div className="grid basis-full gap-2 border-t border-border pt-2 text-sm">
+          <Leftovers s={s} t={t} onClose={onCloseTmux} />
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The person's stations, a card each; Add station is the page header's action (SessionsView). */
+function StationsCard({ stations, now, t, ...acts }: Omit<StationsProps, "onAdd">) {
+  return (
+    <ul className="grid gap-2">
+      {stations.map(s => (
+        <StationCard key={s.id} s={s} now={now} t={t} {...acts} />
+      ))}
+    </ul>
+  );
+}
+
+/** The page's dialogs that a station's card, row and menu open. */
+type StationDialogs = {
+  addStation: () => void;
+  setEditing: (s: StationView) => void;
+  setReissuing: (s: StationView) => void;
+  setRevoking: (s: StationView) => void;
+  setConfiguring: (s: StationView) => void;
+  setClosing: (c: Closing) => void;
+};
+
+/** What a station's card, row and menu do: open those dialogs, or refresh it, saying so only when that fails. */
+export function stationActsOf(d: StationDialogs, say: Say, t: SessionsCopy) {
+  async function onRefresh(s: StationView) {
+    const r = await refresh(s.id);
+    if (!r.ok) {
+      say(false, `${t.failed} ${r.error}`);
+    }
+  }
+  return {
+    onAdd: d.addStation,
+    onEdit: d.setEditing,
+    onReissue: d.setReissuing,
+    onRevoke: d.setRevoking,
+    onSettings: d.setConfiguring,
+    onRefresh,
+    onCloseTmux: d.setClosing,
+  };
+}
+
+/** What the person sees before they have a station: how to add the first. */
+export function NoStations({ t, onAdd }: { t: SessionsCopy; onAdd: () => void }) {
+  return (
+    <div className={`${CARD} grid max-w-3xl gap-3 p-6`}>
+      <h2 className="text-[0.9375rem] font-semibold">{t.emptyStationsTitle}</h2>
+      <p className="text-sm text-muted-foreground">{t.emptyStationsBody}</p>
+      <div>
+        <Button type="button" onClick={onAdd}>
+          <Icon icon={ACTION_ICONS.add} />
+          {t.addStation}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** The stations section: the table of stations, or how to add the first. */
+export function Stations(p: StationsProps) {
+  return (
+    <section aria-label={p.t.stationsLabel} className="grid gap-3">
+      {p.stations.length > 0 && <StationsCard {...p} />}
+      {p.stations.length === 0 && <NoStations t={p.t} onAdd={p.onAdd} />}
+    </section>
+  );
+}
+
+/** The station's tmux sessions that no Claude Code session runs in, each with a button that closes it. */
+function Leftovers({ s, t, onClose }: { s: StationView; t: SessionsCopy; onClose: (c: Closing) => void }) {
+  const time = useDates("short");
+  return (
+    <>
+      <p className="text-muted-foreground">{fill(t.leftoversIntro, { n: s.leftovers.length })}</p>
+      <ul className="grid gap-2 text-sm">
+        {s.leftovers.map(l => (
+          <li key={l.name} className="flex items-center justify-between gap-3">
+            <span className="font-mono">{fill(t.tmuxName, { name: l.name })}</span>
+            <span className="text-muted-foreground">
+              {l.created ? fill(t.tmuxSince, { time: time(l.created), n: l.panes }) : ""}{" "}
+              <Button type="button" variant="destructive" size="sm" onClick={() => onClose({ station: s, name: l.name })}>
+                {t.closeTmux}
+              </Button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** The header's one action: Start session on a station's page (while it is online; a presence-only station starts none), Add station
+ * on the page of every station once there is one. */
+export function HeaderAction(props: { data: SessionsList; t: SessionsCopy; station?: StationView; onAdd: () => void; onStart: () => void }) {
+  const { data, t, station, onAdd, onStart } = props;
+  if (station?.boundary === "presence") {
+    return null;
+  }
+  if (station) {
+    return (
+      <Button type="button" size="sm" onClick={onStart} disabled={!station.online}>
+        <Icon icon={ACTION_ICONS.start} />
+        {t.startButton}
+      </Button>
+    );
+  }
+  if (!data.stations.length) {
+    return null;
+  }
+  return (
+    <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
+      <Icon icon={ACTION_ICONS.add} />
+      {t.addStation}
+    </Button>
+  );
+}

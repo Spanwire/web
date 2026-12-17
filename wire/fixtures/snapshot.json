@@ -1,0 +1,80 @@
+{
+  "station": { "hostname": "devbox", "os": "linux", "version": "0.1.0", "startDir": "/home/you/projects", "doneAfterMinutes": 120 },
+  "sessions": [
+    {
+      "sessionId": "73fa1024-c63a-4eed-9340-35723ddac6c1",
+      "shortId": null,
+      "name": "devbox-5e",
+      "kind": "interactive",
+      "pid": 23141,
+      "cwd": "/home/you/projects",
+      "startedAt": "2026-12-02T13:09:35.291Z",
+      "status": "idle",
+      "statusSince": "2026-12-02T17:14:19.625Z",
+      "state": "needs_you",
+      "stateReason": "asked a question 3 h ago",
+      "firstRequest": "Fix the login of the web app",
+      "activity": "Which branch should the fix go to?",
+      "remoteUrl": "https://claude.ai/code/session_01TestTestTestTestTestTest",
+      "tmux": "0:0.0",
+      "clones": [
+        {
+          "path": "/home/you/projects/work/webapp-login",
+          "repo": "example/webapp",
+          "branch": "fix-login",
+          "dirty": 2,
+          "unpushed": 0,
+          "stashes": 0,
+          "prs": [{ "url": "https://github.com/example/webapp/pull/301", "number": 301, "state": "open", "checks": "passing" }]
+        }
+      ]
+    },
+    {
+      "sessionId": "d1228030-0bba-43b2-b263-4ed5e947cc88",
+      "shortId": "d1228030",
+      "name": "devbox-a1f3",
+      "kind": "background",
+      "pid": 146999,
+      "cwd": "/home/you/projects",
+      "startedAt": "2026-12-02T20:43:35.427Z",
+      "status": "busy",
+      "statusSince": "2026-12-02T20:43:38.333Z",
+      "state": "working",
+      "stateReason": "working for 2 min",
+      "firstRequest": "Renew the certificates on the business server",
+      "activity": "Bash: certbot renew --dry-run",
+      "remoteUrl": "https://claude.ai/code/session_01TestBackgroundTestTestTe",
+      "tmux": null,
+      "clones": []
+    },
+    {
+      "sessionId": "5c0e9a2d-7b31-4f6a-a8c2-91d4e0b7f356",
+      "shortId": "5c0e9a2d",
+      "name": "devbox-9b07",
+      "kind": "background",
+      "pid": 0,
+      "cwd": "/home/you/projects",
+      "startedAt": "2026-12-02T09:12:04.118Z",
+      "status": "idle",
+      "statusSince": "2026-12-02T15:40:51.902Z",
+      "state": "done",
+      "stateReason": "idle for 5 h, nothing unsaved",
+      "firstRequest": "Update the README of the backup scripts",
+      "activity": "Added the restore steps to the README.",
+      "title": "Document the restore",
+      "remoteUrl": "https://claude.ai/code/session_01TestStoppedTestTestTestT",
+      "tmux": null,
+      "clones": []
+    }
+  ],
+  "leftovers": [{ "name": "2", "created": "2026-12-02T16:41:48Z", "panes": 1 }],
+  "sources": [
+    { "name": "agents", "ok": true },
+    { "name": "sessions", "ok": true },
+    { "name": "transcripts", "ok": true },
+    { "name": "tasks", "ok": true },
+    { "name": "gh", "ok": false, "error": "gh: not logged in" },
+    { "name": "tmux", "ok": true }
+  ],
+  "at": "2026-12-02T20:45:38.000Z"
+}

@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+.superdesign/tmp/
+.superdesign/init/
+.superdesign/resume.json
+docs/superpowers/
+.superpowers/
+node_modules/
+dist/
+dist-native/
+test-results/
+playwright-report/
+*.tsbuildinfo
+# Design and browser tools' working files; a design that lasts is written in docs/.
+.open-design/
+Open Design/
+.playwright-mcp/
+coverage/

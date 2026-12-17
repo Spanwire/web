@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "result": {
+    "allowSlashCommands": true,
+    "allowBypass": false,
+    "defaultMode": "acceptEdits",
+    "roots": [
+      "/home/you/projects/spanwire"
+    ],
+    "stopIdleAfterMinutes": 60
+  }
+}
