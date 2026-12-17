@@ -37,15 +37,16 @@ function useFound(query: string, search: (q: string) => Promise<Found>) {
   const q = query.trim();
   useEffect(() => {
     latest.current = q;
-    const timer = setTimeout(() => {
-      if (!q) {
-        return;
+    // Only the answer to the latest query is shown: an older one arriving late is dropped.
+    const show = (r: Found) => {
+      if (latest.current === q) {
+        setFound({ q, found: r });
       }
-      void search(q).then(r => {
-        if (latest.current === q) {
-          setFound({ q, found: r });
-        }
-      });
+    };
+    const timer = setTimeout(() => {
+      if (q) {
+        void search(q).then(show);
+      }
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [q, search]);

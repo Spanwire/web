@@ -26,5 +26,8 @@ export function useDismiss(x: SessionView, t: SessionsCopy): RowAction | false {
   if (x.state !== "needs_you" && !x.dismissed) {
     return false;
   }
-  return { label: back ? t.undismiss : t.dismiss, icon: back ? ACTION_ICONS.undismiss : ACTION_ICONS.dismiss, disabled: busy, onSelect: run };
+  if (back) {
+    return { label: t.undismiss, icon: ACTION_ICONS.undismiss, disabled: busy, onSelect: run };
+  }
+  return { label: t.dismiss, icon: ACTION_ICONS.dismiss, disabled: busy, onSelect: run };
 }

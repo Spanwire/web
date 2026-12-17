@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react";
+import { createElement, type ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
@@ -27,13 +27,10 @@ function Badge({
   children,
   ...props
 }: ComponentProps<"span"> & VariantProps<typeof BADGE_VARIANTS> & { asChild?: boolean; dot?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span";
-  return (
-    <Comp data-slot="badge" data-variant={variant} className={cn(BADGE_VARIANTS({ variant }), className)} {...props}>
-      {dot && <span aria-hidden="true" className="icon-middle size-1.5 shrink-0 rounded-full bg-current" />}
-      {children}
-    </Comp>
-  );
+  // The element: a span, or with asChild the one child, which takes the badge's props (Radix's Slot).
+  const element = asChild ? Slot.Root : "span";
+  const own = { "data-slot": "badge", "data-variant": variant, className: cn(BADGE_VARIANTS({ variant }), className), ...props };
+  return createElement(element, own, dot && <span aria-hidden="true" className="icon-middle size-1.5 shrink-0 rounded-full bg-current" />, children);
 }
 
 export { Badge, BADGE_VARIANTS as badgeVariants };

@@ -37,8 +37,18 @@ function Button({
   asChild = false,
   ...props
 }: ComponentProps<"button"> & VariantProps<typeof BUTTON_VARIANTS> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
-  return <Comp data-slot="button" data-variant={variant} data-size={size} className={cn(BUTTON_VARIANTS({ variant, size, className }))} {...props} />;
+  const own = {
+    "data-slot": "button",
+    "data-variant": variant,
+    "data-size": size,
+    className: cn(BUTTON_VARIANTS({ variant, size, className })),
+    ...props,
+  };
+  // With asChild the one child takes the button's props (Radix's Slot).
+  if (asChild) {
+    return <Slot.Root {...own} />;
+  }
+  return <button {...own} />;
 }
 
 export { Button, BUTTON_VARIANTS as buttonVariants };

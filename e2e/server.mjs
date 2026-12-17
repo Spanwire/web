@@ -19,8 +19,9 @@ function run(command, args) {
 }
 
 run("docker", [...COMPOSE, "up", "-d", "--wait"]);
+// 127.0.0.1, not localhost: localhost may bind ::1 alone, and the specs' own fetch (FakeStation) goes to 127.0.0.1.
 run("npx", ["vite", "build"]);
-const PREVIEW = spawn("npx", ["vite", "preview", "--port", PORT, "--strictPort"], {
+const PREVIEW = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", PORT, "--strictPort"], {
   stdio: "inherit",
   env: { ...ENV, SPANWIRE_HUB_URL: `http://${DOCKER}:${HUB_PORT}` },
 });

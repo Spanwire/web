@@ -1,7 +1,8 @@
 // The pages (#316, ADR 0073): one route per address, each a view over its .ts hook. The language is the page's, not the address's
 // (conventions: language), so no route carries it.
+/// <reference types="vite/client" />
 import { createRootRoute, createRoute, createRouter, type AnyRoute } from "@tanstack/react-router";
-import type { ComponentType } from "react";
+import { createElement, type ComponentType } from "react";
 import { pageLanguage } from "@/client/language";
 import { AccountViewPage } from "@/components/AccountViewPage";
 import { NativeSignIn } from "@/components/NativeSignIn";
@@ -30,24 +31,26 @@ const ROOT = createRootRoute({
 });
 
 /** A page that takes only the language. */
-const page = (path: string, Comp: ComponentType<{ lang: typeof LANG }>): AnyRoute =>
-  createRoute({ getParentRoute: () => ROOT, path, component: () => <Comp lang={LANG} /> });
+const page = (path: string, view: ComponentType<{ lang: typeof LANG }>): AnyRoute =>
+  createRoute({
+    getParentRoute: () => ROOT,
+    path,
+    component: () => createElement(view, { lang: LANG }),
+  });
 
-const STATION = createRoute({ getParentRoute: () => ROOT, path: "/sessions/$station" });
+const STATION = createRoute({
+  getParentRoute: () => ROOT,
+  path: "/sessions/$station",
+});
 const STATION_PAGE = createRoute({
   getParentRoute: () => STATION,
   path: "/",
-  component: function StationPage() {
-    return <SessionsPageView lang={LANG} station={STATION_PAGE.useParams().station} />;
-  },
+  component: StationPage,
 });
 const SESSION_PAGE = createRoute({
   getParentRoute: () => STATION,
   path: "$session",
-  component: function SessionPage() {
-    const { station: id, session } = SESSION_PAGE.useParams();
-    return <DrivenSessionView lang={LANG} station={id} session={session} />;
-  },
+  component: SessionPage,
 });
 // A session of one of this machine's stations, over its local door (#320); only the app has a way to it.
 const LOCAL_SESSION_PAGE = createRoute({
@@ -58,6 +61,15 @@ const LOCAL_SESSION_PAGE = createRoute({
     return <LocalSessionView lang={LANG} station={station} session={session} />;
   },
 });
+
+function StationPage() {
+  return <SessionsPageView lang={LANG} station={STATION_PAGE.useParams().station} />;
+}
+
+function SessionPage() {
+  const { station: id, session } = SESSION_PAGE.useParams();
+  return <DrivenSessionView lang={LANG} station={id} session={session} />;
+}
 
 const TREE = ROOT.addChildren([
   page("/", OverviewView),

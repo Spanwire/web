@@ -35,7 +35,9 @@ describe("signing in in the app", () => {
   });
 
   it("stays on the page with the app's reason when signing in fails", async () => {
-    inTheApp({ signIn: async () => Promise.reject(new Error("the browser didn't come back")) });
+    inTheApp({
+      signIn: async () => Promise.reject(new Error("the browser didn't come back")),
+    });
     const go = vi.fn();
     expect(await signInThroughApp("", go)).toEqual({ state: "failed", error: "the browser didn't come back" });
     expect(go).not.toHaveBeenCalled();

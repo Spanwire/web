@@ -17,8 +17,11 @@ export const fixture = <T = Record<string, unknown>>(name: string): T => JSON.pa
 
 /** A station that speaks the wire, its commands recorded and answered with `answer`. */
 export class FakeStation {
+  /** The commands the hub sent, in order. */
   readonly commands: Command[] = [];
+  /** What `sendSnapshot` reports when given nothing else. */
   snapshot: Record<string, unknown> = fixture("snapshot.json");
+  /** How it answers a command; `null` leaves it unanswered. */
   answer: (c: Command) => WireResult | Promise<WireResult> | null = () => ({ ok: true, result: {} });
   private controller: AbortController | null = null;
   private reading: Promise<void> | null = null;
@@ -118,6 +121,7 @@ export class FakeStation {
     await this.reading;
   }
 
+  /** Reports its sessions, as a station does on every change. */
   sendSnapshot(snapshot = this.snapshot): Promise<Response> {
     return this.request("POST", "/station/v1/snapshot", snapshot);
   }
@@ -137,6 +141,7 @@ export class FakeStation {
     return this.request("POST", "/station/v1/session-token", continues ? { sessionId, continues } : { sessionId });
   }
 
+  /** Answers the command `id` with `r`. */
   result(id: string, r: WireResult): Promise<Response> {
     return this.request("POST", `/station/v1/results/${encodeURIComponent(id)}`, r);
   }

@@ -155,10 +155,13 @@ export const labelOf = (x: { title?: string | null; name: string; shortId?: stri
   x.title || x.name || x.shortId || x.sessionId.slice(0, 8);
 
 /** A session's address: a driven session's page, where it opens as a conversation; any other its row on its station's page. */
-export const sessionHref = (x: SessionView) =>
-  x.kind === "driven"
-    ? `/sessions/${encodeURIComponent(x.stationId)}/${encodeURIComponent(x.sessionId)}`
-    : `/sessions/${encodeURIComponent(x.stationId)}#session-${x.sessionId}`;
+export function sessionHref(x: SessionView): string {
+  const station = `/sessions/${encodeURIComponent(x.stationId)}`;
+  if (x.kind === "driven") {
+    return `${station}/${encodeURIComponent(x.sessionId)}`;
+  }
+  return `${station}#session-${x.sessionId}`;
+}
 
 /** Whether a session matches the search: in its name, first request, station, agent or clones. */
 export function sessionMatches(x: SessionView, q: string): boolean {
