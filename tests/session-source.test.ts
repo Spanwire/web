@@ -40,7 +40,12 @@ function fakeSource() {
 /** Follows the fake source as the page does, collecting the steps. */
 function follow(source: SessionSource, after: number | null) {
   const steps: Step[] = [];
-  const stop = followSession(source, SESSION, after, { state: () => {}, steps: more => steps.push(...more), reload: () => {} }, () => {});
+  const on = {
+    state: () => {},
+    steps: (more: Step[]) => steps.push(...more),
+    reload: () => {},
+  };
+  const stop = followSession(source, SESSION, after, on, () => {});
   return { steps, stop };
 }
 
@@ -117,7 +122,12 @@ describe("the hub's source", () => {
       },
     );
     const got: [number, unknown][] = [];
-    hubSession({ station: "st-1", session: "se-1" }).follow(7, { state: () => {}, message: (seq, m) => got.push([seq, m]), reload: () => {} }, () => {});
+    const on = {
+      state: () => {},
+      message: (seq: number, m: unknown) => got.push([seq, m]),
+      reload: () => {},
+    };
+    hubSession({ station: "st-1", session: "se-1" }).follow(7, on, () => {});
     expect(opened[0]?.url).toBe("/api/live/session?station=st-1&session=se-1&after=7");
     opened[0]?.listeners.get("acp")?.({ data: JSON.stringify({ seq: 8, message: { method: "session/update" } }) });
     expect(got).toEqual([[8, { method: "session/update" }]]);

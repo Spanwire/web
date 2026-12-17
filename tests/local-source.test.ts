@@ -50,9 +50,12 @@ const withoutOwnId = (a: Record<string, unknown>) => {
 /** Follows the source from `after`, collecting what it tells. */
 function follow(source: ReturnType<typeof localSession>, after: number | null) {
   const told = { states: [] as State[], messages: [] as number[], reloads: 0, live: [] as string[] };
-  const stop = source.follow(after, { state: s => told.states.push(s), message: seq => told.messages.push(seq), reload: () => (told.reloads += 1) }, s =>
-    told.live.push(s),
-  );
+  const events = {
+    state: (s: State) => told.states.push(s),
+    message: (seq: number) => told.messages.push(seq),
+    reload: () => (told.reloads += 1),
+  };
+  const stop = source.follow(after, events, s => told.live.push(s));
   return { told, stop };
 }
 
