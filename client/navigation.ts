@@ -20,10 +20,16 @@ export function useRouter() {
 }
 
 /** The address's path, without the query. */
-export const usePathname = (): string => useRouterState({ select: s => s.location.pathname });
+export function usePathname(): string {
+  return useRouterState({
+    select: s => s.location.pathname,
+  });
+}
 
 /** The address's query, as the browser writes it. */
 export function useSearchParams(): URLSearchParams {
-  const search = useRouterState({ select: s => s.location.searchStr });
+  const search = useRouterState({
+    select: s => s.location.searchStr,
+  });
   return useMemo(() => new URLSearchParams(search), [search]);
 }

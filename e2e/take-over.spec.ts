@@ -15,11 +15,8 @@ type Snap = { sessions: Record<string, unknown>[] };
 function takenOver(): Snap {
   const snap = fixture<Snap>("snapshot.json");
   const driven = fixture<Snap>("snapshot-driven.json").sessions[0]!;
-  snap.sessions = snap.sessions.map(x =>
-    x.sessionId === TERMINAL.id
-      ? { ...driven, sessionId: TERMINAL.id, shortId: TERMINAL.id.slice(0, 8), name: TERMINAL.name, status: "idle", requests: [] }
-      : x,
-  );
+  const at = snap.sessions.findIndex(x => x.sessionId === TERMINAL.id);
+  snap.sessions[at] = { ...driven, sessionId: TERMINAL.id, shortId: TERMINAL.id.slice(0, 8), name: TERMINAL.name, status: "idle", requests: [] };
   return snap;
 }
 

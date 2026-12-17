@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react";
+import { createElement, type ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
@@ -37,8 +37,16 @@ function Button({
   asChild = false,
   ...props
 }: ComponentProps<"button"> & VariantProps<typeof BUTTON_VARIANTS> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
-  return <Comp data-slot="button" data-variant={variant} data-size={size} className={cn(BUTTON_VARIANTS({ variant, size, className }))} {...props} />;
+  // The element: a button, or with asChild the one child, which takes the button's props (Radix's Slot).
+  const element = asChild ? Slot.Root : "button";
+  const own = {
+    "data-slot": "button",
+    "data-variant": variant,
+    "data-size": size,
+    className: cn(BUTTON_VARIANTS({ variant, size, className })),
+    ...props,
+  };
+  return createElement(element, own);
 }
 
 export { Button, BUTTON_VARIANTS as buttonVariants };
