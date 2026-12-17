@@ -5,6 +5,8 @@
 services:
   hub:
     image: ${SPANWIRE_HUB_IMAGE:-ghcr.io/spanwire/spanwire:main}
+    # Pulled every run: a runner (or a machine) keeps an old :main otherwise. never for a hub built locally (Spanwire's CI).
+    pull_policy: ${SPANWIRE_HUB_PULL:-always}
     environment:
       SPANWIRE_ROLE: hub
       PUBLIC_URL: http://localhost:${E2E_PORT:-3100}
