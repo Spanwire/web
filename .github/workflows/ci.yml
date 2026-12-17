@@ -52,7 +52,8 @@ jobs:
   # The built UI against the hub image with a throwaway Postgres (e2e/compose.yaml, e2e/server.mjs; Spanwire ADR 0073).
   e2e-tests:
     name: E2E Tests
-    runs-on: [self-hosted, docker]
+    # X64: the hub image (ghcr.io/spanwire/spanwire) is built for linux/amd64 only.
+    runs-on: [self-hosted, X64, docker]
     permissions:
       contents: read
       packages: read
