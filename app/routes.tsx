@@ -56,10 +56,7 @@ const SESSION_PAGE = createRoute({
 const LOCAL_SESSION_PAGE = createRoute({
   getParentRoute: () => ROOT,
   path: "/local/$station/$session",
-  component: function LocalSessionPage() {
-    const { station, session } = LOCAL_SESSION_PAGE.useParams();
-    return <LocalSessionView lang={LANG} station={station} session={session} />;
-  },
+  component: LocalSessionPage,
 });
 
 function StationPage() {
@@ -69,6 +66,11 @@ function StationPage() {
 function SessionPage() {
   const { station: id, session } = SESSION_PAGE.useParams();
   return <DrivenSessionView lang={LANG} station={id} session={session} />;
+}
+
+function LocalSessionPage() {
+  const { station, session } = LOCAL_SESSION_PAGE.useParams();
+  return <LocalSessionView lang={LANG} station={station} session={session} />;
 }
 
 const TREE = ROOT.addChildren([
