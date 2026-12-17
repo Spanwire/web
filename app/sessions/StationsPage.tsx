@@ -5,19 +5,26 @@ import type { Body } from "./SessionsView";
 import { AllSessions } from "./SessionsTable";
 import { Stations } from "./StationParts";
 import { StationsTable } from "./StationsTable";
+import { ThisMac } from "./ThisMac";
 
 /** The sessions' table with what it does: stop, wake and remove, one or the selected. */
 function SessionsPart({ b }: { b: Body }) {
   return <AllSessions {...b.table} live={b.live === "live"} onStop={b.d.setToStop} onWake={b.d.setWaking} onRemove={b.onRemove} onRemoveMany={b.removeMany} />;
 }
 
-/** The page of every station: the table of them, or how to add the first. */
+/** The page of every station: in Spanwire's app this machine's own first (#320), then the hub's table of them, or how to add the first. */
 export function EveryStation({ b, t }: { b: Body; t: SessionsCopy }) {
   const { data } = b;
-  if (!data.stations.length) {
-    return <Stations stations={data.stations} now={b.now} t={t} {...b.stationActs} />;
-  }
-  return <StationsTable stations={data.stations} sessions={data.sessions} now={b.now} t={t} {...b.stationActs} />;
+  return (
+    <>
+      <ThisMac t={t} />
+      {data.stations.length ? (
+        <StationsTable stations={data.stations} sessions={data.sessions} now={b.now} t={t} {...b.stationActs} />
+      ) : (
+        <Stations stations={data.stations} now={b.now} t={t} {...b.stationActs} />
+      )}
+    </>
+  );
 }
 
 /** One station's page: its card and its sessions; a presence-only station's card says why it shows none (ADR 0065). */

@@ -3,6 +3,7 @@
 // window.spanwireNative.hub (Spanwire/native, #318), which holds the person's token. `call` and `follow` add the types the hub's
 // descriptions give (hub-types.ts). Only .ts files import this: components get data and callbacks from their page's hook.
 import { OPERATIONS, type Operations, type Streams } from "./hub-types";
+import type { DoorStation } from "./local";
 
 /** What the hub answered: its status and its JSON body (undefined when there was none). */
 export type Reply = { status: number; body: unknown };
@@ -27,8 +28,14 @@ export type NativeHub = {
 declare global {
   /** The browser's window, with what the native app adds to it. */
   interface Window {
-    /** Set by the native app (Spanwire/native): its way to the hub. */
-    spanwireNative?: { hub: NativeHub };
+    /** Set by the native app (Spanwire/native): its way to the hub, and this machine's stations by their door's name (client/local.ts). */
+    spanwireNative?: {
+      hub: NativeHub;
+      platform?: "macos" | "windows" | "linux";
+      stations?: Record<string, DoorStation>;
+      /** One request to a station's local door, resolving with its response frame (Spanwire/native's bridge). */
+      request?: (station: string, action: string, args: Record<string, unknown>) => Promise<{ ok?: boolean; result?: unknown; error?: string }>;
+    };
   }
 }
 

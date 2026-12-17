@@ -10,7 +10,7 @@ import { workspacesWords } from "../../workspaces-words";
 import { SessionPage } from "./SessionPage";
 
 /** The Sessions page's words for stopping one session, filled in with its name. */
-function stopWordsOf(ts: Copy["sessions"], name: string) {
+export function stopWordsOf(ts: Copy["sessions"], name: string) {
   return {
     label: ts.stop,
     title: fill(ts.stopTitle, { name }),
