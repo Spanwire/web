@@ -8,6 +8,8 @@ COPY . .
 RUN npm run build
 
 FROM caddy:2
+# The package page names its source repository from this label.
+LABEL org.opencontainers.image.source="https://github.com/Spanwire/web"
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
 EXPOSE 3000
