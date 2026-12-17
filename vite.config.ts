@@ -21,7 +21,7 @@ function authClientForTheApp(): Plugin {
 }
 
 /**
- * The hub's paths, as the Caddyfile's `@hub` matcher lists them (`/api/v1/*` takes everything below it), as one pattern for Vite's proxy.
+ * The hub's paths, as the Caddyfile's `@hub` matcher lists them (a trailing star takes everything below a path), as one pattern for Vite's proxy.
  * `npm run dev` and the e2e tests send them to the hub at SPANWIRE_HUB_URL, as Caddy does in the stack; the Host header stays, so the hub
  * sees the address the browser opened.
  */
