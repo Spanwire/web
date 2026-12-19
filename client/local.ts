@@ -37,7 +37,17 @@ export type LocalStation = {
   error: string | null;
   /** How the station starts a driven session: whether it allows bypassing permissions, and its default mode; null before its hello. */
   settings: { allowBypass: boolean; defaultMode: string } | null;
+  /** Its door: opening until it says hello, open once it has, shut when it refused the app or can't be reached. */
+  door: "opening" | "open" | "shut";
 };
+
+/** Where a door stands, from what the bridge has of it. */
+function doorOf(d: DoorStation): LocalStation["door"] {
+  if (d.error) {
+    return "shut";
+  }
+  return d.hello ? "open" : "opening";
+}
 
 /** What a door's hello says of how its station starts driven sessions. */
 function settingsOf(hello: DoorStation["hello"]): LocalStation["settings"] {
@@ -58,6 +68,7 @@ export function localStationsOf(doors: Record<string, DoorStation>): LocalStatio
         needsYou: sessions.filter(s => s.state === "needs_you").length,
         error: d.error,
         settings: settingsOf(d.hello),
+        door: doorOf(d),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
