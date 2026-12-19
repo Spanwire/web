@@ -1,6 +1,7 @@
 // The side bar on a desktop (issue #235, ADR 0059), as in the Claude and ChatGPT apps: New and Search, the places, what is pinned, the
 // sessions by state and the chats, and the account at its foot, in the Conversation colours. The phone's drawer is side-bar.phone.spec.ts.
 import { expect, test, type Page } from "./fixtures";
+import { fixture } from "../tests/fake-station";
 import { connectDrivenStation, signInWithWorkspace } from "./seed";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
@@ -132,4 +133,27 @@ test("with no workspace yet, Workspaces opens with the way to make one", async (
   await expect(page.getByText("No workspace yet")).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Make a workspace" }).click();
   await expect(page).toHaveURL(/\/workspaces$/);
+});
+
+test("a long session name is cut short with an ellipsis, and the needs-you tag stays inside the side bar", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signInWithWorkspace(page, "long@example.com", "Long");
+  const st = await connectDrivenStation(page, baseURL!, "devbox");
+  const snapshot = fixture<{ sessions: { name: string }[] }>("snapshot-driven.json");
+  for (const x of snapshot.sessions) {
+    x.name = `${x.name} with a name far too long for the side bar to show whole`;
+  }
+  expect((await st.sendSnapshot(snapshot)).status).toBe(204);
+  await page.goto("/");
+  const side = sideBar(page);
+  const edge = (await side.boundingBox())!;
+  const rows = side.getByRole("link", { name: /far too long/ });
+  await expect(rows).toHaveCount(2);
+  for (const row of await rows.all()) {
+    const box = (await row.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(edge.x + edge.width);
+  }
+  await expect(side.getByText("waits")).toBeInViewport({ ratio: 1 });
+  const tag = (await side.getByText("waits").boundingBox())!;
+  expect(tag.x + tag.width).toBeLessThanOrEqual(edge.x + edge.width);
 });

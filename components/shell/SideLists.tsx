@@ -117,7 +117,8 @@ function Group({ label, list, row, folded, words }: GroupProps) {
       ) : (
         <h2 className={SIDE_SECTION}>{label}</h2>
       )}
-      {!closed && <ul className="grid gap-px px-2">{shown.map(row)}</ul>}
+      {/* One column no wider than the side bar: a grid's own column grows to its longest row, which a name cut short then isn't. */}
+      {!closed && <ul className="grid grid-cols-[minmax(0,1fr)] gap-px px-2">{shown.map(row)}</ul>}
       {!closed && list.length > FIRST && (
         <div className="px-2">
           <button type="button" onClick={() => setAll(!all)} className={cn(SIDE_ROW, "text-muted-foreground")}>
