@@ -29,7 +29,7 @@ export function useShell(t: Copy, place: Place): Shell {
   const [chats, setChats] = useState<Conversation[]>([]);
   const bell = useBell();
   useEffect(() => {
-    void call("whoami").then(r => {
+    call("whoami").then(r => {
       if (r.ok) {
         setYou(r.value);
       } else if (r.status === 401) {
@@ -42,8 +42,8 @@ export function useShell(t: Copy, place: Place): Shell {
   useEffect(() => {
     let live = true;
     const read = () => {
-      void call("listSessions").then(r => live && r.ok && setListed(r.value));
-      void call("readChat").then(r => live && r.ok && setChats(r.value.conversations));
+      call("listSessions").then(r => live && r.ok && setListed(r.value));
+      call("readChat").then(r => live && r.ok && setChats(r.value.conversations));
     };
     read();
     window.addEventListener(CHANGED, read);
