@@ -293,9 +293,17 @@ export function StartForm({ t, stations, doors = null, first = "", single = fals
       return;
     }
     setPending(true);
-    const after = place.door
-      ? await startOverDoor(place.door, prompt, localDrive, setPrompt)
-      : await startFrom(requestOf({ chosen: place.value, prompt, agent, workspaces: places.toJoin, drive }, joining, !!target?.drives), setPrompt, onDone, t);
+    let after: () => void;
+    if (place.door) {
+      after = await startOverDoor(place.door, prompt, localDrive, setPrompt);
+    } else {
+      after = await startFrom(
+        requestOf({ chosen: place.value, prompt, agent, workspaces: places.toJoin, drive }, joining, !!target?.drives),
+        setPrompt,
+        onDone,
+        t,
+      );
+    }
     setPending(false);
     after();
   }
