@@ -206,6 +206,20 @@
   animation: row-hit 1.2s ease-out;
 }
 
+/*
+ * In Spanwire's app on macOS (#363) the page runs under a transparent title bar, with the window's close, minimize and full-screen
+ * buttons over its top left corner: the bar at the top of the side bar and of the sign-in pages leaves them room, and so does the page's
+ * header while the side bar is a drawer. Those bars move the window (data-tauri-drag-region).
+ */
+html.spanwire-native.macos .window-top {
+  padding-left: 5rem;
+}
+html.spanwire-native.macos .window-top-narrow {
+  @variant max-nav {
+    padding-left: 5rem;
+  }
+}
+
 /* Every motion (packets, flashes, rain, decode, transitions) stops; the change itself stays. */
 @media (prefers-reduced-motion: reduce) {
   *,

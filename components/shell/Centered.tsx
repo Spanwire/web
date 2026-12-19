@@ -13,7 +13,7 @@ import { ThemeMenu } from "./ThemeMenu";
 export function Centered({ lang, t, children }: { lang: Language; t: Copy; children: ReactNode }) {
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr]">
-      <header className="flex min-h-14 items-center gap-1.5 border-b border-border bg-card py-2.5 pr-3 pl-4">
+      <header data-tauri-drag-region className="window-top flex min-h-14 items-center gap-1.5 border-b border-border bg-card py-2.5 pr-3 pl-4">
         <Link href="/" aria-label={t.shell.home} className="flex items-center gap-2 rounded-md text-[17px] font-semibold tracking-[-0.01em]">
           <Mark className="h-5 w-auto" />
           <span aria-hidden="true">{t.shell.brand}</span>

@@ -29,7 +29,10 @@ export function PageHeader({
   area?: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-10 flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-background/95 px-5 py-2.5 backdrop-blur max-nav:px-3">
+    <header
+      data-tauri-drag-region
+      className="window-top-narrow sticky top-0 z-10 flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-background/95 px-5 py-2.5 backdrop-blur max-nav:px-3"
+    >
       <DrawerButton back={back} />
       <h1
         className={cn("min-w-0", area ? "text-[24px] leading-tight font-semibold tracking-[-0.015em] nav:text-[28px]" : "truncate text-[15px] font-semibold")}
