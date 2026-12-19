@@ -211,7 +211,8 @@
  * (Spanwire/native places them centered in a 52 px row). As in macOS apps with a toolbar of their own, the top of the window is one
  * row of that height across the side bar and the page, with a hairline under it, that moves the window (data-tauri-drag-region):
  * the side bar's top leaves the buttons room and keeps only the mark (still the link home), and the page's title is the row's text.
- * In full screen macOS hides the buttons, and their room goes too. In a browser none of this applies.
+ * In full screen macOS hides the buttons, and their room goes too. In a browser none of this applies. Their room is the buttons
+ * (from 20 px, to 80 px on macOS 26) and a 16 px gap after them, as Finder and Mail leave it.
  */
 html.spanwire-native.macos .window-top,
 html.spanwire-native.macos .window-bar {
@@ -224,7 +225,7 @@ html.spanwire-native.macos .window-top {
   padding-block: 0;
 }
 html.spanwire-native.macos:not(.fullscreen) .window-top {
-  padding-left: 5rem;
+  padding-left: 6rem;
 }
 html.spanwire-native.macos .window-brand {
   display: none;
@@ -239,7 +240,7 @@ html.spanwire-native.macos .window-bar h1 {
 }
 html.spanwire-native.macos:not(.fullscreen) .window-bar {
   @variant max-nav {
-    padding-left: 5rem;
+    padding-left: 6rem;
   }
 }
 
