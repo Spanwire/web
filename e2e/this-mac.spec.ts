@@ -11,6 +11,10 @@ const local = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname
 const HELLO = local("hello.json");
 const SESSIONS = local("sessions.json").snapshot.sessions as { sessionId: string; name: string }[];
 
+const CQSE = "Mac - CQSE";
+const STARTED = "response-start.json";
+const START = "Start session";
+
 /**
  * Makes the page Spanwire's app as far as This Mac goes, with `doors` as its stations, each door answering an action with `answers[action]`
  * (window.asked records what they were asked); returns every request to /api/ from then on.
@@ -38,7 +42,7 @@ async function asTheApp(page: Page, doors: unknown, answers: Record<string, unkn
 
 test("the app joins this machine's stations into the one stations table, by their token's prefix, and nothing of them goes to the hub", async ({ page }) => {
   await signInWithWorkspace(page, "mac@example.com", "Mac");
-  const token = await addStation(page, "Mac - CQSE");
+  const token = await addStation(page, CQSE);
   await expect(page.getByTestId("on-this-mac")).toHaveCount(0);
 
   const doors = {
@@ -57,7 +61,7 @@ test("the app joins this machine's stations into the one stations table, by thei
   // Each station once: the hub's row joined with its door, under the hub's name; the doors the hub has no row for, after it.
   const rows = page.getByTestId("station");
   await expect(rows).toHaveCount(4);
-  const cqse = rows.filter({ hasText: "Mac - CQSE" });
+  const cqse = rows.filter({ hasText: CQSE });
   await expect(cqse.getByTestId("on-this-mac")).toHaveText("On this Mac");
   await expect(cqse).toContainText(String(SESSIONS.length));
   await expect(rows.filter({ hasText: /cqse/ })).toHaveCount(0);
@@ -105,20 +109,20 @@ test("a session starts on one of this machine's stations over its door, opens on
   await signInWithWorkspace(page, "start@example.com", "Start");
   const doors = { apple: { hello: { ...HELLO, name: "apple", boundary: "local" }, sessions: SESSIONS, error: null } };
   const sent = await asTheApp(page, doors, {
-    start: local("response-start.json"),
+    start: local(STARTED),
     history: local("response-history.json"),
     replay: local("response-replay.json"),
   });
   await page.goto("/sessions");
   // The one start dialog, from the station's row, with the station chosen.
-  await page.getByTestId("station").filter({ hasText: "apple" }).getByRole("button", { name: "Start session" }).click();
+  await page.getByTestId("station").filter({ hasText: "apple" }).getByRole("button", { name: START }).click();
   const form = page.getByRole("dialog");
   await expect(form.getByRole("combobox", { name: "Station" })).toHaveValue("local:apple");
   await expect(form.getByRole("combobox", { name: /agent/i })).toHaveCount(0);
   await form.getByRole("textbox", { name: /First request/ }).fill("Tidy the release notes before Friday.");
-  await form.getByRole("button", { name: "Start session" }).click();
+  await form.getByRole("button", { name: START }).click();
 
-  const started = local("response-start.json").result as { sessionId: string };
+  const started = local(STARTED).result as { sessionId: string };
   await expect(page).toHaveURL(`/local/apple/${started.sessionId}`);
   const asked = await page.evaluate(() => (window as unknown as { asked: { action: string; args: Record<string, unknown> }[] }).asked);
   expect(asked.find(a => a.action === "start")?.args).toEqual({
@@ -138,16 +142,16 @@ test("Start session on a joined presence row starts over its door, with another 
 }) => {
   await signInWithWorkspace(page, "joined@example.com", "Joined");
   await connectDrivenStation(page, baseURL!, "development");
-  const token = await addStation(page, "Mac - CQSE");
+  const token = await addStation(page, CQSE);
   const cqse = {
     hello: { ...HELLO, name: "cqse", boundary: "presence", tokenPrefix: token.slice("sta_".length, "sta_".length + 8) },
     sessions: [],
     error: null,
   };
-  const sent = await asTheApp(page, { cqse }, { start: local("response-start.json") });
+  const sent = await asTheApp(page, { cqse }, { start: local(STARTED) });
   await page.reload();
 
-  await page.getByTestId("station").filter({ hasText: "Mac - CQSE" }).getByRole("button", { name: "Start session" }).click();
+  await page.getByTestId("station").filter({ hasText: CQSE }).getByRole("button", { name: START }).click();
   const form = page.getByRole("dialog");
   const station = form.getByRole("combobox", { name: "Station" });
   await expect(station).toHaveValue("local:cqse");
@@ -160,14 +164,14 @@ test("Start session on a joined presence row starts over its door, with another 
     window.dispatchEvent(new CustomEvent("spanwire:local"));
   }, cqse);
   await expect(station).toHaveValue("local:cqse");
-  await expect(form.getByRole("button", { name: "Start session" })).toBeDisabled();
+  await expect(form.getByRole("button", { name: START })).toBeDisabled();
 
   await page.evaluate(cqse => {
     const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;
     native.stations = { cqse };
     window.dispatchEvent(new CustomEvent("spanwire:local"));
   }, cqse);
-  await form.getByRole("button", { name: "Start session" }).click();
+  await form.getByRole("button", { name: START }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { asked: { action: string }[] }).asked.map(a => a.action))).toContain("start");
   expect(sent.filter(r => r.includes("Only for this machine"))).toEqual([]);
 });

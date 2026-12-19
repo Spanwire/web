@@ -82,6 +82,8 @@ describe("the start form's stations", () => {
   });
 });
 
+const LOCAL_CQSE = "local:cqse";
+
 describe("the station a start goes to", () => {
   const t = copyFor("en").sessions;
   const dev = hub("dev", "development", "Dd11Ee22");
@@ -92,25 +94,24 @@ describe("the station a start goes to", () => {
     const joined = joinStations([dev, cqse], [cqseDoor]);
     const row = joined.find(j => j.hub?.id === "hub-cqse")!;
     expect(row.key).toBe("hub-cqse");
-    expect(startValueOf(row)).toBe("local:cqse");
-    const { place } = chosenOf(placesOf([dev, cqse], [cqseDoor], false, t), startValueOf(row), new Map(), t);
+    expect(startValueOf(row)).toBe(LOCAL_CQSE);
+    const { place } = chosenOf(placesOf([dev, cqse], [cqseDoor], false, t), startValueOf(row), "", t);
     expect(place?.door?.name).toBe("cqse");
   });
 
   it("is the first that can start while none is chosen", () => {
-    expect(chosenOf(placesOf([dev, cqse], [cqseDoor], false, t), "", new Map(), t).place?.value).toBe("dev");
+    expect(chosenOf(placesOf([dev, cqse], [cqseDoor], false, t), "", "", t).place?.value).toBe("dev");
   });
 
   it("stays the one chosen when its door closes, shown unavailable, and never becomes another station", () => {
-    const seen = new Map([["local:cqse", "Mac - CQSE · On this Mac"]]);
     const closed = placesOf([dev, cqse], [{ ...cqseDoor, door: "shut", settings: null }], false, t);
-    const { place, shown } = chosenOf(closed, "local:cqse", seen, t);
-    expect(place).toMatchObject({ value: "local:cqse", enabled: false, label: "Mac - CQSE · On this Mac (offline)" });
-    expect(shown.map(p => p.value)).toContain("local:cqse");
+    const { place, shown } = chosenOf(closed, LOCAL_CQSE, "Mac - CQSE · On this Mac", t);
+    expect(place).toMatchObject({ value: LOCAL_CQSE, enabled: false, label: "Mac - CQSE · On this Mac (offline)" });
+    expect(shown.map(p => p.value)).toContain(LOCAL_CQSE);
   });
 
   it("stays a hub station chosen once it goes offline, unavailable", () => {
-    const { place } = chosenOf(placesOf([{ ...dev, online: false }, cqse], [cqseDoor], false, t), "dev", new Map(), t);
+    const { place } = chosenOf(placesOf([{ ...dev, online: false }, cqse], [cqseDoor], false, t), "dev", "development", t);
     expect(place).toMatchObject({ value: "dev", enabled: false });
   });
 });

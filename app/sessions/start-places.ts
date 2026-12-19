@@ -3,6 +3,7 @@
 import type { LocalStation } from "@/client/local";
 import { localPlatform } from "@/client/local";
 import { useRouter } from "@/client/navigation";
+import { useState } from "react";
 import type { StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import type { SessionsCopy } from "./copy";
@@ -36,9 +37,9 @@ export function placesOf(stations: StationView[], doors: LocalStation[] | null, 
 /**
  * The station the form starts on, and the list it shows. Nothing chosen yet: the first that can start. Once one is chosen (by a row's Start
  * session or in the list) it stays chosen: one that can't start now, or whose door has closed and left the list, is shown unavailable (under
- * the name it was last seen with in `seen`), and Start waits, rather than the prompt going to another station.
+ * the name it had when chosen, `label`), and Start waits, rather than the prompt going to another station.
  */
-export function chosenOf(options: Place[], station: string, seen: Map<string, string>, t: SessionsCopy): { place: Place | null; shown: Place[] } {
+export function chosenOf(options: Place[], station: string, label: string, t: SessionsCopy): { place: Place | null; shown: Place[] } {
   if (!station) {
     return { place: options.find(p => p.enabled) ?? null, shown: options };
   }
@@ -46,8 +47,22 @@ export function chosenOf(options: Place[], station: string, seen: Map<string, st
   if (found) {
     return { place: found, shown: options };
   }
-  const gone: Place = { value: station, label: `${seen.get(station) ?? station} ${t.offlineSuffix}`, enabled: false, hub: null, door: null };
+  const gone: Place = { value: station, label: `${label || station} ${t.offlineSuffix}`, enabled: false, hub: null, door: null };
   return { place: gone, shown: [...options, gone] };
+}
+
+/** The station the form starts on (chosenOf), kept with the name it had when chosen; what it opened on counts as chosen. */
+export function useChosenStation(options: Place[], first: string, t: SessionsCopy) {
+  const labelOf = (value: string) => options.find(p => p.value === value)?.label ?? "";
+  const [chosen, setChosen] = useState(() => ({ value: first, label: labelOf(first) }));
+  const { place, shown } = chosenOf(options, chosen.value, chosen.label, t);
+  const value = place?.value ?? "";
+  const label = place?.label ?? "";
+  // Adjusted while rendering, as React has it for state that follows other state: no effect, no second paint with another station.
+  if (!chosen.value && value) {
+    setChosen({ value, label });
+  }
+  return { place, shown, choose: (v: string) => setChosen({ value: v, label: labelOf(v) }) };
 }
 
 /** A start over a door begins driven, in the station's default mode and start folder, and without Remote Control: nothing leaves the machine unasked. */
