@@ -35,7 +35,15 @@ export type LocalStation = {
   sessions: DoorSession[];
   needsYou: number;
   error: string | null;
+  /** How the station starts a driven session: whether it allows bypassing permissions, and its default mode; null before its hello. */
+  settings: { allowBypass: boolean; defaultMode: string } | null;
 };
+
+/** What a door's hello says of how its station starts driven sessions. */
+function settingsOf(hello: DoorStation["hello"]): LocalStation["settings"] {
+  const settings = hello?.settings as { allowBypass?: boolean; defaultMode?: string } | undefined;
+  return hello ? { allowBypass: settings?.allowBypass ?? false, defaultMode: settings?.defaultMode ?? "auto" } : null;
+}
 
 /** The bridge's stations, by name. */
 export function localStationsOf(doors: Record<string, DoorStation>): LocalStation[] {
@@ -49,6 +57,7 @@ export function localStationsOf(doors: Record<string, DoorStation>): LocalStatio
         sessions,
         needsYou: sessions.filter(s => s.state === "needs_you").length,
         error: d.error,
+        settings: settingsOf(d.hello),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));

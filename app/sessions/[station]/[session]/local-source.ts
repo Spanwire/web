@@ -43,7 +43,7 @@ export function windowBridge(): Bridge {
 }
 
 /** One request to the station's door, as Done. */
-async function ask<T>(bridge: Bridge, station: string, action: string, args: Record<string, unknown>, map: (r: unknown) => T): Promise<Done<T>> {
+export async function ask<T>(bridge: Bridge, station: string, action: string, args: Record<string, unknown>, map: (r: unknown) => T): Promise<Done<T>> {
   try {
     const f = await bridge.request(station, action, args);
     return f.ok ? { ok: true, value: map(f.result) } : { ok: false, error: f.error ?? `the station refused ${action}` };

@@ -88,3 +88,30 @@ test("a driven session of this machine opens on its local page, read and steered
     expect(sent.filter(r => r.includes(what))).toEqual([]);
   }
 });
+
+test("a session starts on one of this machine's stations over its door, opens on its local page, and nothing of it goes to the hub", async ({ page }) => {
+  await signInWithWorkspace(page, "start@example.com", "Start");
+  const doors = { apple: { hello: { ...HELLO, name: "apple", boundary: "local" }, sessions: SESSIONS, error: null } };
+  const sent = await asTheApp(page, doors, {
+    start: local("response-start.json"),
+    history: local("response-history.json"),
+    replay: local("response-replay.json"),
+  });
+  await page.goto("/sessions");
+  const form = page.getByTestId("local-start");
+  await form.getByRole("textbox", { name: /First request/ }).fill("Tidy the release notes before Friday.");
+  await form.getByRole("button", { name: "Start session" }).click();
+
+  const started = local("response-start.json").result as { sessionId: string };
+  await expect(page).toHaveURL(`/local/apple/${started.sessionId}`);
+  const asked = await page.evaluate(() => (window as unknown as { asked: { action: string; args: Record<string, unknown> }[] }).asked);
+  expect(asked.find(a => a.action === "start")?.args).toEqual({
+    prompt: "Tidy the release notes before Friday.",
+    driven: true,
+    mode: "",
+    model: null,
+    folder: null,
+    remoteControl: false,
+  });
+  expect(sent.filter(r => r.includes("Tidy the release notes"))).toEqual([]);
+});

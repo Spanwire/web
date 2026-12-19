@@ -40,6 +40,7 @@ export const EN_SESSIONS = {
   thisMacIntro: "The stations on this machine, straight from their doors: what they keep on this machine stays here.",
   thisMacNone: "No station on this machine has its door open.",
   thisMacSessions: "The sessions on these stations",
+  thisMacStart: "Starts on the station itself, over its door: without an agent on Spanwire, which a session gets only from the hub.",
   boundaryConnected: "Connected to Spanwire",
   boundaryLocal: "This machine only",
   boundaryUnknown: "Opening its door…",

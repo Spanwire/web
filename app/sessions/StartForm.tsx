@@ -35,7 +35,7 @@ function StationField({ stations, chosen, setStation, t }: { stations: StationVi
 }
 
 /** The first request, sent to the new session as it starts. */
-function PromptField({ prompt, setPrompt, maxText, t }: { prompt: string; setPrompt: (p: string) => void; maxText: number; t: SessionsCopy }) {
+export function PromptField({ prompt, setPrompt, maxText, t }: { prompt: string; setPrompt: (p: string) => void; maxText: number; t: SessionsCopy }) {
   return (
     <label className="grid gap-1.5 md:col-span-4">
       <span className="text-[0.8125rem] font-medium">
@@ -96,7 +96,9 @@ function AgentField({
 export type Drive = { driven: boolean; mode: string; folder: string; remoteControl: boolean };
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 
-type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: StationView["host"]; t: SessionsCopy };
+/** What the driven fields need of the station: whether it allows bypassing permissions, and its default mode. */
+type DriveHost = Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> | null | undefined;
+type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy };
 
 /** Driven or in the background. */
 function RunField({ drive, setDrive, t }: Pick<DriveProps, "drive" | "setDrive" | "t">) {
@@ -131,7 +133,7 @@ function ModeField({ drive, setDrive, host, t }: DriveProps) {
 }
 
 /** The choices of a driven start; shown only for a station that drives sessions. Its fields take their places in the form's grid. */
-function DrivenFields({ drive, setDrive, host, t }: DriveProps) {
+export function DrivenFields({ drive, setDrive, host, t }: DriveProps) {
   return (
     <fieldset className="contents">
       <legend className="sr-only">{t.driveLegend}</legend>

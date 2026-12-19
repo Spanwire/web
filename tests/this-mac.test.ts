@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { localStations, type DoorStation } from "@/client/local";
 import { fixture } from "./fake-station";
 
-const HELLO = fixture<NonNullable<DoorStation["hello"]>>("local/hello.json");
+const HELLO = fixture<NonNullable<DoorStation["hello"]> & { settings: { allowBypass: boolean; defaultMode: string } }>("local/hello.json");
+const SETTINGS = { allowBypass: HELLO.settings.allowBypass, defaultMode: HELLO.settings.defaultMode };
 const SESSIONS = fixture<{ snapshot: { sessions: NonNullable<DoorStation["sessions"]> } }>("local/sessions.json").snapshot.sessions;
 
 /** The bridge's stations, by their door's name, as Spanwire/native's door client gives them. */
@@ -31,10 +32,10 @@ describe("this machine's stations", () => {
     vi.stubGlobal("window", { spanwireNative: { stations: BRIDGE } });
     const needing = SESSIONS.filter(s => s.state === "needs_you").length;
     expect(localStations()).toEqual([
-      { name: "apple", boundary: "local", version: HELLO.version, sessions: [], needsYou: 0, error: null },
-      { name: "broken", boundary: null, version: null, sessions: [], needsYou: 0, error: "the door refused the app" },
-      { name: "cqse", boundary: "presence", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null },
-      { name: "personal", boundary: "connected", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null },
+      { name: "apple", boundary: "local", version: HELLO.version, sessions: [], needsYou: 0, error: null, settings: SETTINGS },
+      { name: "broken", boundary: null, version: null, sessions: [], needsYou: 0, error: "the door refused the app", settings: null },
+      { name: "cqse", boundary: "presence", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS },
+      { name: "personal", boundary: "connected", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS },
     ]);
     expect(needing).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();
