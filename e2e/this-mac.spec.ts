@@ -1,11 +1,11 @@
-// "This Mac" (#320, ADR 0065): in Spanwire's app the Stations page shows this machine's stations straight from their doors, with each
-// one's boundary; in a browser it doesn't show. Here a stand-in for the app's bridge gives the doors (wire/fixtures/local), and the hub's
+// "This Mac" (#320, #364, ADR 0065): in Spanwire's app the Stations page has this machine's stations straight from their doors in its one
+// table, each joined with its row on the hub by its token's prefix; in a browser there are none. Here a stand-in for the app's bridge gives the doors (wire/fixtures/local), and the hub's
 // transport stays the browser's, so every request the page makes to the hub can be checked: none carries a local station's data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { signInWithWorkspace } from "./seed";
+import { addStation, signInWithWorkspace } from "./seed";
 
 const local = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, "..", "wire", "fixtures", "local", name), "utf8"));
 const HELLO = local("hello.json");
@@ -36,38 +36,43 @@ async function asTheApp(page: Page, doors: unknown, answers: Record<string, unkn
   return sent;
 }
 
-test("the app shows this machine's stations with their boundaries, and nothing of them goes to the hub", async ({ page }) => {
+test("the app joins this machine's stations into the one stations table, by their token's prefix, and nothing of them goes to the hub", async ({ page }) => {
   await signInWithWorkspace(page, "mac@example.com", "Mac");
-  await page.goto("/sessions");
-  await expect(page.getByRole("heading", { name: "Stations" }).first()).toBeVisible();
-  await expect(page.getByTestId("this-mac")).toHaveCount(0);
+  const token = await addStation(page, "Mac - CQSE");
+  await expect(page.getByTestId("on-this-mac")).toHaveCount(0);
 
   const doors = {
-    personal: { hello: { ...HELLO, name: "personal", boundary: "connected" }, sessions: SESSIONS, error: null },
-    cqse: { hello: { ...HELLO, name: "cqse", boundary: "presence" }, sessions: SESSIONS, error: null },
-    apple: { hello: { ...HELLO, name: "apple", boundary: "local" }, sessions: SESSIONS, error: null },
+    personal: { hello: { ...HELLO, name: "personal", boundary: "connected", tokenPrefix: "Pp11Qq22" }, sessions: SESSIONS, error: null },
+    cqse: {
+      hello: { ...HELLO, name: "cqse", boundary: "presence", tokenPrefix: token.slice("sta_".length, "sta_".length + 8) },
+      sessions: SESSIONS,
+      error: null,
+    },
+    apple: { hello: { ...HELLO, name: "apple", boundary: "local", tokenPrefix: undefined }, sessions: SESSIONS, error: null },
     released: { hello: null, sessions: null, error: "the door didn't let this app in: is it signed as the station expects?" },
   };
   const sent = await asTheApp(page, doors);
   await page.reload();
 
-  const mac = page.getByTestId("this-mac");
-  await expect(mac.getByRole("heading", { name: "This Mac" })).toBeVisible();
-  const rows = mac.getByTestId("local-station");
+  // Each station once: the hub's row joined with its door, under the hub's name; the doors the hub has no row for, after it.
+  const rows = page.getByTestId("station");
   await expect(rows).toHaveCount(4);
-  await expect(rows.nth(0)).toContainText("apple");
-  await expect(rows.nth(0)).toContainText("This machine only");
-  await expect(rows.nth(1)).toContainText("On its machine only");
-  await expect(rows.nth(2)).toContainText("Connected to Spanwire");
+  const cqse = rows.filter({ hasText: "Mac - CQSE" });
+  await expect(cqse.getByTestId("on-this-mac")).toHaveText("On this Mac");
+  await expect(cqse).toContainText(String(SESSIONS.length));
+  await expect(rows.filter({ hasText: /cqse/ })).toHaveCount(0);
+  await expect(rows.filter({ hasText: "apple" })).toContainText("This machine only");
+  await expect(rows.filter({ hasText: "personal" })).toContainText("online");
   // A door that refused the app says so, why, and what to do; it isn't "opening" forever (#365).
-  await expect(rows.nth(3)).toContainText("Door shut");
-  await expect(rows.nth(3)).toContainText("is it signed as the station expects?");
-  await expect(rows.nth(3)).toContainText("This app can't open its door");
-  await expect(rows.nth(3)).toContainText("update it");
-  await expect(rows.nth(3)).not.toContainText("Opening its door");
+  const released = rows.filter({ hasText: "released" });
+  await expect(released).toContainText("Door shut");
+  await expect(released).toContainText("is it signed as the station expects?");
+  await expect(released).toContainText("This app can't open its door");
+  await expect(released).not.toContainText("Opening its door");
 
+  await expect(page.getByTestId("this-mac").getByRole("heading", { name: "This Mac" })).toBeVisible();
   expect(sent.length).toBeGreaterThan(0);
-  for (const what of [...SESSIONS.flatMap(s => [s.sessionId, s.name]), "cqse", "apple"]) {
+  for (const what of [...SESSIONS.flatMap(s => [s.sessionId, s.name]), "cqse", "apple", "released"]) {
     expect(sent.filter(r => r.includes(what))).toEqual([]);
   }
 });
@@ -105,7 +110,11 @@ test("a session starts on one of this machine's stations over its door, opens on
     replay: local("response-replay.json"),
   });
   await page.goto("/sessions");
-  const form = page.getByTestId("local-start");
+  // The one start dialog, from the station's row, with the station chosen.
+  await page.getByTestId("station").filter({ hasText: "apple" }).getByRole("button", { name: "Start session" }).click();
+  const form = page.getByRole("dialog");
+  await expect(form.getByRole("combobox", { name: "Station" })).toHaveValue("local:apple");
+  await expect(form.getByRole("combobox", { name: /agent/i })).toHaveCount(0);
   await form.getByRole("textbox", { name: /First request/ }).fill("Tidy the release notes before Friday.");
   await form.getByRole("button", { name: "Start session" }).click();
 

@@ -1,5 +1,6 @@
 // The side bar's lists (ADR 0059), from the person's sessions and chats as the hub's live streams give them: the sessions by state, the
 // newest move first, then the chats that are not a session's.
+import { localStations } from "@/client/local";
 import type { Conversation, SessionView } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { labelOf, sessionHref } from "@/app/sessions/session-text";
@@ -59,8 +60,19 @@ export function sideLists(sessions: SessionView[], chats: Conversation[], statio
     .filter(c => !c.session)
     .sort((a, b) => (Date.parse(b.last.at) || 0) - (Date.parse(a.last.at) || 0))
     .map(chatItem);
+  return { groups, newSession: newSessionOf(stations) };
+}
+
+/**
+ * Where New → Session goes: the start form on the first online station's tab; in Spanwire's app without one, the start form on the page of
+ * every station, which has this machine's stations (#364); else adding a station.
+ */
+function newSessionOf(stations: { id: string; online: boolean }[]): string {
   const online = stations.find(s => s.online);
-  return { groups, newSession: online ? `/sessions/${encodeURIComponent(online.id)}?start=session` : "/sessions?add=station" };
+  if (online) {
+    return `/sessions/${encodeURIComponent(online.id)}?start=session`;
+  }
+  return localStations()?.some(s => s.door === "open") ? "/sessions?start=session" : "/sessions?add=station";
 }
 
 /** The address of what is open, so the side bar marks its row: a session's page. */

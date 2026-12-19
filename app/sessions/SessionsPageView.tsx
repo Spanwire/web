@@ -32,7 +32,7 @@ export function SessionsPageView({ lang, station }: { lang: Language; station?: 
             maxText={MAX_TEXT}
             station={one?.id}
             add={!station && params.get("add") === "station"}
-            start={!!one?.online && params.get("start") === "session"}
+            start={(!station || !!one?.online) && params.get("start") === "session"}
           />
         )}
       </main>

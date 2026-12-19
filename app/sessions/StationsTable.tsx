@@ -1,7 +1,10 @@
 // The Stations tab of the Stations page (ADR 0059): one table of every station, for a company with hundreds of them: search, a filter by
 // online, offline and needs you, and a page of PAGE at a time. A row's name opens the station's page; Start session and its ⋯ menu are on it.
+// In Spanwire's app a station on this machine is one row, its door's data where the hub has none (#364, joined-stations.ts).
 import Link from "@/components/Link";
 import { useMemo, useState } from "react";
+import type { Boundary, LocalStation } from "@/client/local";
+import { localPlatform } from "@/client/local";
 import type { SessionView, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
@@ -11,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { CARD, LINKED, since } from "./session-text";
+import { joinStations, startsOverDoor, type JoinedStation } from "./joined-stations";
 import { PresenceBadge, StartLink, StationMenu, type StationsProps } from "./StationParts";
 
 const PAGE = 25;
@@ -18,30 +22,46 @@ const NONE = "—";
 const FILTERS = ["all", "online", "offline", "needs"] as const;
 type Filter = (typeof FILTERS)[number];
 
-type Row = { s: StationView; needs: number };
-type Acts = Pick<StationsProps, "onEdit" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh">;
+type Row = { j: JoinedStation; needs: number };
+type Acts = Pick<StationsProps, "onEdit" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh"> & {
+  /** Start session over a station's door here, in the start dialog with that station chosen. */
+  onStartHere: (key: string) => void;
+};
+
+/** Whether the station can be reached: online on the hub, or for a door alone, open. */
+const reachable = (j: JoinedStation) => (j.hub ? j.hub.online : j.door?.door === "open");
 
 /** Whether a station passes the filter and the search. */
 function keeps(r: Row, filter: Filter, query: string): boolean {
   const q = query.trim().toLowerCase();
-  if (q && !`${r.s.name} ${r.s.host?.os ?? ""}`.toLowerCase().includes(q)) {
+  if (q && !`${r.j.name} ${r.j.hub?.host?.os ?? ""}`.toLowerCase().includes(q)) {
     return false;
   }
-  return filter === "all" || (filter === "online" && r.s.online) || (filter === "offline" && !r.s.online) || (filter === "needs" && r.needs > 0);
+  const online = reachable(r.j);
+  return filter === "all" || (filter === "online" && online) || (filter === "offline" && !online) || (filter === "needs" && r.needs > 0);
+}
+
+/** How many of a station's sessions need the person: its door's count while it is open, which sees them all, else the hub's. */
+function needsOf(j: JoinedStation, needs: Map<string, number>): number {
+  if (j.door?.door === "open") {
+    return j.door.needsYou;
+  }
+  if (!j.hub) {
+    return 0;
+  }
+  // A presence-only station has no sessions here, only its own count (ADR 0065).
+  return j.hub.boundary === "presence" ? j.hub.needsYou : (needs.get(j.hub.id) ?? 0);
 }
 
 /** The stations with how many of their sessions need the person, those first, then by name. */
-function rowsOf(stations: StationView[], sessions: SessionView[]): Row[] {
+function rowsOf(stations: JoinedStation[], sessions: SessionView[]): Row[] {
   const needs = new Map<string, number>();
   for (const x of sessions) {
     if (x.state === "needs_you") {
       needs.set(x.stationId, (needs.get(x.stationId) ?? 0) + 1);
     }
   }
-  // A presence-only station has no sessions here, only its own count (ADR 0065).
-  return stations
-    .map(s => ({ s, needs: s.boundary === "presence" ? s.needsYou : (needs.get(s.id) ?? 0) }))
-    .sort((a, b) => b.needs - a.needs || a.s.name.localeCompare(b.s.name));
+  return stations.map(j => ({ j, needs: needsOf(j, needs) })).sort((a, b) => b.needs - a.needs || a.j.name.localeCompare(b.j.name));
 }
 
 /** The filter's words: All, online, offline and needs you, each with its count. */
@@ -95,27 +115,118 @@ function lastSeen(s: StationView, now: number, t: SessionsCopy): string {
   return s.lastSeenAt ? fill(t.lastSeenAgo, { ago: since(now, s.lastSeenAt, t) }) : NONE;
 }
 
+/** What a station's boundary is called. */
+function boundaryText(boundary: Boundary | null, t: SessionsCopy): string {
+  if (boundary === "connected") {
+    return t.boundaryConnected;
+  }
+  if (boundary === "presence") {
+    return t.presenceOnly;
+  }
+  return boundary === "local" ? t.boundaryLocal : t.boundaryUnknown;
+}
+
+/** The line under a station's name: why its door is shut and what to do, else its system, else where a door alone keeps its sessions. */
+function detailOf(j: JoinedStation, t: SessionsCopy): string {
+  const d = j.door;
+  if (d?.door === "shut") {
+    return `${fill(t.doorShutWhy, { error: d.error ?? "" })} ${t.doorShutFix}`;
+  }
+  if (j.hub) {
+    return j.hub.host?.os || NONE;
+  }
+  return d?.door === "open" ? boundaryText(d.boundary, t) : t.boundaryUnknown;
+}
+
+/** The station's name, to its page on the hub; a door alone has no page there. Marked when it is on this machine, and when it is presence-only. */
+function NameCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
+  const shut = j.door?.door === "shut";
+  return (
+    <TableCell className="max-nav:flex-1">
+      <span className="flex min-w-0 items-center gap-2">
+        {j.hub ? (
+          <Link href={`/sessions/${encodeURIComponent(j.hub.id)}`} className="truncate font-medium hover:underline">
+            {j.name}
+          </Link>
+        ) : (
+          <span className="truncate font-medium">{j.name}</span>
+        )}
+        {j.hub && <PresenceBadge s={j.hub} t={t} />}
+        {j.door && (
+          <Badge variant="neutral" data-testid="on-this-mac">
+            {t.onThisMac[localPlatform() ?? "macos"]}
+          </Badge>
+        )}
+      </span>
+      <small className={`block text-label text-muted-foreground ${shut ? "whitespace-normal" : "truncate"}`}>{detailOf(j, t)}</small>
+    </TableCell>
+  );
+}
+
+/** Online or offline on the hub; for a door alone, whether it is open, opening or shut. */
+function StatusCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
+  if (j.hub) {
+    return (
+      <Badge variant={j.hub.online ? "success" : "neutral"} dot>
+        {j.hub.online ? t.online : t.offline}
+      </Badge>
+    );
+  }
+  const d = j.door as LocalStation;
+  const words = { open: t.online, opening: t.boundaryUnknown, shut: t.doorShut }[d.door];
+  return (
+    <Badge variant={d.door === "open" ? "success" : "neutral"} dot>
+      {words}
+    </Badge>
+  );
+}
+
+/** How many sessions the station has: its door's while it is open, else the hub's; none shown for a presence-only one the hub sees no sessions of. */
+function SessionsCell({ j }: { j: JoinedStation }) {
+  if (j.door?.door === "open") {
+    return <>{j.door.sessions.length}</>;
+  }
+  if (!j.hub || j.hub.boundary === "presence") {
+    return <span className="text-muted-foreground">{NONE}</span>;
+  }
+  return <>{j.hub.sessions}</>;
+}
+
+/** Start session, over the station's door here or on its page on the hub, and the hub's ⋯ menu. */
+function ActionsCell({ j, t, onStartHere, ...acts }: { j: JoinedStation; t: SessionsCopy } & Acts) {
+  const s = j.hub;
+  let start = null;
+  if (startsOverDoor(j)) {
+    start = (
+      <Button type="button" size="sm" variant="secondary" className="max-nav:order-last max-nav:w-full" onClick={() => onStartHere(j.key)}>
+        <Icon icon={ACTION_ICONS.start} />
+        {t.startButton}
+      </Button>
+    );
+  } else if (s?.online && s.drives) {
+    start = <StartLink s={s} t={t} />;
+  }
+  return (
+    <TableCell className="text-right whitespace-nowrap max-nav:ml-auto">
+      <span className="inline-flex items-center justify-end gap-1">
+        {start}
+        {s && <StationMenu s={s} t={t} {...acts} />}
+      </span>
+    </TableCell>
+  );
+}
+
 /** One station's row: its name (to its page) and system, whether it is online, its sessions, how many need the person, when it was seen. */
 function StationRow({ r, now, t, ...acts }: { r: Row; now: number; t: SessionsCopy } & Acts) {
-  const { s } = r;
+  const { j } = r;
   return (
-    <TableRow id={`station-${s.id}`} data-testid="station" data-online={s.online} className={LINKED}>
-      <TableCell className="max-nav:flex-1">
-        <span className="flex min-w-0 items-center gap-2">
-          <Link href={`/sessions/${encodeURIComponent(s.id)}`} className="truncate font-medium hover:underline">
-            {s.name}
-          </Link>
-          <PresenceBadge s={s} t={t} />
-        </span>
-        <small className="block truncate text-label text-muted-foreground">{s.host?.os || NONE}</small>
-      </TableCell>
+    <TableRow id={`station-${j.hub?.id ?? j.key}`} data-testid="station" data-online={reachable(j)} className={LINKED}>
+      <NameCell j={j} t={t} />
       <TableCell>
-        <Badge variant={s.online ? "success" : "neutral"} dot>
-          {s.online ? t.online : t.offline}
-        </Badge>
+        <StatusCell j={j} t={t} />
       </TableCell>
       <TableCell className="tabular-nums max-nav:hidden">
-        {s.boundary === "presence" ? <span className="text-muted-foreground">{NONE}</span> : s.sessions}
+        <SessionsCell j={j} />
       </TableCell>
       <TableCell className="max-nav:hidden">
         {r.needs ? (
@@ -126,13 +237,8 @@ function StationRow({ r, now, t, ...acts }: { r: Row; now: number; t: SessionsCo
           <span className="text-muted-foreground">{NONE}</span>
         )}
       </TableCell>
-      <TableCell className="tabular-nums text-muted-foreground max-nav:hidden">{lastSeen(s, now, t)}</TableCell>
-      <TableCell className="text-right whitespace-nowrap max-nav:ml-auto">
-        <span className="inline-flex items-center justify-end gap-1">
-          {s.online && s.drives && <StartLink s={s} t={t} />}
-          <StationMenu s={s} t={t} {...acts} />
-        </span>
-      </TableCell>
+      <TableCell className="tabular-nums text-muted-foreground max-nav:hidden">{j.hub ? lastSeen(j.hub, now, t) : NONE}</TableCell>
+      <ActionsCell j={j} t={t} {...acts} />
     </TableRow>
   );
 }
@@ -177,7 +283,7 @@ function Head({ t }: { t: SessionsCopy }) {
 }
 
 /** The table's search, filter and page, and the rows they leave; a new search or filter goes back to the first page. */
-function useStationsView(stations: StationView[], sessions: SessionView[]) {
+function useStationsView(stations: JoinedStation[], sessions: SessionView[]) {
   const [filter, setFilterState] = useState<Filter>("all");
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(0);
@@ -188,15 +294,17 @@ function useStationsView(stations: StationView[], sessions: SessionView[]) {
   return { rows, shown, filter, setFilter, query, setQuery, page, setPage };
 }
 
-/** The Stations tab: every station, searched, filtered and paged. */
+/** The Stations tab: every station, searched, filtered and paged; in Spanwire's app, this machine's joined in (`doors`). */
 export function StationsTable({
   stations,
+  doors,
   sessions,
   now,
   t,
   ...acts
-}: { stations: StationView[]; sessions: SessionView[]; now: number; t: SessionsCopy } & Acts) {
-  const { rows, shown, filter, setFilter, query, setQuery, page, setPage } = useStationsView(stations, sessions);
+}: { stations: StationView[]; doors: LocalStation[] | null; sessions: SessionView[]; now: number; t: SessionsCopy } & Acts) {
+  const joined = useMemo(() => joinStations(stations, doors), [stations, doors]);
+  const { rows, shown, filter, setFilter, query, setQuery, page, setPage } = useStationsView(joined, sessions);
   return (
     <section aria-label={t.stationsLabel} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <Toolbar rows={rows} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} t={t} />
@@ -206,7 +314,7 @@ export function StationsTable({
             <Head t={t} />
             <TableBody>
               {shown.slice(page * PAGE, (page + 1) * PAGE).map(r => (
-                <StationRow key={r.s.id} r={r} now={now} t={t} {...acts} />
+                <StationRow key={r.j.key} r={r} now={now} t={t} {...acts} />
               ))}
             </TableBody>
           </Table>

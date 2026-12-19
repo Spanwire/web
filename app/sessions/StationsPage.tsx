@@ -12,17 +12,28 @@ function SessionsPart({ b }: { b: Body }) {
   return <AllSessions {...b.table} live={b.live === "live"} onStop={b.d.setToStop} onWake={b.d.setWaking} onRemove={b.onRemove} onRemoveMany={b.removeMany} />;
 }
 
-/** The page of every station: in Spanwire's app this machine's own first (#320), then the hub's table of them, or how to add the first. */
+/**
+ * The page of every station: one table of them, in Spanwire's app with this machine's joined in (#364), or how to add the first; then the
+ * sessions on this machine's stations.
+ */
 export function EveryStation({ b, t }: { b: Body; t: SessionsCopy }) {
   const { data } = b;
   return (
     <>
-      <ThisMac t={t} />
-      {data.stations.length ? (
-        <StationsTable stations={data.stations} sessions={data.sessions} now={b.now} t={t} {...b.stationActs} />
+      {data.stations.length || b.doors?.length ? (
+        <StationsTable
+          stations={data.stations}
+          doors={b.doors}
+          sessions={data.sessions}
+          now={b.now}
+          t={t}
+          onStartHere={key => b.d.setStarting(key)}
+          {...b.stationActs}
+        />
       ) : (
         <Stations stations={data.stations} now={b.now} t={t} {...b.stationActs} />
       )}
+      <ThisMac stations={b.doors} t={t} />
     </>
   );
 }

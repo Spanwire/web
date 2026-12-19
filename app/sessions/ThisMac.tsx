@@ -1,74 +1,9 @@
-import type { Boundary, DoorSession, LocalStation } from "@/client/local";
+import type { DoorSession, LocalStation } from "@/client/local";
 import Link from "@/components/Link";
-import { useLocalStations, localPlatform } from "@/client/local";
-import { fill } from "@/components/fill";
-import { Badge } from "@/components/ui/badge";
+import { localPlatform } from "@/client/local";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { localPageOf } from "./local-start";
-import { LocalStart } from "./LocalStart";
-
-/** What a station's boundary is called. */
-function boundaryText(boundary: Boundary | null, t: SessionsCopy): string {
-  if (boundary === "connected") {
-    return t.boundaryConnected;
-  }
-  if (boundary === "presence") {
-    return t.presenceOnly;
-  }
-  return boundary === "local" ? t.boundaryLocal : t.boundaryUnknown;
-}
-
-/** What a station's door says in the boundary column: where its sessions go once open, else that it is opening or shut. */
-function boundaryCell(s: LocalStation, t: SessionsCopy): string {
-  if (s.door === "shut") {
-    return t.doorShut;
-  }
-  return s.door === "opening" ? t.boundaryUnknown : boundaryText(s.boundary, t);
-}
-
-/** One of this machine's stations: its name, its boundary, its sessions and how many need the person; a shut door says why instead, and what to do. */
-function LocalRow({ s, t }: { s: LocalStation; t: SessionsCopy }) {
-  return (
-    <TableRow data-testid="local-station">
-      <TableCell className="font-medium">{s.name}</TableCell>
-      <TableCell>
-        <Badge variant="neutral">{boundaryCell(s, t)}</Badge>
-      </TableCell>
-      {s.door === "shut" ? (
-        <TableCell colSpan={2} className="text-sm whitespace-normal text-muted-foreground">
-          {fill(t.doorShutWhy, { error: s.error ?? "" })} {t.doorShutFix}
-        </TableCell>
-      ) : (
-        <>
-          <TableCell className="tabular-nums">{s.door === "open" ? s.sessions.length : "—"}</TableCell>
-          <TableCell className="tabular-nums">{s.needsYou || "—"}</TableCell>
-        </>
-      )}
-    </TableRow>
-  );
-}
-
-/** This machine's stations as a table. */
-function LocalTable({ stations, t }: { stations: LocalStation[]; t: SessionsCopy }) {
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t.station}</TableHead>
-          <TableHead>{t.colBoundary}</TableHead>
-          <TableHead>{t.colSessions}</TableHead>
-          <TableHead>{t.colNeedsYou}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {stations.map(s => (
-          <LocalRow key={s.name} s={s} t={t} />
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
 
 const STATES = ["needs_you", "working", "unsaved", "pr_open", "done", "stopped"] as const;
 
@@ -115,12 +50,11 @@ function LocalSessions({ stations, t }: { stations: LocalStation[]; t: SessionsC
 }
 
 /**
- * "This Mac" in Spanwire's app (#320, ADR 0065): the stations on this machine, straight from their local doors, with each one's boundary.
- * In a browser there is no way to them, and it doesn't show.
+ * The sessions on this machine's stations in Spanwire's app (#320, ADR 0065), straight from their doors; the stations themselves are rows
+ * of the stations' table (#364). In a browser there is no way to them, and it doesn't show.
  */
-export function ThisMac({ t }: { t: SessionsCopy }) {
-  const stations = useLocalStations();
-  if (!stations) {
+export function ThisMac({ stations, t }: { stations: LocalStation[] | null; t: SessionsCopy }) {
+  if (!stations?.some(s => s.sessions.length)) {
     return null;
   }
   return (
@@ -128,10 +62,7 @@ export function ThisMac({ t }: { t: SessionsCopy }) {
       <h2 id="this-mac" className="text-[15px] font-semibold">
         {t.thisMac[localPlatform() ?? "macos"]}
       </h2>
-      <p className="text-sm text-muted-foreground">{stations.length ? t.thisMacIntro : t.thisMacNone}</p>
-      {stations.length > 0 && <LocalTable stations={stations} t={t} />}
       <LocalSessions stations={stations} t={t} />
-      <LocalStart stations={stations} t={t} />
     </section>
   );
 }
