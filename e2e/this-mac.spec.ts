@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { asTheApp } from "./app-bridge";
 import { expect, test } from "./fixtures";
 import { addStation, connectDrivenStation, signInWithWorkspace } from "./seed";
 
@@ -14,31 +15,6 @@ const SESSIONS = local("sessions.json").snapshot.sessions as { sessionId: string
 const CQSE = "Mac - CQSE";
 const STARTED = "response-start.json";
 const START = "Start session";
-
-/**
- * Makes the page Spanwire's app as far as This Mac goes, with `doors` as its stations, each door answering an action with `answers[action]`
- * (window.asked records what they were asked); returns every request to /api/ from then on.
- */
-async function asTheApp(page: Page, doors: unknown, answers: Record<string, unknown> = {}): Promise<string[]> {
-  await page.addInitScript(
-    ({ stations, answers }) => {
-      const asked: { action: string; args: unknown }[] = [];
-      const request = async (_station: string, action: string, args: unknown) => {
-        asked.push({ action, args });
-        return answers[action] ?? { ok: true, result: null };
-      };
-      Object.assign(window, { asked, spanwireNative: { platform: "macos", stations, request } });
-    },
-    { stations: doors, answers },
-  );
-  const sent: string[] = [];
-  page.on("request", r => {
-    if (new URL(r.url()).pathname.startsWith("/api/")) {
-      sent.push(`${r.url()} ${r.postData() ?? ""}`);
-    }
-  });
-  return sent;
-}
 
 /** The app's doors change to `doors`, and the bridge says so, as Spanwire/native does. */
 async function setDoors(page: Page, doors: unknown) {
