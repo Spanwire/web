@@ -3,6 +3,8 @@
 // How an action went shows as a toast, and stays in the notification center (ADR 0053).
 import { useDates } from "next-app-kit-ui";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import type { LocalStation } from "@/client/local";
+import { useLocalStations } from "@/client/local";
 import type { SessionState, SessionView, SessionsList, StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { NAV_ICONS } from "@/components/icons";
@@ -22,6 +24,7 @@ import { CARD, countsOf, shownOf } from "./session-text";
 import { StartForm, type StartAgent } from "./StartForm";
 import { HeaderAction, stationActsOf } from "./StationParts";
 import { EveryStation, OneStation } from "./StationsPage";
+import { joinStations, startsOverDoor, startsThroughHub } from "./joined-stations";
 
 type Agent = StartAgent;
 type Org = { id: string; name: string };
@@ -70,7 +73,11 @@ function useSessionsFilter(sessions: SessionView[]) {
  * The page's header (ADR 0059): its title, "connecting" until the first list is in, and Add station (Start session on a station's page) as
  * its action. What needs the person is in the side bar's Needs you.
  */
-type TabProps = { data: SessionsList; live: Live; t: SessionsCopy; station?: StationView; onAdd: () => void; onStart: () => void };
+type TabProps = { data: SessionsList; live: Live; t: SessionsCopy; station?: StationView; canStart: boolean; onAdd: () => void; onStart: () => void };
+
+/** Whether a session can start anywhere: on an online station of the hub's, or over one of this machine's doors. */
+const canStart = (stations: StationView[], doors: LocalStation[] | null) =>
+  joinStations(stations, doors).some(j => startsOverDoor(j) || startsThroughHub(j.hub));
 
 /** The page's tab: a station's name on its own page (a tab of its own), the area's title on the list of every station. */
 function Tab(props: TabProps) {
@@ -116,7 +123,8 @@ function useSessionDialogs() {
 function useDialogs(add: boolean, start: boolean) {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(add);
-  const [starting, setStarting] = useState(start);
+  // Start session's dialog: null while closed, else the station chosen as it opens ("" for the first that can start).
+  const [starting, setStarting] = useState<string | null>(start ? "" : null);
   const [editing, setEditing] = useState<StationView | null>(null);
   const [reissuing, setReissuing] = useState<StationView | null>(null);
   const [revoking, setRevoking] = useState<StationView | null>(null);
@@ -227,11 +235,13 @@ function useScoped(initial: SessionsList, station: string | undefined) {
   return { ...live, data };
 }
 
-/** Start session as a dialog on a station's tab: the start form for that station, closed once it has started. */
+/** Start session as a dialog: the start form, for the station of the tab it is on, else every station; closed once it has started. */
 function StartDialog({
   d,
   t,
   stations,
+  doors,
+  single,
   agents,
   choices,
   maxText,
@@ -240,6 +250,8 @@ function StartDialog({
   d: Dialogs;
   t: SessionsCopy;
   stations: StationView[];
+  doors: LocalStation[] | null;
+  single: boolean;
   agents: Agent[];
   choices: WorkspaceChoices;
   maxText: number;
@@ -248,12 +260,24 @@ function StartDialog({
   const done: Say = (ok, text) => {
     say(ok, text);
     if (ok) {
-      d.setStarting(false);
+      d.setStarting(null);
     }
   };
   return (
-    <Dialog open={d.starting} onClose={() => d.setStarting(false)} labelledBy="new-h">
-      <StartForm t={t} stations={stations} agents={agents} choices={choices} maxText={maxText} onDone={done} plain />
+    <Dialog open={d.starting !== null} onClose={() => d.setStarting(null)} labelledBy="new-h">
+      <StartForm
+        key={d.starting ?? ""}
+        t={t}
+        stations={stations}
+        doors={doors}
+        first={d.starting ?? ""}
+        single={single}
+        agents={agents}
+        choices={choices}
+        maxText={maxText}
+        onDone={done}
+        plain
+      />
     </Dialog>
   );
 }
@@ -271,6 +295,7 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const say = useToast();
   useLinkedRow(data.sessions.length + data.stations.length);
   const d = useDialogs(add, start);
+  const doors = useLocalStations();
   const clearSelection = () => setSelected(new Set());
   const stopNow = () => stopSessions(d, t, clearSelection, say);
   const table = { ...filtered, sessions, now, t, choices: choices.workspaces, selected, setSelected };
@@ -278,7 +303,7 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const stationActs = stationActsOf(d, say, t);
   const removeMany = (xs: SessionView[]) => d.setToRemove(xs.filter(removes));
   const onRemove = (x: SessionView) => d.setRemoving({ session: x, removes: removes(x), step: "confirm", refusal: null, error: null });
-  return { data, setData, live, updated, reconnect, now, table, say, d, stopNow, clearSelection, stationActs, onRemove, removeMany };
+  return { data, setData, live, updated, reconnect, now, table, say, d, doors, stopNow, clearSelection, stationActs, onRemove, removeMany };
 }
 
 /** The Sessions page itself: the live list of stations and sessions, and everything the person does with them. */
@@ -294,12 +319,13 @@ export function SessionsView(props: Props) {
         t={t}
         station={data.stations[0] && station ? data.stations[0] : undefined}
         onAdd={d.addStation}
-        onStart={() => d.setStarting(true)}
+        canStart={canStart(data.stations, b.doors)}
+        onStart={() => d.setStarting("")}
       />
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 px-5 py-4 max-nav:px-3" data-testid="sessions" data-live={b.live}>
         {b.live === "lost" && <Lost updated={b.updated} reconnect={b.reconnect} t={t} />}
         {station ? <OneStation b={b} t={t} /> : <EveryStation b={b} t={t} />}
-        <StartDialog d={d} t={t} stations={data.stations} agents={agents} choices={choices} maxText={maxText} say={b.say} />
+        <StartDialog d={d} t={t} stations={data.stations} doors={b.doors} single={!!station} agents={agents} choices={choices} maxText={maxText} say={b.say} />
         <SessionsDialogs d={d} stopNow={b.stopNow} clearSelection={b.clearSelection} setData={b.setData} say={b.say} t={t} orgs={orgs} maxText={maxText} />
       </div>
     </>

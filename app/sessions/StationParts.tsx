@@ -199,28 +199,28 @@ function Leftovers({ s, t, onClose }: { s: StationView; t: SessionsCopy; onClose
   );
 }
 
-/** The header's one action: Start session on a station's page (while it is online; a presence-only station starts none), Add station
- * on the page of every station once there is one. */
-export function HeaderAction(props: { data: SessionsList; t: SessionsCopy; station?: StationView; onAdd: () => void; onStart: () => void }) {
-  const { data, t, station, onAdd, onStart } = props;
-  if (station?.boundary === "presence") {
-    return null;
-  }
+/** The header's actions: Start session while a session can start (on a station's page, that station; a presence-only one only over its
+ * door in Spanwire's app), and Add station on the page of every station once there is one. */
+export function HeaderAction(props: { data: SessionsList; t: SessionsCopy; station?: StationView; canStart: boolean; onAdd: () => void; onStart: () => void }) {
+  const { data, t, station, canStart, onAdd, onStart } = props;
+  const start = (
+    <Button type="button" size="sm" onClick={onStart} disabled={!canStart}>
+      <Icon icon={ACTION_ICONS.start} />
+      {t.startButton}
+    </Button>
+  );
   if (station) {
-    return (
-      <Button type="button" size="sm" onClick={onStart} disabled={!station.online}>
-        <Icon icon={ACTION_ICONS.start} />
-        {t.startButton}
-      </Button>
-    );
-  }
-  if (!data.stations.length) {
-    return null;
+    return station.boundary === "presence" && !canStart ? null : start;
   }
   return (
-    <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
-      <Icon icon={ACTION_ICONS.add} />
-      {t.addStation}
-    </Button>
+    <span className="flex gap-2">
+      {canStart && start}
+      {data.stations.length > 0 && (
+        <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
+          <Icon icon={ACTION_ICONS.add} />
+          {t.addStation}
+        </Button>
+      )}
+    </span>
   );
 }

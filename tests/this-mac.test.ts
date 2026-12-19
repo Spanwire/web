@@ -32,10 +32,54 @@ describe("this machine's stations", () => {
     vi.stubGlobal("window", { spanwireNative: { stations: BRIDGE } });
     const needing = SESSIONS.filter(s => s.state === "needs_you").length;
     expect(localStations()).toEqual([
-      { name: "apple", boundary: "local", version: HELLO.version, sessions: [], needsYou: 0, error: null, settings: SETTINGS, door: "open" },
-      { name: "broken", boundary: null, version: null, sessions: [], needsYou: 0, error: "the door refused the app", settings: null, door: "shut" },
-      { name: "cqse", boundary: "presence", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS, door: "open" },
-      { name: "personal", boundary: "connected", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS, door: "open" },
+      {
+        name: "apple",
+        boundary: "local",
+        version: HELLO.version,
+        protocol: HELLO.protocol,
+        tokenPrefix: HELLO.tokenPrefix,
+        sessions: [],
+        needsYou: 0,
+        error: null,
+        settings: SETTINGS,
+        door: "open",
+      },
+      {
+        name: "broken",
+        boundary: null,
+        version: null,
+        protocol: null,
+        tokenPrefix: null,
+        sessions: [],
+        needsYou: 0,
+        error: "the door refused the app",
+        settings: null,
+        door: "shut",
+      },
+      {
+        name: "cqse",
+        boundary: "presence",
+        version: HELLO.version,
+        protocol: HELLO.protocol,
+        tokenPrefix: HELLO.tokenPrefix,
+        sessions: SESSIONS,
+        needsYou: needing,
+        error: null,
+        settings: SETTINGS,
+        door: "open",
+      },
+      {
+        name: "personal",
+        boundary: "connected",
+        version: HELLO.version,
+        protocol: HELLO.protocol,
+        tokenPrefix: HELLO.tokenPrefix,
+        sessions: SESSIONS,
+        needsYou: needing,
+        error: null,
+        settings: SETTINGS,
+        door: "open",
+      },
     ]);
     expect(needing).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();

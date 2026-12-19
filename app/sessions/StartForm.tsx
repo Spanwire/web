@@ -1,4 +1,6 @@
 // The Sessions page's form that starts a session: on which station, as which agent, how it runs, with which first request; Start last.
+// In Spanwire's app this machine's stations are in its list too (#364): one whose sessions don't go to the hub starts over its door, without
+// an agent or workspaces, which only the hub gives a session (#320, ADR 0065).
 import { useState, type FormEvent } from "react";
 import type { StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
@@ -8,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { start as actStart } from "./actions";
+import type { LocalStation } from "@/client/local";
+import { FIRST_LOCAL_DRIVE, placesOf, useChosenStation, useDoorStart, type Place } from "./start-places";
 import type { SessionsCopy } from "./copy";
 import type { Say } from "./SessionDialogs";
 import { CARD } from "./session-text";
@@ -18,15 +22,15 @@ import { workspacesWords } from "./workspaces-words";
 export type StartAgent = { id: string; name: string; workspaces: string[] };
 type Agent = StartAgent;
 
-/** The station to start on: the online ones, the offline ones shown but not choosable. */
-function StationField({ stations, chosen, setStation, t }: { stations: StationView[]; chosen: string; setStation: (id: string) => void; t: SessionsCopy }) {
+/** The station to start on. */
+function StationField({ places, chosen, setStation, t }: { places: Place[]; chosen: string; setStation: (id: string) => void; t: SessionsCopy }) {
   return (
     <label className="grid gap-1.5">
       <span className="text-[0.8125rem] font-medium">{t.station}</span>
       <NativeSelect value={chosen} onChange={e => setStation(e.target.value)} required>
-        {stations.map(s => (
-          <NativeSelectOption key={s.id} value={s.id} disabled={!s.online}>
-            {s.online ? s.name : `${s.name} ${t.offlineSuffix}`}
+        {places.map(p => (
+          <NativeSelectOption key={p.value} value={p.value} disabled={!p.enabled}>
+            {p.label}
           </NativeSelectOption>
         ))}
       </NativeSelect>
@@ -169,6 +173,12 @@ function drivenArgs(drive: Drive | null) {
 type StartProps = {
   t: SessionsCopy;
   stations: StationView[];
+  /** This machine's stations in Spanwire's app; null in a browser. */
+  doors?: LocalStation[] | null;
+  /** The station chosen as the form opens: a hub station's id, or a door's `local:<name>`; else the first that can start. */
+  first?: string;
+  /** On a station's own page: only that station, with its door here when it has one. */
+  single?: boolean;
   agents: Agent[];
   choices: WorkspaceChoices;
   maxText: number;
@@ -227,37 +237,25 @@ function useWorkspaces(agents: Agent[], choices: WorkspaceChoices) {
   return { agent, setAgent, picked, setPicked, locked, toJoin: [...picked].filter(id => !locked.has(id)) };
 }
 
-/** The form that starts a session on an online station; it says how that went through `onDone`. */
-export function StartForm({ t, stations, agents, choices, maxText, onDone, plain = false }: StartProps) {
-  const firstOnline = stations.find(s => s.online)?.id ?? "";
-  const [station, setStation] = useState(firstOnline);
-  const [prompt, setPrompt] = useState("");
-  const places = useWorkspaces(agents, choices);
-  const { agent, setAgent } = places;
-  const [pending, setPending] = useState(false);
-  const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: true });
-  const chosen = stations.find(s => s.id === station && s.online) ? station : firstOnline;
-  const target = stations.find(s => s.id === chosen);
-  // A station too old for agents starts a new session with none: only an agent picked can join anything.
-  const joining = !!target?.connectsAgents || !!agent;
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setPending(true);
-    const after = await startFrom(requestOf({ chosen, prompt, agent, workspaces: places.toJoin, drive }, joining, !!target?.drives), setPrompt, onDone, t);
-    setPending(false);
-    after();
-  }
+/** What a start through the hub asks and one over a door doesn't: the agent, the workspaces it joins, and how a driving station runs it. */
+function HubFields({
+  target,
+  agents,
+  places,
+  joining,
+  choices,
+  ...driving
+}: {
+  target: StationView | null;
+  agents: Agent[];
+  places: ReturnType<typeof useWorkspaces>;
+  joining: boolean;
+  choices: WorkspaceChoices;
+} & Omit<DriveProps, "host">) {
+  const { t } = driving;
   return (
-    <form
-      aria-labelledby="new-h"
-      className={plain ? "flex flex-col gap-3 [&>button]:self-end" : `${CARD} grid items-end gap-3 px-5 py-4 md:grid-cols-4`}
-      onSubmit={submit}
-    >
-      <h2 id="new-h" className="text-data font-semibold md:col-span-4">
-        {t.startTitle}
-      </h2>
-      <StationField stations={stations} chosen={chosen} setStation={setStation} t={t} />
-      <AgentField agents={agents} agent={agent} setAgent={setAgent} connects={!!target?.connectsAgents} t={t} />
+    <>
+      <AgentField agents={agents} agent={places.agent} setAgent={places.setAgent} connects={!!target?.connectsAgents} t={t} />
       <div className="md:col-span-3">
         <WorkspaceTicks
           choices={choices.workspaces}
@@ -269,9 +267,73 @@ export function StartForm({ t, stations, agents, choices, maxText, onDone, plain
           w={workspacesWords(t)}
         />
       </div>
-      {target?.drives && <DrivenFields drive={drive} setDrive={setDrive} host={target.host} t={t} />}
+      {target?.drives && <DrivenFields {...driving} host={target.host} />}
+    </>
+  );
+}
+
+/** The form's choices, where it starts, and its submit. */
+function useStartForm({ t, stations, doors = null, first = "", single = false, agents, choices, onDone }: StartProps) {
+  const options = placesOf(stations, doors, single, t);
+  const { place, shown, choose: setStation } = useChosenStation(options, first, t);
+  const [prompt, setPrompt] = useState("");
+  const places = useWorkspaces(agents, choices);
+  const { agent } = places;
+  const [pending, setPending] = useState(false);
+  const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: true });
+  const [localDrive, setLocalDrive] = useState<Drive>(FIRST_LOCAL_DRIVE);
+  const startOverDoor = useDoorStart(t, onDone);
+  const target = place?.hub ?? null;
+  // A station too old for agents starts a new session with none: only an agent picked can join anything.
+  const joining = !!target?.connectsAgents || !!agent;
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!place?.enabled) {
+      return;
+    }
+    setPending(true);
+    let after: () => void;
+    if (place.door) {
+      after = await startOverDoor(place.door, prompt, localDrive, setPrompt);
+    } else {
+      after = await startFrom(
+        requestOf({ chosen: place.value, prompt, agent, workspaces: places.toJoin, drive }, joining, !!target?.drives),
+        setPrompt,
+        onDone,
+        t,
+      );
+    }
+    setPending(false);
+    after();
+  }
+  return { options: shown, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit };
+}
+
+/** The form that starts a session on an online station, or over a door here; it says how that went through `onDone`. */
+export function StartForm(props: StartProps) {
+  const { t, agents, choices, maxText, plain = false } = props;
+  const { options, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit } =
+    useStartForm(props);
+  return (
+    <form
+      aria-labelledby="new-h"
+      className={plain ? "flex flex-col gap-3 [&>button]:self-end" : `${CARD} grid items-end gap-3 px-5 py-4 md:grid-cols-4`}
+      onSubmit={submit}
+    >
+      <h2 id="new-h" className="text-data font-semibold md:col-span-4">
+        {t.startTitle}
+      </h2>
+      <StationField places={options} chosen={place?.value ?? ""} setStation={setStation} t={t} />
+      {place?.overDoor ? (
+        <>
+          <p className="text-sm text-muted-foreground md:col-span-3">{t.thisMacStart}</p>
+          <DrivenFields drive={localDrive} setDrive={setLocalDrive} host={place.door?.settings} t={t} />
+        </>
+      ) : (
+        <HubFields target={target} agents={agents} places={places} joining={joining} choices={choices} drive={drive} setDrive={setDrive} t={t} />
+      )}
       <PromptField prompt={prompt} setPrompt={setPrompt} maxText={maxText} t={t} />
-      <Button type="submit" disabled={pending || !chosen} className="md:col-start-4 md:justify-self-end">
+      <Button type="submit" disabled={pending || !place?.enabled} className="md:col-start-4 md:justify-self-end">
         <Icon icon={ACTION_ICONS.start} />
         {t.startButton}
       </Button>

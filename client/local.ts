@@ -21,7 +21,7 @@ export type DoorSession = {
 
 /** A station's door as the bridge gives it: its hello, its sessions, or why the door isn't open. */
 export type DoorStation = {
-  hello: { name: string; boundary: Boundary; version: string; [more: string]: unknown } | null;
+  hello: { name: string; protocol?: number; boundary: Boundary; tokenPrefix?: string; version: string; [more: string]: unknown } | null;
   sessions: DoorSession[] | null;
   error: string | null;
 };
@@ -32,6 +32,10 @@ export type LocalStation = {
   /** Null while its door hasn't said hello. */
   boundary: Boundary | null;
   version: string | null;
+  /** The door's protocol; null before its hello. Protocol 2 carries take_over and the token's prefix (Spanwire ADR 0076). */
+  protocol: number | null;
+  /** The prefix of the station's token as the hub shows it, which joins this station with its row on the hub; null for one without a token. */
+  tokenPrefix: string | null;
   sessions: DoorSession[];
   needsYou: number;
   error: string | null;
@@ -64,6 +68,8 @@ export function localStationsOf(doors: Record<string, DoorStation>): LocalStatio
         name,
         boundary: d.hello?.boundary ?? null,
         version: d.hello?.version ?? null,
+        protocol: d.hello?.protocol ?? null,
+        tokenPrefix: d.hello?.tokenPrefix ?? null,
         sessions,
         needsYou: sessions.filter(s => s.state === "needs_you").length,
         error: d.error,
