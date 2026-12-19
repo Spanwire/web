@@ -6,7 +6,7 @@ import { useRouter } from "@/client/navigation";
 import type { StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import type { SessionsCopy } from "./copy";
-import { joinStations, localKey, startsOverDoor, startsThroughHub } from "./joined-stations";
+import { joinStations, startsOverDoor, startsThroughHub, startValueOf } from "./joined-stations";
 import { localPageOf, startLocal } from "./local-start";
 import type { Say } from "./SessionDialogs";
 import type { Drive } from "./StartForm";
@@ -23,14 +23,31 @@ export function placesOf(stations: StationView[], doors: LocalStation[] | null, 
   return joinStations(stations, doors).flatMap((j): Place[] => {
     if (startsOverDoor(j) && (j.hub || !single)) {
       const door = j.door as LocalStation;
-      return [{ value: localKey(door.name), label: fill(t.localOption, { name: j.name, where: here }), enabled: true, hub: null, door }];
+      return [{ value: startValueOf(j), label: fill(t.localOption, { name: j.name, where: here }), enabled: true, hub: null, door }];
     }
     const s = j.hub;
     if (!s) {
       return [];
     }
-    return [{ value: s.id, label: s.online ? s.name : `${s.name} ${t.offlineSuffix}`, enabled: startsThroughHub(s), hub: s, door: null }];
+    return [{ value: startValueOf(j), label: s.online ? s.name : `${s.name} ${t.offlineSuffix}`, enabled: startsThroughHub(s), hub: s, door: null }];
   });
+}
+
+/**
+ * The station the form starts on, and the list it shows. Nothing chosen yet: the first that can start. Once one is chosen (by a row's Start
+ * session or in the list) it stays chosen: one that can't start now, or whose door has closed and left the list, is shown unavailable (under
+ * the name it was last seen with in `seen`), and Start waits, rather than the prompt going to another station.
+ */
+export function chosenOf(options: Place[], station: string, seen: Map<string, string>, t: SessionsCopy): { place: Place | null; shown: Place[] } {
+  if (!station) {
+    return { place: options.find(p => p.enabled) ?? null, shown: options };
+  }
+  const found = options.find(p => p.value === station);
+  if (found) {
+    return { place: found, shown: options };
+  }
+  const gone: Place = { value: station, label: `${seen.get(station) ?? station} ${t.offlineSuffix}`, enabled: false, hub: null, door: null };
+  return { place: gone, shown: [...options, gone] };
 }
 
 /** A start over a door begins driven, in the station's default mode and start folder, and without Remote Control: nothing leaves the machine unasked. */

@@ -1,7 +1,7 @@
 // The Sessions page's form that starts a session: on which station, as which agent, how it runs, with which first request; Start last.
 // In Spanwire's app this machine's stations are in its list too (#364): one whose sessions don't go to the hub starts over its door, without
 // an agent or workspaces, which only the hub gives a session (#320, ADR 0065).
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
@@ -11,7 +11,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import { start as actStart } from "./actions";
 import type { LocalStation } from "@/client/local";
-import { FIRST_LOCAL_DRIVE, placesOf, useDoorStart, type Place } from "./start-places";
+import { chosenOf, FIRST_LOCAL_DRIVE, placesOf, useDoorStart, type Place } from "./start-places";
 import type { SessionsCopy } from "./copy";
 import type { Say } from "./SessionDialogs";
 import { CARD } from "./session-text";
@@ -276,6 +276,10 @@ function HubFields({
 function useStartForm({ t, stations, doors = null, first = "", single = false, agents, choices, onDone }: StartProps) {
   const options = placesOf(stations, doors, single, t);
   const [station, setStation] = useState(first);
+  const seen = useRef(new Map<string, string>());
+  for (const p of options) {
+    seen.current.set(p.value, p.label);
+  }
   const [prompt, setPrompt] = useState("");
   const places = useWorkspaces(agents, choices);
   const { agent } = places;
@@ -283,13 +287,19 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
   const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: true });
   const [localDrive, setLocalDrive] = useState<Drive>(FIRST_LOCAL_DRIVE);
   const startOverDoor = useDoorStart(t, onDone);
-  const place = options.find(p => p.value === station && p.enabled) ?? options.find(p => p.enabled);
+  const { place, shown } = chosenOf(options, station, seen.current, t);
+  // What the form opened on counts as chosen, so it is never swapped for another station behind the person's back.
+  useEffect(() => {
+    if (!station && place) {
+      setStation(place.value);
+    }
+  }, [station, place]);
   const target = place?.hub ?? null;
   // A station too old for agents starts a new session with none: only an agent picked can join anything.
   const joining = !!target?.connectsAgents || !!agent;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!place) {
+    if (!place?.enabled) {
       return;
     }
     setPending(true);
@@ -307,7 +317,7 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
     setPending(false);
     after();
   }
-  return { options, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit };
+  return { options: shown, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit };
 }
 
 /** The form that starts a session on an online station, or over a door here; it says how that went through `onDone`. */
@@ -334,7 +344,7 @@ export function StartForm(props: StartProps) {
         <HubFields target={target} agents={agents} places={places} joining={joining} choices={choices} drive={drive} setDrive={setDrive} t={t} />
       )}
       <PromptField prompt={prompt} setPrompt={setPrompt} maxText={maxText} t={t} />
-      <Button type="submit" disabled={pending || !place} className="md:col-start-4 md:justify-self-end">
+      <Button type="submit" disabled={pending || !place?.enabled} className="md:col-start-4 md:justify-self-end">
         <Icon icon={ACTION_ICONS.start} />
         {t.startButton}
       </Button>

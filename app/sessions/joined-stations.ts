@@ -19,6 +19,11 @@ export function joinStations(hub: StationView[], doors: LocalStation[] | null): 
 /** The key of a door the hub has no row for, and the start form's value for a start over a door. */
 export const localKey = (name: string) => `local:${name}`;
 
+/** The start form's value for the station: `local:<door's name>` when it starts over its door, else the hub's id. The row and the form share it. */
+export function startValueOf(j: JoinedStation): string {
+  return startsOverDoor(j) ? localKey((j.door as LocalStation).name) : (j.hub?.id ?? localKey(j.name));
+}
+
 /**
  * Whether a session on the station starts over its door: when the door is open and the station's sessions don't go to the hub (presence or
  * local, station ADR 0017). A connected station starts through the hub, which gives the session its agent.

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { addStation, signInWithWorkspace } from "./seed";
+import { addStation, connectDrivenStation, signInWithWorkspace } from "./seed";
 
 const local = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, "..", "wire", "fixtures", "local", name), "utf8"));
 const HELLO = local("hello.json");
@@ -130,4 +130,44 @@ test("a session starts on one of this machine's stations over its door, opens on
     remoteControl: false,
   });
   expect(sent.filter(r => r.includes("Tidy the release notes"))).toEqual([]);
+});
+
+test("Start session on a joined presence row starts over its door, with another hub station online, and stays there when its door closes", async ({
+  page,
+  baseURL,
+}) => {
+  await signInWithWorkspace(page, "joined@example.com", "Joined");
+  await connectDrivenStation(page, baseURL!, "development");
+  const token = await addStation(page, "Mac - CQSE");
+  const cqse = {
+    hello: { ...HELLO, name: "cqse", boundary: "presence", tokenPrefix: token.slice("sta_".length, "sta_".length + 8) },
+    sessions: [],
+    error: null,
+  };
+  const sent = await asTheApp(page, { cqse }, { start: local("response-start.json") });
+  await page.reload();
+
+  await page.getByTestId("station").filter({ hasText: "Mac - CQSE" }).getByRole("button", { name: "Start session" }).click();
+  const form = page.getByRole("dialog");
+  const station = form.getByRole("combobox", { name: "Station" });
+  await expect(station).toHaveValue("local:cqse");
+  await form.getByRole("textbox", { name: /First request/ }).fill("Only for this machine.");
+
+  // The door closes for a moment: the form keeps the station, unavailable, and Start waits; it never turns to development.
+  await page.evaluate(cqse => {
+    const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;
+    native.stations = { cqse: { ...cqse, hello: null, error: "cannot connect" } };
+    window.dispatchEvent(new CustomEvent("spanwire:local"));
+  }, cqse);
+  await expect(station).toHaveValue("local:cqse");
+  await expect(form.getByRole("button", { name: "Start session" })).toBeDisabled();
+
+  await page.evaluate(cqse => {
+    const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;
+    native.stations = { cqse };
+    window.dispatchEvent(new CustomEvent("spanwire:local"));
+  }, cqse);
+  await form.getByRole("button", { name: "Start session" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { asked: { action: string }[] }).asked.map(a => a.action))).toContain("start");
+  expect(sent.filter(r => r.includes("Only for this machine"))).toEqual([]);
 });

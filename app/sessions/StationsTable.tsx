@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { CARD, LINKED, since } from "./session-text";
-import { joinStations, startsOverDoor, type JoinedStation } from "./joined-stations";
+import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
 import { PresenceBadge, StartLink, StationMenu, type StationsProps } from "./StationParts";
 
 const PAGE = 25;
@@ -24,7 +24,7 @@ type Filter = (typeof FILTERS)[number];
 
 type Row = { j: JoinedStation; needs: number };
 type Acts = Pick<StationsProps, "onEdit" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh"> & {
-  /** Start session over a station's door here, in the start dialog with that station chosen. */
+  /** Start session over a station's door here, in the start dialog with that station chosen (its startValueOf). */
   onStartHere: (key: string) => void;
 };
 
@@ -200,7 +200,7 @@ function ActionsCell({ j, t, onStartHere, ...acts }: { j: JoinedStation; t: Sess
   let start = null;
   if (startsOverDoor(j)) {
     start = (
-      <Button type="button" size="sm" variant="secondary" className="max-nav:order-last max-nav:w-full" onClick={() => onStartHere(j.key)}>
+      <Button type="button" size="sm" variant="secondary" className="max-nav:order-last max-nav:w-full" onClick={() => onStartHere(startValueOf(j))}>
         <Icon icon={ACTION_ICONS.start} />
         {t.startButton}
       </Button>

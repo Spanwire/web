@@ -3,8 +3,8 @@
 import { describe, expect, it } from "vitest";
 import type { LocalStation } from "@/client/local";
 import type { StationView } from "@/client/types";
-import { joinStations, startsOverDoor } from "@/app/sessions/joined-stations";
-import { placesOf } from "@/app/sessions/start-places";
+import { joinStations, startsOverDoor, startValueOf } from "@/app/sessions/joined-stations";
+import { chosenOf, placesOf } from "@/app/sessions/start-places";
 import { copyFor } from "@/components/copy";
 
 const hub = (id: string, name: string, tokenPrefix: string, more: Partial<StationView> = {}) =>
@@ -79,5 +79,38 @@ describe("the start form's stations", () => {
   it("leave a presence-only station of the hub's without its door here unchoosable, and on a station's page take no door alone", () => {
     expect(placesOf([cqse], null, false, t).map(p => [p.value, p.enabled])).toEqual([["s2", false]]);
     expect(placesOf([cqse], [cqseDoor, apple], true, t).map(p => p.value)).toEqual(["local:mac-cqse-claude"]);
+  });
+});
+
+describe("the station a start goes to", () => {
+  const t = copyFor("en").sessions;
+  const dev = hub("dev", "development", "Dd11Ee22");
+  const cqse = hub("hub-cqse", "Mac - CQSE", "Xk3pQ9vR", { boundary: "presence" });
+  const cqseDoor = door("cqse", "Xk3pQ9vR", { boundary: "presence" });
+
+  it("is the same value on a joined row's Start session and in the form's list", () => {
+    const joined = joinStations([dev, cqse], [cqseDoor]);
+    const row = joined.find(j => j.hub?.id === "hub-cqse")!;
+    expect(row.key).toBe("hub-cqse");
+    expect(startValueOf(row)).toBe("local:cqse");
+    const { place } = chosenOf(placesOf([dev, cqse], [cqseDoor], false, t), startValueOf(row), new Map(), t);
+    expect(place?.door?.name).toBe("cqse");
+  });
+
+  it("is the first that can start while none is chosen", () => {
+    expect(chosenOf(placesOf([dev, cqse], [cqseDoor], false, t), "", new Map(), t).place?.value).toBe("dev");
+  });
+
+  it("stays the one chosen when its door closes, shown unavailable, and never becomes another station", () => {
+    const seen = new Map([["local:cqse", "Mac - CQSE · On this Mac"]]);
+    const closed = placesOf([dev, cqse], [{ ...cqseDoor, door: "shut", settings: null }], false, t);
+    const { place, shown } = chosenOf(closed, "local:cqse", seen, t);
+    expect(place).toMatchObject({ value: "local:cqse", enabled: false, label: "Mac - CQSE · On this Mac (offline)" });
+    expect(shown.map(p => p.value)).toContain("local:cqse");
+  });
+
+  it("stays a hub station chosen once it goes offline, unavailable", () => {
+    const { place } = chosenOf(placesOf([{ ...dev, online: false }, cqse], [cqseDoor], false, t), "dev", new Map(), t);
+    expect(place).toMatchObject({ value: "dev", enabled: false });
   });
 });
