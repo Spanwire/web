@@ -76,6 +76,9 @@ describe("continuing one of this machine's sessions in Spanwire", () => {
     expect(localTakeable(apple, session("a", { kind: "driven" }))).toBe(false);
     expect(localTakeable(apple, session("a", { status: "busy" }))).toBe(false);
     expect(localTakeable(door("old", "local", [], { protocol: 1 }), session("a"))).toBe(false);
+    // A connected station's sessions continue through the hub, which gives them their agent.
+    expect(localTakeable(door("personal", "connected", []), session("a"))).toBe(false);
+    expect(localTakeable(door("cqse", "presence", []), session("a"))).toBe(true);
   });
 
   it("asks the station's door to take it over, as the wire's local take_over without mcp, and nothing of the hub", async () => {

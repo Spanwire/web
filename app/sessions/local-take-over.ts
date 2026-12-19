@@ -27,9 +27,12 @@ export function offHubSessions(doors: LocalStation[] | null): { station: string;
   return (doors ?? []).filter(d => d.door === "open" && d.boundary !== "connected").flatMap(d => d.sessions.map(x => ({ station: d.name, x })));
 }
 
-/** Whether a session of this machine can continue in Spanwire: run outside it, not in the middle of a turn, on a door that carries take_over. */
+/**
+ * Whether a session of this machine can continue in Spanwire over its door: run outside it, not in the middle of a turn, on a door that
+ * carries take_over, of a station whose sessions stay off the hub. A connected station's continues through the hub, which gives it its agent.
+ */
 export const localTakeable = (door: LocalStation, x: DoorSession) =>
-  (door.protocol ?? 0) >= TAKE_OVER_PROTOCOL && x.kind !== "driven" && x.status !== "busy" && x.status !== "stopped";
+  door.boundary !== "connected" && (door.protocol ?? 0) >= TAKE_OVER_PROTOCOL && x.kind !== "driven" && x.status !== "busy" && x.status !== "stopped";
 
 /** What the door answers to a take-over: the session, now driven, under its ACP session id. */
 export type TakenOver = { name: string; shortId: string; sessionId: string };

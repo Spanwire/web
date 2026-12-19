@@ -40,6 +40,14 @@ async function asTheApp(page: Page, doors: unknown, answers: Record<string, unkn
   return sent;
 }
 
+/** The app's doors change to `doors`, and the bridge says so, as Spanwire/native does. */
+async function setDoors(page: Page, doors: unknown) {
+  await page.evaluate(doors => {
+    (window as unknown as { spanwireNative: { stations: unknown } }).spanwireNative.stations = doors;
+    window.dispatchEvent(new CustomEvent("spanwire:local"));
+  }, doors);
+}
+
 test("the app joins this machine's stations into the one stations table, by their token's prefix, and nothing of them goes to the hub", async ({ page }) => {
   await signInWithWorkspace(page, "mac@example.com", "Mac");
   const token = await addStation(page, CQSE);
@@ -158,20 +166,12 @@ test("Start session on a joined presence row starts over its door, with another 
   await form.getByRole("textbox", { name: /First request/ }).fill("Only for this machine.");
 
   // The door closes for a moment: the form keeps the station, unavailable, and Start waits; it never turns to development.
-  await page.evaluate(cqse => {
-    const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;
-    native.stations = { cqse: { ...cqse, hello: null, error: "cannot connect" } };
-    window.dispatchEvent(new CustomEvent("spanwire:local"));
-  }, cqse);
+  await setDoors(page, { cqse: { ...cqse, hello: null, error: "cannot connect" } });
   await expect(station).toHaveValue("local:cqse");
   await expect(form.getByRole("button", { name: START })).toBeDisabled();
   await expect(form.getByRole("combobox", { name: /agent/i })).toHaveCount(0);
 
-  await page.evaluate(cqse => {
-    const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;
-    native.stations = { cqse };
-    window.dispatchEvent(new CustomEvent("spanwire:local"));
-  }, cqse);
+  await setDoors(page, { cqse });
   await form.getByRole("button", { name: START }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { asked: { action: string }[] }).asked.map(a => a.action))).toContain("start");
   expect(sent.filter(r => r.includes("Only for this machine"))).toEqual([]);
@@ -200,14 +200,7 @@ test("this machine's sessions that need you are under Needs you, marked as local
   expect(asked.find(a => a.action === "take_over")?.args).toEqual({ sessionId: terminal.sessionId });
 
   // Once the door reports it driven, its local page opens.
-  await page.evaluate(
-    ({ apple, terminal }) => {
-      const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;
-      native.stations = { apple: { ...apple, sessions: [{ ...terminal, kind: "driven" }] } };
-      window.dispatchEvent(new CustomEvent("spanwire:local"));
-    },
-    { apple, terminal },
-  );
+  await setDoors(page, { apple: { ...apple, sessions: [{ ...terminal, kind: "driven" }] } });
   await expect(page).toHaveURL(`/local/apple/${terminal.sessionId}`);
   for (const what of [terminal.sessionId, "wrike-28"]) {
     expect(sent.filter(r => r.includes(what))).toEqual([]);
