@@ -5,6 +5,7 @@ import type { Body } from "./SessionsView";
 import { AllSessions } from "./SessionsTable";
 import { Stations } from "./StationParts";
 import { StationsTable } from "./StationsTable";
+import { HeldSends } from "./HeldSends";
 import { ThisMac } from "./ThisMac";
 
 /** The sessions' table with what it does: stop, wake and remove, one or the selected. */
@@ -14,12 +15,13 @@ function SessionsPart({ b }: { b: Body }) {
 
 /**
  * The page of every station: one table of them, in Spanwire's app with this machine's joined in (#364), or how to add the first; then the
- * sessions on this machine's stations.
+ * sessions on this machine's stations. What those hold for the person's approval comes first (#378).
  */
 export function EveryStation({ b, t }: { b: Body; t: SessionsCopy }) {
   const { data } = b;
   return (
     <>
+      <HeldSends stations={b.doors} t={t} />
       {data.stations.length || b.doors?.length ? (
         <StationsTable
           stations={data.stations}

@@ -76,7 +76,13 @@ export function useChosenStation(options: Place[], first: string, t: SessionsCop
 }
 
 /** A start over a door begins driven, in the station's default mode and start folder, and without Remote Control: nothing leaves the machine unasked. */
-export const FIRST_LOCAL_DRIVE: Drive = { driven: true, mode: "", folder: "", remoteControl: false };
+export const FIRST_LOCAL_DRIVE: Drive = { driven: true, mode: "", folder: "", remoteControl: false, reachableAs: "" };
+
+/** The door's protocol whose start names the agent a session works as (#378). */
+const REACHABLE_PROTOCOL = 3;
+
+/** Whether a start over this door may name the session's agent: only a presence station's, on a door that speaks protocol 3. */
+export const namesAgents = (door: LocalStation | null) => door?.boundary === "presence" && (door.protocol ?? 0) >= REACHABLE_PROTOCOL;
 
 /**
  * Starts a session over a door: a driven one opens on its local page, any other says it started, through `onDone`; a refusal says why.
@@ -85,7 +91,7 @@ export const FIRST_LOCAL_DRIVE: Drive = { driven: true, mode: "", folder: "", re
 export function useDoorStart(t: SessionsCopy, onDone: Say) {
   const router = useRouter();
   return async (door: LocalStation, prompt: string, drive: Drive, setPrompt: (p: string) => void) => {
-    const r = await startLocal(door.name, prompt, drive);
+    const r = await startLocal(door.name, prompt, namesAgents(door) ? drive : { ...drive, reachableAs: "" });
     if (!r.ok) {
       return () => onDone(false, `${t.failed} ${r.error}`);
     }
@@ -94,7 +100,13 @@ export function useDoorStart(t: SessionsCopy, onDone: Say) {
       if (r.value.sessionId) {
         router.push(localPageOf(door.name, r.value.sessionId));
       }
-      onDone(true, fill(t.started, { name: r.value.name, station: door.name }));
+      const started = fill(t.started, { name: r.value.name, station: door.name });
+      const named = r.value.reachableAs;
+      // the session starts all the same when Spanwire refuses the name; the person reads why
+      onDone(
+        !named || named.reachable,
+        named && !named.reachable ? `${started}. ${fill(t.reachableNo, { name: named.name, reason: named.reason ?? "" })}` : started,
+      );
     };
   };
 }

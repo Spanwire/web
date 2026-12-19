@@ -11,10 +11,11 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import { start as actStart } from "./actions";
 import type { LocalStation } from "@/client/local";
-import { FIRST_LOCAL_DRIVE, placesOf, useChosenStation, useDoorStart, type Place } from "./start-places";
+import { FIRST_LOCAL_DRIVE, namesAgents, placesOf, useChosenStation, useDoorStart, type Place } from "./start-places";
 import type { SessionsCopy } from "./copy";
 import type { Say } from "./SessionDialogs";
 import { CARD } from "./session-text";
+import { ReachableField } from "./ReachableField";
 import { WorkspaceTicks } from "./Workspaces";
 import { workspacesWords } from "./workspaces-words";
 
@@ -97,12 +98,12 @@ function AgentField({
 }
 
 /** How a session on a station that drives sessions starts: driven or in the background, its mode, folder and Remote Control. */
-export type Drive = { driven: boolean; mode: string; folder: string; remoteControl: boolean };
+export type Drive = { driven: boolean; mode: string; folder: string; remoteControl: boolean; reachableAs?: string };
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 
 /** What the driven fields need of the station: whether it allows bypassing permissions, and its default mode. */
 type DriveHost = Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> | null | undefined;
-type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy };
+type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy; reachable?: boolean };
 
 /** Driven or in the background. */
 function RunField({ drive, setDrive, t }: Pick<DriveProps, "drive" | "setDrive" | "t">) {
@@ -136,8 +137,11 @@ function ModeField({ drive, setDrive, host, t }: DriveProps) {
   );
 }
 
-/** The choices of a driven start; shown only for a station that drives sessions. Its fields take their places in the form's grid. */
-export function DrivenFields({ drive, setDrive, host, t }: DriveProps) {
+/**
+ * The choices of a driven start; shown only for a station that drives sessions. Its fields take their places in the form's grid. On a
+ * presence station whose door names agents (`reachable`), the agent it works as.
+ */
+export function DrivenFields({ drive, setDrive, host, t, reachable = false }: DriveProps) {
   return (
     <fieldset className="contents">
       <legend className="sr-only">{t.driveLegend}</legend>
@@ -153,6 +157,7 @@ export function DrivenFields({ drive, setDrive, host, t }: DriveProps) {
         <input type="checkbox" checked={drive.remoteControl} disabled={!drive.driven} onChange={e => setDrive({ ...drive, remoteControl: e.target.checked })} />
         {t.remoteControl}
       </label>
+      {reachable && <ReachableField drive={drive} setDrive={setDrive} t={t} />}
     </fieldset>
   );
 }
@@ -327,7 +332,7 @@ export function StartForm(props: StartProps) {
       {place?.overDoor ? (
         <>
           <p className="text-sm text-muted-foreground md:col-span-3">{t.thisMacStart}</p>
-          <DrivenFields drive={localDrive} setDrive={setLocalDrive} host={place.door?.settings} t={t} />
+          <DrivenFields drive={localDrive} setDrive={setLocalDrive} host={place.door?.settings} t={t} reachable={namesAgents(place.door)} />
         </>
       ) : (
         <HubFields target={target} agents={agents} places={places} joining={joining} choices={choices} drive={drive} setDrive={setDrive} t={t} />

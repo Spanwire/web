@@ -1,5 +1,8 @@
+import { EN_HELD } from "./en-held";
+
 /** The English copy of the Stations page. */
 export const EN_SESSIONS = {
+  ...EN_HELD,
   title: "Stations",
   summary: "{sessions} sessions on {stations} stations",
   needYou: "{n} need you",

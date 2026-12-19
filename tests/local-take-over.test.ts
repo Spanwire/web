@@ -28,6 +28,8 @@ const session = (sessionId: string, over: Partial<DoorSession> = {}): DoorSessio
 
 const door = (name: string, boundary: LocalStation["boundary"], sessions: DoorSession[], over: Partial<LocalStation> = {}): LocalStation => ({
   name,
+  held: [],
+  approves: false,
   boundary,
   version: "0.12.0",
   protocol: 2,

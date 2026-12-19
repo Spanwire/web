@@ -3,6 +3,8 @@
 import type { DoorSession, LocalStation } from "@/client/local";
 import type { Conversation, SessionView } from "@/client/types";
 import type { Copy } from "@/components/copy";
+import { fill } from "@/components/fill";
+import { HELD_ID, heldOf } from "@/app/sessions/local-approve";
 import { localHrefOf, needsYou, offHubSessions } from "@/app/sessions/local-take-over";
 import { labelOf, sessionHref } from "@/app/sessions/session-text";
 import type { Place } from "./nav";
@@ -58,6 +60,18 @@ function localItem(station: string, x: DoorSession, t: Copy): SideItem {
   };
 }
 
+/** A send held for the person's approval (#378), under Needs you: to the list of them on the Stations page. */
+function heldItem(agent: string, t: Copy): SideItem {
+  return {
+    href: `/sessions#${HELD_ID}`,
+    name: fill(t.sessions.heldNeedsYou, { agent }),
+    kind: "session",
+    mark: "waits",
+    label: t.sessions.heldTitle,
+    local: true,
+  };
+}
+
 /**
  * The side bar's lists from the person's sessions and chats; in Spanwire's app with this machine's sessions that need the person under Needs
  * you, those the hub doesn't have (`doors`).
@@ -79,6 +93,9 @@ export function sideLists(
       label: t.sessions[`state_${x.state}`],
       terminal: x.kind !== "driven",
     });
+  }
+  for (const { held } of heldOf(doors)) {
+    groups.needsYou.push(heldItem(held.agent, t));
   }
   for (const { station, x } of offHubSessions(doors).filter(({ x }) => needsYou(x))) {
     groups.needsYou.push(localItem(station, x, t));
