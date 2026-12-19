@@ -60,6 +60,8 @@ export default defineConfig([
     files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
     rules: { "no-restricted-globals": ["error", { name: "EventSource", message: "Follow a stream with follow() from @/client/hub." }] },
   },
+  // The UI logs nothing (#320): in Spanwire's app a local station's data is on the page, and must not end up in a log.
+  { files: ["app/**/*.{ts,tsx}", "client/**/*.ts", "components/**/*.{ts,tsx}"], rules: { "no-console": "error" } },
   // Logic apart from markup (ADR 0073, #316): the hub client is used by .ts files (a page's hook), never by a component.
   {
     files: ["**/*.tsx"],

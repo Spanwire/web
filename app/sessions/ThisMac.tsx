@@ -5,6 +5,8 @@ import { fill } from "@/components/fill";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
+import { localPageOf } from "./local-start";
+import { LocalStart } from "./LocalStart";
 
 /** What a station's boundary is called. */
 function boundaryText(boundary: Boundary | null, t: SessionsCopy): string {
@@ -60,9 +62,6 @@ function stateText(x: DoorSession, t: SessionsCopy): string {
   return t[`state_${state}`];
 }
 
-/** The local page of a station's session, read and steered over its door (#320). */
-export const localPageOf = (station: string, session: string) => `/local/${encodeURIComponent(station)}/${encodeURIComponent(session)}`;
-
 /** The sessions of this machine's stations: a driven one opens on its local page, read over the station's door. */
 function LocalSessions({ stations, t }: { stations: LocalStation[]; t: SessionsCopy }) {
   const rows = stations.flatMap(st => st.sessions.map(x => ({ station: st.name, x })));
@@ -116,6 +115,7 @@ export function ThisMac({ t }: { t: SessionsCopy }) {
       <p className="text-sm text-muted-foreground">{stations.length ? t.thisMacIntro : t.thisMacNone}</p>
       {stations.length > 0 && <LocalTable stations={stations} t={t} />}
       <LocalSessions stations={stations} t={t} />
+      <LocalStart stations={stations} t={t} />
     </section>
   );
 }
