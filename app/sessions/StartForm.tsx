@@ -324,10 +324,10 @@ export function StartForm(props: StartProps) {
         {t.startTitle}
       </h2>
       <StationField places={options} chosen={place?.value ?? ""} setStation={setStation} t={t} />
-      {place?.door ? (
+      {place?.overDoor ? (
         <>
           <p className="text-sm text-muted-foreground md:col-span-3">{t.thisMacStart}</p>
-          <DrivenFields drive={localDrive} setDrive={setLocalDrive} host={place.door.settings} t={t} />
+          <DrivenFields drive={localDrive} setDrive={setLocalDrive} host={place.door?.settings} t={t} />
         </>
       ) : (
         <HubFields target={target} agents={agents} places={places} joining={joining} choices={choices} drive={drive} setDrive={setDrive} t={t} />

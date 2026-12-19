@@ -117,7 +117,7 @@ test("a session starts on one of this machine's stations over its door, opens on
   // The one start dialog, from the station's row, with the station chosen.
   await page.getByTestId("station").filter({ hasText: "apple" }).getByRole("button", { name: START }).click();
   const form = page.getByRole("dialog");
-  await expect(form.getByRole("combobox", { name: "Station" })).toHaveValue("local:apple");
+  await expect(form.getByRole("combobox", { name: "Station", exact: true })).toHaveValue("local:apple");
   await expect(form.getByRole("combobox", { name: /agent/i })).toHaveCount(0);
   await form.getByRole("textbox", { name: /First request/ }).fill("Tidy the release notes before Friday.");
   await form.getByRole("button", { name: START }).click();
@@ -153,7 +153,7 @@ test("Start session on a joined presence row starts over its door, with another 
 
   await page.getByTestId("station").filter({ hasText: CQSE }).getByRole("button", { name: START }).click();
   const form = page.getByRole("dialog");
-  const station = form.getByRole("combobox", { name: "Station" });
+  const station = form.getByRole("combobox", { name: "Station", exact: true });
   await expect(station).toHaveValue("local:cqse");
   await form.getByRole("textbox", { name: /First request/ }).fill("Only for this machine.");
 
@@ -165,6 +165,7 @@ test("Start session on a joined presence row starts over its door, with another 
   }, cqse);
   await expect(station).toHaveValue("local:cqse");
   await expect(form.getByRole("button", { name: START })).toBeDisabled();
+  await expect(form.getByRole("combobox", { name: /agent/i })).toHaveCount(0);
 
   await page.evaluate(cqse => {
     const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;

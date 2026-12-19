@@ -7,13 +7,21 @@ import { useState } from "react";
 import type { StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import type { SessionsCopy } from "./copy";
-import { joinStations, startsOverDoor, startsThroughHub, startValueOf } from "./joined-stations";
+import { isLocalKey, joinStations, startsOverDoor, startsThroughHub, startValueOf } from "./joined-stations";
 import { localPageOf, startLocal } from "./local-start";
 import type { Say } from "./SessionDialogs";
 import type { Drive } from "./StartForm";
 
 /** A station the form can start on: one of the hub's, or one of this machine's over its door. */
-export type Place = { value: string; label: string; enabled: boolean; hub: StationView | null; door: LocalStation | null };
+export type Place = {
+  value: string;
+  label: string;
+  enabled: boolean;
+  hub: StationView | null;
+  door: LocalStation | null;
+  /** Whether it starts over a door here: then the form asks no agent or workspaces, also while the door is closed. */
+  overDoor: boolean;
+};
 
 /**
  * The stations to start on, in one list: the hub's (the offline ones shown but not choosable), and this machine's whose sessions stay off
@@ -24,13 +32,15 @@ export function placesOf(stations: StationView[], doors: LocalStation[] | null, 
   return joinStations(stations, doors).flatMap((j): Place[] => {
     if (startsOverDoor(j) && (j.hub || !single)) {
       const door = j.door as LocalStation;
-      return [{ value: startValueOf(j), label: fill(t.localOption, { name: j.name, where: here }), enabled: true, hub: null, door }];
+      return [{ value: startValueOf(j), label: fill(t.localOption, { name: j.name, where: here }), enabled: true, hub: null, door, overDoor: true }];
     }
     const s = j.hub;
     if (!s) {
       return [];
     }
-    return [{ value: startValueOf(j), label: s.online ? s.name : `${s.name} ${t.offlineSuffix}`, enabled: startsThroughHub(s), hub: s, door: null }];
+    return [
+      { value: startValueOf(j), label: s.online ? s.name : `${s.name} ${t.offlineSuffix}`, enabled: startsThroughHub(s), hub: s, door: null, overDoor: false },
+    ];
   });
 }
 
@@ -47,7 +57,7 @@ export function chosenOf(options: Place[], station: string, label: string, t: Se
   if (found) {
     return { place: found, shown: options };
   }
-  const gone: Place = { value: station, label: `${label || station} ${t.offlineSuffix}`, enabled: false, hub: null, door: null };
+  const gone: Place = { value: station, label: `${label || station} ${t.offlineSuffix}`, enabled: false, hub: null, door: null, overDoor: isLocalKey(station) };
   return { place: gone, shown: [...options, gone] };
 }
 

@@ -106,7 +106,7 @@ describe("the station a start goes to", () => {
   it("stays the one chosen when its door closes, shown unavailable, and never becomes another station", () => {
     const closed = placesOf([dev, cqse], [{ ...cqseDoor, door: "shut", settings: null }], false, t);
     const { place, shown } = chosenOf(closed, LOCAL_CQSE, "Mac - CQSE · On this Mac", t);
-    expect(place).toMatchObject({ value: LOCAL_CQSE, enabled: false, label: "Mac - CQSE · On this Mac (offline)" });
+    expect(place).toMatchObject({ value: LOCAL_CQSE, enabled: false, label: "Mac - CQSE · On this Mac (offline)", overDoor: true });
     expect(shown.map(p => p.value)).toContain(LOCAL_CQSE);
   });
 
