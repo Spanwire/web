@@ -123,6 +123,7 @@ export const DE: Copy = {
     unpin: "{name} lösen",
     tagWaits: "wartet",
     inTerminal: "läuft in einem Terminal; „In Spanwire fortsetzen“ holt sie hierher",
+    onThisMac: { macos: "dieser Mac", windows: "dieser Computer", linux: "dieser Computer" },
     tagUnsaved: "ungesichert",
     noWorkspace: "Kein Arbeitsbereich",
     noAgents: "Noch keine Agenten",

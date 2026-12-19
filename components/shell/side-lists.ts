@@ -1,8 +1,9 @@
 // The side bar's lists (ADR 0059), from the person's sessions and chats as the hub's live streams give them: the sessions by state, the
 // newest move first, then the chats that are not a session's.
-import { localStations } from "@/client/local";
+import type { DoorSession, LocalStation } from "@/client/local";
 import type { Conversation, SessionView } from "@/client/types";
 import type { Copy } from "@/components/copy";
+import { localHrefOf, needsYou, offHubSessions } from "@/app/sessions/local-take-over";
 import { labelOf, sessionHref } from "@/app/sessions/session-text";
 import type { Place } from "./nav";
 import type { SideGroups, SideItem } from "./SideLists";
@@ -43,8 +44,31 @@ function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats"> {
   return x.state === "stopped" ? "stopped" : "idle";
 }
 
-/** The side bar's lists from the person's sessions and chats. */
-export function sideLists(sessions: SessionView[], chats: Conversation[], stations: { id: string; online: boolean }[], t: Copy): SideLists {
+/** A session of this machine that needs the person, as a Needs you row marked as local (#366): read only from its door. */
+function localItem(station: string, x: DoorSession, t: Copy): SideItem {
+  const state = x.state === "unsaved" ? "unsaved" : "needs_you";
+  return {
+    href: localHrefOf(station, x),
+    name: x.name || x.shortId,
+    kind: "session",
+    mark: state === "unsaved" ? "unsaved" : "waits",
+    label: t.sessions[`state_${state}`],
+    terminal: x.kind !== "driven",
+    local: true,
+  };
+}
+
+/**
+ * The side bar's lists from the person's sessions and chats; in Spanwire's app with this machine's sessions that need the person under Needs
+ * you, those the hub doesn't have (`doors`).
+ */
+export function sideLists(
+  sessions: SessionView[],
+  chats: Conversation[],
+  stations: { id: string; online: boolean }[],
+  t: Copy,
+  doors: LocalStation[] | null = null,
+): SideLists {
   const groups: SideGroups = { needsYou: [], working: [], idle: [], stopped: [], chats: [] };
   for (const x of [...sessions].sort((a, b) => movedAt(b) - movedAt(a))) {
     groups[groupOf(x)].push({
@@ -56,23 +80,26 @@ export function sideLists(sessions: SessionView[], chats: Conversation[], statio
       terminal: x.kind !== "driven",
     });
   }
+  for (const { station, x } of offHubSessions(doors).filter(({ x }) => needsYou(x))) {
+    groups.needsYou.push(localItem(station, x, t));
+  }
   groups.chats = chats
     .filter(c => !c.session)
     .sort((a, b) => (Date.parse(b.last.at) || 0) - (Date.parse(a.last.at) || 0))
     .map(chatItem);
-  return { groups, newSession: newSessionOf(stations) };
+  return { groups, newSession: newSessionOf(stations, doors) };
 }
 
 /**
  * Where New → Session goes: the start form on the first online station's tab; in Spanwire's app without one, the start form on the page of
  * every station, which has this machine's stations (#364); else adding a station.
  */
-function newSessionOf(stations: { id: string; online: boolean }[]): string {
+function newSessionOf(stations: { id: string; online: boolean }[], doors: LocalStation[] | null): string {
   const online = stations.find(s => s.online);
   if (online) {
     return `/sessions/${encodeURIComponent(online.id)}?start=session`;
   }
-  return localStations()?.some(s => s.door === "open") ? "/sessions?start=session" : "/sessions?add=station";
+  return doors?.some(s => s.door === "open") ? "/sessions?start=session" : "/sessions?add=station";
 }
 
 /** The address of what is open, so the side bar marks its row: a session's page. */

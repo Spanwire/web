@@ -2,6 +2,7 @@
 // search, all from the hub's API and live streams. Someone signed out goes to the sign-in, and back here after it.
 import { useCallback, useEffect, useState } from "react";
 import { call, CHANGED } from "@/client/hub";
+import { useLocalStations } from "@/client/local";
 import type { Conversation, Me, SessionsList } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { useBell, type Bell } from "./bell";
@@ -28,7 +29,7 @@ export function useShell(t: Copy, place: Place): Shell {
   const [chats, setChats] = useState<Conversation[]>([]);
   const bell = useBell();
   useEffect(() => {
-    void call("whoami").then(r => {
+    call("whoami").then(r => {
       if (r.ok) {
         setYou(r.value);
       } else if (r.status === 401) {
@@ -41,8 +42,8 @@ export function useShell(t: Copy, place: Place): Shell {
   useEffect(() => {
     let live = true;
     const read = () => {
-      void call("listSessions").then(r => live && r.ok && setListed(r.value));
-      void call("readChat").then(r => live && r.ok && setChats(r.value.conversations));
+      call("listSessions").then(r => live && r.ok && setListed(r.value));
+      call("readChat").then(r => live && r.ok && setChats(r.value.conversations));
     };
     read();
     window.addEventListener(CHANGED, read);
@@ -52,5 +53,6 @@ export function useShell(t: Copy, place: Place): Shell {
     };
   }, []);
   const search = useCallback((q: string) => searchEverything(q, you?.handle ?? "", listed.sessions), [you, listed]);
-  return { you, lists: sideLists(listed.sessions, chats, listed.stations, t), here: hereOf(place), bell, search };
+  const doors = useLocalStations();
+  return { you, lists: sideLists(listed.sessions, chats, listed.stations, t, doors), here: hereOf(place), bell, search };
 }

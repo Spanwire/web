@@ -1,6 +1,7 @@
 import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import { Mark } from "@/brand/Logo";
+import { localPlatform } from "@/client/local";
 import type { Copy } from "@/components/copy";
 import { Icon, NAV_ICONS } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,7 @@ function recentWords(t: Copy) {
     unpin: s.unpin,
     waits: s.tagWaits,
     terminal: s.inTerminal,
+    local: s.onThisMac[localPlatform() ?? "macos"],
     unsaved: s.tagUnsaved,
   };
 }
