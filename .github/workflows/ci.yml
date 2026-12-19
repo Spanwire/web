@@ -17,19 +17,19 @@ permissions:
   contents: read
 
 jobs:
-  # The Spanwire organization's self-hosted runners (Spanwire ADR 0061), each with its own Docker-in-Docker; the image is amd64, so its job
-  # asks for X64.
+  # GitHub's runners, free for a public repository: a pull request from outside never runs on the organization's own machines.
   checks:
     name: Checks
-    runs-on: [self-hosted, docker]
+    runs-on: ubuntu-latest
     steps:
-      # clean: false keeps node_modules; the workspace action cleans the rest (Spanwire ADR 0063). The brand is a submodule the pages import.
+      # The brand is a submodule the pages import.
       - uses: actions/checkout@v5
-        with: { submodules: true, clean: false }
+        with: { submodules: true }
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-      - uses: ./.github/actions/workspace
+          cache: npm
+      - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
@@ -39,44 +39,41 @@ jobs:
 
   unit-tests:
     name: Unit Tests
-    runs-on: [self-hosted, docker]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with: { submodules: true, clean: false }
+        with: { submodules: true }
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-      - uses: ./.github/actions/workspace
+          cache: npm
+      - run: npm ci
       - run: npx vitest run --coverage
 
   # The built UI against the hub image with a throwaway Postgres (e2e/compose.yaml, e2e/server.mjs; Spanwire ADR 0073).
   e2e-tests:
     name: E2E Tests
-    # X64: the hub image (ghcr.io/spanwire/spanwire) is built for linux/amd64 only.
-    runs-on: [self-hosted, X64, docker]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
     steps:
       - uses: actions/checkout@v5
-        with: { submodules: true, clean: false }
+        with: { submodules: true }
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-      - uses: ./.github/actions/workspace
+          cache: npm
+      - run: npm ci
       # The hub image is a private package of the organization.
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # The stack's containers run where DOCKER_HOST points (the Docker-in-Docker sidecar on a self-hosted runner); the push sidecar reaches
-      # the tests' push service at this job's own address.
+      # The push sidecar reaches the tests' push service at this job's own address.
       - name: Push host
         run: echo "E2E_PUSH_HOST=$(hostname -i | cut -d' ' -f1)" >> "$GITHUB_ENV"
-      # A run cancelled while apt ran leaves dpkg half-configured in the runner's kept container (Spanwire #348).
-      - name: Finish an interrupted dpkg
-        run: if [ "$(id -u)" = 0 ]; then sudo=; else sudo="sudo -n"; fi; $sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
       - if: failure()
@@ -91,19 +88,14 @@ jobs:
   image:
     if: github.event_name == 'push'
     needs: [checks, unit-tests, e2e-tests]
-    runs-on: [self-hosted, X64, docker]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v5
-        with: { submodules: true, clean: false }
-      - uses: ./.github/actions/workspace
-        with: { install: "false" }
-      # The runner's own Docker daemon builds it, so its layers stay for the next build (Spanwire ADR 0063).
+        with: { submodules: true }
       - uses: docker/setup-buildx-action@v3
-        with:
-          driver: docker
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
