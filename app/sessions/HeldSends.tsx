@@ -6,6 +6,7 @@ import { fill } from "@/components/fill";
 import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
 import type { SessionsCopy } from "./copy";
+import { useSteady } from "./use-steady";
 import { answerHeld, heldOf, HELD_ID, metadataText, visible, type Shown } from "./local-approve";
 
 /** Text with every character that could hide or reorder it marked by its code. */
@@ -85,10 +86,13 @@ function Body({ h, t }: { h: Held; t: SessionsCopy }) {
 }
 
 /** Answers a held request over its door, and says how it went. */
-function useAnswer(station: string, h: Held, t: SessionsCopy) {
+function useAnswer(station: string, h: Held, t: SessionsCopy, steady: () => boolean) {
   const say = useToast();
   const [busy, setBusy] = useState(false);
   async function answer(approve: boolean) {
+    if (!steady()) {
+      return;
+    }
     setBusy(true);
     const r = await answerHeld(station, h.id, approve);
     setBusy(false);
@@ -102,8 +106,8 @@ function useAnswer(station: string, h: Held, t: SessionsCopy) {
 }
 
 /** One held request: what would leave, and the two answers. */
-function HeldCard({ station, h, t }: { station: string; h: Held; t: SessionsCopy }) {
-  const { busy, answer } = useAnswer(station, h, t);
+function HeldCard({ station, h, t, steady }: { station: string; h: Held; t: SessionsCopy; steady: () => boolean }) {
+  const { busy, answer } = useAnswer(station, h, t, steady);
   return (
     <li className="grid gap-2 rounded-lg border p-3" data-testid="held">
       <p className="font-medium [overflow-wrap:anywhere]">
@@ -127,6 +131,7 @@ function HeldCard({ station, h, t }: { station: string; h: Held; t: SessionsCopy
 /** Everything this machine's stations hold for approval; nothing when they hold nothing. */
 export function HeldSends({ stations, t }: { stations: LocalStation[] | null; t: SessionsCopy }) {
   const all = heldOf(stations);
+  const steady = useSteady(all.map(({ station, held }) => `${station}/${held.id}`).join(" "));
   if (!all.length) {
     return null;
   }
@@ -138,7 +143,7 @@ export function HeldSends({ stations, t }: { stations: LocalStation[] | null; t:
       <p className="text-sm text-muted-foreground">{t.heldIntro}</p>
       <ul className="grid gap-2">
         {all.map(({ station, held }) => (
-          <HeldCard key={`${station}/${held.id}`} station={station} h={held} t={t} />
+          <HeldCard key={`${station}/${held.id}`} station={station} h={held} t={t} steady={steady} />
         ))}
       </ul>
     </section>

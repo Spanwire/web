@@ -21,24 +21,14 @@ export function answerHeld(station: string, id: string, approve: boolean, bridge
 /** One piece of shown text: as it is, or a character that would hide or reorder text, shown as its code point. */
 export type Shown = { text: string; hidden?: boolean };
 
-// C0 controls but line feed and tab, DEL and C1 controls; the Arabic letter mark; zero-width characters and the bidirectional marks; the
-// embeddings and overrides; the word joiner and invisible operators; the isolates and deprecated format characters; the BOM; the
-// interlinear annotation characters and the object replacement character. Code point ranges, inclusive.
-const HIDING: [number, number][] = [
-  [0x00, 0x08],
-  [0x0b, 0x1f],
-  [0x7f, 0x9f],
-  [0x061c, 0x061c],
-  [0x200b, 0x200f],
-  [0x202a, 0x202e],
-  [0x2060, 0x2064],
-  [0x2066, 0x206f],
-  [0xfeff, 0xfeff],
-  [0xfff9, 0xfffc],
-];
+// Controls, format characters (bidirectional marks, embeddings, overrides and isolates, tag characters, the soft hyphen), line and paragraph
+// separators and every default-ignorable code point (zero-width characters, variation selectors, Hangul fillers); line feed and tab stay as
+// they are. The object replacement character too, which stands in for what isn't there.
+const HIDING = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
+const OBJECT_REPLACEMENT = 0xfffc;
 
 /** Whether a character could hide or reorder what the person reads. */
-const hides = (c: string) => HIDING.some(([from, to]) => c.codePointAt(0)! >= from && c.codePointAt(0)! <= to);
+const hides = (c: string) => c !== "\n" && c !== "\t" && (HIDING.test(c) || c.codePointAt(0) === OBJECT_REPLACEMENT);
 
 /** A hiding character as the person sees it: its code point, e.g. U+202E. */
 const codeOf = (c: string) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`;
