@@ -115,7 +115,9 @@ export function Sidebar({ t, here, lists, top, foot, search }: SidebarProps) {
       <div data-tauri-drag-region className="window-top flex items-center justify-between gap-2 py-3 pr-2 pl-4 max-nav:pr-12">
         <Link href="/" aria-label={s.home} className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em] max-nav:text-[22px]">
           <Mark className="h-5 w-auto max-nav:h-6" />
-          <span aria-hidden="true">{s.brand}</span>
+          <span aria-hidden="true" className="window-brand">
+            {s.brand}
+          </span>
         </Link>
         {top}
       </div>

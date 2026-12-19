@@ -31,7 +31,7 @@ export function PageHeader({
   return (
     <header
       data-tauri-drag-region
-      className="window-top-narrow sticky top-0 z-10 flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-background/95 px-5 py-2.5 backdrop-blur max-nav:px-3"
+      className="window-bar sticky top-0 z-10 flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-background/95 px-5 py-2.5 backdrop-blur max-nav:px-3"
     >
       <DrawerButton back={back} />
       <h1
