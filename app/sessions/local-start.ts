@@ -24,7 +24,7 @@ function startArgs(prompt: string, drive: Drive): Record<string, unknown> {
   return {
     prompt,
     driven: drive.driven,
-    mode: drive.driven ? drive.mode : "",
+    mode: (drive.driven && drive.mode) || "",
     model: null,
     folder: drive.folder.trim() || null,
     remoteControl: drive.driven && drive.remoteControl,
@@ -50,5 +50,8 @@ export function reachableText(session: unknown, t: SessionsCopy): string {
   if (!named) {
     return "";
   }
-  return ` · ${named.reachable ? fill(t.reachableYes, { name: named.name }) : fill(t.reachableNo, { name: named.name, reason: named.reason ?? "" })}`;
+  if (named.reachable) {
+    return ` · ${fill(t.reachableYes, { name: named.name })}`;
+  }
+  return ` · ${fill(t.reachableNo, { name: named.name, reason: named.reason ?? "" })}`;
 }

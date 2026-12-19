@@ -1,11 +1,11 @@
 // What this machine's stations hold for the person's approval (door protocol 3, #378): read from the door's pending frames, shown uncut with
 // what could hide text made visible, answered over the door and never through the hub.
 import { describe, expect, it, vi } from "vitest";
-import type { Bridge } from "@/app/sessions/[station]/[session]/local-source";
 import { answerHeld, heldOf, visible } from "@/app/sessions/local-approve";
 import { localStationsOf, type DoorStation, type Held } from "@/client/local";
 import { copyFor } from "@/components/copy";
 import { sideLists } from "@/components/shell/side-lists";
+import { fakeDoor } from "./fake-door";
 import { fixture } from "./fake-station";
 
 type Request = { action: string; args: Record<string, unknown> };
@@ -48,12 +48,7 @@ describe("answering a held request", () => {
   it("goes to its station's door as the wire's approve or refuse, and nothing of the hub", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
-    const asked: { station: string; action: string; args: Record<string, unknown> }[] = [];
-    const bridge: Bridge = {
-      stations: () => ({}),
-      request: async (station, action, args) => (asked.push({ station, action, args }), APPROVED),
-      listen: () => () => undefined,
-    };
+    const { bridge, asked } = fakeDoor(APPROVED);
     expect(await answerHeld("apple", PENDING.id, true, bridge)).toEqual({ ok: true, value: null });
     await answerHeld("apple", PENDING.id, false, bridge);
     expect(asked).toEqual([
@@ -65,12 +60,10 @@ describe("answering a held request", () => {
   });
 
   it("says why when it was settled already", async () => {
-    const bridge: Bridge = {
-      stations: () => ({}),
-      request: async () => ({ ok: false, error: "settled already" }),
-      listen: () => () => undefined,
-    };
-    expect(await answerHeld("apple", PENDING.id, true, bridge)).toEqual({ ok: false, error: "settled already" });
+    expect(await answerHeld("apple", PENDING.id, true, fakeDoor({ ok: false, error: "settled already" }).bridge)).toEqual({
+      ok: false,
+      error: "settled already",
+    });
   });
 });
 

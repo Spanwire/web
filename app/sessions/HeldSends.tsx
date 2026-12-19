@@ -6,18 +6,22 @@ import { fill } from "@/components/fill";
 import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
 import type { SessionsCopy } from "./copy";
-import { answerHeld, heldOf, HELD_ID, metadataText, visible } from "./local-approve";
+import { answerHeld, heldOf, HELD_ID, metadataText, visible, type Shown } from "./local-approve";
 
 /** Text with every character that could hide or reorder it marked by its code. */
 function Marked({ text }: { text: string }) {
-  return visible(text).map((part, i) =>
-    part.hidden ? (
-      <span key={i} className="rounded-sm bg-destructive/15 px-0.5 text-destructive" data-testid="held-hidden">
-        {part.text}
-      </span>
-    ) : (
-      <span key={i}>{part.text}</span>
-    ),
+  return visible(text).map((part, i) => <Part key={i} part={part} />);
+}
+
+/** One piece of shown text; a hiding character marked as such. */
+function Part({ part }: { part: Shown }) {
+  if (!part.hidden) {
+    return <span>{part.text}</span>;
+  }
+  return (
+    <span className="rounded-sm bg-destructive/15 px-0.5 text-destructive" data-testid="held-hidden">
+      {part.text}
+    </span>
   );
 }
 

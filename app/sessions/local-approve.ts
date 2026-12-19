@@ -21,23 +21,45 @@ export function answerHeld(station: string, id: string, approve: boolean, bridge
 /** One piece of shown text: as it is, or a character that would hide or reorder text, shown as its code point. */
 export type Shown = { text: string; hidden?: boolean };
 
-// C0 controls but line feed and tab, DEL and C1 controls; the bidirectional marks, embeddings, overrides and isolates; zero-width characters
-// and the word joiner; the BOM; the interlinear annotation characters and the object replacement character.
-const HIDING = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F؜​-‏‪-‮⁠-⁤⁦-⁯﻿￹-￼]/gu;
+// C0 controls but line feed and tab, DEL and C1 controls; the Arabic letter mark; zero-width characters and the bidirectional marks; the
+// embeddings and overrides; the word joiner and invisible operators; the isolates and deprecated format characters; the BOM; the
+// interlinear annotation characters and the object replacement character. Code point ranges, inclusive.
+const HIDING: [number, number][] = [
+  [0x00, 0x08],
+  [0x0b, 0x1f],
+  [0x7f, 0x9f],
+  [0x061c, 0x061c],
+  [0x200b, 0x200f],
+  [0x202a, 0x202e],
+  [0x2060, 0x2064],
+  [0x2066, 0x206f],
+  [0xfeff, 0xfeff],
+  [0xfff9, 0xfffc],
+];
+
+/** Whether a character could hide or reorder what the person reads. */
+const hides = (c: string) => HIDING.some(([from, to]) => c.codePointAt(0)! >= from && c.codePointAt(0)! <= to);
+
+/** A hiding character as the person sees it: its code point, e.g. U+202E. */
+const codeOf = (c: string) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`;
 
 /** The text with every character that could hide or reorder what the person reads shown as its code point, e.g. ⟨U+202E⟩. */
 export function visible(text: string): Shown[] {
   const out: Shown[] = [];
-  let last = 0;
-  for (const m of text.matchAll(HIDING)) {
-    if (m.index > last) {
-      out.push({ text: text.slice(last, m.index) });
+  let plain = "";
+  for (const c of text) {
+    if (!hides(c)) {
+      plain += c;
+      continue;
     }
-    out.push({ text: `U+${m[0].codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`, hidden: true });
-    last = m.index + m[0].length;
+    if (plain) {
+      out.push({ text: plain });
+      plain = "";
+    }
+    out.push({ text: codeOf(c), hidden: true });
   }
-  if (last < text.length) {
-    out.push({ text: text.slice(last) });
+  if (plain) {
+    out.push({ text: plain });
   }
   return out;
 }
