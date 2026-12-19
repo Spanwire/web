@@ -142,7 +142,9 @@ function detailOf(j: JoinedStation, t: SessionsCopy): string {
 function NameCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
   const shut = j.door?.door === "shut";
   return (
-    <TableCell className="max-nav:flex-1">
+    // The name takes the room the other columns leave, and no more: a long name is cut short rather than pushing the row's actions out of
+    // the card (the table scrolls sideways otherwise).
+    <TableCell className="max-nav:flex-1 nav:w-full nav:max-w-0">
       <span className="flex min-w-0 items-center gap-2">
         {j.hub ? (
           <Link href={`/sessions/${encodeURIComponent(j.hub.id)}`} className="truncate font-medium hover:underline">
