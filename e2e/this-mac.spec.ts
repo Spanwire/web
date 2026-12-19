@@ -62,7 +62,8 @@ test("the app shows this machine's stations with their boundaries, and nothing o
   // A door that refused the app says so, why, and what to do; it isn't "opening" forever (#365).
   await expect(rows.nth(3)).toContainText("Door shut");
   await expect(rows.nth(3)).toContainText("is it signed as the station expects?");
-  await expect(rows.nth(3)).toContainText("update the station");
+  await expect(rows.nth(3)).toContainText("This app can't open its door");
+  await expect(rows.nth(3)).toContainText("update it");
   await expect(rows.nth(3)).not.toContainText("Opening its door");
 
   expect(sent.length).toBeGreaterThan(0);
