@@ -176,3 +176,40 @@ test("Start session on a joined presence row starts over its door, with another 
   await expect.poll(() => page.evaluate(() => (window as unknown as { asked: { action: string }[] }).asked.map(a => a.action))).toContain("start");
   expect(sent.filter(r => r.includes("Only for this machine"))).toEqual([]);
 });
+
+test("this machine's sessions that need you are under Needs you, marked as local, and continue in Spanwire over their door, nothing of them to the hub", async ({
+  page,
+}) => {
+  await signInWithWorkspace(page, "needs@example.com", "Needs");
+  const terminal = { ...SESSIONS[0], sessionId: "7e1d2c3b-0000-4000-8000-00000000wr28", shortId: "7e1d2c3b", name: "wrike-28", kind: "terminal" };
+  const apple = { hello: { ...HELLO, name: "apple", boundary: "local", tokenPrefix: undefined }, sessions: [terminal], error: null };
+  const taken = local("response-take-over.json");
+  const sent = await asTheApp(page, { apple }, { take_over: { ...taken, result: { ...taken.result, sessionId: terminal.sessionId } } });
+  await page.goto("/");
+
+  const side = page.getByRole("complementary", { name: "Side bar" });
+  const row = side.getByRole("link", { name: /wrike-28/ });
+  await expect(row.getByTestId("local-mark")).toHaveText("this Mac");
+  await row.click();
+  await expect(page).toHaveURL(/\/sessions#session-local-apple-/);
+
+  const mine = page.getByTestId("local-session").filter({ hasText: "wrike-28" });
+  await mine.getByRole("button", { name: "Continue in Spanwire" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Continue in Spanwire" }).click();
+  const asked = await page.evaluate(() => (window as unknown as { asked: { action: string; args: Record<string, unknown> }[] }).asked);
+  expect(asked.find(a => a.action === "take_over")?.args).toEqual({ sessionId: terminal.sessionId });
+
+  // Once the door reports it driven, its local page opens.
+  await page.evaluate(
+    ({ apple, terminal }) => {
+      const native = (window as unknown as { spanwireNative: { stations: Record<string, unknown> } }).spanwireNative;
+      native.stations = { apple: { ...apple, sessions: [{ ...terminal, kind: "driven" }] } };
+      window.dispatchEvent(new CustomEvent("spanwire:local"));
+    },
+    { apple, terminal },
+  );
+  await expect(page).toHaveURL(`/local/apple/${terminal.sessionId}`);
+  for (const what of [terminal.sessionId, "wrike-28"]) {
+    expect(sent.filter(r => r.includes(what))).toEqual([]);
+  }
+});

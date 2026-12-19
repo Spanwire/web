@@ -120,6 +120,7 @@ export const EN = {
     unpin: "Unpin {name}",
     tagWaits: "waits",
     inTerminal: "runs in a terminal; Continue in Spanwire moves it here",
+    onThisMac: { macos: "this Mac", windows: "this computer", linux: "this computer" },
     tagUnsaved: "unsaved",
     noWorkspace: "No workspace",
     noAgents: "No agents yet",

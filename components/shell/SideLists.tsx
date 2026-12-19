@@ -19,6 +19,8 @@ export type SideItem = {
   label?: string;
   /** A session that runs in a terminal (or with --bg), not in Spanwire yet: marked with the terminal icon (#253). */
   terminal?: boolean;
+  /** A session of this machine's stations, read only from its door, that the hub doesn't have (#366). */
+  local?: boolean;
 };
 
 /** The side bar's groups: sessions by state, then the chats. */
@@ -38,6 +40,7 @@ export type RecentWords = {
   unpin: string;
   waits: string;
   terminal: string;
+  local: string;
   unsaved: string;
 };
 
@@ -74,13 +77,18 @@ function Row({ item, current, pinned, pins, words }: RowProps) {
         href={item.href}
         // A session's page asks its station for the history when it renders; prefetching every row would ask for all of them.
         aria-current={current ? "page" : undefined}
-        title={[item.name, item.label, item.terminal && words.terminal].filter(Boolean).join(" · ")}
+        title={[item.name, item.label, item.local && words.local, item.terminal && words.terminal].filter(Boolean).join(" · ")}
         className={cn(SIDE_ROW, "pr-9", current && SIDE_CURRENT)}
       >
         {item.kind === "chat" && <Icon icon={ITEM_ICONS.chat} className="self-center! transform-none! text-muted-foreground" />}
         {item.terminal && <Icon icon={ITEM_ICONS.session} className="self-center! transform-none! text-faint" />}
         <span className="min-w-0 flex-1 truncate">{item.name}</span>
         {item.label && <span className="sr-only">{item.label}</span>}
+        {item.local && (
+          <span className="shrink-0 text-label text-faint" data-testid="local-mark">
+            {words.local}
+          </span>
+        )}
         {item.terminal && <span className="sr-only">{words.terminal}</span>}
         <Mark item={item} words={words} />
       </Link>
