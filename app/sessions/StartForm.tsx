@@ -272,8 +272,8 @@ function HubFields({
   );
 }
 
-/** The form that starts a session on an online station, or over a door here; it says how that went through `onDone`. */
-export function StartForm({ t, stations, doors = null, first = "", single = false, agents, choices, maxText, onDone, plain = false }: StartProps) {
+/** The form's choices, where it starts, and its submit. */
+function useStartForm({ t, stations, doors = null, first = "", single = false, agents, choices, onDone }: StartProps) {
   const options = placesOf(stations, doors, single, t);
   const [station, setStation] = useState(first);
   const [prompt, setPrompt] = useState("");
@@ -307,6 +307,14 @@ export function StartForm({ t, stations, doors = null, first = "", single = fals
     setPending(false);
     after();
   }
+  return { options, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit };
+}
+
+/** The form that starts a session on an online station, or over a door here; it says how that went through `onDone`. */
+export function StartForm(props: StartProps) {
+  const { t, agents, choices, maxText, plain = false } = props;
+  const { options, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit } =
+    useStartForm(props);
   return (
     <form
       aria-labelledby="new-h"
