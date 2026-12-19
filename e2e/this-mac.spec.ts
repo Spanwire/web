@@ -46,6 +46,7 @@ test("the app shows this machine's stations with their boundaries, and nothing o
     personal: { hello: { ...HELLO, name: "personal", boundary: "connected" }, sessions: SESSIONS, error: null },
     cqse: { hello: { ...HELLO, name: "cqse", boundary: "presence" }, sessions: SESSIONS, error: null },
     apple: { hello: { ...HELLO, name: "apple", boundary: "local" }, sessions: SESSIONS, error: null },
+    released: { hello: null, sessions: null, error: "the door didn't let this app in: is it signed as the station expects?" },
   };
   const sent = await asTheApp(page, doors);
   await page.reload();
@@ -53,11 +54,17 @@ test("the app shows this machine's stations with their boundaries, and nothing o
   const mac = page.getByTestId("this-mac");
   await expect(mac.getByRole("heading", { name: "This Mac" })).toBeVisible();
   const rows = mac.getByTestId("local-station");
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("apple");
   await expect(rows.nth(0)).toContainText("This machine only");
   await expect(rows.nth(1)).toContainText("On its machine only");
   await expect(rows.nth(2)).toContainText("Connected to Spanwire");
+  // A door that refused the app says so, why, and what to do; it isn't "opening" forever (#365).
+  await expect(rows.nth(3)).toContainText("Door shut");
+  await expect(rows.nth(3)).toContainText("is it signed as the station expects?");
+  await expect(rows.nth(3)).toContainText("This app can't open its door");
+  await expect(rows.nth(3)).toContainText("update it");
+  await expect(rows.nth(3)).not.toContainText("Opening its door");
 
   expect(sent.length).toBeGreaterThan(0);
   for (const what of [...SESSIONS.flatMap(s => [s.sessionId, s.name]), "cqse", "apple"]) {

@@ -32,12 +32,22 @@ describe("this machine's stations", () => {
     vi.stubGlobal("window", { spanwireNative: { stations: BRIDGE } });
     const needing = SESSIONS.filter(s => s.state === "needs_you").length;
     expect(localStations()).toEqual([
-      { name: "apple", boundary: "local", version: HELLO.version, sessions: [], needsYou: 0, error: null, settings: SETTINGS },
-      { name: "broken", boundary: null, version: null, sessions: [], needsYou: 0, error: "the door refused the app", settings: null },
-      { name: "cqse", boundary: "presence", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS },
-      { name: "personal", boundary: "connected", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS },
+      { name: "apple", boundary: "local", version: HELLO.version, sessions: [], needsYou: 0, error: null, settings: SETTINGS, door: "open" },
+      { name: "broken", boundary: null, version: null, sessions: [], needsYou: 0, error: "the door refused the app", settings: null, door: "shut" },
+      { name: "cqse", boundary: "presence", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS, door: "open" },
+      { name: "personal", boundary: "connected", version: HELLO.version, sessions: SESSIONS, needsYou: needing, error: null, settings: SETTINGS, door: "open" },
     ]);
     expect(needing).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("are opening their door until it says hello, and shut once it refuses or can't be reached", () => {
+    const opening: DoorStation = { hello: null, sessions: null, error: null };
+    const unreachable: DoorStation = { hello: null, sessions: null, error: "cannot connect: Connection refused" };
+    vi.stubGlobal("window", { spanwireNative: { stations: { opening, unreachable } } });
+    expect(localStations()?.map(s => [s.name, s.door, s.boundary])).toEqual([
+      ["opening", "opening", null],
+      ["unreachable", "shut", null],
+    ]);
   });
 });

@@ -19,16 +19,32 @@ function boundaryText(boundary: Boundary | null, t: SessionsCopy): string {
   return boundary === "local" ? t.boundaryLocal : t.boundaryUnknown;
 }
 
-/** One of this machine's stations: its name, its boundary, its sessions and how many need the person, or why its door is shut. */
+/** What a station's door says in the boundary column: where its sessions go once open, else that it is opening or shut. */
+function boundaryCell(s: LocalStation, t: SessionsCopy): string {
+  if (s.door === "shut") {
+    return t.doorShut;
+  }
+  return s.door === "opening" ? t.boundaryUnknown : boundaryText(s.boundary, t);
+}
+
+/** One of this machine's stations: its name, its boundary, its sessions and how many need the person; a shut door says why instead, and what to do. */
 function LocalRow({ s, t }: { s: LocalStation; t: SessionsCopy }) {
   return (
     <TableRow data-testid="local-station">
       <TableCell className="font-medium">{s.name}</TableCell>
       <TableCell>
-        <Badge variant="neutral">{boundaryText(s.boundary, t)}</Badge>
+        <Badge variant="neutral">{boundaryCell(s, t)}</Badge>
       </TableCell>
-      <TableCell className="tabular-nums">{s.error ? "—" : s.sessions.length}</TableCell>
-      <TableCell className="tabular-nums">{s.error ? fill(t.doorError, { error: s.error }) : s.needsYou || "—"}</TableCell>
+      {s.door === "shut" ? (
+        <TableCell colSpan={2} className="text-sm whitespace-normal text-muted-foreground">
+          {fill(t.doorShutWhy, { error: s.error ?? "" })} {t.doorShutFix}
+        </TableCell>
+      ) : (
+        <>
+          <TableCell className="tabular-nums">{s.door === "open" ? s.sessions.length : "—"}</TableCell>
+          <TableCell className="tabular-nums">{s.needsYou || "—"}</TableCell>
+        </>
+      )}
     </TableRow>
   );
 }
