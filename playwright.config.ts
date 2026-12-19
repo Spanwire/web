@@ -11,16 +11,18 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? "list" : "line",
   use: { baseURL: `http://localhost:${PORT}`, locale: "en-US" },
-  // Desktop Chrome runs every spec; a phone, in WebKit as on an iPhone, runs the *.phone.spec.ts (ADRs 0056 and 0059).
+  // Desktop Chrome runs every spec; a phone, in WebKit as on an iPhone, runs the *.phone.spec.ts (ADRs 0056 and 0059); desktop WebKit, the
+  // engine of Spanwire's app on macOS, runs the *.webkit.spec.ts.
   projects: [
     // With coverage, Chromium keeps a page in its renderer across a navigation: RenderDocument starts each document afresh, and the coverage of
     // the scripts the page ran (e2e/fixtures.ts) went with it.
     {
       name: "desktop",
-      testIgnore: /\.phone\.spec\.ts$/,
+      testIgnore: /\.(phone|webkit)\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"], launchOptions: { args: process.env.E2E_COVERAGE_DIR ? ["--disable-features=RenderDocument"] : [] } },
     },
     { name: "phone", testMatch: /\.phone\.spec\.ts$/, use: { ...devices["iPhone 13"] } },
+    { name: "desktop-webkit", testMatch: /\.webkit\.spec\.ts$/, use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
     command: "node e2e/server.mjs",

@@ -139,19 +139,23 @@ function detailOf(j: JoinedStation, t: SessionsCopy): string {
 }
 
 /** The station's name, to its page on the hub; a door alone has no page there. Marked when it is on this machine, and when it is presence-only. */
+/** A station's name: cut short when long, never narrower than a short name. */
+const NAME = "min-w-16 max-w-full truncate font-medium";
+
 function NameCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
   const shut = j.door?.door === "shut";
   return (
     // The name takes the room the other columns leave, and no more: a long name is cut short rather than pushing the row's actions out of
-    // the card (the table scrolls sideways otherwise).
+    // the card (the table scrolls sideways otherwise). It keeps a readable minimum, and the badges wrap under it rather than squeeze it:
+    // WebKit, the app's engine, otherwise gave a cut-short name beside them no room at all.
     <TableCell className="max-nav:flex-1 nav:w-full nav:max-w-0">
-      <span className="flex min-w-0 items-center gap-2">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         {j.hub ? (
-          <Link href={`/sessions/${encodeURIComponent(j.hub.id)}`} className="truncate font-medium hover:underline">
+          <Link href={`/sessions/${encodeURIComponent(j.hub.id)}`} className={`${NAME} hover:underline`}>
             {j.name}
           </Link>
         ) : (
-          <span className="truncate font-medium">{j.name}</span>
+          <span className={NAME}>{j.name}</span>
         )}
         {j.hub && <PresenceBadge s={j.hub} t={t} />}
         {j.door && (
