@@ -12,6 +12,8 @@ const hub = (id: string, name: string, tokenPrefix: string, more: Partial<Statio
 
 const door = (name: string, tokenPrefix: string | null, more: Partial<LocalStation> = {}): LocalStation => ({
   name,
+  held: [],
+  approves: false,
   boundary: "connected",
   version: "0.12.0",
   protocol: 2,

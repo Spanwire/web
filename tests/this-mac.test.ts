@@ -20,6 +20,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** A station whose door said the fixture's hello, as localStations gives it. */
+const open = (name: string, boundary: string, sessions: unknown[], needsYou: number) => ({
+  name,
+  boundary,
+  version: HELLO.version,
+  protocol: HELLO.protocol,
+  tokenPrefix: HELLO.tokenPrefix,
+  sessions,
+  held: [],
+  approves: HELLO.approve === true,
+  needsYou,
+  error: null,
+  settings: SETTINGS,
+  door: "open",
+});
+
 describe("this machine's stations", () => {
   it("are nowhere in a browser", () => {
     vi.stubGlobal("window", {});
@@ -32,18 +48,7 @@ describe("this machine's stations", () => {
     vi.stubGlobal("window", { spanwireNative: { stations: BRIDGE } });
     const needing = SESSIONS.filter(s => s.state === "needs_you").length;
     expect(localStations()).toEqual([
-      {
-        name: "apple",
-        boundary: "local",
-        version: HELLO.version,
-        protocol: HELLO.protocol,
-        tokenPrefix: HELLO.tokenPrefix,
-        sessions: [],
-        needsYou: 0,
-        error: null,
-        settings: SETTINGS,
-        door: "open",
-      },
+      open("apple", "local", [], 0),
       {
         name: "broken",
         boundary: null,
@@ -51,35 +56,15 @@ describe("this machine's stations", () => {
         protocol: null,
         tokenPrefix: null,
         sessions: [],
+        held: [],
+        approves: false,
         needsYou: 0,
         error: "the door refused the app",
         settings: null,
         door: "shut",
       },
-      {
-        name: "cqse",
-        boundary: "presence",
-        version: HELLO.version,
-        protocol: HELLO.protocol,
-        tokenPrefix: HELLO.tokenPrefix,
-        sessions: SESSIONS,
-        needsYou: needing,
-        error: null,
-        settings: SETTINGS,
-        door: "open",
-      },
-      {
-        name: "personal",
-        boundary: "connected",
-        version: HELLO.version,
-        protocol: HELLO.protocol,
-        tokenPrefix: HELLO.tokenPrefix,
-        sessions: SESSIONS,
-        needsYou: needing,
-        error: null,
-        settings: SETTINGS,
-        door: "open",
-      },
+      open("cqse", "presence", SESSIONS, needing),
+      open("personal", "connected", SESSIONS, needing),
     ]);
     expect(needing).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();

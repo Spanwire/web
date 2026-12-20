@@ -1,9 +1,11 @@
 import type { Copy } from "./en";
+import { DE_HELD } from "./de-held";
 
 const ADD_STATION = "Station hinzufügen";
 
 /** The German copy of the Stations page. */
 export const DE_SESSIONS: Copy["sessions"] = {
+  ...DE_HELD,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",
   needYou: "{n} brauchen dich",

@@ -1,11 +1,11 @@
 // This Mac's sessions that need the person (#366): under the side bar's Needs you, marked as local and read only from their door, and taken
 // over over the door (local protocol 2, Spanwire ADR 0076), never through the hub.
 import { describe, expect, it, vi } from "vitest";
-import type { Bridge } from "@/app/sessions/[station]/[session]/local-source";
 import { localHrefOf, localTakeable, offHubSessions, takeOverLocal } from "@/app/sessions/local-take-over";
 import type { DoorSession, LocalStation } from "@/client/local";
 import { copyFor } from "@/components/copy";
 import { sideLists } from "@/components/shell/side-lists";
+import { fakeDoor } from "./fake-door";
 import { fixture } from "./fake-station";
 
 type Request = { action: string; args: Record<string, unknown> };
@@ -28,6 +28,8 @@ const session = (sessionId: string, over: Partial<DoorSession> = {}): DoorSessio
 
 const door = (name: string, boundary: LocalStation["boundary"], sessions: DoorSession[], over: Partial<LocalStation> = {}): LocalStation => ({
   name,
+  held: [],
+  approves: false,
   boundary,
   version: "0.12.0",
   protocol: 2,
@@ -84,12 +86,7 @@ describe("continuing one of this machine's sessions in Spanwire", () => {
   it("asks the station's door to take it over, as the wire's local take_over without mcp, and nothing of the hub", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
-    const asked: { station: string; action: string; args: Record<string, unknown> }[] = [];
-    const bridge: Bridge = {
-      stations: () => ({}),
-      request: async (station, action, args) => (asked.push({ station, action, args }), TAKEN),
-      listen: () => () => undefined,
-    };
+    const { bridge, asked } = fakeDoor(TAKEN);
     const sessionId = TAKE_OVER.args.sessionId as string;
     const r = await takeOverLocal("apple", sessionId, bridge);
     expect(r).toEqual({ ok: true, value: TAKEN.result });

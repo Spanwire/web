@@ -19,10 +19,39 @@ export type DoorSession = {
   [more: string]: unknown;
 };
 
-/** A station's door as the bridge gives it: its hello, its sessions, or why the door isn't open. */
+/**
+ * A send or search a session's agent made that the station holds until the person answers (door protocol 3, Spanwire #378): everything of it
+ * that would leave, and `reason`, the text the Touch ID dialog shows. `touchId` says whether that dialog was offered too.
+ */
+export type Held = {
+  id: string;
+  sessionId: string;
+  agent: string;
+  kind: "send" | "search";
+  to?: string[];
+  person?: string;
+  workspace?: string;
+  text: string;
+  inReplyTo?: string;
+  metadata?: Record<string, unknown>;
+  filters?: Record<string, string>;
+  reason: string;
+  touchId: boolean;
+};
+
+/** A station's door as the bridge gives it: its hello, its sessions, what it holds for approval, or why the door isn't open. */
 export type DoorStation = {
-  hello: { name: string; protocol?: number; boundary: Boundary; tokenPrefix?: string; version: string; [more: string]: unknown } | null;
+  hello: {
+    name: string;
+    protocol?: number;
+    boundary: Boundary;
+    tokenPrefix?: string;
+    version: string;
+    approve?: boolean;
+    [more: string]: unknown;
+  } | null;
   sessions: DoorSession[] | null;
+  pending?: Held[] | null;
   error: string | null;
 };
 
@@ -37,6 +66,10 @@ export type LocalStation = {
   /** The prefix of the station's token as the hub shows it, which joins this station with its row on the hub; null for one without a token. */
   tokenPrefix: string | null;
   sessions: DoorSession[];
+  /** What it holds for the person's approval (door protocol 3); empty on a station that holds nothing. */
+  held: Held[];
+  /** Whether it holds its sessions' sends for approval (hello's `approve`). */
+  approves: boolean;
   needsYou: number;
   error: string | null;
   /** How the station starts a driven session: whether it allows bypassing permissions, and its default mode; null before its hello. */
@@ -71,6 +104,8 @@ export function localStationsOf(doors: Record<string, DoorStation>): LocalStatio
         protocol: d.hello?.protocol ?? null,
         tokenPrefix: d.hello?.tokenPrefix ?? null,
         sessions,
+        held: d.pending ?? [],
+        approves: d.hello?.approve === true,
         needsYou: sessions.filter(s => s.state === "needs_you").length,
         error: d.error,
         settings: settingsOf(d.hello),
