@@ -3,7 +3,7 @@
 // wins (ADR 0055). Questions (ACP's elicitation, still unstable there) come from the session's state and are answered over /api/v1.
 import { useState, type FormEvent } from "react";
 import type { OpenRequest } from "@/client/types";
-import type { Asking } from "./use-session-thread";
+import type { Asking, Taken } from "./use-session-thread";
 import { fill } from "@/components/fill";
 import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
@@ -113,18 +113,21 @@ function Question({ q, t }: { q: OpenRequest; t: SessionCopy }) {
   );
 }
 
-/** How a question is answered: who did, or its form. */
-function Answer({ q, t }: { q: OpenRequest; t: SessionCopy }) {
-  if (q.answeredBy) {
-    return <p className="text-sm text-muted-foreground">{fill(t.answeredBy, { name: q.answeredBy })}</p>;
-  }
-  return <Question q={q} t={t} />;
+/** Who answered a request first (ADR 0055), or that it was answered when the hub doesn't say who. */
+function AnsweredBy({ by, t }: { by: string | null; t: SessionCopy }) {
+  return <p className="text-sm text-muted-foreground">{by ? fill(t.answeredBy, { name: by }) : t.answered}</p>;
 }
 
-/** The permission prompts and questions the session waits on, newest last; nothing when it waits on none. */
-export function NeedsYou({ asking, questions, t }: { asking: Asking[]; questions: OpenRequest[]; t: SessionCopy }) {
-  const open = questions.filter(q => q.kind === "question");
-  if (!asking.length && !open.length) {
+type Props = { asking: Asking[]; questions: OpenRequest[]; taken: Taken[]; t: SessionCopy };
+
+/**
+ * The permission prompts and questions the session waits on, newest last, and those someone answered, here or on another client, with who
+ * did: an answered one goes from the ones to answer and stays here, so whoever was about to answer it sees why; nothing when there are none.
+ */
+export function NeedsYou({ asking, questions, taken, t }: Props) {
+  const done = new Set(taken.map(x => x.id));
+  const open = questions.filter(q => q.kind === "question" && !done.has(String(q.id)));
+  if (!asking.length && !open.length && !taken.length) {
     return null;
   }
   return (
@@ -132,6 +135,12 @@ export function NeedsYou({ asking, questions, t }: { asking: Asking[]; questions
       <h2 id="needs-h" className="text-data font-semibold">
         {t.needsYou}
       </h2>
+      {taken.map(x => (
+        <div key={x.id} className="grid gap-2" data-testid="request" data-kind={x.kind}>
+          <p className="text-sm font-medium break-words">{fill(x.kind === "question" ? t.questionTitle : t.permissionTitle, { title: x.title })}</p>
+          <AnsweredBy by={x.by} t={t} />
+        </div>
+      ))}
       {asking.map(a => (
         <div key={a.request.toolCall.toolCallId} className="grid gap-2" data-testid="request" data-kind="permission">
           <p className="text-sm font-medium break-words">{fill(t.permissionTitle, { title: a.request.toolCall.title ?? "" })}</p>
@@ -141,7 +150,7 @@ export function NeedsYou({ asking, questions, t }: { asking: Asking[]; questions
       {open.map(q => (
         <div key={String(q.id)} className="grid gap-2" data-testid="request" data-kind="question">
           <p className="text-sm font-medium break-words">{fill(t.questionTitle, { title: q.title })}</p>
-          <Answer q={q} t={t} />
+          <Question q={q} t={t} />
         </div>
       ))}
     </section>

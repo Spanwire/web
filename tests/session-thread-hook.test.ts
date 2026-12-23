@@ -3,8 +3,19 @@
 import type { AppendMessage } from "@assistant-ui/react";
 import type { RequestPermissionRequest } from "@agentclientprotocol/sdk";
 import { describe, expect, it } from "vitest";
-import { isWorking, textOfAppend, waitForAnswer, type Asking } from "@/app/sessions/[station]/[session]/use-session-thread";
-import type { DrivenView } from "@/client/types";
+import {
+  heardLive,
+  isWorking,
+  newest,
+  prepended,
+  textOfAppend,
+  waitForAnswer,
+  withTaken,
+  type Asking,
+  type Read,
+} from "@/app/sessions/[station]/[session]/use-session-thread";
+import { fold, type Step } from "@/app/sessions/[station]/[session]/timeline";
+import type { DrivenView, OpenRequest } from "@/client/types";
 
 const view = (status: string, stationOnline = true) => ({ status, stationOnline }) as unknown as DrivenView;
 const REQUEST = { sessionId: "s", toolCall: { toolCallId: "t1", title: "Run ls" }, options: [] } as RequestPermissionRequest;
@@ -52,5 +63,55 @@ describe("the session page's hook", () => {
     stop.abort();
     expect(await answer).toEqual({ outcome: { outcome: "cancelled" } });
     expect(l.now()).toEqual([]);
+  });
+});
+
+describe("reading the page before", () => {
+  const step = (text: string) => ({ update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text } } }) as Step;
+  const texts = (x: Read) => [...x.older, ...x.live].map(s => `${s.n}:${(s.update.content as { text: string }).text}`);
+
+  it("numbers the newest page from 0, the page before back from it, and what comes live on after it", () => {
+    const read = heardLive(
+      prepended(newest({ steps: [step("c"), step("d")], before: "p2" }), "p2", { steps: [step("a"), step("b")], before: "p1" }),
+      step("e"),
+    );
+    expect(texts(read)).toEqual(["-2:a", "-1:b", "0:c", "1:d", "2:e"]);
+    expect(read.before).toBe("p1");
+  });
+
+  it("keeps each row's key when the page before comes in", () => {
+    const keys = (x: Read) => fold([...x.older, ...x.live]).items.map(i => i.key);
+    const read = newest({ steps: [step("c")], before: "p2" });
+    const more = prepended(read, "p2", { steps: [{ update: { sessionUpdate: "user_message_chunk", content: { type: "text", text: "a" } } }], before: null });
+    expect(keys(more)).toEqual(["user--1", ...keys(read)]);
+  });
+
+  it("drops a page read before the history was read again, or one already put in front", () => {
+    const again = newest({ steps: [step("new")], before: "p9" });
+    expect(prepended(again, "p2", { steps: [step("old")], before: "p1" })).toBe(again);
+    const once = prepended(newest({ steps: [step("c")], before: "p2" }), "p2", { steps: [step("b")], before: "p1" });
+    expect(prepended(once, "p2", { steps: [step("b")], before: "p1" })).toBe(once);
+  });
+});
+
+describe("requests someone answered", () => {
+  const requests: OpenRequest[] = [
+    { id: 7, kind: "permission", title: "Run ls", at: "2026-12-23T10:00:00Z" },
+    { id: 8, kind: "question", title: "Which branch?", at: "2026-12-23T10:01:00Z" },
+  ];
+
+  it("keeps what each asked and who answered it, once", () => {
+    const one = withTaken([], requests, "7", "bea");
+    const two = withTaken(one, requests, "8", null);
+    expect(two).toEqual([
+      { id: "7", kind: "permission", title: "Run ls", by: "bea" },
+      { id: "8", kind: "question", title: "Which branch?", by: null },
+    ]);
+    expect(withTaken(two, requests, "7", "bea")).toBe(two);
+  });
+
+  it("leaves out an answer to a request the session didn't list", () => {
+    const none: ReturnType<typeof withTaken> = [];
+    expect(withTaken(none, requests, "9", "bea")).toBe(none);
   });
 });

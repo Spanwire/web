@@ -189,7 +189,11 @@ export function apply(t: Timeline, u: Update, n: number, of?: string): Timeline 
 }
 
 /** One step of the stream: an update, and the session it is of when that is not the session itself (a subagent's). */
-export type Step = { update: Update; of?: string };
+/**
+ * One update of the session, and its number: rows are keyed by the number of the update that started them, so a row keeps its key when
+ * older pages come in before it (the page counts back from 0, what comes live counts on). Without one, its place in the fold.
+ */
+export type Step = { update: Update; of?: string; n?: number };
 
 // One message as wakeText writes it: who wrote, the owner, the workspace, the text as a JSON string, and how to answer.
 const MESSAGE =
@@ -222,7 +226,7 @@ function withMessages(items: Item[]): Item[] {
 
 /** The timeline of every step, oldest first. */
 export const fold = (steps: Step[]): Timeline => {
-  const t = steps.reduce((t, s, i) => apply(t, s.update, i, s.of), EMPTY);
+  const t = steps.reduce((t, s, i) => apply(t, s.update, s.n ?? i, s.of), EMPTY);
   return { ...t, items: withMessages(t.items) };
 };
 

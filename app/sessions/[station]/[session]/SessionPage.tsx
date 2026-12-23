@@ -136,7 +136,7 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
           live={c.live}
           t={t}
         >
-          <NeedsYou asking={c.asking} questions={c.state.requests} t={t} />
+          <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} t={t} />
           <Composer
             session={s}
             name={nameOf(s)}

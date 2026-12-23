@@ -47,6 +47,15 @@ function useAsking() {
   return { asking, ask };
 }
 
+/** A request the session waited on that someone answered, here or on another client: what it asked, and who answered it. */
+export type Taken = { id: string; kind: string; title: string; by: string | null };
+
+/** The answered requests with one more, from the requests the session waited on; one it didn't list, or one already there, changes nothing. */
+export function withTaken(taken: Taken[], requests: State["requests"], id: string, by: string | null): Taken[] {
+  const q = requests.find(r => String(r.id) === id);
+  return q && !taken.some(x => x.id === id) ? [...taken, { id, kind: q.kind, title: q.title, by }] : taken;
+}
+
 type Options = {
   source: SessionSource;
   sessionId: string;
@@ -57,39 +66,85 @@ type Options = {
   answeredText: string;
 };
 
-/** The history read so far and what came live after it. */
-type Read = { older: Step[]; live: Step[]; before: string | null; loaded: boolean };
+/** The history read so far and what came live after it, and the number the next step heard live takes. */
+export type Read = { older: Step[]; live: Step[]; before: string | null; loaded: boolean; next: number };
+
+/** The newest page as the read: its steps numbered from 0, what comes live after them. */
+export const newest = (page: { steps: Step[]; before: string | null }): Read => ({
+  older: page.steps.map((x, n) => ({ ...x, n })),
+  live: [],
+  before: page.before,
+  loaded: true,
+  next: page.steps.length,
+});
+
+/**
+ * The read with the page before `cursor` put in front of it, its steps numbered back from the first one read. A page read before the
+ * history was read again (a reset), or one already put in front, no longer comes before what is read, so the read stays as it is.
+ */
+export function prepended(x: Read, cursor: string | null, page: { steps: Step[]; before: string | null }): Read {
+  if (x.before !== cursor) {
+    return x;
+  }
+  const first = (x.older[0]?.n ?? 0) - page.steps.length;
+  return { ...x, older: [...page.steps.map((s, i) => ({ ...s, n: first + i })), ...x.older], before: page.before };
+}
+
+/** The read with a step heard live after it. */
+export const heardLive = (x: Read, step: Step): Read => ({ ...x, live: [...x.live, { ...step, n: x.next }], next: x.next + 1 });
 
 /** How the live part goes: connecting, live or lost. */
 export type Live = StreamState;
 
 /** The history pages over the connection: the newest (again, after a reset), and the one before what is read. */
 function useHistory(conn: RefObject<SessionConnection | null>, { say, failed, sessionId }: Options) {
-  const [read, setRead] = useState<Read>({ older: [], live: [], before: null, loaded: false });
+  const [read, setRead] = useState<Read>({ older: [], live: [], before: null, loaded: false, next: 0 });
   const steps = useCallback((r: HistoryLoad) => r.updates.map(n => stepOfNotification(n, sessionId)), [sessionId]);
   const loadNewest = useCallback(async () => {
     const r = await conn.current?.agent.load(null);
     if (r?.ok === false) {
       say(false, `${failed} ${r.error}`);
     }
-    setRead(x => (r?.ok ? { older: steps(r.value), live: [], before: r.value.before, loaded: true } : { ...x, loaded: true }));
+    setRead(x => (r?.ok ? newest({ steps: steps(r.value), before: r.value.before }) : { ...x, loaded: true }));
   }, [conn, say, failed, steps]);
   const loadEarlier = useCallback(async () => {
-    const r = await conn.current?.agent.load(read.before);
+    const cursor = read.before;
+    // Reading the newest page again (null) would start following anew: there is nothing before the start.
+    if (cursor === null) {
+      return;
+    }
+    const r = await conn.current?.agent.load(cursor);
     if (r?.ok === false) {
       say(false, `${failed} ${r.error}`);
     }
     if (r?.ok) {
-      setRead(x => ({ ...x, older: [...steps(r.value), ...x.older], before: r.value.before }));
+      setRead(x => prepended(x, cursor, { steps: steps(r.value), before: r.value.before }));
     }
   }, [conn, read.before, say, failed, steps]);
-  const heard = useCallback((n: SessionNotification) => setRead(x => ({ ...x, live: [...x.live, stepOfNotification(n, sessionId)] })), [sessionId]);
+  const heard = useCallback((n: SessionNotification) => setRead(x => heardLive(x, stepOfNotification(n, sessionId))), [sessionId]);
   return { read, loadNewest, loadEarlier, heard };
+}
+
+/**
+ * The session's state, and the requests in it that someone answered: the hub drops an answered request from the state and only says who
+ * answered it, so each is kept here, with what it asked, until the person sends their next prompt.
+ */
+function useStateAndTaken(initial: State) {
+  const [state, setState] = useState<State>(initial);
+  const [taken, setTaken] = useState<Taken[]>([]);
+  const requests = useRef(initial.requests);
+  const onState = useCallback((s: State) => {
+    requests.current = s.requests;
+    setState(s);
+  }, []);
+  const onTaken = useCallback((id: string, by: string | null) => setTaken(t => withTaken(t, requests.current, id, by)), []);
+  const clearTaken = useCallback(() => setTaken([]), []);
+  return { state, onState, taken, onTaken, clearTaken };
 }
 
 /** The page's connection to its session, and what it read and heard. */
 function useConnection(o: Options) {
-  const [state, setState] = useState<State>(o.initial);
+  const { state, onState, taken, onTaken, clearTaken } = useStateAndTaken(o.initial);
   const [live, setLive] = useState<Live>("connecting");
   const { asking, ask } = useAsking();
   const conn = useRef<SessionConnection | null>(null);
@@ -104,10 +159,11 @@ function useConnection(o: Options) {
     const client = {
       sessionUpdate: heard,
       requestPermission: ask,
-      state: setState,
+      state: onState,
       live: setLive,
       reset: readAgain,
       answered: (r: Done<unknown>) => say(r.ok, r.ok ? answeredText : `${failed} ${r.error}`),
+      taken: onTaken,
     };
     const c = connectSession(source, sessionId, client);
     conn.current = c;
@@ -116,9 +172,9 @@ function useConnection(o: Options) {
       c.close();
       conn.current = null;
     };
-  }, [source, sessionId, ask, heard, loadNewest, say, failed, answeredText]);
+  }, [source, sessionId, ask, heard, loadNewest, say, failed, answeredText, onState, onTaken]);
   const agent = useCallback(() => conn.current?.agent, []);
-  return { state, live, read: h.read, asking, loadEarlier: h.loadEarlier, agent };
+  return { state, live, read: h.read, asking, taken, clearTaken, loadEarlier: h.loadEarlier, agent };
 }
 
 /** Runs an action on the session and says how it went. */
@@ -159,9 +215,19 @@ export function useSessionThread(o: Options & { sent: string; cancelled: string 
       await run(agent() && (() => agent()!.prompt(textOfAppend(m))), o.sent);
     },
   });
-  const send = useCallback((text: string) => run(agent() && (() => agent()!.prompt(text)), o.sent), [run, agent, o.sent]);
+  const { clearTaken } = c;
+  const send = useCallback(
+    async (text: string) => {
+      const sent = await run(agent() && (() => agent()!.prompt(text)), o.sent);
+      if (sent) {
+        clearTaken();
+      }
+      return sent;
+    },
+    [run, agent, o.sent, clearTaken],
+  );
   const cancel = useCallback(async () => {
     await run(agent() && (() => agent()!.cancel()), o.cancelled);
   }, [run, agent, o.cancelled]);
-  return { runtime, send, cancel, state: c.state, live: c.live, timeline, asking: c.asking, loaded: c.read.loaded };
+  return { runtime, send, cancel, state: c.state, live: c.live, timeline, asking: c.asking, taken: c.taken, loaded: c.read.loaded };
 }

@@ -46,14 +46,18 @@ describe("the hub's source", () => {
       },
     );
     const got: [number, unknown][] = [];
+    const answers: [string, string | null][] = [];
     const on = {
       state: () => {},
       message: (seq: number, m: unknown) => got.push([seq, m]),
+      answered: (request: string, by: string | null) => answers.push([request, by]),
       reload: () => {},
     };
     hubSession({ station: "st-1", session: "se-1" }).follow(7, on, () => {});
     expect(opened[0]?.url).toBe("/api/live/session?station=st-1&session=se-1&after=7");
     opened[0]?.listeners.get("acp")?.({ data: JSON.stringify({ seq: 8, message: { method: "session/update" } }) });
     expect(got).toEqual([[8, { method: "session/update" }]]);
+    opened[0]?.listeners.get("answered")?.({ data: JSON.stringify({ requestId: 7, answeredBy: "marcel" }) });
+    expect(answers).toEqual([["7", "marcel"]]);
   });
 });

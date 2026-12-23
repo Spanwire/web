@@ -8,6 +8,7 @@ import type { Answering, SessionEvents, SessionSource, State } from "@/app/sessi
 import { stepOfNotification } from "@/app/sessions/[station]/[session]/session-thread";
 import { fold } from "@/app/sessions/[station]/[session]/timeline";
 import type { HistoryPage, OpenRequest } from "@/client/types";
+import type { Done } from "@/app/sessions/run-as";
 import { fixture } from "./fake-station";
 
 /** The station's batch of a driven session's ACP messages (wire/fixtures/acp-batch.json). */
@@ -45,7 +46,21 @@ function fakeSource(pages: Record<string, { entries: unknown[]; before: string |
   };
   /** Sends the batch's messages from index `from` to `to` (not included). */
   const send = (from: number, to: number) => BATCH.slice(from, to).forEach(m => on?.message(m.seq, m.message));
-  return { source, followed, answers, send, events: () => on, refuse: (error: string) => (answer = () => Promise.resolve({ ok: false, error })) };
+  return {
+    source,
+    followed,
+    answers,
+    send,
+    events: () => on,
+    refuse: (error: string) => (answer = () => Promise.resolve({ ok: false, error })),
+    accept: () => (answer = () => ok(undefined)),
+    /** Holds the next answer until the test settles it. */
+    hold: () => {
+      let settle: (r: Done<unknown>) => void = () => {};
+      answer = () => new Promise(r => (settle = r));
+      return (r: Done<unknown>) => settle(r);
+    },
+  };
 }
 
 /** A client that keeps what it hears; permission prompts wait until the test answers them. */
@@ -53,6 +68,7 @@ function fakeClient() {
   const heard: SessionNotification[] = [];
   const asked: { request: RequestPermissionRequest; signal: AbortSignal; answer: (r: RequestPermissionResponse) => void }[] = [];
   const answered: { ok: boolean }[] = [];
+  const taken: [string, string | null][] = [];
   const states: State[] = [];
   let resets = 0;
   const client: SessionClient = {
@@ -62,8 +78,9 @@ function fakeClient() {
     live: () => {},
     reset: () => (resets += 1),
     answered: r => answered.push(r),
+    taken: (request, by) => taken.push([request, by]),
   };
-  return { client, heard, asked, answered, states, resets: () => resets };
+  return { client, heard, asked, answered, taken, states, resets: () => resets };
 }
 
 const folded = (ns: SessionNotification[]) => fold(ns.map(n => stepOfNotification(n, SESSION)));
@@ -167,16 +184,56 @@ describe("permission prompts over the seam", () => {
     conn.close();
     expect(c.asked[2]!.signal.aborted).toBe(true);
   });
+});
 
-  it("tells the client when the session refuses the answer", async () => {
+describe("answers to permission prompts", () => {
+  it("tells the client when the session refuses the answer, and asks again while the session still waits on it", async () => {
     const fake = fakeSource();
     const c = fakeClient();
     await connectSession(fake.source, SESSION, c.client).agent.load(null);
-    fake.refuse("already answered");
+    fake.refuse("network down");
     fake.events()?.state(stateWith([permission("r1")]));
     c.asked[0]!.answer(ALLOW);
     await tick();
+    expect(c.answered).toEqual([{ ok: false, error: "network down" }]);
+    expect(c.asked.map(a => a.request._meta)).toEqual([{ spanwire: { request: "r1" } }, { spanwire: { request: "r1" } }]);
+    fake.accept();
+    c.asked[1]!.answer(ALLOW);
+    await tick();
+    expect(c.answered.at(-1)).toEqual({ ok: true, value: undefined });
+    expect(fake.answers).toHaveLength(2);
+    fake.events()?.state(stateWith([permission("r1")]));
+    expect(c.asked).toHaveLength(2);
+  });
+
+  it("doesn't ask again for a refused answer once the session no longer waits on it", async () => {
+    const fake = fakeSource();
+    const c = fakeClient();
+    await connectSession(fake.source, SESSION, c.client).agent.load(null);
+    const refuse = fake.hold();
+    fake.events()?.state(stateWith([permission("r1")]));
+    c.asked[0]!.answer(ALLOW);
+    await tick();
+    fake.events()?.state(stateWith([permission("r1", { answeredBy: "marcel" })]));
+    refuse({ ok: false, error: "already answered" });
+    await tick();
     expect(c.answered).toEqual([{ ok: false, error: "already answered" }]);
+    expect(c.asked).toHaveLength(1);
+  });
+
+  it("withdraws a prompt another client answered as soon as the hub says who, and doesn't ask it again from an older state", async () => {
+    const fake = fakeSource();
+    const c = fakeClient();
+    await connectSession(fake.source, SESSION, c.client).agent.load(null);
+    fake.events()?.state(stateWith([permission("r1"), permission("r2")]));
+    fake.events()?.answered("r1", "bea");
+    expect(c.asked.map(a => a.signal.aborted)).toEqual([true, false]);
+    expect(c.taken).toEqual([["r1", "bea"]]);
+    fake.events()?.state(stateWith([permission("r1"), permission("r2")]));
+    expect(c.asked).toHaveLength(2);
+    c.asked[0]!.answer(ALLOW);
+    await tick();
+    expect(fake.answers).toEqual([]);
   });
 
   it("names the request's tool call when the station said which, and makes one up when not", () => {

@@ -27,6 +27,8 @@ export type SessionClient = {
   reset: () => void;
   /** How sending the person's answer to a permission prompt went: taken by the session, or refused with its error. */
   answered: (r: Done<unknown>) => void;
+  /** A request the session waited on was answered, here or on another client, by whom (null: the hub doesn't know); the first answer wins. */
+  taken: (request: string, by: string | null) => void;
 };
 
 /** One page of the history: its updates, oldest first, and the cursor of the page before it (null: this is the start). */
@@ -73,27 +75,45 @@ const openPermissions = (requests: OpenRequest[]) => new Map(requests.filter(q =
 
 type Ctx = { source: SessionSource; sessionId: string; client: SessionClient };
 
-/** Asks the client for one permission prompt and sends the option it picks to the session, unless the ask was withdrawn meanwhile. */
-function askOne({ source, sessionId, client }: Ctx, id: string, q: OpenRequest): AbortController {
+/**
+ * Asks the client for one permission prompt and sends the option it picks to the session, unless the ask was withdrawn meanwhile. When the
+ * session refuses the answer, `again` asks once more, so the prompt doesn't go while the session still waits on it.
+ */
+function askOne({ source, sessionId, client }: Ctx, id: string, q: OpenRequest, again: (id: string) => void): AbortController {
   const stop = new AbortController();
   const answer = async (r: RequestPermissionResponse) => {
     if (stop.signal.aborted || r.outcome.outcome !== "selected") {
       return;
     }
-    client.answered(await source.answer({ request: id, option: r.outcome.optionId }));
+    const sent = await source.answer({ request: id, option: r.outcome.optionId });
+    client.answered(sent);
+    if (!sent.ok && !stop.signal.aborted) {
+      again(id);
+    }
   };
   client.requestPermission(permissionOf(q, sessionId), stop.signal).then(answer, () => {});
   return stop;
 }
 
 /**
- * Asks the client for each permission prompt the state newly lists, and aborts the ask for one the state no longer lists as open: another
- * client answered it first (ADR 0055), or the session went on without it.
+ * Asks the client for each permission prompt the state newly lists, and aborts the ask for one that was answered (here or on another
+ * client: the first answer wins, ADR 0055) or that the state no longer lists, as the session went on without it.
  */
 function permissions(ctx: Ctx) {
   const asked = new Map<string, AbortController>();
+  let open = new Map<string, OpenRequest>();
+  const ask = (id: string, q: OpenRequest) => asked.set(id, askOne(ctx, id, q, again));
+  const again = (id: string) => {
+    asked.delete(id);
+    const q = open.get(id);
+    if (q) {
+      ask(id, q);
+    }
+  };
+  const done = new Set<string>();
   const sync = (requests: OpenRequest[]) => {
-    const open = openPermissions(requests);
+    open = openPermissions(requests);
+    done.forEach(id => open.delete(id));
     for (const [id, stop] of asked) {
       if (!open.has(id)) {
         stop.abort();
@@ -102,22 +122,30 @@ function permissions(ctx: Ctx) {
     }
     for (const [id, q] of open) {
       if (!asked.has(id)) {
-        asked.set(id, askOne(ctx, id, q));
+        ask(id, q);
       }
     }
+  };
+  /** The request was answered (ADR 0055): its ask is withdrawn, and a state sent before the answer doesn't ask it again. */
+  const withdraw = (id: string) => {
+    done.add(id);
+    open.delete(id);
+    asked.get(id)?.abort();
+    asked.delete(id);
   };
   const close = () => {
     asked.forEach(stop => stop.abort());
     asked.clear();
+    open = new Map();
   };
-  return { sync, close };
+  return { sync, withdraw, close };
 }
 
 /**
  * Follows what the source relays after a seq, telling the client: each relayed message once, in seq order; one at or before the last seq
  * taken is one the view has already, so nothing is doubled across a reconnect. Following again stops the follow before.
  */
-function follower(ctx: Ctx, onState: (s: State) => void) {
+function follower(ctx: Ctx, onState: (s: State) => void, onAnswered: (request: string, by: string | null) => void) {
   const { source, sessionId, client } = ctx;
   let unfollow: (() => void) | null = null;
   let last = -1;
@@ -134,7 +162,7 @@ function follower(ctx: Ctx, onState: (s: State) => void) {
   const follow = (after: number) => {
     unfollow?.();
     last = after;
-    unfollow = source.follow(after, { state: onState, message, reload: () => client.reset() }, client.live);
+    unfollow = source.follow(after, { state: onState, message, answered: onAnswered, reload: () => client.reset() }, client.live);
   };
   const stop = () => {
     unfollow?.();
@@ -147,10 +175,17 @@ function follower(ctx: Ctx, onState: (s: State) => void) {
 export function connectSession(source: SessionSource, sessionId: string, client: SessionClient): SessionConnection {
   const ctx = { source, sessionId, client };
   const asks = permissions(ctx);
-  const live = follower(ctx, s => {
-    client.state(s);
-    asks.sync(s.requests);
-  });
+  const live = follower(
+    ctx,
+    s => {
+      client.state(s);
+      asks.sync(s.requests);
+    },
+    (request, by) => {
+      asks.withdraw(request);
+      client.taken(request, by);
+    },
+  );
   const load = async (before: string | null): Promise<Done<HistoryLoad>> => {
     const r = await source.history(before);
     if (!r.ok) {
