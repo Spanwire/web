@@ -19,7 +19,7 @@ import { WorkspaceTicks } from "./Workspaces";
 import { workspacesWords } from "./workspaces-words";
 import { OfferTicks } from "./ConnectorTicks";
 import { sentSelection } from "./selection";
-import { useTicks } from "./use-ticks";
+import { useTicks, type Ticking } from "./use-ticks";
 
 /** One of the person's agents, with the ids of the workspaces it is in. */
 export type StartAgent = { id: string; name: string; workspaces: string[] };
@@ -201,12 +201,14 @@ function DoorFields({ form, t }: { form: StartFormState; t: SessionsCopy }) {
   );
 }
 
+/** The start's drive settings with the connectors and plugins ticked (#338); none for a background start. */
+const withSelection = (drive: Drive, ticking: Ticking): Drive => ({ ...drive, selection: sentSelection(ticking.selection, drive.driven) });
+
 /** The form's choices, where it starts, and its submit. */
 function useStartForm({ t, stations, doors = null, first = "", single = false, agents, choices, onDone }: StartProps) {
   const { place, shown: options, choose: setStation } = useChosenStation(placesOf(stations, doors, single, t), first, t);
   const [prompt, setPrompt] = useState("");
   const places = useWorkspaces(agents, choices);
-  const { agent } = places;
   const [pending, setPending] = useState(false);
   const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: true });
   const [localDrive, setLocalDrive] = useState<Drive>(FIRST_LOCAL_DRIVE);
@@ -214,18 +216,20 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
   const target = place?.hub ?? null;
   const ticking = useTicks(target);
   // A station too old for agents starts a new session with none: only an agent picked can join anything.
-  const joining = target?.boundary === "connected" || !!agent;
+  const joining = target?.boundary === "connected" || !!places.agent;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!place?.enabled) {
       return;
     }
     setPending(true);
-    const sent = { ...drive, selection: sentSelection(ticking.selection, drive.driven) };
-    const request = { chosen: place.value, prompt, agent, workspaces: places.toJoin, drive: sent };
-    const after = place.door
-      ? await startOverDoor(place.door, prompt, localDrive, setPrompt)
-      : await startFrom(requestOf(request, joining, target?.boundary === "connected"), setPrompt, onDone, t);
+    let after: () => void;
+    if (place.door) {
+      after = await startOverDoor(place.door, prompt, localDrive, setPrompt);
+    } else {
+      const request = { chosen: place.value, prompt, agent: places.agent, workspaces: places.toJoin, drive: withSelection(drive, ticking) };
+      after = await startFrom(requestOf(request, joining, target?.boundary === "connected"), setPrompt, onDone, t);
+    }
     setPending(false);
     after();
   }
