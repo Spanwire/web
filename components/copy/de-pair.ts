@@ -33,7 +33,7 @@ export const DE_PAIR: typeof EN_PAIR = {
   ownerYou: "Du",
   approve: "Freigeben",
   refuse: "Ablehnen",
-  added: "Hinzugefügt. Die Station installiert sich von selbst fertig.",
+  added: "Hinzugefügt. Bestätige im Terminal der Station, dass @{handle} sie freigegeben hat; dann installiert sie sich fertig.",
   openStation: "{name} öffnen",
   refused: "Abgelehnt. Die Station erfährt es und hört auf; nichts wurde hinzugefügt.",
   gone: "Mit diesem Code wartet keine Station. Ein Code läuft nach 10 Minuten ab und gilt einmal: Starte die Installation neu für einen neuen.",

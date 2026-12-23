@@ -253,7 +253,7 @@ function Ending({ step, c }: { step: End; c: Copy }) {
   const t = c.pair;
   if (step.step === "added") {
     return (
-      <Ended tone="done" text={t.added}>
+      <Ended tone="done" text={fill(t.added, { handle: step.handle })}>
         <Button asChild>
           <Link href={`/sessions/${encodeURIComponent(step.station.id)}`}>{fill(t.openStation, { name: step.station.name })}</Link>
         </Button>

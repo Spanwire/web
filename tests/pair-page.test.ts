@@ -60,11 +60,18 @@ describe("a pairing code's time", () => {
 
 describe("reading a pairing", () => {
   it("reads what the station reports, and the organizations the person is an admin of", async () => {
-    const asked = hub([200, PAIRING], [200, ORGS]);
-    expect(await readPairing("WXZB-HJKT")).toEqual({ step: "asking", code: "WXZB-HJKT", pairing: PAIRING, orgs: [{ id: "o1", name: "Acme" }] });
+    const asked = hub([200, PAIRING], [200, ORGS], [200, { handle: "marcel" }]);
+    expect(await readPairing("WXZB-HJKT")).toEqual({
+      step: "asking",
+      code: "WXZB-HJKT",
+      pairing: PAIRING,
+      orgs: [{ id: "o1", name: "Acme" }],
+      handle: "marcel",
+    });
     expect(asked.map(a => a.slice(0, 2))).toEqual([
       ["GET", "/api/v1/pairings/WXZB-HJKT"],
       ["GET", "/api/v1/organizations"],
+      ["GET", "/api/v1/me"],
     ]);
   });
 
@@ -80,30 +87,35 @@ describe("reading a pairing", () => {
   });
 });
 
+/** The step after approving `name`, said to @marcel. */
+const added = (name: string) => ({ ok: true, next: { step: "added", station: { id: "s1", name }, handle: "marcel" } });
+
 describe("approving a pairing", () => {
   it("approves with the name and owner given, or the station's own name and the person without them", async () => {
     const station = { id: "s1", name: "builder", owner: { kind: "org", id: "o1", name: "Acme" } };
     const asked = hub([201, { station }], [201, { station: { ...station, name: "build-box" } }]);
-    expect(await approvePairing("WXZB-HJKT", " builder ", "o1")).toEqual({ ok: true, next: { step: "added", station: { id: "s1", name: "builder" } } });
-    expect(await approvePairing("WXZB-HJKT", "  ", "")).toEqual({ ok: true, next: { step: "added", station: { id: "s1", name: "build-box" } } });
+    expect(await approvePairing("WXZB-HJKT", " builder ", "o1", "marcel")).toEqual(added("builder"));
+    expect(await approvePairing("WXZB-HJKT", "  ", "", "marcel")).toEqual(added("build-box"));
     expect(asked).toEqual([
       ["POST", "/api/v1/pairings/WXZB-HJKT/approve", { name: "builder", orgId: "o1" }],
       ["POST", "/api/v1/pairings/WXZB-HJKT/approve", {}],
     ]);
   });
+});
 
+describe("a refused approval", () => {
   it("keeps the form on a name that is taken, and ends on a code that ran out or too many tries", async () => {
     hub(
       [409, { error: "a station of that name exists", code: "conflict" }],
       [404, { error: "gone", code: "not_found" }],
       [429, { error: "slow", code: "limited" }],
     );
-    expect(await approvePairing("WXZB-HJKT", "builder", "")).toEqual({
+    expect(await approvePairing("WXZB-HJKT", "builder", "", "marcel")).toEqual({
       ok: false,
       refusal: { status: 409, error: "a station of that name exists", code: "conflict" },
     });
-    expect(await approvePairing("WXZB-HJKT", "builder", "")).toEqual({ ok: true, next: { step: "gone" } });
-    expect(await approvePairing("WXZB-HJKT", "builder", "")).toEqual({ ok: true, next: { step: "limited" } });
+    expect(await approvePairing("WXZB-HJKT", "builder", "", "marcel")).toEqual({ ok: true, next: { step: "gone" } });
+    expect(await approvePairing("WXZB-HJKT", "builder", "", "marcel")).toEqual({ ok: true, next: { step: "limited" } });
   });
 });
 

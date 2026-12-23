@@ -31,7 +31,7 @@ export const EN_PAIR = {
   ownerYou: "You",
   approve: "Approve",
   refuse: "Refuse",
-  added: "Added. The station finishes installing on its own.",
+  added: "Added. On the station's terminal, confirm that @{handle} approved it; then it finishes installing.",
   openStation: "Open {name}",
   refused: "Refused. The station hears so and stops; nothing was added.",
   gone: "No station waits with this code. A code runs out after 10 minutes and works once: start the install again for a new one.",

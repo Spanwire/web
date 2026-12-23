@@ -38,8 +38,8 @@ export type Pairing = ReadPairingOk;
 export type PairStep =
   | { step: "enter"; typed: string; shape: boolean }
   | { step: "reading"; code: string }
-  | { step: "asking"; code: string; pairing: Pairing; orgs: Org[] }
-  | { step: "added"; station: { id: string; name: string } }
+  | { step: "asking"; code: string; pairing: Pairing; orgs: Org[]; handle: string }
+  | { step: "added"; station: { id: string; name: string }; handle: string }
   | { step: "refused" }
   | { step: "gone" }
   | { step: "limited" }
@@ -63,25 +63,28 @@ export function endOf(refusal: Refusal): PairStep | null {
   return null;
 }
 
-/** Reads the station waiting with `code`, and the organizations the person could add it to. */
+/** Reads the station waiting with `code`, the organizations the person could add it to, and their handle, which the station shows as its approver. */
 export async function readPairing(code: string): Promise<PairStep> {
-  const [read, orgs] = await Promise.all([call("readPairing", { params: { code } }), call("listOrganizations")]);
+  const [read, orgs, me] = await Promise.all([call("readPairing", { params: { code } }), call("listOrganizations"), call("whoami")]);
   if (!read.ok) {
     return endOf(read) ?? { step: "failed", refusal: refusalOf(read) };
   }
   const admin = pick(orgs, v => v.organizations.filter(o => o.role === "admin").map(o => ({ id: o.id, name: o.name })), [] as Org[]);
-  return { step: "asking", code, pairing: read.value, orgs: admin };
+  return { step: "asking", code, pairing: read.value, orgs: admin, handle: pick(me, v => v.handle, "") };
 }
 
 /** What approving answered: how the page ends, or the refusal the form shows (a name taken, not an admin of the organization). */
 export type Decided = { ok: true; next: PairStep } | { ok: false; refusal: Refusal };
 
-/** Approves the station waiting with `code` as `name` (its own name when empty), the person's or the organization `orgId`'s. */
-export async function approvePairing(code: string, name: string, orgId: string): Promise<Decided> {
+/**
+ * Approves the station waiting with `code` as `name` (its own name when empty), the person's or the organization `orgId`'s; `handle` is the
+ * person's, for the page to say whom the station asks to confirm.
+ */
+export async function approvePairing(code: string, name: string, orgId: string, handle: string): Promise<Decided> {
   const body = { ...(name.trim() && { name: name.trim() }), ...(orgId && { orgId }) };
   const r = await call("approvePairing", { params: { code }, body });
   if (r.ok) {
-    return { ok: true, next: { step: "added", station: { id: r.value.station.id, name: r.value.station.name } } };
+    return { ok: true, next: { step: "added", station: { id: r.value.station.id, name: r.value.station.name }, handle } };
   }
   const end = endOf(r);
   return end ? { ok: true, next: end } : { ok: false, refusal: refusalOf(r) };
@@ -145,6 +148,7 @@ function useDecide(step: PairStep, set: (next: PairStep) => void) {
   const [error, setError] = useState<Refusal | null>(null);
   const [pending, setPending] = useState(false);
   const code = step.step === "asking" ? step.code : "";
+  const handle = step.step === "asking" ? step.handle : "";
   const decide = useCallback(
     async (run: () => Promise<Decided>) => {
       setPending(true);
@@ -159,7 +163,7 @@ function useDecide(step: PairStep, set: (next: PairStep) => void) {
     },
     [set],
   );
-  const approve = useCallback((name: string, orgId: string) => decide(() => approvePairing(code, name, orgId)), [decide, code]);
+  const approve = useCallback((name: string, orgId: string) => decide(() => approvePairing(code, name, orgId, handle)), [decide, code, handle]);
   const refuse = useCallback(() => decide(() => refusePairing(code)), [decide, code]);
   return { error, pending, approve, refuse };
 }
