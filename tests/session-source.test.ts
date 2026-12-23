@@ -25,6 +25,7 @@ function fakeSource() {
     mode: async () => ({ ok: true, value: undefined }),
     reload: async () => ({ ok: true, value: undefined }),
     stop: async () => ({ ok: true, value: undefined }),
+    remoteControl: null,
     href: id => id,
     follow: (after, events) => {
       followed.push(after);

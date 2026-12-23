@@ -1,7 +1,7 @@
 // The Stations pages' actions (#316): each is one call to the hub with the session in the path and its station in the body, answers what
 // the components take, and says a refusal in the page's language.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { add, closeTmux, configure, dismiss, joinWorkspaces, reissue, remove, start, stop, takeOver, wake } from "@/app/sessions/actions";
+import { add, closeTmux, configure, dismiss, joinWorkspaces, reissue, remove, setRemoteControl, start, stop, takeOver, wake } from "@/app/sessions/actions";
 import { hubSession } from "@/app/sessions/[station]/[session]/session-source";
 import { given } from "@/app/sessions/run-as";
 import { readSessionsPage } from "@/app/sessions/sessions-page";
@@ -22,6 +22,7 @@ describe("the Stations pages' actions", () => {
     await dismiss(AT);
     await dismiss({ ...AT, back: true });
     await remove({ ...AT, discardUnpushed: "" });
+    await setRemoteControl({ ...AT, remoteControl: false });
     await start({ station: "box", prompt: "", bindAgent: "fixer", driven: true });
     expect(asked).toEqual([
       ["POST", "/api/v1/sessions/s1/stop", { station: "box" }],
@@ -30,6 +31,7 @@ describe("the Stations pages' actions", () => {
       ["PUT", "/api/v1/sessions/s1/dismissal", { station: "box" }],
       ["DELETE", "/api/v1/sessions/s1/dismissal?station=box", undefined],
       ["POST", "/api/v1/sessions/s1/remove", { station: "box" }],
+      ["POST", "/api/v1/sessions/s1/remote-control", { station: "box", remoteControl: false }],
       ["POST", "/api/v1/sessions", { station: "box", bindAgent: "fixer", driven: true }],
     ]);
   });
@@ -41,12 +43,12 @@ describe("the Stations pages' actions", () => {
       value: { name: "box", install: "curl …" },
     });
     expect(await reissue("st1")).toEqual({ ok: true, value: { name: "box", install: "curl again" } });
-    await configure({ stationId: "st1", allowSlashCommands: true, allowBypass: false, defaultMode: "default", roots: [] });
+    await configure({ stationId: "st1", allowSlashCommands: true, allowBypass: false, defaultMode: "default", roots: [], defaultRemoteControl: true });
     await closeTmux({ stationId: "st1", name: "old" });
     expect(asked.map(([m, u, b]) => [m, u, b])).toEqual([
       ["POST", "/api/v1/stations", { name: "box" }],
       ["POST", "/api/v1/stations/st1/token", undefined],
-      ["PATCH", "/api/v1/stations/st1/settings", { allowSlashCommands: true, allowBypass: false, defaultMode: "default" }],
+      ["PATCH", "/api/v1/stations/st1/settings", { allowSlashCommands: true, allowBypass: false, defaultMode: "default", defaultRemoteControl: true }],
       ["DELETE", "/api/v1/stations/st1/tmux/old", undefined],
     ]);
   });

@@ -1,6 +1,6 @@
 // A station's settings (#222): whoever directs it turns slash commands and bypassPermissions on or off, picks the mode new driven sessions
-// start in and the folders they may start in, and after how many idle minutes a driven session is stopped (station#64; only where the
-// station reports it). What the machine turned off in its own configuration is shown off and can't be turned on.
+// start in and the folders they may start in, after how many idle minutes a driven session is stopped (station#64; only where the
+// station reports it), and whether new driven sessions start on claude.ai (Remote Control, #293). What the machine turned off in its own configuration is shown off and can't be turned on.
 import { useState, type FormEvent } from "react";
 import type { StationView } from "@/client/types";
 import { fill } from "@/components/fill";
@@ -13,7 +13,14 @@ import type { SessionsCopy } from "./copy";
 import { Dialog, FormButtons, type Say } from "./SessionDialogs";
 
 type Host = NonNullable<StationView["host"]>;
-type Settings = { allowSlashCommands: boolean; allowBypass: boolean; defaultMode: string; roots: string; stopIdleAfterMinutes?: string };
+type Settings = {
+  allowSlashCommands: boolean;
+  allowBypass: boolean;
+  defaultMode: string;
+  roots: string;
+  stopIdleAfterMinutes?: string;
+  defaultRemoteControl: boolean;
+};
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 const FIELD = "text-[0.8125rem] font-medium";
 
@@ -107,7 +114,7 @@ const withBypass = (s: Settings, on: boolean): Settings => ({
   defaultMode: !on && s.defaultMode === "bypassPermissions" ? "auto" : s.defaultMode,
 });
 
-/** The two on/off settings. */
+/** The on/off settings: slash commands, bypass, and whether new sessions start on claude.ai (#293), which no machine limit holds. */
 function Switches({ s, set, host, t }: { s: Settings; set: (s: Settings) => void; host: Host; t: SessionsCopy }) {
   return (
     <>
@@ -120,6 +127,14 @@ function Switches({ s, set, host, t }: { s: Settings; set: (s: Settings) => void
         t={t}
       />
       <Switch id="bypass" label={t.bypassLabel} checked={s.allowBypass} allowed={host.limits.allowBypass} onChange={on => set(withBypass(s, on))} t={t} />
+      <Switch
+        id="remote-control"
+        label={t.defaultRemoteControlLabel}
+        checked={s.defaultRemoteControl}
+        allowed
+        onChange={on => set({ ...s, defaultRemoteControl: on })}
+        t={t}
+      />
     </>
   );
 }
@@ -150,6 +165,7 @@ function SettingsForm({ station, host, onClose, say, t }: FormProps) {
     defaultMode: host.defaultMode,
     roots: host.roots.join("\n"),
     stopIdleAfterMinutes: host.stopIdleAfterMinutes === undefined ? undefined : String(host.stopIdleAfterMinutes),
+    defaultRemoteControl: host.defaultRemoteControl,
   });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);

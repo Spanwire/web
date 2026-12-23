@@ -35,6 +35,13 @@ export async function stop(input: { stationId: string; sessionId: string }) {
   return done(call("stopSession", at(input)));
 }
 
+/** Switches a driven session's Remote Control (claude.ai) on or off, without a restart (#293); answers the state its station holds. */
+export async function setRemoteControl(input: { stationId: string; sessionId: string; remoteControl: boolean }) {
+  return done(
+    call("setSessionRemoteControl", { params: { session: input.sessionId }, body: { station: input.stationId, remoteControl: input.remoteControl } }),
+  );
+}
+
 /** Takes a session out of Needs you until something new happens in it (#240), or (back) brings it back. */
 export async function dismiss(input: { stationId: string; sessionId: string; back?: boolean }) {
   if (input.back) {
@@ -96,6 +103,7 @@ export async function configure(input: {
   defaultMode: string;
   roots: string[];
   stopIdleAfterMinutes?: number;
+  defaultRemoteControl: boolean;
 }) {
   const { stationId, roots, ...settings } = input;
   const body = { ...settings, ...(roots.length && { roots: roots as [string, ...string[]] }) };

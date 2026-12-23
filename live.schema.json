@@ -234,6 +234,10 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 10080
+                        },
+                        "defaultRemoteControl": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -248,7 +252,8 @@
                         "limits",
                         "runner",
                         "runnerReason",
-                        "roots"
+                        "roots",
+                        "defaultRemoteControl"
                       ],
                       "additionalProperties": false
                     },
@@ -789,6 +794,13 @@
                     }
                   ]
                 },
+                "remoteControl": {
+                  "default": null,
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
                 "state": {
                   "type": "string",
                   "enum": [
@@ -886,6 +898,7 @@
                 "lastSeq",
                 "stoppedReason",
                 "continuedAs",
+                "remoteControl",
                 "state",
                 "stopped",
                 "reportedState",
@@ -2075,6 +2088,13 @@
                   }
                 ]
               },
+              "remoteControl": {
+                "default": null,
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
               "station": {
                 "type": "string"
               },
@@ -2122,6 +2142,7 @@
               "lastSeq",
               "stoppedReason",
               "continuedAs",
+              "remoteControl",
               "station",
               "stationId",
               "stationOnline",

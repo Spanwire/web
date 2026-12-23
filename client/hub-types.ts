@@ -884,6 +884,7 @@ export type ListStationsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes?: number;
+      defaultRemoteControl: boolean;
     } | null;
     sessions: number;
     needsYou: number;
@@ -947,6 +948,7 @@ export type AddStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes?: number;
+      defaultRemoteControl: boolean;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1083,6 +1085,7 @@ export type ReissueStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes?: number;
+      defaultRemoteControl: boolean;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1111,6 +1114,7 @@ export type ConfigureStationOk = {
      */
     roots: string[];
     stopIdleAfterMinutes?: number;
+    defaultRemoteControl: boolean;
   };
 };
 /** What configureStation takes in its body. */
@@ -1138,6 +1142,10 @@ export type ConfigureStationBody = {
    * The minutes after which the station stops a driven session that stayed idle (no turn running, no request waiting, no new message), at most 10080; 0 never stops one. A stopped session keeps its conversation and goes on with the next prompt from Spanwire. Needs a station that reports it.
    */
   stopIdleAfterMinutes?: number;
+  /**
+   * Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.
+   */
+  defaultRemoteControl?: boolean;
 };
 /** Stop a station's done sessions, remove its stopped ones that are done, and close its tmux leftovers (or, with dryRun, list them) */
 export type CleanUpOk = {
@@ -1224,6 +1232,7 @@ export type ListSessionsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes?: number;
+      defaultRemoteControl: boolean;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1305,6 +1314,7 @@ export type ListSessionsOk = {
     lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
+    remoteControl: boolean | null;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -1379,7 +1389,7 @@ export type StartSessionBody = {
    */
   folder?: string;
   /**
-   * Whether a driven session is reachable from claude.ai (Remote Control); off by default.
+   * Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default.
    */
   remoteControl?: boolean;
 };
@@ -1422,7 +1432,7 @@ export type TakeOverSessionBody = {
    */
   model?: string;
   /**
-   * Whether a driven session is reachable from claude.ai (Remote Control); off by default.
+   * Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default.
    */
   remoteControl?: boolean;
 };
@@ -1514,6 +1524,7 @@ export type ReadSessionOk = {
     lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
+    remoteControl: boolean | null;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -1637,6 +1648,7 @@ export type GetSessionStateOk = {
     lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
+    remoteControl: boolean | null;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -1699,6 +1711,23 @@ export type ReloadSessionOk = {
 };
 /** What reloadSession takes in its body. */
 export type ReloadSessionBody = {
+  /**
+   * A station's name or id from list_stations.
+   */
+  station?: string;
+};
+/** Switch a driven session's Remote Control (claude.ai) on or off, without a restart */
+export type SetSessionRemoteControlOk = {
+  session: string;
+  station: string;
+  remoteControl: boolean;
+};
+/** What setSessionRemoteControl takes in its body. */
+export type SetSessionRemoteControlBody = {
+  /**
+   * Remote Control on (the session shows on claude.ai and in the Claude apps) or off (it leaves them).
+   */
+  remoteControl: boolean;
   /**
    * A station's name or id from list_stations.
    */
@@ -2213,6 +2242,14 @@ export type Operations = {
   promptSession: { method: "POST"; path: "/sessions/{session}/prompt"; params: "session"; query: never; body: PromptSessionBody; ok: PromptSessionOk };
   cancelSession: { method: "POST"; path: "/sessions/{session}/cancel"; params: "session"; query: never; body: CancelSessionBody; ok: CancelSessionOk };
   reloadSession: { method: "POST"; path: "/sessions/{session}/reload"; params: "session"; query: never; body: ReloadSessionBody; ok: ReloadSessionOk };
+  setSessionRemoteControl: {
+    method: "POST";
+    path: "/sessions/{session}/remote-control";
+    params: "session";
+    query: never;
+    body: SetSessionRemoteControlBody;
+    ok: SetSessionRemoteControlOk;
+  };
   answerSession: { method: "POST"; path: "/sessions/{session}/answer"; params: "session"; query: never; body: AnswerSessionBody; ok: AnswerSessionOk };
   setSessionMode: { method: "POST"; path: "/sessions/{session}/mode"; params: "session"; query: never; body: SetSessionModeBody; ok: SetSessionModeOk };
   removeSession: { method: "POST"; path: "/sessions/{session}/remove"; params: "session"; query: never; body: RemoveSessionBody; ok: RemoveSessionOk };
@@ -2309,6 +2346,7 @@ export const OPERATIONS = {
   promptSession: { method: "POST", path: "/sessions/{session}/prompt" },
   cancelSession: { method: "POST", path: "/sessions/{session}/cancel" },
   reloadSession: { method: "POST", path: "/sessions/{session}/reload" },
+  setSessionRemoteControl: { method: "POST", path: "/sessions/{session}/remote-control" },
   answerSession: { method: "POST", path: "/sessions/{session}/answer" },
   setSessionMode: { method: "POST", path: "/sessions/{session}/mode" },
   removeSession: { method: "POST", path: "/sessions/{session}/remove" },
@@ -2375,6 +2413,7 @@ export type LiveSessionsSessions = {
        */
       roots: string[];
       stopIdleAfterMinutes?: number;
+      defaultRemoteControl: boolean;
     } | null;
     sessions: number;
     needsYou: number;
@@ -2456,6 +2495,7 @@ export type LiveSessionsSessions = {
     lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
+    remoteControl: boolean | null;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -2719,6 +2759,7 @@ export type LiveSessionSession = {
     lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
+    remoteControl: boolean | null;
     station: string;
     stationId: string;
     stationOnline: boolean;

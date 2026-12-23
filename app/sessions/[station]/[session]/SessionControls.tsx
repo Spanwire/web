@@ -16,6 +16,7 @@ import { useWorkspacesPicker, type Place } from "../../Workspaces";
 import type { WorkspacesWords } from "../../workspaces-words";
 import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
+import { useRemoteControl } from "../../useRemoteControl";
 
 const BYPASS = "bypassPermissions";
 const number = (n: number) => n.toLocaleString();
@@ -113,7 +114,7 @@ function useReload(session: DrivenView, t: SessionCopy) {
   return { disabled: busy || !ready, run };
 }
 
-/** The session's ⋯ menu in the header: where the conversation comes from, open it on claude.ai, Reload, Workspaces… (#286), and Stop behind a confirmation (the conversation stays on the station). */
+/** The session's ⋯ menu in the header: where the conversation comes from, open it on claude.ai, Reload, On claude.ai (#293), Workspaces… (#286), and Stop behind a confirmation (the conversation stays on the station). */
 export function SessionMenu({
   session,
   words,
@@ -129,6 +130,8 @@ export function SessionMenu({
 }) {
   const { open, setOpen, busy, confirm } = useStop(words);
   const reloading = useReload(session, t);
+  const switcher = useSessionSource().remoteControl;
+  const remoteControl = useRemoteControl(session, t, switcher);
   const router = useRouter();
   // The page's intro names the agent's workspaces: it is drawn again once the agent joined more.
   const picker = useWorkspacesPicker({ ...workspaces, onJoined: () => router.refresh() });
@@ -145,6 +148,7 @@ export function SessionMenu({
         actions={[
           Boolean(remote) && { label: t.openRemote, icon: ACTION_ICONS.external, onSelect: () => window.open(remote!, "_blank", "noreferrer") },
           { label: t.reload, icon: ACTION_ICONS.refresh, disabled: reloading.disabled, onSelect: reloading.run },
+          remoteControl,
           picker.action,
           {
             label: words.label,

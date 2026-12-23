@@ -32,6 +32,8 @@ export type SessionSource = {
   reload: () => Promise<Done<unknown>>;
   /** Stops it; its conversation stays on its station. */
   stop: () => Promise<Done<unknown>>;
+  /** Switches its Remote Control (claude.ai) on or off without a restart (#293); null where the source can't (this machine's door). */
+  remoteControl: ((on: boolean) => Promise<Done<{ remoteControl: boolean }>>) | null;
   /** Where another session of the same station is shown: the one it went on as after /clear (#267). */
   href: (sessionId: string) => string;
   /** Follows what comes live after `after` (null: from now), telling `live` how the connection goes, until the returned function is called. */
@@ -51,6 +53,7 @@ export function hubSession({ station, session }: { station: string; session: str
     mode: mode => done(call("setSessionMode", { params, body: { station, mode } })),
     reload: () => done(call("reloadSession", { params, body: { station } })),
     stop: () => done(call("stopSession", { params, body: { station } })),
+    remoteControl: on => done(call("setSessionRemoteControl", { params, body: { station, remoteControl: on } })),
     href: id => `/sessions/${encodeURIComponent(station)}/${encodeURIComponent(id)}`,
     follow: (after, on, live) =>
       follow(

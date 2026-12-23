@@ -97,12 +97,12 @@ function AgentField({
   );
 }
 
-/** How a session on a station that drives sessions starts: driven or in the background, its mode, folder and Remote Control. */
-export type Drive = { driven: boolean; mode: string; folder: string; remoteControl: boolean; reachableAs?: string };
+/** How a session on a station that drives sessions starts: driven or in the background, its mode, folder and Remote Control (null: the station's default, #293). */
+export type Drive = { driven: boolean; mode: string; folder: string; remoteControl: boolean | null; reachableAs?: string };
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 
 /** What the driven fields need of the station: whether it allows bypassing permissions, and its default mode. */
-type DriveHost = Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> | null | undefined;
+type DriveHost = (Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> & { defaultRemoteControl?: boolean }) | null | undefined;
 type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy; reachable?: boolean };
 
 /** Driven or in the background. */
@@ -142,6 +142,7 @@ function ModeField({ drive, setDrive, host, t }: DriveProps) {
  * presence station whose door names agents (`reachable`), the agent it works as.
  */
 export function DrivenFields({ drive, setDrive, host, t, reachable = false }: DriveProps) {
+  const remote = drive.remoteControl ?? host?.defaultRemoteControl ?? false;
   return (
     <fieldset className="contents">
       <legend className="sr-only">{t.driveLegend}</legend>
@@ -154,7 +155,7 @@ export function DrivenFields({ drive, setDrive, host, t, reachable = false }: Dr
         <Input value={drive.folder} placeholder={t.folderPlaceholder} onChange={e => setDrive({ ...drive, folder: e.target.value })} />
       </label>
       <label className="flex items-center gap-2 text-sm md:pb-2">
-        <input type="checkbox" checked={drive.remoteControl} disabled={!drive.driven} onChange={e => setDrive({ ...drive, remoteControl: e.target.checked })} />
+        <input type="checkbox" checked={remote} disabled={!drive.driven} onChange={e => setDrive({ ...drive, remoteControl: e.target.checked })} />
         {t.remoteControl}
       </label>
       {reachable && <ReachableField drive={drive} setDrive={setDrive} t={t} />}
@@ -170,9 +171,9 @@ function drivenArgs(drive: Drive | null) {
   if (!drive.driven) {
     return { driven: false, folder: drive.folder };
   }
-  // No mode chosen: the station's default mode (its settings).
-  const { mode, ...rest } = drive;
-  return mode ? drive : rest;
+  // No mode or Remote Control chosen: the station's defaults (its settings).
+  const { mode, remoteControl, ...rest } = drive;
+  return { ...rest, ...(mode && { mode }), ...(remoteControl !== null && { remoteControl }) };
 }
 
 type StartProps = {
@@ -285,7 +286,7 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
   const places = useWorkspaces(agents, choices);
   const { agent } = places;
   const [pending, setPending] = useState(false);
-  const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: true });
+  const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: null });
   const [localDrive, setLocalDrive] = useState<Drive>(FIRST_LOCAL_DRIVE);
   const startOverDoor = useDoorStart(t, onDone);
   const target = place?.hub ?? null;

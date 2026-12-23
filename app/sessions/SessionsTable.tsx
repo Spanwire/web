@@ -14,6 +14,7 @@ import type { SessionsCopy } from "./copy";
 import { PrList } from "./PrList";
 import { actionsOf, BADGE, CARD, labelOf, LINKED, ORDER, sessionKey, timerOf, workOf } from "./session-text";
 import { useDismiss } from "./useDismiss";
+import { useRemoteControl } from "./useRemoteControl";
 import { useTakeOver } from "./TakeOver";
 import { AgentLine, useRowWorkspaces, type Picker } from "./Workspaces";
 
@@ -185,7 +186,6 @@ function OpenLink({ x, t }: { x: SessionView; t: SessionsCopy }) {
 function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionView; t: SessionsCopy; picker: Picker } & RowActions) {
   const can = actionsOf(x);
   const off = !x.stationOnline;
-  const dismissAction = useDismiss(x, t);
   const takeOver = useTakeOver(x, t);
   return (
     <TableCell className="text-right max-nav:order-5 max-nav:ml-auto">
@@ -194,8 +194,9 @@ function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionVie
         <RowMenu
           label={fill(t.moreFor, { name: x.name })}
           actions={[
-            dismissAction,
+            useDismiss(x, t),
             takeOver.action,
+            useRemoteControl(x, t),
             picker.action,
             can.wake && { label: t.wake, icon: ACTION_ICONS.resume, disabled: off, onSelect: () => onWake(x) },
             can.stop && { label: t.stop, icon: ACTION_ICONS.stop, disabled: off, danger: true, onSelect: () => onStop([x]) },

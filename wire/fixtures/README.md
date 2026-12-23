@@ -1,6 +1,6 @@
 # The station wire's fixtures
 
-Spanwire owns the wire to its stations (ADR 0037): these files are what each side sends, protocol version 10. Spanwire's tests (`tests/wire.test.ts`, `tests/stations.test.ts`) parse and produce them; the station (`Spanwire/station`, `testdata/wire/`) tests against a copy of the ones for the Spanwire version it is built for. A change here is a wire change: this repository's pull request first, then the station's.
+Spanwire owns the wire to its stations (ADR 0037): these files are what each side sends, protocol version 11. Spanwire's tests (`tests/wire.test.ts`, `tests/stations.test.ts`) parse and produce them; the station (`Spanwire/station`, `testdata/wire/`) tests against a copy of the ones for the Spanwire version it is built for. A change here is a wire change: this repository's pull request first, then the station's.
 
 Protocol 2 adds the `remove` action and has clean-up remove stopped sessions that are done (#204). Spanwire still serves protocol 1: it sends such a station no `remove`, and takes its clean-up result without `removed`.
 
@@ -53,6 +53,12 @@ Protocol 10 adds messages for presence-only stations (#375, ADR 0077): a session
 - `agent-request-result-refused.json`: the answer when the name can't be had, `{ "refused": <reason> }`, for the person to read: another agent of theirs has it, or it isn't a name an agent may have (too long, say). The session then gets no Spanwire.
 - `command-wake-presence.json`: `wake` as a presence-only station gets it, `{ key }`: messages wait for that session's agent. It carries no message text, the session reads its inbox, and it is sent without knowing whether the session runs, since the station reports no sessions. It is the only command such a station gets, and it refuses every other.
 - `result-wake-presence.json`: `{ "woken": true }`, the station resumed the stopped session or told the running one. `result-wake-presence-not-now.json`: `{ "woken": false }`, the session is busy; that is no refusal, and Spanwire asks again later. A wake for a key the station doesn't know is `ok: false` (`result-wake-presence-unknown.json`). The station posts them to `results/<id>` like any result.
+
+Protocol 11 adds Remote Control for a running driven session (#293): a person switches it on or off from Spanwire without a restart, and a station keeps a default for new driven sessions. Hub, station and web move together (no backwards compatibility, Marcel 2026-12-23): Spanwire sends `remote_control` and `defaultRemoteControl` without asking which protocol a station speaks, and a station that doesn't know the action answers so. Raising the minimum protocol and removing the branches for older stations is #405, done with protocol 12 (#394).
+
+- `command-remote-control.json`: `remote_control` with the driven session's `sessionId` and `remoteControl` (`true` on, `false` off). The station keeps the choice in its registry, so a resume, a reload or a restart of the station keeps it. A running session is told at once: on, Claude Code opens its bridge session and the session shows on claude.ai and in the Claude apps; off, Claude Code ends it and the session leaves them. A stopped one gets it with its next resume. `result-remote-control.json`: the answer, `{ "remoteControl": <the state that holds> }`. The station refuses (`ok: false`, `refused: …`, `result-remote-control-refused.json`) what it can't do now: on with a Claude Code older than the one Remote Control needs, or, where the runner switches it with a prompt (the ACP adapter's `/remote-control`), while a turn runs or a request waits.
+- `snapshot-driven.json`: a driven session adds `remoteControl`, whether it is on; the station part adds `defaultRemoteControl`, whether a new driven session starts with Remote Control when its `start` or `take_over` doesn't say. Spanwire fills a start's and a take-over's `remoteControl` from `defaultRemoteControl` when the person didn't choose; the station never applies it on its own.
+- `command-settings.json`, `result-settings.json`: `settings` carries `defaultRemoteControl` and the result answers it as applied.
 
 ## The local door (`local/`)
 

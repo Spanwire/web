@@ -3,10 +3,10 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-/** One action in the menu; `danger` marks one that stops or deletes something. */
-export type RowAction = { label: string; icon?: LucideIcon; onSelect: () => void; disabled?: boolean; danger?: boolean };
+/** One action in the menu; `danger` marks one that stops or deletes something; `checked` makes it an on/off item with its tick. */
+export type RowAction = { label: string; icon?: LucideIcon; onSelect: () => void; disabled?: boolean; danger?: boolean; checked?: boolean };
 
 /** The ⋯ button named `label`, with the actions that are there; nothing when there are none. */
 export function RowMenu({ label, actions, extra }: { label: string; actions: (RowAction | false | null | undefined)[]; extra?: ReactNode }) {
@@ -22,12 +22,18 @@ export function RowMenu({ label, actions, extra }: { label: string; actions: (Ro
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {shown.map(a => (
-          <DropdownMenuItem key={a.label} disabled={a.disabled} variant={a.danger ? "destructive" : "default"} onSelect={a.onSelect}>
-            {a.icon && <Icon icon={a.icon} />}
-            {a.label}
-          </DropdownMenuItem>
-        ))}
+        {shown.map(a =>
+          a.checked === undefined ? (
+            <DropdownMenuItem key={a.label} disabled={a.disabled} variant={a.danger ? "destructive" : "default"} onSelect={a.onSelect}>
+              {a.icon && <Icon icon={a.icon} />}
+              {a.label}
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuCheckboxItem key={a.label} disabled={a.disabled} checked={a.checked} onSelect={a.onSelect}>
+              {a.label}
+            </DropdownMenuCheckboxItem>
+          ),
+        )}
         {extra}
       </DropdownMenuContent>
     </DropdownMenu>

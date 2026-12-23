@@ -193,6 +193,8 @@ export function localSession(station: string, sessionId: string, bridge: Bridge 
     mode: modeId => own("session/set_mode", { modeId }),
     reload: () => door("reload"),
     stop: () => door("stop"),
+    // The door carries no remote_control: a session here is switched on its machine, as it was started.
+    remoteControl: null,
     href: id => `/local/${encodeURIComponent(station)}/${encodeURIComponent(id)}`,
     follow: (after, on, live) => followDoor({ bridge, station, sessionId, state, note }, after, on, live),
   };
