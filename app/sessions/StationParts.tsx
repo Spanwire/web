@@ -34,7 +34,7 @@ type RowProps = Pick<StationsProps, "now" | "t" | "onEdit" | "onReissue" | "onRe
 };
 
 /**
- * A station's ⋯ menu: refreshing it (while online), its settings (a driving station's), editing it, a new install command and revoking it.
+ * A station's ⋯ menu: refreshing it (while online), its settings (a driving station's, while online), editing it, a new install command and revoking it.
  * A presence-only station takes no command (ADR 0065): no refreshing it, and no settings.
  */
 export function StationMenu({ s, t, onEdit, onReissue, onRevoke, onSettings, onRefresh }: Omit<RowProps, "now" | "single" | "onCloseTmux">) {
@@ -43,7 +43,7 @@ export function StationMenu({ s, t, onEdit, onReissue, onRevoke, onSettings, onR
       label={fill(t.moreFor, { name: s.name })}
       actions={[
         s.online && s.boundary !== "presence" && { label: t.refresh, icon: ACTION_ICONS.refresh, onSelect: () => onRefresh(s) },
-        Boolean(s.boundary === "connected" && s.host) && { label: t.settings, icon: ACTION_ICONS.settings, onSelect: () => onSettings(s) },
+        Boolean(s.online && s.boundary === "connected" && s.host) && { label: t.settings, icon: ACTION_ICONS.settings, onSelect: () => onSettings(s) },
         { label: t.edit, icon: ACTION_ICONS.edit, onSelect: () => onEdit(s) },
         { label: t.reissue, icon: ACTION_ICONS.install, onSelect: () => onReissue(s) },
         { label: t.revoke, icon: ACTION_ICONS.revoke, danger: true, onSelect: () => onRevoke(s) },
