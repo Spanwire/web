@@ -10,11 +10,7 @@ const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const TABLE = "| Test | Result |\n| --- | --- |\n| `login.spec.ts` | passes |\n| `logout.spec.ts` | passes |";
 
 /** An update of the session as the station relays it. */
-const relayed = (seq: number, update: Record<string, unknown>) => ({
-  sessionId: SESSION,
-  seq,
-  message: { jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update } },
-});
+const relayed = (update: Record<string, unknown>) => ({ jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update } });
 
 /** Signs in, connects a station whose session is waiting, opens its page and relays the context used and an answer with a table. */
 async function openSession(page: Page, baseURL: string, email: string): Promise<FakeStation> {
@@ -25,8 +21,8 @@ async function openSession(page: Page, baseURL: string, email: string): Promise<
   // Next's dev badge sits over the composer's + at the bottom left; a production build has none.
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   const answer = { sessionUpdate: "agent_message_chunk", content: { type: "text", text: `Both pass now:\n\n${TABLE}` } };
-  const messages = [relayed(40, { sessionUpdate: "usage_update", used: 53000, size: 200000 }), relayed(41, answer)];
-  expect((await st.postACP({ messages })).status).toBeLessThan(300);
+  const messages = [relayed({ sessionUpdate: "usage_update", used: 53000, size: 200000 }), relayed(answer)];
+  expect((await st.postACP(messages)).status).toBeLessThan(300);
   await expect(page.locator("main table")).toBeVisible();
   return st;
 }

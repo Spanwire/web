@@ -32,9 +32,8 @@ async function expectSource(page: Page) {
 
 /** The prompts the station was sent over ACP, as text. */
 const prompts = (st: FakeStation) =>
-  st.commands
-    .filter(c => c.action === "acp")
-    .map(c => (c.args.message as { method?: string; params?: { prompt?: { text?: string }[] } }) ?? {})
+  st.acp
+    .map(m => m as { method?: string; params?: { prompt?: { text?: string }[] } })
     .filter(m => m.method === "session/prompt")
     .map(m => m.params?.prompt?.[0]?.text ?? "");
 
@@ -72,7 +71,7 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
   await expectSource(page);
   const update = { sessionUpdate: "user_message_chunk", content: { type: "text", text: delivered } };
   const relayed = { jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update } };
-  expect((await st.postACP({ messages: [{ sessionId: SESSION, seq: 40, message: relayed }] })).status).toBeLessThan(300);
+  expect((await st.postACP([relayed])).status).toBeLessThan(300);
   const message = page.getByTestId("timeline-message").filter({ hasText: MESSAGE });
   await expect(message).toContainText("Message from sela in sela-team");
   await expect(message).toContainText("kept on Spanwire");
@@ -87,7 +86,7 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
     rawInput: { to: "sela", text: "Rebased; the tests pass." },
   };
   const reply = { jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update: call } };
-  expect((await st.postACP({ messages: [{ sessionId: SESSION, seq: 41, message: reply }] })).status).toBeLessThan(300);
+  expect((await st.postACP([reply])).status).toBeLessThan(300);
   const sent = page.getByTestId("timeline-sent").filter({ hasText: "Rebased; the tests pass." });
   await expect(sent).toContainText("Message to sela");
   await expect(page.getByTestId("tool-call").filter({ hasText: "send_message" })).toHaveCount(0);

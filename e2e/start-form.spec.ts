@@ -21,6 +21,8 @@ test("starting a driven session: Remote Control on by default, Start after every
 
   await request.fill("tidy the changelog");
   await form.getByRole("button", { name: START }).click();
-  await expect.poll(() => st.commands.find(c => c.action === "start")?.args).toMatchObject({ prompt: "tidy the changelog", remoteControl: true });
+  // A driven start is session/new with the choices in its _meta, then the first request as session/prompt (Spanwire ADR 0082).
+  await expect.poll(() => st.acp.find(m => m.method === "session/new")?.params?._meta).toMatchObject({ "spanwire.app/remoteControl": true });
+  await expect.poll(() => st.acp.find(m => m.method === "session/prompt")?.params?.prompt).toEqual([{ type: "text", text: "tidy the changelog" }]);
   await st.disconnect();
 });

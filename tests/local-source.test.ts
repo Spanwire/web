@@ -102,7 +102,7 @@ describe("a local station's session", () => {
     const r = await localSession(STATION, SESSION, door.bridge).history(null);
     expect(door.asked[0].args).toEqual(args(HISTORY));
     const page = (response("response-history").result as { entries: unknown[] }).entries;
-    expect(r).toEqual({ ok: true, value: { page: { entries: page, before: "48213", seq: null }, seq: 14 } });
+    expect(r).toEqual({ ok: true, value: { page: { entries: page, before: "48213" }, seq: 14 } });
     await localSession(STATION, SESSION, door.bridge).history("48213");
     expect(door.asked[1].args).toEqual({ ...args(HISTORY), before: 48213 });
   });

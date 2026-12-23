@@ -34,7 +34,7 @@ async function refusesOutsideRoot(dialog: Locator) {
 }
 
 test("a station's settings: what the machine turned off stays off, the rest is saved", async ({ page, baseURL }) => {
-  const st = new FakeStation(req => fetch(req), baseURL!, await addStation(page), "4");
+  const st = new FakeStation(req => fetch(req), baseURL!, await addStation(page));
   st.answer = answer;
   expect((await st.connect()).status).toBe(200);
   expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);

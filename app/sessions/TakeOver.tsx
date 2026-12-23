@@ -52,7 +52,7 @@ export function useTakeOver(x: SessionView, t: SessionsCopy): { action: RowActio
     <Dialog open={open} onClose={close} labelledBy="take-over-h">
       <DialogTitle id="take-over-h">{fill(t.takeOverTitle, { name: x.name })}</DialogTitle>
       <TakeOverBody x={x} error={error} t={t} />
-      {x.stationTakesOver && x.inRoots ? (
+      {x.inRoots ? (
         <Confirm keep={t.keepIt} onKeep={close} confirm={t.takeOver} onConfirm={run} busy={busy} />
       ) : (
         <div className="flex justify-end">
@@ -66,11 +66,8 @@ export function useTakeOver(x: SessionView, t: SessionsCopy): { action: RowActio
   return { action: takeable(x) && { label: t.takeOver, icon: ACTION_ICONS.to, disabled: !x.stationOnline, onSelect: () => setOpen(true) }, dialog };
 }
 
-/** Why the session can't continue in Spanwire (its station needs an update, or no station's folders hold it), else what happens then. */
+/** Why the session can't continue in Spanwire (no station's folders hold it), else what happens then. */
 function why(x: SessionView, t: SessionsCopy): string {
-  if (!x.stationTakesOver) {
-    return fill(t.takeOverUpdate, { station: x.station });
-  }
   return x.inRoots ? t.takeOverBody : fill(t.takeOverOutside, { folder: x.cwd, station: x.station, roots: x.stationRoots.join(", ") });
 }
 

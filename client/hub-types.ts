@@ -848,10 +848,6 @@ export type ListStationsOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -883,7 +879,7 @@ export type ListStationsOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -911,10 +907,6 @@ export type AddStationOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -946,7 +938,7 @@ export type AddStationOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1047,10 +1039,6 @@ export type ReissueStationOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1082,7 +1070,7 @@ export type ReissueStationOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1110,7 +1098,7 @@ export type ConfigureStationOk = {
      * @maxItems 100
      */
     roots: string[];
-    stopIdleAfterMinutes?: number;
+    stopIdleAfterMinutes: number;
   };
 };
 /** What configureStation takes in its body. */
@@ -1188,10 +1176,6 @@ export type ListSessionsOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1223,7 +1207,7 @@ export type ListSessionsOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1302,7 +1286,6 @@ export type ListSessionsOk = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
@@ -1311,7 +1294,6 @@ export type ListSessionsOk = {
     stationId: string;
     station: string;
     stationOnline: boolean;
-    stationTakesOver: boolean;
     inRoots: boolean;
     stationRoots: string[];
     agentWorkspaces: {
@@ -1511,7 +1493,6 @@ export type ReadSessionOk = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     station: string;
@@ -1533,7 +1514,6 @@ export type ReadSessionOk = {
       };
     }[];
     before: string | null;
-    seq: number | null;
   };
   requests: {
     id: string | number;
@@ -1634,7 +1614,6 @@ export type GetSessionStateOk = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     station: string;
@@ -2339,10 +2318,6 @@ export type LiveSessionsSessions = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -2374,7 +2349,7 @@ export type LiveSessionsSessions = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -2453,7 +2428,6 @@ export type LiveSessionsSessions = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
@@ -2462,7 +2436,6 @@ export type LiveSessionsSessions = {
     stationId: string;
     station: string;
     stationOnline: boolean;
-    stationTakesOver: boolean;
     inRoots: boolean;
     stationRoots: string[];
     agentWorkspaces: {
@@ -2716,7 +2689,6 @@ export type LiveSessionSession = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     station: string;
