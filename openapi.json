@@ -7532,7 +7532,7 @@
             "name": "code",
             "in": "path",
             "required": true,
-            "description": "The code the station printed, like WXYZ-BCDF",
+            "description": "The code the station printed, like WXZB-HJKT",
             "schema": {
               "type": "string"
             }
@@ -7675,7 +7675,7 @@
             "name": "code",
             "in": "path",
             "required": true,
-            "description": "The code the station printed, like WXYZ-BCDF",
+            "description": "The code the station printed, like WXZB-HJKT",
             "schema": {
               "type": "string"
             }
@@ -8139,7 +8139,7 @@
             "name": "code",
             "in": "path",
             "required": true,
-            "description": "The code the station printed, like WXYZ-BCDF",
+            "description": "The code the station printed, like WXZB-HJKT",
             "schema": {
               "type": "string"
             }
