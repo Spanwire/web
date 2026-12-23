@@ -48,7 +48,16 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # With coverage (vitest.config.ts: coverage/unit/lcov.info) for Teamscale's Test Gap analysis.
       - run: npx vitest run --coverage
+      # Each test job uploads its own partition, named as the job: December's artifact storage is used up (Spanwire #352), so no job can
+      # hand its report to a later one. Teamscale's "Included build jobs" for spanwire-web lists the four job names.
+      - uses: ./.github/actions/teamscale-coverage
+        with:
+          lcov-dir: coverage/unit
+          partition: Unit Tests
+          user: ${{ vars.TEAMSCALE_USER }}
+          accesskey: ${{ secrets.TEAMSCALE_ACCESS_KEY }}
 
   # The built UI against the hub image with a throwaway Postgres (e2e/compose.yaml, e2e/server.mjs; Spanwire ADR 0073).
   e2e-tests:
@@ -80,7 +89,17 @@ jobs:
       - name: Push host
         run: echo "E2E_PUSH_HOST=$(hostname -i | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium webkit
+      # E2E_COVERAGE_DIR: each test's browser coverage (e2e/fixtures.ts), mapped back to the sources by e2e/coverage.mjs.
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+        env:
+          E2E_COVERAGE_DIR: coverage/e2e-raw
+      - run: node e2e/coverage.mjs coverage/e2e-raw coverage/e2e
+      - uses: ./.github/actions/teamscale-coverage
+        with:
+          lcov-dir: coverage/e2e
+          partition: E2E Tests (${{ matrix.shard }}/3)
+          user: ${{ vars.TEAMSCALE_USER }}
+          accesskey: ${{ secrets.TEAMSCALE_ACCESS_KEY }}
       - if: failure()
         uses: actions/upload-artifact@v4
         continue-on-error: true # December's artifact storage is used up (Spanwire #352).
