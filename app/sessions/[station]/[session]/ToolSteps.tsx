@@ -1,5 +1,7 @@
 // The tool calls of a driven session's conversation (#222), folded as the Claude app folds them (#284): a run of steps is one line that
-// says what ran ("2 commands run ›", or the step running now) and opens to show each step with its files, diffs and output.
+// says what ran ("2 commands run ›", or the step running now) and opens to show each step with its files, diffs and output. assistant-ui
+// groups the run (its ToolGroup); each step comes as a tool-call part with its row as the artifact.
+import type { ReactNode } from "react";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +42,7 @@ export function ToolRow({ x, t }: { x: Tool; t: SessionCopy }) {
   const status = (t as Record<string, string>)[`toolStatus_${x.status}`] ?? x.status;
   const wire = sendsMessage(x.title);
   return (
-    <li className={cn("grid gap-1.5", wire && WIRE)} data-testid="tool-call" data-status={x.status}>
+    <div className={cn("grid gap-1.5", wire && WIRE)} data-testid="tool-call" data-status={x.status}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-data break-all">{stepName(x, t)}</span>
         {x.status !== "completed" && (
@@ -59,7 +61,7 @@ export function ToolRow({ x, t }: { x: Tool; t: SessionCopy }) {
           {x.truncated && <p className="text-label text-muted-foreground">{t.truncated}</p>}
         </details>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -99,23 +101,19 @@ export function stepName(x: Tool, t: SessionCopy): string {
   return toolTitle(x.title) || toolTitle(x.name) || kind || t.tool;
 }
 
-/** A run of tool calls folded into one line, as the Claude app does ("2 commands run ›"): it opens to show each step. */
-export function StepsRow({ steps, t }: { steps: Tool[]; t: SessionCopy }) {
+/** A run of tool calls folded into one line, as the Claude app does ("2 commands run ›"): it opens to show each step, drawn as `children`. */
+export function StepsRow({ steps, children, t }: { steps: Tool[]; children: ReactNode; t: SessionCopy }) {
   const running = steps.some(x => x.status === "in_progress" || x.status === "pending");
   return (
-    <li data-testid="tool-steps" data-running={running}>
+    <div data-testid="tool-steps" data-running={running}>
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
           {running && <span className="status-dot animate-pulse text-warning" aria-hidden="true" />}
           <span className="min-w-0 truncate">{stepsText(steps, t)}</span>
           <Icon icon={ACTION_ICONS.expand} className="shrink-0 self-center! transition-transform group-open:rotate-90" />
         </summary>
-        <ol className="mt-2 grid gap-3 border-l-2 border-border pl-3">
-          {steps.map(x => (
-            <ToolRow key={x.key} x={x} t={t} />
-          ))}
-        </ol>
+        <div className="mt-2 grid gap-3 border-l-2 border-border pl-3">{children}</div>
       </details>
-    </li>
+    </div>
   );
 }

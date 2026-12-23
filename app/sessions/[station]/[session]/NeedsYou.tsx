@@ -1,7 +1,9 @@
 // What a driven session waits on (#222): a permission prompt answered with one of its options, a question answered with its form.
-// The first answer wins; the page hears who answered through its live stream.
+// Permission prompts come as ACP's session/request_permission (acp-connection.ts) and go when answered here or elsewhere: the first answer
+// wins (ADR 0055). Questions (ACP's elicitation, still unstable there) come from the session's state and are answered over /api/v1.
 import { useState, type FormEvent } from "react";
 import type { OpenRequest } from "@/client/types";
+import type { Asking } from "./use-session-thread";
 import { fill } from "@/components/fill";
 import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
@@ -30,18 +32,20 @@ function useAnswer(q: OpenRequest, t: SessionCopy) {
 }
 
 /** A permission prompt: one button per option. */
-function Permission({ q, t }: { q: OpenRequest; t: SessionCopy }) {
-  const { busy, send } = useAnswer(q, t);
+function Permission({ a, t }: { a: Asking; t: SessionCopy }) {
+  const say = useToast();
   return (
     <div className="flex flex-wrap gap-2">
-      {(q.options ?? []).map(o => (
+      {a.request.options.map(o => (
         <Button
           key={o.optionId}
           type="button"
           size="sm"
           variant={o.kind.startsWith("reject") ? "secondary" : "default"}
-          disabled={busy}
-          onClick={() => send({ option: o.optionId })}
+          onClick={() => {
+            a.answer(o.optionId);
+            say(true, t.answered);
+          }}
         >
           {o.name}
         </Button>
@@ -119,17 +123,18 @@ function Question({ q, t }: { q: OpenRequest; t: SessionCopy }) {
   );
 }
 
-/** How a request is answered: who did, or its options or form. */
+/** How a question is answered: who did, or its form. */
 function Answer({ q, t }: { q: OpenRequest; t: SessionCopy }) {
   if (q.answeredBy) {
     return <p className="text-sm text-muted-foreground">{fill(t.answeredBy, { name: q.answeredBy })}</p>;
   }
-  return q.kind === "permission" ? <Permission q={q} t={t} /> : <Question q={q} t={t} />;
+  return <Question q={q} t={t} />;
 }
 
-/** The requests the session waits on, newest last; nothing when it waits on none. */
-export function NeedsYou({ requests, t }: { requests: OpenRequest[]; t: SessionCopy }) {
-  if (!requests.length) {
+/** The permission prompts and questions the session waits on, newest last; nothing when it waits on none. */
+export function NeedsYou({ asking, questions, t }: { asking: Asking[]; questions: OpenRequest[]; t: SessionCopy }) {
+  const open = questions.filter(q => q.kind === "question");
+  if (!asking.length && !open.length) {
     return null;
   }
   return (
@@ -137,9 +142,15 @@ export function NeedsYou({ requests, t }: { requests: OpenRequest[]; t: SessionC
       <h2 id="needs-h" className="text-data font-semibold">
         {t.needsYou}
       </h2>
-      {requests.map(q => (
-        <div key={String(q.id)} className="grid gap-2" data-testid="request" data-kind={q.kind}>
-          <p className="text-sm font-medium break-words">{fill(q.kind === "permission" ? t.permissionTitle : t.questionTitle, { title: q.title })}</p>
+      {asking.map(a => (
+        <div key={a.request.toolCall.toolCallId} className="grid gap-2" data-testid="request" data-kind="permission">
+          <p className="text-sm font-medium break-words">{fill(t.permissionTitle, { title: a.request.toolCall.title ?? "" })}</p>
+          <Permission a={a} t={t} />
+        </div>
+      ))}
+      {open.map(q => (
+        <div key={String(q.id)} className="grid gap-2" data-testid="request" data-kind="question">
+          <p className="text-sm font-medium break-words">{fill(t.questionTitle, { title: q.title })}</p>
           <Answer q={q} t={t} />
         </div>
       ))}

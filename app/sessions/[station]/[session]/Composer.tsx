@@ -2,91 +2,54 @@
 // (the mode and the model), the field, the microphone and the round send arrow; while the session works the field queues the prompt into
 // its running turn and a round stop button cancels the turn. Messages from other agents come in through Spanwire and show in the
 // conversation, marked. Ctrl+Enter (⌘+Enter) sends. While the station is offline nothing can go in, and it says so.
+import { ComposerPrimitive, useAui, useAuiState } from "@assistant-ui/react";
 import { isSlashCommand } from "@/lib/slash";
-import { useCallback, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { cn } from "@/lib/utils";
 import { ACTION_ICONS, Icon } from "@/components/icons";
-import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Textarea } from "@/components/ui/textarea";
-import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 import { useDictation } from "./dictation";
+import { isWorking } from "./use-session-thread";
 
 type Props = { session: DrivenView; name: string; maxText: number; settings: ReactNode; t: SessionCopy };
 
-type Result = { ok: true } | { ok: false; error: string };
-
-/** Puts a dictated phrase after what is written, a space between. */
-const useAppend = (setText: (f: (x: string) => string) => void) =>
-  useCallback((more: string) => setText(x => (x.trim() ? `${x.trimEnd()} ${more}` : more)), [setText]);
-
-/** The composer's text, a dictated phrase put after it (a space between), and its two actions, each saying how it went. */
-function useComposer(t: SessionCopy) {
-  const say = useToast();
-  const source = useSessionSource();
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function run(action: () => Promise<Result>, done: string, after: () => void) {
-    setBusy(true);
-    const r = await action();
-    setBusy(false);
-    if (!r.ok) {
-      say(false, `${t.failed} ${r.error}`);
-      return;
-    }
-    after();
-    say(true, done);
-  }
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    return run(
-      () => source.prompt(text),
-      t.sent,
-      () => setText(""),
-    );
-  };
-  const stopTurn = () =>
-    run(
-      () => source.cancel(),
-      t.cancelled,
-      () => {},
-    );
-  return { text, setText, add: useAppend(setText), busy, submit, stopTurn };
+/** The composer's text, as assistant-ui keeps it, and a dictated phrase put after it, a space between. */
+function useComposerText() {
+  const aui = useAui();
+  const text = useAuiState(s => s.composer.text);
+  const add = useCallback(
+    (more: string) => {
+      const x = aui.composer.getState().text;
+      aui.composer.setText(x.trim() ? `${x.trimEnd()} ${more}` : more);
+    },
+    [aui],
+  );
+  return { text, add };
 }
 
-/** Ctrl+Enter (⌘+Enter on a Mac) sends the form; Enter alone is a new line. */
-function sendOnCtrlEnter(e: KeyboardEvent<HTMLTextAreaElement>) {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    e.currentTarget.form?.requestSubmit();
-  }
-}
-
-type TextProps = { text: string; setText: (x: string) => void; placeholder: string; off: boolean; slash: boolean; maxText: number };
+type TextProps = { placeholder: string; off: boolean; slash: boolean; maxText: number };
 
 /**
  * The prompt's field: one line that grows with the text, up to a part of the screen. One line is as tall as the round buttons (7 + 22 + 7 =
  * 36 px), so the text sits on their centre line, as in the Claude app; longer text grows upwards and the buttons stay at the foot.
+ * Ctrl+Enter (⌘+Enter on a Mac) sends; Enter alone is a new line; a refused slash command doesn't send.
  */
-function ComposerText({ text, setText, placeholder, off, slash, maxText }: TextProps) {
+function ComposerText({ placeholder, off, slash, maxText }: TextProps) {
   return (
-    <Textarea
+    <ComposerPrimitive.Input
       id="composer-text"
       rows={1}
-      className="max-h-[40vh] min-h-9 flex-1 resize-none rounded-none border-0 bg-transparent py-[7px] pr-1 pl-1.5 text-[15px] leading-[22px] shadow-none [field-sizing:content] focus-visible:outline-none dark:bg-transparent"
-      required
+      className="max-h-[40vh] min-h-9 flex-1 resize-none rounded-none border-0 bg-transparent py-[7px] pr-1 pl-1.5 text-[15px] leading-[22px] shadow-none [field-sizing:content] outline-none placeholder:text-muted-foreground disabled:opacity-50"
       disabled={off}
       maxLength={maxText}
       placeholder={placeholder}
-      value={text}
+      submitMode={slash ? "none" : "ctrlEnter"}
       aria-describedby={slash ? "composer-slash" : undefined}
       aria-keyshortcuts="Control+Enter Meta+Enter"
-      onChange={e => setText(e.target.value)}
-      onKeyDown={sendOnCtrlEnter}
     />
   );
 }
@@ -138,30 +101,23 @@ function Mic({ dictation, off, t }: { dictation: Dictation; off: boolean; t: Ses
 
 type Dictation = ReturnType<typeof useDictation>;
 
-type ButtonsProps = {
-  text: string;
-  working: boolean;
-  off: boolean;
-  busy: boolean;
-  refused: boolean;
-  dictation: Dictation;
-  stopTurn: () => void;
-  t: SessionCopy;
-};
+type ButtonsProps = { text: string; working: boolean; off: boolean; refused: boolean; dictation: Dictation; t: SessionCopy };
 
 /** The bar's end: the microphone while the field is empty or it listens, the round stop while it works, the round send arrow when there is something to send. */
-function BarButtons({ text, working, off, busy, refused, dictation, stopTurn, t }: ButtonsProps) {
+function BarButtons({ text, working, off, refused, dictation, t }: ButtonsProps) {
   const empty = !text.trim();
   return (
     <>
       {(empty || dictation.listening) && <Mic dictation={dictation} off={off} t={t} />}
       {working && (
-        <Button type="button" variant="secondary" size="icon" className={ROUND} disabled={busy} aria-label={t.cancel} onClick={stopTurn}>
-          <Icon icon={ACTION_ICONS.stop} className={cn(CENTRED, "fill-current")} />
-        </Button>
+        <ComposerPrimitive.Cancel asChild>
+          <Button type="button" variant="secondary" size="icon" className={ROUND} aria-label={t.cancel}>
+            <Icon icon={ACTION_ICONS.stop} className={cn(CENTRED, "fill-current")} />
+          </Button>
+        </ComposerPrimitive.Cancel>
       )}
       {(!working || !empty) && (
-        <Button type="submit" size="icon" className={ROUND} title={t.sendHint} aria-label={t.send} disabled={off || busy || empty || refused}>
+        <Button type="submit" size="icon" className={ROUND} title={t.sendHint} aria-label={t.send} disabled={off || empty || refused}>
           <Icon icon={ACTION_ICONS.submit} className={CENTRED} />
         </Button>
       )}
@@ -186,12 +142,9 @@ function Notes({ slash, dictationError, offline, t }: NotesProps) {
   );
 }
 
-/** Whether the session is in a turn, so a prompt queues into it and the turn can be cancelled. */
-const isWorking = (s: DrivenView) => s.stationOnline && (s.status === "busy" || s.status === "working" || s.status === "waiting");
-
 /** The composer, at the foot of the conversation. */
 export function Composer({ session, name, maxText, settings, t }: Props) {
-  const { text, setText, add, busy, submit, stopTurn } = useComposer(t);
+  const { text, add } = useComposerText();
   const off = !session.stationOnline;
   const working = isWorking(session);
   // A station with slash commands off refuses them: say so, and where they were turned off, before sending.
@@ -200,18 +153,17 @@ export function Composer({ session, name, maxText, settings, t }: Props) {
   const dictation = useDictation(add);
   return (
     <div className="grid gap-1.5">
-      <form
+      <ComposerPrimitive.Root
         aria-label={t.composer}
         className="flex items-end gap-1 rounded-[26px] border border-border bg-card p-1.5 shadow-sm focus-within:border-ring"
-        onSubmit={submit}
       >
         <label htmlFor="composer-text" className="sr-only">
           {t.composer}
         </label>
         <PlusMenu settings={settings} t={t} />
-        <ComposerText text={text} setText={setText} placeholder={placeholder} off={off} slash={slash !== null} maxText={maxText} />
-        <BarButtons text={text} working={working} off={off} busy={busy} refused={slash !== null} dictation={dictation} stopTurn={() => stopTurn()} t={t} />
-      </form>
+        <ComposerText placeholder={placeholder} off={off} slash={slash !== null} maxText={maxText} />
+        <BarButtons text={text} working={working} off={off} refused={slash !== null} dictation={dictation} t={t} />
+      </ComposerPrimitive.Root>
       <Notes slash={slash} dictationError={dictation.error} offline={off ? session.station : null} t={t} />
     </div>
   );
