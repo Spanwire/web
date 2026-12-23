@@ -19,6 +19,7 @@ export const fixture = <T = Record<string, unknown>>(name: string): T => JSON.pa
 
 /** A station that speaks the wire, its commands recorded and answered with `answer`. */
 export class FakeStation {
+  /** The commands the hub sent, in order. */
   readonly commands: Command[] = [];
   /** The ACP messages Spanwire sent it, in order. */
   readonly acp: Acp[] = [];
@@ -27,7 +28,9 @@ export class FakeStation {
    * acpDefault: a new session from the fixture, a prompt's echo, a load's replay from the fixture, `{}` for the rest.
    */
   respond: (m: Acp) => unknown[] | null | Promise<unknown[] | null> = m => acpDefault(m);
+  /** What `sendSnapshot` reports when given nothing else. */
   snapshot: Record<string, unknown> = fixture("snapshot.json");
+  /** What it answers a control command with, or null for no answer. */
   answer: (c: Command) => WireResult | Promise<WireResult> | null = () => ({ ok: true, result: {} });
   private controller: AbortController | null = null;
   private reading: Promise<void> | null = null;
@@ -161,6 +164,7 @@ export class FakeStation {
     await this.reading;
   }
 
+  /** Reports its sessions, as a station does on every change. */
   sendSnapshot(snapshot = this.snapshot): Promise<Response> {
     return this.request("POST", "/station/v1/snapshot", snapshot);
   }
@@ -185,6 +189,7 @@ export class FakeStation {
     return this.request("POST", "/station/v1/session-token", continues ? { sessionId, continues } : { sessionId });
   }
 
+  /** Answers the command `id` with `r`. */
   result(id: string, r: WireResult): Promise<Response> {
     return this.request("POST", `/station/v1/results/${encodeURIComponent(id)}`, r);
   }
