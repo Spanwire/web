@@ -223,6 +223,64 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 10080
+                        },
+                        "connectors": {
+                          "default": [],
+                          "maxItems": 500,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "claude.ai",
+                                  "plugin",
+                                  "local"
+                                ]
+                              },
+                              "plugin": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "source"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "plugins": {
+                          "default": [],
+                          "maxItems": 500,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "name": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -238,7 +296,9 @@
                         "runner",
                         "runnerReason",
                         "roots",
-                        "stopIdleAfterMinutes"
+                        "stopIdleAfterMinutes",
+                        "connectors",
+                        "plugins"
                       ],
                       "additionalProperties": false
                     },
@@ -312,66 +372,6 @@
                     ],
                     "additionalProperties": false
                   }
-                },
-                "connectors": {
-                  "default": [],
-                  "maxItems": 500,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200
-                      },
-                      "source": {
-                        "type": "string",
-                        "enum": [
-                          "claude.ai",
-                          "plugin",
-                          "local"
-                        ]
-                      },
-                      "plugin": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "source"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "description": "The connectors the station offers its driven sessions (ADR 0071): names and where they come from, never a URL, command or token; empty for a station without an offer."
-                },
-                "plugins": {
-                  "default": [],
-                  "maxItems": 500,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200
-                      },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "description": "The plugins the station offers its driven sessions (ADR 0071)."
                 }
               },
               "required": [
@@ -389,9 +389,7 @@
                 "sessions",
                 "needsYou",
                 "leftovers",
-                "failingSources",
-                "connectors",
-                "plugins"
+                "failingSources"
               ],
               "additionalProperties": false
             }
@@ -831,6 +829,54 @@
                     }
                   ]
                 },
+                "selection": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "all"
+                        },
+                        {
+                          "type": "string",
+                          "const": "none"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "connectors": {
+                              "maxItems": 500,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              }
+                            },
+                            "plugins": {
+                              "maxItems": 500,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              }
+                            }
+                          },
+                          "required": [
+                            "connectors",
+                            "plugins"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "state": {
                   "type": "string",
                   "enum": [
@@ -924,6 +970,7 @@
                 "subagents",
                 "stoppedReason",
                 "continuedAs",
+                "selection",
                 "state",
                 "stopped",
                 "reportedState",
@@ -2106,6 +2153,54 @@
                   }
                 ]
               },
+              "selection": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "all"
+                      },
+                      {
+                        "type": "string",
+                        "const": "none"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "connectors": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "plugins": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          }
+                        },
+                        "required": [
+                          "connectors",
+                          "plugins"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "station": {
                 "type": "string"
               },
@@ -2123,49 +2218,6 @@
               },
               "slashCommandsOffOnMachine": {
                 "type": "boolean"
-              },
-              "selection": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "enum": [
-                      "all",
-                      "none"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "connectors": {
-                        "maxItems": 500,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200
-                        },
-                        "description": "Names of connectors from the station's offer (its connectors) to load."
-                      },
-                      "plugins": {
-                        "maxItems": 500,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200
-                        },
-                        "description": "Ids of plugins from the station's offer (its plugins) to enable."
-                      }
-                    },
-                    "required": [
-                      "connectors",
-                      "plugins"
-                    ],
-                    "additionalProperties": false
-                  }
-                ],
-                "default": "all",
-                "description": "The connectors and plugins the session was started or last reloaded with (ADR 0071)."
               }
             },
             "required": [
@@ -2195,6 +2247,7 @@
               "subagents",
               "stoppedReason",
               "continuedAs",
+              "selection",
               "station",
               "stationId",
               "stationOnline",

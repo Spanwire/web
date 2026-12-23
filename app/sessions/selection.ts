@@ -4,7 +4,7 @@ import type { Connector, Plugin, Selection, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 
 /** What a station offers its driven sessions. */
-export type Offer = Pick<StationView, "connectors" | "plugins">;
+export type Offer = Pick<NonNullable<StationView["host"]>, "connectors" | "plugins">;
 
 /** The offer ticked: connectors by name, plugins by id. */
 export type Ticks = { connectors: Set<string>; plugins: Set<string> };
@@ -76,8 +76,8 @@ export const sentSelection = (selection: Selection | undefined, driven: boolean)
 export type SelectionWords = { selectionAll: string; selectionNone: string; selectionSome: string };
 
 /** A session's selection in words: "All connectors", "No connectors", or the names it loads. */
-export function selectionText(selection: Selection | undefined, w: SelectionWords): string {
-  if (selection === undefined || selection === "all") {
+export function selectionText(selection: Selection | null | undefined, w: SelectionWords): string {
+  if (selection === undefined || selection === null || selection === "all") {
     return w.selectionAll;
   }
   if (selection === "none") {

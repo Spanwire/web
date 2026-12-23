@@ -9,7 +9,8 @@ export type Ticking = { offer: Offer | null; ticks: Ticks; setTicks: (t: Ticks) 
 /** The ticks for the station chosen: everything until changed, and again everything once another station is chosen. */
 export function useTicks(station: StationView | null): Ticking {
   const [changed, setChanged] = useState<{ station: string; ticks: Ticks } | null>(null);
-  const offer = hasOffer(station) ? { connectors: station.connectors, plugins: station.plugins } : null;
+  const host = station?.host;
+  const offer = hasOffer(host) ? { connectors: host.connectors, plugins: host.plugins } : null;
   if (!station || !offer) {
     return { offer: null, ticks: { connectors: new Set(), plugins: new Set() }, setTicks: () => {}, selection: undefined };
   }
