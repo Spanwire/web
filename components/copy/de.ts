@@ -3,6 +3,7 @@ import { DE_CHAT } from "./de-chat";
 import { DE_GRID } from "./de-grid";
 import { DE_MESSAGES_PAGE, DE_DASH, DE_AGENTS_PAGE, DE_WORKSPACES_PAGE, DE_ORGS_PAGE } from "./de-pages";
 import { DE_NOTIFICATIONS } from "./de-notifications";
+import { DE_PAIR } from "./de-pair";
 import { DE_SESSION } from "./de-session";
 import { DE_SESSIONS } from "./de-sessions";
 
@@ -141,4 +142,5 @@ export const DE: Copy = {
   sessions: DE_SESSIONS,
   session: DE_SESSION,
   notifications: DE_NOTIFICATIONS,
+  pair: DE_PAIR,
 };
