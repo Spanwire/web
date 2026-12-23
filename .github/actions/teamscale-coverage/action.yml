@@ -1,5 +1,5 @@
 name: Teamscale coverage
-description: (Copied from Spanwire/spanwire, project spanwire-web.) Compacts an LCOV report into Teamscale Compact Coverage and uploads it into one partition, for the commit Teamscale analyzes. A failed compaction or upload fails the step (#323), after the job summary said how it went; without an access key (a fork's pull request) it skips.
+description: (Copied from Spanwire/spanwire, project spanwire-web.) Compacts an LCOV report into Teamscale Compact Coverage and uploads it into one partition, for the commit Teamscale analyzes. A failed compaction or upload fails the step (#323), after the job summary said how it went; without an access key (a pull request from a fork or from Dependabot, which get no secrets) it skips.
 
 inputs:
   lcov-dir:
@@ -12,7 +12,7 @@ inputs:
     description: The Teamscale user with the Build role on the project.
     required: true
   accesskey:
-    description: The user's access key. Empty (a fork's pull request) skips the upload.
+    description: The user's access key. Empty (a pull request from a fork or from Dependabot) skips the upload.
     required: false
     default: ""
 
@@ -54,7 +54,8 @@ runs:
       id: upload
       if: inputs.accesskey != '' && steps.compact.outcome == 'success'
       continue-on-error: true
-      uses: cqse/teamscale-upload-action@v2.11.2
+      # Pinned by commit, since it gets the access key.
+      uses: cqse/teamscale-upload-action@dfded2cf52aeef4c12bc25442b773a24bf58533e # v2.11.2
       with:
         server: https://teamscale.marceltov.de/
         project: spanwire-web
@@ -78,7 +79,7 @@ runs:
         REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
       run: |
         if [ "$HAS_KEY" != "true" ]; then
-          line="skipped: no TEAMSCALE_ACCESS_KEY (a fork's pull request)"
+          line="skipped: no TEAMSCALE_ACCESS_KEY (a pull request from a fork or from Dependabot)"
         elif [ "$COMPACT" != "success" ]; then
           line="failed: the coverage could not be compacted ($COMPACT)"
           echo "::error title=Teamscale ($PARTITION)::$line"
