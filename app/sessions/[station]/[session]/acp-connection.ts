@@ -6,7 +6,8 @@
 // the station relays, and the session's state for the permission prompts it waits on. Once the hub's /api/live/acp and its ticket are
 // merged (Spanwire/spanwire#402, #408), `connectSession` becomes a ClientSideConnection over that WebSocket ("acp" and
 // "spanwire-ticket.<t>" as subprotocols), with `<station id>~<session id>` as the ACP session id, built only there; the view stays as it is.
-// Control (reload, stop, take over) stays on /api/v1.
+// What ACP doesn't carry stays on /api/live/session without its `acp` event (ADR 0079): the session's state with its questions (`state`)
+// and who answered a request (`taken`). Control (reload, stop, take over) stays on /api/v1.
 import type { PermissionOption, RequestPermissionRequest, RequestPermissionResponse, SessionNotification, SessionUpdate } from "@agentclientprotocol/sdk";
 import type { StreamState } from "@/client/hub";
 import type { OpenRequest } from "@/client/types";
