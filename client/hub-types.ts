@@ -892,6 +892,25 @@ export type ListStationsOk = {
       name: string;
       error: string;
     }[];
+    /**
+     * The connectors the station offers its driven sessions (ADR 0071): names and where they come from, never a URL, command or token; empty for a station without an offer.
+     *
+     * @maxItems 500
+     */
+    connectors: {
+      name: string;
+      source: "claude.ai" | "plugin" | "local";
+      plugin?: string;
+    }[];
+    /**
+     * The plugins the station offers its driven sessions (ADR 0071).
+     *
+     * @maxItems 500
+     */
+    plugins: {
+      id: string;
+      name: string;
+    }[];
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1220,6 +1239,25 @@ export type ListSessionsOk = {
       name: string;
       error: string;
     }[];
+    /**
+     * The connectors the station offers its driven sessions (ADR 0071): names and where they come from, never a URL, command or token; empty for a station without an offer.
+     *
+     * @maxItems 500
+     */
+    connectors: {
+      name: string;
+      source: "claude.ai" | "plugin" | "local";
+      plugin?: string;
+    }[];
+    /**
+     * The plugins the station offers its driven sessions (ADR 0071).
+     *
+     * @maxItems 500
+     */
+    plugins: {
+      id: string;
+      name: string;
+    }[];
   }[];
   sessions: {
     sessionId: string;
@@ -1364,6 +1402,25 @@ export type StartSessionBody = {
    * Whether a driven session is reachable from claude.ai (Remote Control); off by default.
    */
   remoteControl?: boolean;
+  /**
+   * Which connectors and plugins a driven session loads (ADR 0071): "all" (the default, everything its station offers), "none" (only Spanwire's own server and the plugins the station keeps for every session), or {connectors, plugins}, names from the station's offer. The station refuses a name it doesn't offer. Refused for a background start.
+   */
+  selection?:
+    | ("all" | "none")
+    | {
+        /**
+         * Names of connectors from the station's offer (its connectors) to load.
+         *
+         * @maxItems 500
+         */
+        connectors: string[];
+        /**
+         * Ids of plugins from the station's offer (its plugins) to enable.
+         *
+         * @maxItems 500
+         */
+        plugins: string[];
+      };
 };
 /** Stop a session (its conversation is kept) */
 export type StopSessionOk = {
@@ -1622,6 +1679,25 @@ export type GetSessionStateOk = {
     allowBypass: boolean;
     allowSlashCommands: boolean;
     slashCommandsOffOnMachine: boolean;
+    /**
+     * The connectors and plugins the session was started or last reloaded with (ADR 0071).
+     */
+    selection?:
+      | ("all" | "none")
+      | {
+          /**
+           * Names of connectors from the station's offer (its connectors) to load.
+           *
+           * @maxItems 500
+           */
+          connectors: string[];
+          /**
+           * Ids of plugins from the station's offer (its plugins) to enable.
+           *
+           * @maxItems 500
+           */
+          plugins: string[];
+        };
   };
   requests: {
     id: string | number;
@@ -1682,6 +1758,25 @@ export type ReloadSessionBody = {
    * A station's name or id from list_stations.
    */
   station?: string;
+  /**
+   * A new selection for the session (ADR 0071): it restarts in a new process with it and resumes. Left out: the one it has.
+   */
+  selection?:
+    | ("all" | "none")
+    | {
+        /**
+         * Names of connectors from the station's offer (its connectors) to load.
+         *
+         * @maxItems 500
+         */
+        connectors: string[];
+        /**
+         * Ids of plugins from the station's offer (its plugins) to enable.
+         *
+         * @maxItems 500
+         */
+        plugins: string[];
+      };
 };
 /** Answer a permission prompt or a question a driven session waits on (the first answer wins) */
 export type AnswerSessionOk = {
@@ -2362,6 +2457,25 @@ export type LiveSessionsSessions = {
       name: string;
       error: string;
     }[];
+    /**
+     * The connectors the station offers its driven sessions (ADR 0071): names and where they come from, never a URL, command or token; empty for a station without an offer.
+     *
+     * @maxItems 500
+     */
+    connectors: {
+      name: string;
+      source: "claude.ai" | "plugin" | "local";
+      plugin?: string;
+    }[];
+    /**
+     * The plugins the station offers its driven sessions (ADR 0071).
+     *
+     * @maxItems 500
+     */
+    plugins: {
+      id: string;
+      name: string;
+    }[];
   }[];
   sessions: {
     sessionId: string;
@@ -2697,6 +2811,25 @@ export type LiveSessionSession = {
     allowBypass: boolean;
     allowSlashCommands: boolean;
     slashCommandsOffOnMachine: boolean;
+    /**
+     * The connectors and plugins the session was started or last reloaded with (ADR 0071).
+     */
+    selection?:
+      | ("all" | "none")
+      | {
+          /**
+           * Names of connectors from the station's offer (its connectors) to load.
+           *
+           * @maxItems 500
+           */
+          connectors: string[];
+          /**
+           * Ids of plugins from the station's offer (its plugins) to enable.
+           *
+           * @maxItems 500
+           */
+          plugins: string[];
+        };
   };
   requests: {
     id: string | number;
