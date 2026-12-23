@@ -77,8 +77,9 @@ const openPermissions = (requests: OpenRequest[]) => new Map(requests.filter(q =
 type Ctx = { source: SessionSource; sessionId: string; client: SessionClient };
 
 /**
- * Asks the client for one permission prompt and sends the option it picks to the session, unless the ask was withdrawn meanwhile. When the
- * session refuses the answer, `again` asks once more, so the prompt doesn't go while the session still waits on it.
+ * Asks the client for one permission prompt and sends the option it picks to the session, unless the ask was withdrawn meanwhile. Once the
+ * session took or refused the answer, the ask's signal aborts, so the client stops showing it as being sent. When the session refuses the
+ * answer, `again` asks once more, so the prompt doesn't go while the session still waits on it.
  */
 function askOne({ source, sessionId, client }: Ctx, id: string, q: OpenRequest, again: (id: string) => void): AbortController {
   const stop = new AbortController();
@@ -88,7 +89,9 @@ function askOne({ source, sessionId, client }: Ctx, id: string, q: OpenRequest, 
     }
     const sent = await source.answer({ request: id, option: r.outcome.optionId });
     client.answered(sent);
-    if (!sent.ok && !stop.signal.aborted) {
+    const waiting = !stop.signal.aborted;
+    stop.abort();
+    if (!sent.ok && waiting) {
       again(id);
     }
   };

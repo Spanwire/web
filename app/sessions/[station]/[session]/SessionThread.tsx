@@ -60,7 +60,7 @@ function SentRow({ x, t }: { x: Tool & { sent: { to: string; text: string } }; t
 }
 
 /** The parts of the session's own turns, as this page draws them. */
-function assistantParts(t: SessionCopy) {
+export function assistantParts(t: SessionCopy) {
   return {
     Text: ({ text }: TextMessagePartProps) => (
       <li className="grid min-w-0" data-testid="timeline-agent">

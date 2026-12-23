@@ -1,6 +1,7 @@
 // What a driven session waits on (#222): a permission prompt answered with one of its options, a question answered with its form.
 // Permission prompts come as ACP's session/request_permission (acp-connection.ts) and go when answered here or elsewhere: the first answer
 // wins (ADR 0055). Questions (ACP's elicitation, still unstable there) come from the session's state and are answered over /api/v1.
+import { LoaderCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { OpenRequest } from "@/client/types";
 import type { Asking, Taken } from "./use-session-thread";
@@ -31,12 +32,21 @@ function useAnswer(q: OpenRequest, t: SessionCopy) {
   };
 }
 
-/** A permission prompt: one button per option; the page says how sending the answer went. */
+/** A permission prompt: one button per option, all disabled while the one picked is sent; the page says how sending the answer went. */
 function Permission({ a }: { a: Asking }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" aria-busy={a.sending !== null}>
       {a.request.options.map(o => (
-        <Button key={o.optionId} type="button" size="sm" variant={o.kind.startsWith("reject") ? "secondary" : "default"} onClick={() => a.answer(o.optionId)}>
+        <Button
+          key={o.optionId}
+          type="button"
+          size="sm"
+          variant={o.kind.startsWith("reject") ? "secondary" : "default"}
+          disabled={a.sending !== null}
+          data-sending={a.sending === o.optionId || undefined}
+          onClick={() => a.answer(o.optionId)}
+        >
+          {a.sending === o.optionId && <LoaderCircle aria-hidden="true" className="animate-spin" />}
           {o.name}
         </Button>
       ))}

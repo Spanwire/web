@@ -13,8 +13,8 @@ import type { SessionSource, State } from "./session-source";
 import { stepOfNotification, threadOf } from "./session-thread";
 import { fold, type Step, type Timeline } from "./timeline";
 
-/** A permission prompt the session waits on, until the person picks one of its options. */
-export type Asking = { request: RequestPermissionRequest; answer: (optionId: string) => void };
+/** A permission prompt the session waits on, and the option the person picked while it is being sent (null: not answered yet). */
+export type Asking = { request: RequestPermissionRequest; answer: (optionId: string) => void; sending: string | null };
 
 /** Whether the session is in a turn, so a prompt queues into it and the turn can be cancelled. */
 export const isWorking = (s: DrivenView) => s.stationOnline && (s.status === "busy" || s.status === "working" || s.status === "waiting");
@@ -28,15 +28,21 @@ export const textOfAppend = (m: AppendMessage) =>
 
 type SetAsking = (f: (a: Asking[]) => Asking[]) => void;
 
-/** Waits for the person's answer to one request: it is listed until they pick an option, or until `signal` withdraws it (outcome cancelled). */
+/**
+ * Waits for the person's answer to one request: it resolves when they pick an option, which stays listed as being sent until `signal`
+ * aborts, once the session took or refused it; a request withdrawn before an answer ends as cancelled.
+ */
 export function waitForAnswer(request: RequestPermissionRequest, signal: AbortSignal, setAsking: SetAsking) {
   return new Promise<RequestPermissionResponse>(resolve => {
-    const settle = (r: RequestPermissionResponse) => {
+    signal.addEventListener("abort", () => {
       setAsking(a => a.filter(x => x.request !== request));
-      resolve(r);
+      resolve({ outcome: { outcome: "cancelled" } });
+    });
+    const answer = (optionId: string) => {
+      setAsking(a => a.map(x => (x.request === request && !x.sending ? { ...x, sending: optionId } : x)));
+      resolve({ outcome: { outcome: "selected", optionId } });
     };
-    signal.addEventListener("abort", () => settle({ outcome: { outcome: "cancelled" } }));
-    setAsking(a => [...a, { request, answer: optionId => settle({ outcome: { outcome: "selected", optionId } }) }]);
+    setAsking(a => [...a, { request, answer, sending: null }]);
   });
 }
 

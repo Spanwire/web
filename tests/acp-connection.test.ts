@@ -166,6 +166,9 @@ describe("permission prompts over the seam", () => {
     await tick();
     expect(fake.answers).toEqual([{ request: "r1", option: "allow" }]);
     expect(c.answered).toEqual([{ ok: true, value: undefined }]);
+    expect(c.asked[0]!.signal.aborted).toBe(true);
+    fake.events()?.state(stateWith([permission("r1")]));
+    expect(c.asked).toHaveLength(1);
   });
 
   it("withdraws a prompt answered elsewhere or gone, and sends nothing for it", async () => {
@@ -197,6 +200,7 @@ describe("answers to permission prompts", () => {
     await tick();
     expect(c.answered).toEqual([{ ok: false, error: "network down" }]);
     expect(c.asked.map(a => a.request._meta)).toEqual([{ spanwire: { request: "r1" } }, { spanwire: { request: "r1" } }]);
+    expect(c.asked.map(a => a.signal.aborted)).toEqual([true, false]);
     fake.accept();
     c.asked[1]!.answer(ALLOW);
     await tick();

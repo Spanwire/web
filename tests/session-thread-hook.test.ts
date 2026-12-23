@@ -47,12 +47,16 @@ describe("the session page's hook", () => {
     expect(textOfAppend(m)).toBe("fix it");
   });
 
-  it("lists a prompt until the person picks an option", async () => {
+  it("ends a prompt with the option picked, and lists it as being sent until the session took the answer", async () => {
     const l = list();
-    const answer = waitForAnswer(REQUEST, new AbortController().signal, l.set);
-    expect(l.now().map(a => a.request)).toEqual([REQUEST]);
+    const stop = new AbortController();
+    const answer = waitForAnswer(REQUEST, stop.signal, l.set);
+    expect(l.now().map(a => [a.request, a.sending])).toEqual([[REQUEST, null]]);
     l.now()[0]!.answer("allow");
+    l.now()[0]!.answer("deny");
     expect(await answer).toEqual({ outcome: { outcome: "selected", optionId: "allow" } });
+    expect(l.now().map(a => a.sending)).toEqual(["allow"]);
+    stop.abort();
     expect(l.now()).toEqual([]);
   });
 
