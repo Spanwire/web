@@ -27,6 +27,6 @@ test("Remote Control switches on for a running session from its ⋯ menu", async
   await item.click();
 
   await expect.poll(() => st.commands.find(c => c.action === "remote_control")?.args).toEqual({ sessionId: DONE.id, remoteControl: true });
-  await expect(page.getByText(`${DONE.name} is on claude.ai again (Remote Control on).`)).toBeVisible();
+  await expect(page.getByTestId("toast").filter({ hasText: `${DONE.name} is on claude.ai again (Remote Control on).` })).toBeVisible();
   await st.disconnect();
 });
