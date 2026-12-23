@@ -21,6 +21,8 @@
     "generate": "node scripts/hub-types.mjs"
   },
   "dependencies": {
+    "@agentclientprotocol/sdk": "2.16.0",
+    "@assistant-ui/react": "0.15.45",
     "@better-auth/api-key": "1.7.23",
     "@better-auth/cimd": "1.7.23",
     "@better-auth/core": "1.7.23",
