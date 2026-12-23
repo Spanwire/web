@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { localSession, type Bridge } from "@/app/sessions/[station]/[session]/local-source";
 import type { Relayed, State } from "@/app/sessions/[station]/[session]/session-source";
 import type { DoorStation } from "@/client/local";
-import { fixture } from "./fake-station";
+import { fixture, PERMISSION_ID, QUESTION_ID } from "./fake-station";
 
 type Frame = { ok?: boolean; result?: unknown; error?: string };
 type Request = { action: string; args: Record<string, unknown> };
@@ -89,12 +89,15 @@ describe("a local station's session", () => {
   it("answers a permission it waits on, and says when the door refuses because someone answered first", async () => {
     const door = fakeBridge();
     const answering = localSession(STATION, SESSION, door.bridge);
-    expect(await answering.answer({ request: "7", option: ALLOW_ONCE })).toEqual({ ok: true, value: null });
+    expect(await answering.answer({ request: PERMISSION_ID, option: ALLOW_ONCE })).toEqual({ ok: true, value: null });
     expect(door.asked[0]).toEqual({ action: "acp", args: args("request-acp-answer-permission") });
 
     const refused = localSession(STATION, SESSION, fakeBridge({ acp: response("response-answered") }).bridge);
-    expect(await refused.answer({ request: "7", option: ALLOW_ONCE })).toEqual({ ok: false, error: "refused: the request 7 was answered already" });
-    expect(await refused.answer({ request: "8", option: ALLOW_ONCE })).toEqual({ ok: false, error: "the request 8 isn't open" });
+    expect(await refused.answer({ request: PERMISSION_ID, option: ALLOW_ONCE })).toEqual({
+      ok: false,
+      error: `refused: the request ${PERMISSION_ID} was answered already`,
+    });
+    expect(await refused.answer({ request: QUESTION_ID, option: ALLOW_ONCE })).toEqual({ ok: false, error: `the request ${QUESTION_ID} isn't open` });
   });
 
   it("reads the history from the door, with the seq the live part goes on after", async () => {
@@ -113,7 +116,7 @@ describe("following a local station's session", () => {
     const door = fakeBridge({ replay: response("response-replay") });
     const { told, stop } = follow(localSession(STATION, SESSION, door.bridge), 41);
     expect(told.states[0].session).toMatchObject({ sessionId: SESSION, station: STATION, stationId: STATION, stationOnline: true, state: "needs_you" });
-    expect(told.states[0].requests.map(q => q.id)).toEqual([7]);
+    expect(told.states[0].requests.map(q => q.id)).toEqual([PERMISSION_ID]);
     await settle();
     expect(door.asked).toEqual([{ action: "replay", args: args("request-replay") }]);
     expect(told.live).toEqual(["connecting", "live"]);
@@ -139,11 +142,11 @@ describe("following a local station's session", () => {
     expect(told.states.at(-1)?.requests).toContainEqual(expect.objectContaining({ id: 9, kind: "permission", title: "rm -rf build", options }));
     expect(await source.answer({ request: "9", option: ALLOW_ONCE })).toMatchObject({ ok: true });
     door.emit(LOCAL_EVENT, {});
-    expect(told.states.at(-1)?.requests.map(q => q.id)).toEqual([7]);
+    expect(told.states.at(-1)?.requests.map(q => q.id)).toEqual([PERMISSION_ID]);
     // Relayed again (a replay after a reconnect), an answered request stays answered.
     door.emit(ACP_EVENT, { station: STATION, messages: [{ sessionId: SESSION, seq: 99, message: ask }] });
     door.emit(LOCAL_EVENT, {});
-    expect(told.states.at(-1)?.requests.map(q => q.id)).toEqual([7]);
+    expect(told.states.at(-1)?.requests.map(q => q.id)).toEqual([PERMISSION_ID]);
   });
 
   it("reads the history again when the door no longer keeps what came after the page", async () => {

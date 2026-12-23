@@ -203,6 +203,9 @@ export class FakeStation {
 
 /** The session the fixtures' driven session is. */
 export const FIXTURE_SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
+/** The fixtures' permission request and question, by the ids the station posts them with (`<session>:<gen>:<id>`). */
+export const PERMISSION_ID = `${FIXTURE_SESSION}:1:7`;
+export const QUESTION_ID = `${FIXTURE_SESSION}:1:8`;
 
 /** The station's echo of a prompt it took (META.prompt). */
 export function echoOf(m: Acp): Record<string, unknown> {
