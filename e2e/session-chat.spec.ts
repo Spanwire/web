@@ -9,6 +9,8 @@ const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const MESSAGE = "Please rebase onto main.";
 const PROMPT = "Run the tests again.";
 const SOURCE = "From station sela-box · live";
+/** An update of the session as its station relays it. */
+const relayedUpdate = (update: Record<string, unknown>) => ({ jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update } });
 
 /** Binds `agent` to the driven session over /api/v1 (bind_agent), with an API token made on the Tokens page. */
 async function bind(page: Page, agent: string, station: string) {
@@ -58,7 +60,7 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
   await expect.poll(() => prompts(st)).toContain(PROMPT);
   // The turn of that prompt: the agent answers it (the hub keeps it with the prompt's echo, and a page read later shows both).
   const answer = { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Ran them: all pass." } };
-  expect((await st.postACP([{ jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update: answer } }])).status).toBeLessThan(300);
+  expect((await st.postACP([relayedUpdate(answer)])).status).toBeLessThan(300);
 
   // The chat with its agent is this page, not a second conversation.
   await page.goto("/messages?with=builder%40sela");
@@ -73,7 +75,7 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
   await page.goto(`/sessions/sela-box/${SESSION}`);
   await expectSource(page);
   const update = { sessionUpdate: "user_message_chunk", content: { type: "text", text: delivered } };
-  const relayed = { jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update } };
+  const relayed = relayedUpdate(update);
   expect((await st.postACP([relayed])).status).toBeLessThan(300);
   const message = page.getByTestId("timeline-message").filter({ hasText: MESSAGE });
   await expect(message).toContainText("Message from sela in sela-team");
@@ -88,7 +90,7 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
     status: "completed",
     rawInput: { to: "sela", text: "Rebased; the tests pass." },
   };
-  const reply = { jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update: call } };
+  const reply = relayedUpdate(call);
   expect((await st.postACP([reply])).status).toBeLessThan(300);
   const sent = page.getByTestId("timeline-sent").filter({ hasText: "Rebased; the tests pass." });
   await expect(sent).toContainText("Message to sela");
