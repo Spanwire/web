@@ -51,13 +51,21 @@ test("a station's settings: what the machine turned off stays off, the rest is s
   await refusesOutsideRoot(dialog);
   await dialog.getByRole("checkbox", { name: /Send slash commands/ }).uncheck();
   await dialog.getByLabel("Mode new sessions start in").selectOption("plan");
+  await dialog.getByRole("checkbox", { name: /Start new sessions on claude.ai too/ }).check();
   await dialog.getByLabel(/Folders sessions may start in/).fill("/home/you/projects/spanwire");
   await dialog.getByLabel(/Stop a driven session after this many idle minutes/).fill("30");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "settings-box applied the settings." })).toBeVisible();
   const sent = st.commands.filter(c => c.action === "settings").map(c => c.args);
   expect(sent).toEqual([
-    { allowSlashCommands: false, allowBypass: false, defaultMode: "plan", roots: ["/home/you/projects/spanwire"], stopIdleAfterMinutes: 30 },
+    {
+      allowSlashCommands: false,
+      allowBypass: false,
+      defaultMode: "plan",
+      defaultRemoteControl: true,
+      roots: ["/home/you/projects/spanwire"],
+      stopIdleAfterMinutes: 30,
+    },
   ]);
   await st.disconnect();
 });
