@@ -1,7 +1,8 @@
 // The Pair page's hook (#398, Spanwire ADR 0080): the code read in any case with or without the dash, what the station reports and the
 // organizations it may go to, approving with a name and an owner, refusing, and how each refusal of the hub's ends the page.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { approvePairing, codeOf, firstStep, msUntil, pairHref, readPairing, refusePairing } from "@/app/pair/pair";
+import { addedText, approvePairing, codeOf, firstStep, msUntil, pairHref, readPairing, refusePairing } from "@/app/pair/pair";
+import { copyFor } from "@/components/copy";
 import { hub } from "./fake-hub";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -126,5 +127,22 @@ describe("refusing a pairing", () => {
     expect(await refusePairing("WXZB-HJKT")).toEqual({ ok: true, next: { step: "gone" } });
     expect(await refusePairing("WXZB-HJKT")).toEqual({ ok: false, refusal: { status: 400, error: "bad", code: "invalid_input" } });
     expect(asked[0]).toEqual(["POST", "/api/v1/pairings/WXZB-HJKT/refuse", undefined]);
+  });
+});
+
+describe("the message after Approve", () => {
+  const t = copyFor("en").pair;
+
+  it("names whom to confirm on the station's terminal", () => {
+    expect(addedText(t, "marcel")).toBe("Added. On the station's terminal, confirm that @marcel approved it; then it finishes installing.");
+  });
+
+  it("never shows a bare @ when the handle is unknown", async () => {
+    expect(addedText(t, "")).toBe(t.addedNoHandle);
+    expect(addedText(t, "  ")).toBe(t.addedNoHandle);
+    expect(addedText(copyFor("de").pair, "")).not.toContain("@");
+    hub([200, PAIRING], [200, ORGS], [500, { error: "down", code: "internal" }]);
+    const read = await readPairing("WXZB-HJKT");
+    expect(read.step === "asking" && addedText(t, read.handle)).toBe(t.addedNoHandle);
   });
 });

@@ -11,7 +11,7 @@ import { AppShell } from "@/components/shell/Shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { usePair, type Org, type Pairing, type PairStep } from "./pair";
+import { addedText, usePair, type Org, type Pairing, type PairStep } from "./pair";
 
 const CARD = "rounded-2xl border border-border bg-card";
 type PairCopy = Copy["pair"];
@@ -253,7 +253,7 @@ function Ending({ step, c }: { step: End; c: Copy }) {
   const t = c.pair;
   if (step.step === "added") {
     return (
-      <Ended tone="done" text={fill(t.added, { handle: step.handle })}>
+      <Ended tone="done" text={addedText(t, step.handle)}>
         <Button asChild>
           <Link href={`/sessions/${encodeURIComponent(step.station.id)}`}>{fill(t.openStation, { name: step.station.name })}</Link>
         </Button>

@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { call, pick, type Refusal } from "@/client/hub";
 import type { ReadPairingOk } from "@/client/hub-types";
 import { useRouter, useSearchParams } from "@/client/navigation";
+import type { Copy } from "@/components/copy";
+import { fill } from "@/components/fill";
 
 /** The letters a code is made of (RFC 8628, section 6.1: consonants only, none a terminal font mixes up). */
 export const CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ";
@@ -98,6 +100,11 @@ export async function refusePairing(code: string): Promise<Decided> {
   }
   const end = endOf(r);
   return end ? { ok: true, next: end } : { ok: false, refusal: refusalOf(r) };
+}
+
+/** What the page says once the station is added: whom to confirm on its terminal, or just to confirm when the handle is unknown (never a bare "@"). */
+export function addedText(t: Copy["pair"], handle: string): string {
+  return handle.trim() ? fill(t.added, { handle: handle.trim() }) : t.addedNoHandle;
 }
 
 /** How long until `expiresAt`, in milliseconds, from `now`; at least 0. */
