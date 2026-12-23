@@ -13671,11 +13671,15 @@
                                   },
                                   "name": {
                                     "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
-                                  "name"
+                                  "name",
+                                  "label"
                                 ],
                                 "additionalProperties": false
                               },

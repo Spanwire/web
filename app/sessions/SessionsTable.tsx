@@ -248,7 +248,7 @@ function SessionRow({ x, now, t, choices, onStop, onWake, onRemove, ...selection
       <TableCell className="max-nav:order-1 max-nav:flex-1">
         <SessionName x={x} t={t} />
         <small className="block truncate text-label text-muted-foreground">
-          {x.title ? `${x.name} · ` : ""}
+          {x.name && labelOf(x) !== x.name ? `${x.name} · ` : ""}
           {x.station}
           {x.agent && <AgentLine agent={x.agent} places={places} t={t} />}
         </small>

@@ -44,7 +44,7 @@ async function startAndOpenBell(page: Page) {
   await expect(lines).toHaveCount(4);
   await expect(lines.first()).toContainText("Started bell-new on bell-box");
   await expect(lines.first()).toHaveAttribute("data-unread", "true");
-  await expect(panel.getByText("devbox-5e on bell-box needs you")).toBeVisible();
+  await expect(panel.getByText("Fix the login of the web app on bell-box needs you")).toBeVisible();
   await expect(bell).toHaveAccessibleName("Notifications");
   await panel.getByRole("link", { name: "All notifications" }).click();
 }

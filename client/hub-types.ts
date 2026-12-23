@@ -1859,6 +1859,7 @@ export type ListNotificationsOk = {
     session: {
       id: string;
       name: string;
+      label: string;
     } | null;
     agent: {
       id: string | null;
@@ -2511,6 +2512,7 @@ export type LiveNotificationsNotifications = {
     session: {
       id: string;
       name: string;
+      label: string;
     } | null;
     agent: {
       id: string | null;

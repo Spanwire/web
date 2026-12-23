@@ -4,7 +4,7 @@ import { fill } from "@/components/fill";
 import { labelOf } from "../../session-text";
 import type { SessionCopy } from "./copy";
 
-/** The session's name, the same as in the side bar and the Stations list: the title Claude Code gives it, else the station's name (#270). */
+/** The session's name, the same as in the side bar and the Stations list: its label (#270, #404). */
 export const nameOf = (s: DrivenView) => labelOf(s);
 
 /** Why the session stopped, when the station said more than that it was stopped. */
