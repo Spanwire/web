@@ -26,25 +26,24 @@ export const textOfAppend = (m: AppendMessage) =>
     .join("")
     .trim();
 
+type SetAsking = (f: (a: Asking[]) => Asking[]) => void;
+
+/** Waits for the person's answer to one request: it is listed until they pick an option, or until `signal` withdraws it (outcome cancelled). */
+function waitForAnswer(request: RequestPermissionRequest, signal: AbortSignal, setAsking: SetAsking) {
+  return new Promise<RequestPermissionResponse>(resolve => {
+    const settle = (r: RequestPermissionResponse) => {
+      setAsking(a => a.filter(x => x.request !== request));
+      resolve(r);
+    };
+    signal.addEventListener("abort", () => settle({ outcome: { outcome: "cancelled" } }));
+    setAsking(a => [...a, { request, answer: optionId => settle({ outcome: { outcome: "selected", optionId } }) }]);
+  });
+}
+
 /** The permission prompts waiting on the person: each ACP request kept until it is answered or its signal aborts. */
 function useAsking() {
   const [asking, setAsking] = useState<Asking[]>([]);
-  const ask = useCallback(
-    (request: RequestPermissionRequest, signal: AbortSignal) =>
-      new Promise<RequestPermissionResponse>(resolve => {
-        const drop = () => setAsking(a => a.filter(x => x.request !== request));
-        signal.addEventListener("abort", () => {
-          drop();
-          resolve({ outcome: { outcome: "cancelled" } });
-        });
-        const answer = (optionId: string) => {
-          drop();
-          resolve({ outcome: { outcome: "selected", optionId } });
-        };
-        setAsking(a => [...a, { request, answer }]);
-      }),
-    [],
-  );
+  const ask = useCallback((request: RequestPermissionRequest, signal: AbortSignal) => waitForAnswer(request, signal, setAsking), []);
   return { asking, ask };
 }
 
@@ -90,17 +89,21 @@ function useConnection(o: Options) {
   const { source, sessionId, say, failed } = o;
   const { loadNewest, heard } = h;
   useEffect(() => {
+    // loadNewest says itself when the read fails; nothing is left to catch.
+    const readAgain = () => {
+      loadNewest().catch(() => undefined);
+    };
     const client = {
       sessionUpdate: heard,
       requestPermission: ask,
       state: setState,
       live: setLive,
-      reset: () => void loadNewest(),
+      reset: readAgain,
       failed: (e: string) => say(false, `${failed} ${e}`),
     };
     const c = connectSession(source, sessionId, client);
     conn.current = c;
-    void loadNewest();
+    readAgain();
     return () => {
       c.close();
       conn.current = null;
