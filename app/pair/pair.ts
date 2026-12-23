@@ -121,7 +121,7 @@ function useStep(address: string | null): [PairStep, (next: PairStep) => void] {
     let live = true;
     const first = firstStep(address);
     if (first.step === "reading") {
-      void readPairing(first.code).then(step => live && setHeld({ address, step }));
+      readPairing(first.code).then(step => live && setHeld({ address, step }));
     }
     return () => {
       live = false;

@@ -33,11 +33,14 @@ function Field({ label, hint, hintId, children }: { label: string; hint: string;
 
 /** What went wrong in a form, read out as it appears. */
 function Problem({ text }: { text: string | null }) {
-  return text ? (
+  if (!text) {
+    return null;
+  }
+  return (
     <p role="alert" className="text-destructive">
       {text}
     </p>
-  ) : null;
+  );
 }
 
 /** The code's field: in capitals and monospace as the station prints it, never corrected by the browser. */
@@ -285,7 +288,7 @@ function Body({ step, error, pending, lookUp, approve, refuse, c }: BodyProps) {
     return <output className="block text-sm text-muted-foreground">{c.pair.reading}</output>;
   }
   if (step.step === "asking") {
-    return <Asking step={step} error={error} pending={pending} approve={(n, o) => void approve(n, o)} refuse={() => void refuse()} c={c} />;
+    return <Asking step={step} error={error} pending={pending} approve={approve} refuse={refuse} c={c} />;
   }
   return <Ending step={step} c={c} />;
 }
