@@ -28,6 +28,13 @@ export const textOfAppend = (m: AppendMessage) =>
 
 type SetAsking = (f: (a: Asking[]) => Asking[]) => void;
 
+/** The prompts without `request`. */
+const without = (request: RequestPermissionRequest) => (a: Asking[]) => a.filter(x => x.request !== request);
+
+/** The prompts with `optionId` being sent for `request`, unless an option is being sent for it already. */
+const sending = (request: RequestPermissionRequest, optionId: string) => (a: Asking[]) =>
+  a.map(x => (x.request === request && !x.sending ? { ...x, sending: optionId } : x));
+
 /**
  * Waits for the person's answer to one request: it resolves when they pick an option, which stays listed as being sent until `signal`
  * aborts, once the session took or refused it; a request withdrawn before an answer ends as cancelled.
@@ -35,11 +42,11 @@ type SetAsking = (f: (a: Asking[]) => Asking[]) => void;
 export function waitForAnswer(request: RequestPermissionRequest, signal: AbortSignal, setAsking: SetAsking) {
   return new Promise<RequestPermissionResponse>(resolve => {
     signal.addEventListener("abort", () => {
-      setAsking(a => a.filter(x => x.request !== request));
+      setAsking(without(request));
       resolve({ outcome: { outcome: "cancelled" } });
     });
     const answer = (optionId: string) => {
-      setAsking(a => a.map(x => (x.request === request && !x.sending ? { ...x, sending: optionId } : x)));
+      setAsking(sending(request, optionId));
       resolve({ outcome: { outcome: "selected", optionId } });
     };
     setAsking(a => [...a, { request, answer, sending: null }]);
