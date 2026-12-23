@@ -63,14 +63,14 @@ function StationPage() {
 
 // A session's page draws its conversation with assistant-ui (ADR 0079): it loads as a chunk of its own when a session is opened, so the
 // other pages don't download it.
-const DrivenSessionView = lazy(() => import("./sessions/[station]/[session]/DrivenSessionView").then(m => ({ default: m.DrivenSessionView })));
-const LocalSessionView = lazy(() => import("./sessions/[station]/[session]/LocalSessionView").then(m => ({ default: m.LocalSessionView })));
+const DRIVEN_VIEW = lazy(() => import("./sessions/[station]/[session]/DrivenSessionView").then(m => ({ default: m.DrivenSessionView })));
+const LOCAL_VIEW = lazy(() => import("./sessions/[station]/[session]/LocalSessionView").then(m => ({ default: m.LocalSessionView })));
 
 function SessionPage() {
   const { station: id, session } = SESSION_PAGE.useParams();
   return (
     <Suspense fallback={null}>
-      <DrivenSessionView lang={LANG} station={id} session={session} />
+      <DRIVEN_VIEW lang={LANG} station={id} session={session} />
     </Suspense>
   );
 }
@@ -79,7 +79,7 @@ function LocalSessionPage() {
   const { station, session } = LOCAL_SESSION_PAGE.useParams();
   return (
     <Suspense fallback={null}>
-      <LocalSessionView lang={LANG} station={station} session={session} />
+      <LOCAL_VIEW lang={LANG} station={station} session={session} />
     </Suspense>
   );
 }
