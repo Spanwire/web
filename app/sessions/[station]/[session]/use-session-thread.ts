@@ -29,7 +29,7 @@ export const textOfAppend = (m: AppendMessage) =>
 type SetAsking = (f: (a: Asking[]) => Asking[]) => void;
 
 /** Waits for the person's answer to one request: it is listed until they pick an option, or until `signal` withdraws it (outcome cancelled). */
-function waitForAnswer(request: RequestPermissionRequest, signal: AbortSignal, setAsking: SetAsking) {
+export function waitForAnswer(request: RequestPermissionRequest, signal: AbortSignal, setAsking: SetAsking) {
   return new Promise<RequestPermissionResponse>(resolve => {
     const settle = (r: RequestPermissionResponse) => {
       setAsking(a => a.filter(x => x.request !== request));
