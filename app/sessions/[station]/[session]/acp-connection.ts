@@ -25,8 +25,8 @@ export type SessionClient = {
   live: (s: StreamState) => void;
   /** The history has to be read again (the relay skipped messages it could not get back): the view calls `load(null)` once more. */
   reset: () => void;
-  /** An answer the session didn't take. */
-  failed: (error: string) => void;
+  /** How sending the person's answer to a permission prompt went: taken by the session, or refused with its error. */
+  answered: (r: Done<unknown>) => void;
 };
 
 /** One page of the history: its updates, oldest first, and the cursor of the page before it (null: this is the start). */
@@ -80,10 +80,7 @@ function askOne({ source, sessionId, client }: Ctx, id: string, q: OpenRequest):
     if (stop.signal.aborted || r.outcome.outcome !== "selected") {
       return;
     }
-    const done = await source.answer({ request: id, option: r.outcome.optionId });
-    if (!done.ok) {
-      client.failed(done.error);
-    }
+    client.answered(await source.answer({ request: id, option: r.outcome.optionId }));
   };
   client.requestPermission(permissionOf(q, sessionId), stop.signal).then(answer, () => {});
   return stop;

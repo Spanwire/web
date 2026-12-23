@@ -47,7 +47,15 @@ function useAsking() {
   return { asking, ask };
 }
 
-type Options = { source: SessionSource; sessionId: string; initial: State; say: (ok: boolean, text: string) => void; failed: string };
+type Options = {
+  source: SessionSource;
+  sessionId: string;
+  initial: State;
+  say: (ok: boolean, text: string) => void;
+  /** What the toasts say: an action failed, a permission prompt was answered. */
+  failed: string;
+  answeredText: string;
+};
 
 /** The history read so far and what came live after it. */
 type Read = { older: Step[]; live: Step[]; before: string | null; loaded: boolean };
@@ -86,7 +94,7 @@ function useConnection(o: Options) {
   const { asking, ask } = useAsking();
   const conn = useRef<SessionConnection | null>(null);
   const h = useHistory(conn, o);
-  const { source, sessionId, say, failed } = o;
+  const { source, sessionId, say, failed, answeredText } = o;
   const { loadNewest, heard } = h;
   useEffect(() => {
     // loadNewest says itself when the read fails; nothing is left to catch.
@@ -99,7 +107,7 @@ function useConnection(o: Options) {
       state: setState,
       live: setLive,
       reset: readAgain,
-      failed: (e: string) => say(false, `${failed} ${e}`),
+      answered: (r: Done<unknown>) => say(r.ok, r.ok ? answeredText : `${failed} ${r.error}`),
     };
     const c = connectSession(source, sessionId, client);
     conn.current = c;
@@ -108,8 +116,9 @@ function useConnection(o: Options) {
       c.close();
       conn.current = null;
     };
-  }, [source, sessionId, ask, heard, loadNewest, say, failed]);
-  return { state, live, read: h.read, asking, loadEarlier: h.loadEarlier, agent: () => conn.current?.agent };
+  }, [source, sessionId, ask, heard, loadNewest, say, failed, answeredText]);
+  const agent = useCallback(() => conn.current?.agent, []);
+  return { state, live, read: h.read, asking, loadEarlier: h.loadEarlier, agent };
 }
 
 /** Runs an action on the session and says how it went. */
@@ -119,9 +128,10 @@ function useRun(say: Options["say"], failed: string) {
       const r = await action?.();
       if (r && !r.ok) {
         say(false, `${failed} ${r.error}`);
-        return;
+        return false;
       }
       say(true, done);
+      return true;
     },
     [say, failed],
   );
@@ -131,20 +141,27 @@ function useRun(say: Options["say"], failed: string) {
 export function useSessionThread(o: Options & { sent: string; cancelled: string }) {
   const c = useConnection(o);
   const run = useRun(o.say, o.failed);
+  const agent = c.agent;
   const timeline: Timeline = useMemo(() => fold([...c.read.older, ...c.read.live]), [c.read.older, c.read.live]);
   const s = c.state.session;
   const working = isWorking(s);
   const messages = useMemo(() => threadOf(timeline.items, working), [timeline.items, working]);
+  // assistant-ui isn't told the session runs: it would hold back a prompt sent meanwhile, and the station queues it into the turn. The last
+  // message shows as running (threadOf), and the composer's stop button cancels the turn itself.
   const runtime = useExternalStoreRuntime<ThreadMessageLike>({
     messages,
     convertMessage: m => m,
-    isRunning: working,
     isDisabled: !s.stationOnline,
     isLoading: !c.read.loaded,
     hasEarlier: c.read.before !== null,
     onLoadEarlier: c.loadEarlier,
-    onNew: m => run(c.agent() && (() => c.agent()!.prompt(textOfAppend(m))), o.sent),
-    onCancel: () => run(c.agent() && (() => c.agent()!.cancel()), o.cancelled),
+    onNew: async m => {
+      await run(agent() && (() => agent()!.prompt(textOfAppend(m))), o.sent);
+    },
   });
-  return { runtime, state: c.state, live: c.live, timeline, asking: c.asking, loaded: c.read.loaded };
+  const send = useCallback((text: string) => run(agent() && (() => agent()!.prompt(text)), o.sent), [run, agent, o.sent]);
+  const cancel = useCallback(async () => {
+    await run(agent() && (() => agent()!.cancel()), o.cancelled);
+  }, [run, agent, o.cancelled]);
+  return { runtime, send, cancel, state: c.state, live: c.live, timeline, asking: c.asking, loaded: c.read.loaded };
 }

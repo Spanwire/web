@@ -110,7 +110,16 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
   const at = initial.session;
   const hub = useMemo(() => hubSession({ station: at.stationId, session: at.sessionId }), [at.stationId, at.sessionId]);
   const source = local ?? hub;
-  const c = useSessionThread({ source, sessionId: at.sessionId, initial, say, failed: t.failed, sent: t.sent, cancelled: t.cancelled });
+  const c = useSessionThread({
+    source,
+    sessionId: at.sessionId,
+    initial,
+    say,
+    failed: t.failed,
+    answeredText: t.answered,
+    sent: t.sent,
+    cancelled: t.cancelled,
+  });
   const s = c.state.session;
   useFollow(source, s, initial.session.continuedAs);
   const mode = c.timeline.mode ?? s.mode ?? "default";
@@ -128,7 +137,15 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
           t={t}
         >
           <NeedsYou asking={c.asking} questions={c.state.requests} t={t} />
-          <Composer session={s} name={nameOf(s)} maxText={maxText} settings={<SessionSettings session={s} current={mode} t={t} />} t={t} />
+          <Composer
+            session={s}
+            name={nameOf(s)}
+            maxText={maxText}
+            settings={<SessionSettings session={s} current={mode} t={t} />}
+            onSend={c.send}
+            onStop={c.cancel}
+            t={t}
+          />
         </SessionThread>
       </AssistantRuntimeProvider>
     </SESSION_SOURCE>

@@ -31,22 +31,12 @@ function useAnswer(q: OpenRequest, t: SessionCopy) {
   };
 }
 
-/** A permission prompt: one button per option. */
-function Permission({ a, t }: { a: Asking; t: SessionCopy }) {
-  const say = useToast();
+/** A permission prompt: one button per option; the page says how sending the answer went. */
+function Permission({ a }: { a: Asking }) {
   return (
     <div className="flex flex-wrap gap-2">
       {a.request.options.map(o => (
-        <Button
-          key={o.optionId}
-          type="button"
-          size="sm"
-          variant={o.kind.startsWith("reject") ? "secondary" : "default"}
-          onClick={() => {
-            a.answer(o.optionId);
-            say(true, t.answered);
-          }}
-        >
+        <Button key={o.optionId} type="button" size="sm" variant={o.kind.startsWith("reject") ? "secondary" : "default"} onClick={() => a.answer(o.optionId)}>
           {o.name}
         </Button>
       ))}
@@ -145,7 +135,7 @@ export function NeedsYou({ asking, questions, t }: { asking: Asking[]; questions
       {asking.map(a => (
         <div key={a.request.toolCall.toolCallId} className="grid gap-2" data-testid="request" data-kind="permission">
           <p className="text-sm font-medium break-words">{fill(t.permissionTitle, { title: a.request.toolCall.title ?? "" })}</p>
-          <Permission a={a} t={t} />
+          <Permission a={a} />
         </div>
       ))}
       {open.map(q => (

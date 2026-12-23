@@ -4,7 +4,7 @@
 // conversation, marked. Ctrl+Enter (⌘+Enter) sends. While the station is offline nothing can go in, and it says so.
 import { ComposerPrimitive, useAui, useAuiState } from "@assistant-ui/react";
 import { isSlashCommand } from "@/lib/slash";
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,16 @@ import type { SessionCopy } from "./copy";
 import { useDictation } from "./dictation";
 import { isWorking } from "./use-session-thread";
 
-type Props = { session: DrivenView; name: string; maxText: number; settings: ReactNode; t: SessionCopy };
+type Props = {
+  session: DrivenView;
+  name: string;
+  maxText: number;
+  settings: ReactNode;
+  /** Sends the prompt; true once the session took it, so the field empties. */
+  onSend: (text: string) => Promise<boolean>;
+  onStop: () => Promise<void>;
+  t: SessionCopy;
+};
 
 /** The composer's text, as assistant-ui keeps it, and a dictated phrase put after it, a space between. */
 function useComposerText() {
@@ -28,7 +37,16 @@ function useComposerText() {
     },
     [aui],
   );
-  return { text, add };
+  const clear = useCallback(() => aui.composer.setText(""), [aui]);
+  return { text, add, clear };
+}
+
+/** Ctrl+Enter (⌘+Enter on a Mac) sends the form; Enter alone is a new line. */
+function sendOnCtrlEnter(e: KeyboardEvent<HTMLTextAreaElement>) {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    e.currentTarget.form?.requestSubmit();
+  }
 }
 
 type TextProps = { placeholder: string; off: boolean; slash: boolean; maxText: number };
@@ -36,7 +54,7 @@ type TextProps = { placeholder: string; off: boolean; slash: boolean; maxText: n
 /**
  * The prompt's field: one line that grows with the text, up to a part of the screen. One line is as tall as the round buttons (7 + 22 + 7 =
  * 36 px), so the text sits on their centre line, as in the Claude app; longer text grows upwards and the buttons stay at the foot.
- * Ctrl+Enter (⌘+Enter on a Mac) sends; Enter alone is a new line; a refused slash command doesn't send.
+ * assistant-ui keeps its text; the page's own form sends it, so a prompt goes into a running turn too (the station queues it there).
  */
 function ComposerText({ placeholder, off, slash, maxText }: TextProps) {
   return (
@@ -47,7 +65,8 @@ function ComposerText({ placeholder, off, slash, maxText }: TextProps) {
       disabled={off}
       maxLength={maxText}
       placeholder={placeholder}
-      submitMode={slash ? "none" : "ctrlEnter"}
+      submitMode="none"
+      onKeyDown={slash ? undefined : sendOnCtrlEnter}
       aria-describedby={slash ? "composer-slash" : undefined}
       aria-keyshortcuts="Control+Enter Meta+Enter"
     />
@@ -101,20 +120,24 @@ function Mic({ dictation, off, t }: { dictation: Dictation; off: boolean; t: Ses
 
 type Dictation = ReturnType<typeof useDictation>;
 
-type ButtonsProps = { text: string; working: boolean; off: boolean; refused: boolean; dictation: Dictation; t: SessionCopy };
+type ButtonsProps = { text: string; working: boolean; off: boolean; refused: boolean; dictation: Dictation; onStop: () => Promise<void>; t: SessionCopy };
 
 /** The bar's end: the microphone while the field is empty or it listens, the round stop while it works, the round send arrow when there is something to send. */
-function BarButtons({ text, working, off, refused, dictation, t }: ButtonsProps) {
+function BarButtons({ text, working, off, refused, dictation, onStop, t }: ButtonsProps) {
   const empty = !text.trim();
+  const [stopping, setStopping] = useState(false);
+  const stop = () => {
+    setStopping(true);
+    const done = () => setStopping(false);
+    onStop().then(done, done);
+  };
   return (
     <>
       {(empty || dictation.listening) && <Mic dictation={dictation} off={off} t={t} />}
       {working && (
-        <ComposerPrimitive.Cancel asChild>
-          <Button type="button" variant="secondary" size="icon" className={ROUND} aria-label={t.cancel}>
-            <Icon icon={ACTION_ICONS.stop} className={cn(CENTRED, "fill-current")} />
-          </Button>
-        </ComposerPrimitive.Cancel>
+        <Button type="button" variant="secondary" size="icon" className={ROUND} disabled={stopping} aria-label={t.cancel} onClick={stop}>
+          <Icon icon={ACTION_ICONS.stop} className={cn(CENTRED, "fill-current")} />
+        </Button>
       )}
       {(!working || !empty) && (
         <Button type="submit" size="icon" className={ROUND} title={t.sendHint} aria-label={t.send} disabled={off || empty || refused}>
@@ -143,8 +166,8 @@ function Notes({ slash, dictationError, offline, t }: NotesProps) {
 }
 
 /** The composer, at the foot of the conversation. */
-export function Composer({ session, name, maxText, settings, t }: Props) {
-  const { text, add } = useComposerText();
+export function Composer({ session, name, maxText, settings, onSend, onStop, t }: Props) {
+  const { text, add, clear } = useComposerText();
   const off = !session.stationOnline;
   const working = isWorking(session);
   // A station with slash commands off refuses them: say so, and where they were turned off, before sending.
@@ -153,17 +176,26 @@ export function Composer({ session, name, maxText, settings, t }: Props) {
   const dictation = useDictation(add);
   return (
     <div className="grid gap-1.5">
-      <ComposerPrimitive.Root
+      <form
         aria-label={t.composer}
         className="flex items-end gap-1 rounded-[26px] border border-border bg-card p-1.5 shadow-sm focus-within:border-ring"
+        onSubmit={(e: FormEvent<HTMLFormElement>) => {
+          e.preventDefault();
+          if (!slash && text.trim()) {
+            onSend(text.trim()).then(
+              sent => sent && clear(),
+              () => {},
+            );
+          }
+        }}
       >
         <label htmlFor="composer-text" className="sr-only">
           {t.composer}
         </label>
         <PlusMenu settings={settings} t={t} />
         <ComposerText placeholder={placeholder} off={off} slash={slash !== null} maxText={maxText} />
-        <BarButtons text={text} working={working} off={off} refused={slash !== null} dictation={dictation} t={t} />
-      </ComposerPrimitive.Root>
+        <BarButtons text={text} working={working} off={off} refused={slash !== null} dictation={dictation} onStop={onStop} t={t} />
+      </form>
       <Notes slash={slash} dictationError={dictation.error} offline={off ? session.station : null} t={t} />
     </div>
   );

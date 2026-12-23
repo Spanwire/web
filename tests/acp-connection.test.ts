@@ -52,7 +52,7 @@ function fakeSource(pages: Record<string, { entries: unknown[]; before: string |
 function fakeClient() {
   const heard: SessionNotification[] = [];
   const asked: { request: RequestPermissionRequest; signal: AbortSignal; answer: (r: RequestPermissionResponse) => void }[] = [];
-  const failed: string[] = [];
+  const answered: { ok: boolean }[] = [];
   const states: State[] = [];
   let resets = 0;
   const client: SessionClient = {
@@ -61,9 +61,9 @@ function fakeClient() {
     state: s => states.push(s),
     live: () => {},
     reset: () => (resets += 1),
-    failed: e => failed.push(e),
+    answered: r => answered.push(r),
   };
-  return { client, heard, asked, failed, states, resets: () => resets };
+  return { client, heard, asked, answered, states, resets: () => resets };
 }
 
 const folded = (ns: SessionNotification[]) => fold(ns.map(n => stepOfNotification(n, SESSION)));
@@ -148,6 +148,7 @@ describe("permission prompts over the seam", () => {
     c.asked[0]!.answer(ALLOW);
     await tick();
     expect(fake.answers).toEqual([{ request: "r1", option: "allow" }]);
+    expect(c.answered).toEqual([{ ok: true, value: undefined }]);
   });
 
   it("withdraws a prompt answered elsewhere or gone, and sends nothing for it", async () => {
@@ -175,7 +176,7 @@ describe("permission prompts over the seam", () => {
     fake.events()?.state(stateWith([permission("r1")]));
     c.asked[0]!.answer(ALLOW);
     await tick();
-    expect(c.failed).toEqual(["already answered"]);
+    expect(c.answered).toEqual([{ ok: false, error: "already answered" }]);
   });
 
   it("names the request's tool call when the station said which, and makes one up when not", () => {
