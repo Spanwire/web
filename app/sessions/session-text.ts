@@ -163,12 +163,13 @@ export function firstLine(text: string | null | undefined): string {
     return "";
   }
   const chars = Array.from(line);
-  return chars.length > LABEL_MAX
-    ? `${chars
-        .slice(0, LABEL_MAX - 1)
-        .join("")
-        .trimEnd()}…`
-    : line;
+  if (chars.length <= LABEL_MAX) {
+    return line;
+  }
+  return `${chars
+    .slice(0, LABEL_MAX - 1)
+    .join("")
+    .trimEnd()}…`;
 }
 
 /**
