@@ -12,7 +12,10 @@ const REQUEST = { sessionId: "s", toolCall: { toolCallId: "t1", title: "Run ls" 
 /** The list the hook keeps, as setState would change it. */
 function list() {
   let asking: Asking[] = [];
-  return { set: (f: (a: Asking[]) => Asking[]) => (asking = f(asking)), now: () => asking };
+  const set = (f: (a: Asking[]) => Asking[]) => {
+    asking = f(asking);
+  };
+  return { set, now: () => asking };
 }
 
 describe("the session page's hook", () => {
