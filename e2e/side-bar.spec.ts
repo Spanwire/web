@@ -16,7 +16,7 @@ test("the side bar: New, Search, the places, the sessions by state with Stopped 
   await page.goto("/");
   const side = sideBar(page);
   await expect(side.getByRole("link", { name: "Spanwire, overview" })).toBeVisible();
-  await expect(side.getByRole("button", { name: "New" })).toBeVisible();
+  await expect(side.getByRole("button", { name: "New", exact: true })).toBeVisible();
   await expect(side.getByRole("search")).toBeVisible();
   const nav = side.getByRole("navigation", { name: "Navigation" });
   for (const place of ["Stations", "Agents", "Workspaces"]) {
@@ -61,7 +61,7 @@ test("New offers a message, a session and an agent; a session opens the start fo
   await signInWithWorkspace(page, "yara@example.com", "Alpha");
   await connectDrivenStation(page, baseURL!, "devbox");
   await page.goto("/agents");
-  await sideBar(page).getByRole("button", { name: "New" }).click();
+  await sideBar(page).getByRole("button", { name: "New", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "New" });
   for (const choice of ["Message", "Session", "New agent"]) {
     await expect(dialog.getByRole("link", { name: new RegExp(`^${choice}`) })).toBeVisible();
@@ -139,9 +139,9 @@ test("a long session name is cut short with an ellipsis, and the needs-you tag s
   await page.setViewportSize({ width: 1280, height: 800 });
   await signInWithWorkspace(page, "long@example.com", "Long");
   const st = await connectDrivenStation(page, baseURL!, "devbox");
-  const snapshot = fixture<{ sessions: { name: string }[] }>("snapshot-driven.json");
+  const snapshot = fixture<{ sessions: { name: string; title: string | null }[] }>("snapshot-driven.json");
   for (const x of snapshot.sessions) {
-    x.name = `${x.name} with a name far too long for the side bar to show whole`;
+    x.title = `${x.name} with a title far too long for the side bar to show whole`;
   }
   expect((await st.sendSnapshot(snapshot)).status).toBe(204);
   await page.goto("/");
