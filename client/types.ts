@@ -44,6 +44,10 @@ export type State = SessionView["reportedState"];
 export type StationInstall = StationView["install"];
 /** What removing a stopped session answered: removed, or what would be lost (removeSession). */
 export type Removal = RemoveSessionOk;
+/** A connector a station offers its driven sessions (ADR 0071): its name, and where it comes from. */
+export type Connector = Of<StationView["connectors"]>;
+/** A plugin a station offers its driven sessions (ADR 0071). */
+export type Plugin = Of<StationView["plugins"]>;
 /** A tmux session a station found without a Claude session. */
 export type Leftover = Of<StationView["leftovers"]>;
 
@@ -51,6 +55,8 @@ export type Leftover = Of<StationView["leftovers"]>;
 export type SessionStateView = GetSessionStateOk;
 /** A driven session. */
 export type DrivenView = GetSessionStateOk["session"];
+/** The connectors and plugins a driven session loads (ADR 0071): "all", "none", or the names ticked. */
+export type Selection = NonNullable<DrivenView["selection"]>;
 /** A permission prompt or a question that waits for a person. */
 export type OpenRequest = Of<GetSessionStateOk["requests"]>;
 /** One of a permission prompt's answers. */
