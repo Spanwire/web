@@ -56,6 +56,9 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
   await composer.press("Control+Enter");
   await expect(page.getByTestId("toast").filter({ hasText: "Sent." })).toBeVisible();
   await expect.poll(() => prompts(st)).toContain(PROMPT);
+  // The turn of that prompt: the agent answers it (the hub keeps it with the prompt's echo, and a page read later shows both).
+  const answer = { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Ran them: all pass." } };
+  expect((await st.postACP([{ jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update: answer } }])).status).toBeLessThan(300);
 
   // The chat with its agent is this page, not a second conversation.
   await page.goto("/messages?with=builder%40sela");
