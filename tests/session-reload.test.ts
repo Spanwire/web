@@ -73,7 +73,11 @@ describe("what a reload sends", () => {
 });
 
 const session = (over: Partial<DrivenView> = {}) => ({ status: "idle", stationOnline: true, selection: SOME, ...over }) as unknown as DrivenView;
-const SOURCE = { reload: () => Promise.resolve({ ok: true, value: {} }) } as unknown as SessionSource;
+/** A source whose reload goes through. */
+function reloaded(): Promise<{ ok: true; value: unknown }> {
+  return Promise.resolve({ ok: true, value: {} });
+}
+const SOURCE = { reload: reloaded } as unknown as SessionSource;
 
 /**
  * The menu item Reload gives, drawn as its label and whether it is disabled. Rendered as a component; named as a hook so that both the
