@@ -7,7 +7,7 @@ import { expect, test } from "./fixtures";
 import { signInWithWorkspace } from "./seed";
 
 /** The wire protocol the fixtures are written for (wire/fixtures/README.md). */
-const PROTOCOL = "10";
+const PROTOCOL = "12";
 
 type Started = { deviceCode: string; userCode: string; verificationUri: string; verificationUriComplete: string; interval: number };
 type Poll = { status: string; token?: string; name?: string; approvedBy?: { handle: string; org: unknown } };
