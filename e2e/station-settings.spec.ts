@@ -1,4 +1,4 @@
-// A station's settings (#222): from the Stations list, whoever directs a station opens its settings, sees what the machine turned off
+// A station's settings (#222, #301): from the Stations list, whoever directs a station opens its settings, sees what the machine turned off
 // as off and disabled, and saves the rest; the station gets one `settings` command with the whole set, and a root outside the machine's
 // roots is refused with the reason.
 import AxeBuilder from "@axe-core/playwright";
@@ -28,13 +28,13 @@ function answer(c: Command): WireResult {
 
 /** A root outside the machine's roots is refused with the reason, and nothing reaches the station. */
 async function refusesOutsideRoot(dialog: Locator) {
-  await dialog.getByLabel(/Folders sessions may start in/).fill("/srv/other");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByLabel(/Allowed folders/).fill("/srv/other");
+  await dialog.getByRole("button", { name: "Save session settings" }).click();
   await expect(dialog.getByRole("alert")).toContainText("/srv/other is not under");
 }
 
 test("a station's settings: what the machine turned off stays off, the rest is saved", async ({ page, baseURL }) => {
-  const st = new FakeStation(req => fetch(req), baseURL!, await addStation(page), "4");
+  const st = new FakeStation(req => fetch(req), baseURL!, await addStation(page));
   st.answer = answer;
   expect((await st.connect()).status).toBe(200);
   expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);
@@ -51,9 +51,9 @@ test("a station's settings: what the machine turned off stays off, the rest is s
   await refusesOutsideRoot(dialog);
   await dialog.getByRole("checkbox", { name: /Send slash commands/ }).uncheck();
   await dialog.getByLabel("Mode new sessions start in").selectOption("plan");
-  await dialog.getByLabel(/Folders sessions may start in/).fill("/home/you/projects/spanwire");
+  await dialog.getByLabel(/Allowed folders/).fill("/home/you/projects/spanwire");
   await dialog.getByLabel(/Stop a driven session after this many idle minutes/).fill("30");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Save session settings" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "settings-box applied the settings." })).toBeVisible();
   const sent = st.commands.filter(c => c.action === "settings").map(c => c.args);
   expect(sent).toEqual([

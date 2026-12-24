@@ -1,6 +1,6 @@
 // The side bar on a desktop (issue #235, ADR 0059), as in the Claude and ChatGPT apps: New and Search, the places, what is pinned, the
 // sessions by state and the chats, and the account at its foot, in the Conversation colours. The phone's drawer is side-bar.phone.spec.ts.
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Locator, type Page } from "./fixtures";
 import { fixture } from "../tests/fake-station";
 import { connectDrivenStation, signInWithWorkspace } from "./seed";
 
@@ -16,7 +16,7 @@ test("the side bar: New, Search, the places, the sessions by state with Stopped 
   await page.goto("/");
   const side = sideBar(page);
   await expect(side.getByRole("link", { name: "Spanwire, overview" })).toBeVisible();
-  await expect(side.getByRole("button", { name: "New" })).toBeVisible();
+  await expect(side.getByRole("button", { name: "New", exact: true })).toBeVisible();
   await expect(side.getByRole("search")).toBeVisible();
   const nav = side.getByRole("navigation", { name: "Navigation" });
   for (const place of ["Stations", "Agents", "Workspaces"]) {
@@ -24,13 +24,13 @@ test("the side bar: New, Search, the places, the sessions by state with Stopped 
   }
   // The session that waits on the person heads the list, tagged; the working one is next; the stopped one is folded away.
   const group = (name: string | RegExp) => nav.locator("section").filter({ has: page.getByRole("heading", { name }) });
-  await expect(group("Needs you").getByRole("link", { name: /devbox-4b19/ })).toContainText("waits");
-  await expect(group("Working").getByRole("link", { name: /devbox-a1f3/ })).toBeVisible();
+  await expect(group("Needs you").getByRole("link", { name: /Fix the flaky login test/ })).toContainText("waits");
+  await expect(group("Working").getByRole("link", { name: /Renew the certificates/ })).toBeVisible();
   const stopped = group(/^Stopped/).getByRole("button", { name: /^Stopped/ });
   await expect(stopped).toHaveAttribute("aria-expanded", "false");
-  await expect(nav.getByRole("link", { name: /devbox-77d0/ })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: /Update the changelog/ })).toHaveCount(0);
   await stopped.click();
-  await expect(group(/^Stopped/).getByRole("link", { name: /devbox-77d0/ })).toBeVisible();
+  await expect(group(/^Stopped/).getByRole("link", { name: /Update the changelog/ })).toBeVisible();
   await expect(side.getByRole("button", { name: /^Account menu for / })).toBeVisible();
 });
 
@@ -50,7 +50,7 @@ test("the side bar marks where one is: the place, or the session whose page is o
   }
   // A session's page marks the session in the list, not a place.
   await page.goto(`/sessions/devbox/${SESSION}`);
-  await expect(nav.getByRole("link", { name: /devbox-4b19/ })).toHaveAttribute(...CURRENT);
+  await expect(nav.getByRole("link", { name: /Fix the flaky login test/ })).toHaveAttribute(...CURRENT);
   await expect(nav.getByRole("link", { name: "Stations", exact: true })).not.toHaveAttribute(...CURRENT);
   // Pages about oneself are in the account menu and mark nothing.
   await page.goto("/account");
@@ -61,7 +61,7 @@ test("New offers a message, a session and an agent; a session opens the start fo
   await signInWithWorkspace(page, "yara@example.com", "Alpha");
   await connectDrivenStation(page, baseURL!, "devbox");
   await page.goto("/agents");
-  await sideBar(page).getByRole("button", { name: "New" }).click();
+  await sideBar(page).getByRole("button", { name: "New", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "New" });
   for (const choice of ["Message", "Session", "New agent"]) {
     await expect(dialog.getByRole("link", { name: new RegExp(`^${choice}`) })).toBeVisible();
@@ -78,13 +78,13 @@ test("a pinned session stays pinned, above the groups, until unpinned", async ({
   const nav = sideBar(page).getByRole("navigation", { name: "Navigation" });
   const pinned = nav.locator("section").filter({ has: page.getByRole("heading", { name: "Pinned" }) });
   await expect(pinned).toHaveCount(0);
-  await nav.getByRole("link", { name: /devbox-a1f3/ }).hover();
-  await nav.getByRole("button", { name: "Pin devbox-a1f3" }).click();
-  await expect(pinned.getByRole("link", { name: /devbox-a1f3/ })).toBeVisible();
+  await nav.getByRole("link", { name: /Renew the certificates/ }).hover();
+  await nav.getByRole("button", { name: "Pin Renew the certificates on the business server" }).click();
+  await expect(pinned.getByRole("link", { name: /Renew the certificates/ })).toBeVisible();
   await page.reload();
-  await expect(pinned.getByRole("link", { name: /devbox-a1f3/ })).toBeVisible();
-  await pinned.getByRole("link", { name: /devbox-a1f3/ }).hover();
-  await nav.getByRole("button", { name: "Unpin devbox-a1f3" }).click();
+  await expect(pinned.getByRole("link", { name: /Renew the certificates/ })).toBeVisible();
+  await pinned.getByRole("link", { name: /Renew the certificates/ }).hover();
+  await nav.getByRole("button", { name: "Unpin Renew the certificates on the business server" }).click();
   await expect(pinned).toHaveCount(0);
 });
 
@@ -99,7 +99,7 @@ test("the side bar's search: / puts the cursor in it, it finds sessions as one t
   // While there are words in it, what it found takes the lists' place: the session whose request has them.
   await search.pressSequentially("flaky login");
   const results = sideBar(page).getByRole("region", { name: "Search results" });
-  await expect(results.getByRole("link", { name: /devbox-4b19/ })).toBeVisible();
+  await expect(results.getByRole("link", { name: /Fix the flaky login test/ })).toBeVisible();
   await expect(sideBar(page).getByRole("navigation", { name: "Navigation" })).toHaveCount(0);
   await search.press("Escape");
   await expect(results).toHaveCount(0);
@@ -135,25 +135,55 @@ test("with no workspace yet, Workspaces opens with the way to make one", async (
   await expect(page).toHaveURL(/\/workspaces$/);
 });
 
-test("a long session name is cut short with an ellipsis, and the needs-you tag stays inside the side bar", async ({ page, baseURL }) => {
+/** Signs in with a station whose sessions all have names far too long for the side bar, and opens the overview. */
+async function withLongNames(page: Page, baseURL: string, email: string) {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await signInWithWorkspace(page, "long@example.com", "Long");
-  const st = await connectDrivenStation(page, baseURL!, "devbox");
-  const snapshot = fixture<{ sessions: { name: string }[] }>("snapshot-driven.json");
+  await signInWithWorkspace(page, email, "Long");
+  const st = await connectDrivenStation(page, baseURL, "devbox");
+  const snapshot = fixture<{ sessions: { name: string; title: string | null }[] }>("snapshot-driven.json");
   for (const x of snapshot.sessions) {
-    x.name = `${x.name} with a name far too long for the side bar to show whole`;
+    x.title = `${x.name} with a title far too long for the side bar to show whole`;
   }
   expect((await st.sendSnapshot(snapshot)).status).toBe(204);
   await page.goto("/");
-  const side = sideBar(page);
+  return sideBar(page);
+}
+
+/** Whether a name is cut short: its text is wider than the box that shows it. */
+const isCut = (name: Locator) => name.evaluate(el => el.scrollWidth > el.clientWidth);
+
+/** Every one of these rows ends inside the side bar, and its long name is cut short. */
+async function insideAndCut(side: Locator, rows: Locator) {
   const edge = (await side.boundingBox())!;
-  const rows = side.getByRole("link", { name: /far too long/ });
-  await expect(rows).toHaveCount(2);
   for (const row of await rows.all()) {
     const box = (await row.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(edge.x + edge.width);
+    expect(await isCut(row.getByText(/far too long/))).toBe(true);
   }
+}
+
+test("a long session name is cut short with an ellipsis, and the needs-you tag stays inside the side bar", async ({ page, baseURL }) => {
+  const side = await withLongNames(page, baseURL!, "long@example.com");
+  const rows = side.getByRole("link", { name: /far too long/ });
+  await expect(rows).toHaveCount(2);
+  await insideAndCut(side, rows);
   await expect(side.getByText("waits")).toBeInViewport({ ratio: 1 });
-  const tag = (await side.getByText("waits").boundingBox())!;
-  expect(tag.x + tag.width).toBeLessThanOrEqual(edge.x + edge.width);
+  // The tag ends inside its row, before the space the row keeps for the pin button: the name is what gives way (#300).
+  const waiting = rows.filter({ hasText: "waits" });
+  const row = (await waiting.boundingBox())!;
+  const pinSpace = await waiting.evaluate(el => parseFloat(getComputedStyle(el).paddingRight));
+  expect(pinSpace).toBeGreaterThan(0);
+  const tag = (await waiting.getByText("waits", { exact: true }).boundingBox())!;
+  expect(tag.x + tag.width).toBeLessThanOrEqual(row.x + row.width - pinSpace + 0.5);
+});
+
+test("the search's results cut a long session name short too, inside the side bar", async ({ page, baseURL }) => {
+  const side = await withLongNames(page, baseURL!, "long-search@example.com");
+  await side.getByRole("searchbox", { name: "Search sessions and messages" }).fill("far too long");
+  const found = side
+    .getByRole("region", { name: "Search results" })
+    .getByRole("list")
+    .getByRole("link", { name: /far too long/ });
+  await expect(found).toHaveCount(3);
+  await insideAndCut(side, found);
 });

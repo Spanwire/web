@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { SessionsCopy } from "./copy";
 import { CARD, LINKED, since } from "./session-text";
 import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
-import { PresenceBadge, StartLink, StationMenu, type StationsProps } from "./StationParts";
+import { PresenceBadge, StartLink, StationMenu, UsageBadge, type StationsProps } from "./StationParts";
 
 const PAGE = 25;
 const NONE = "—";
@@ -23,7 +23,7 @@ const FILTERS = ["all", "online", "offline", "needs"] as const;
 type Filter = (typeof FILTERS)[number];
 
 type Row = { j: JoinedStation; needs: number };
-type Acts = Pick<StationsProps, "onEdit" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh"> & {
+type Acts = Pick<StationsProps, "onReissue" | "onRevoke" | "onSettings" | "onRefresh"> & {
   /** Start session over a station's door here, in the start dialog with that station chosen (its startValueOf). */
   onStartHere: (key: string) => void;
 };
@@ -142,7 +142,7 @@ function detailOf(j: JoinedStation, t: SessionsCopy): string {
 /** A station's name: cut short when long, never narrower than a short name. */
 const NAME = "min-w-16 max-w-full truncate font-medium";
 
-function NameCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
+function NameCell({ j, now, t }: { j: JoinedStation; now: number; t: SessionsCopy }) {
   const shut = j.door?.door === "shut";
   return (
     // The name takes the room the other columns leave, and no more: a long name is cut short rather than pushing the row's actions out of
@@ -158,6 +158,7 @@ function NameCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
           <span className={NAME}>{j.name}</span>
         )}
         {j.hub && <PresenceBadge s={j.hub} t={t} />}
+        {j.hub && <UsageBadge s={j.hub} now={now} t={t} />}
         {j.door && (
           <Badge variant="neutral" data-testid="on-this-mac">
             {t.onThisMac[localPlatform() ?? "macos"]}
@@ -209,7 +210,7 @@ function ActionsCell({ j, t, onStartHere, ...acts }: { j: JoinedStation; t: Sess
         {t.startButton}
       </Button>
     );
-  } else if (s?.online && s.drives) {
+  } else if (s?.online && s.boundary === "connected") {
     start = <StartLink s={s} t={t} />;
   }
   return (
@@ -227,7 +228,7 @@ function StationRow({ r, now, t, ...acts }: { r: Row; now: number; t: SessionsCo
   const { j } = r;
   return (
     <TableRow id={`station-${j.hub?.id ?? j.key}`} data-testid="station" data-online={reachable(j)} className={LINKED}>
-      <NameCell j={j} t={t} />
+      <NameCell j={j} now={now} t={t} />
       <TableCell>
         <StatusCell j={j} t={t} />
       </TableCell>

@@ -1,59 +1,28 @@
-// A driven session's page (#222, #319), over its SessionSource: the timeline folded from its history pages and the live ACP stream, what
-// it waits on, its panels and the composer. The first history page says up to which relayed seq it goes; the live stream opens after that seq (the relay holds the
-// recent messages), and a reconnect goes on from the last seq it got (Last-Event-ID): no update lost or doubled (Review Focus 3).
+// A driven session's page (#222, #319, Spanwire/web #15, #16): the page is an ACP client of its session (acp-connection.ts) over its
+// SessionSource, and assistant-ui draws the conversation (useExternalStoreRuntime). Around it: what keeps it from being live, what it waits
+// on, its panels and the composer. The first history page says up to which relayed seq it goes; what comes live opens after that seq, and a
+// reconnect goes on from the last seq it got: no update lost or doubled (Review Focus 3).
+import { AssistantRuntimeProvider } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DrivenView, HistoryPage } from "@/client/types";
+import { useEffect, useMemo, useState } from "react";
+import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
+import { Button } from "@/components/ui/button";
+import { resume } from "../../actions";
 import { useToast } from "@/components/shell/Toasts";
 import { Composer } from "./Composer";
 import type { SessionCopy } from "./copy";
 import { NeedsYou } from "./NeedsYou";
 import { ContextRing, SessionMenu, SessionSettings, type AgentWorkspaces, type StopWords } from "./SessionControls";
+import type { ReloadChoice } from "./ReloadDialog";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { SessionPanels } from "./SessionPanels";
-import { SessionTimeline } from "./SessionTimeline";
+import { SessionThread } from "./SessionThread";
 import { nameOf, stoppedText } from "./name";
-import { useLive, type Live, type State } from "./live-session";
-import { hubSession, SESSION_SOURCE, useSessionSource, type SessionSource } from "./session-source";
-import { fold, type Step, type Timeline, type Update } from "./timeline";
-
-const stepsOf = (page: HistoryPage): Step[] => page.entries.map(e => ({ update: e.update as Update }));
-
-/** The history pages read so far, oldest first, and the cursor of the page before them. */
-function useHistory(source: SessionSource, say: (ok: boolean, text: string) => void, t: SessionCopy) {
-  const [older, setOlder] = useState<Step[]>([]);
-  const [before, setBefore] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  /** The seq the first page goes to: the live stream opens after it, so nothing relayed meanwhile is lost or doubled. */
-  const [seq, setSeq] = useState<number | null>(null);
-  /** Counts the first pages read: a reload reads it again, and the live stream starts over after its seq. */
-  const [generation, setGeneration] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const load = useCallback(
-    async (cursor: string | null) => {
-      setBusy(true);
-      const r = await source.history(cursor);
-      setBusy(false);
-      setLoaded(true);
-      if (!r.ok) {
-        say(false, `${t.failed} ${r.error}`);
-        return;
-      }
-      setBefore(r.value.page.before);
-      if (cursor !== null) {
-        setOlder(o => [...stepsOf(r.value.page), ...o]);
-        return;
-      }
-      setOlder(stepsOf(r.value.page));
-      setSeq(r.value.seq);
-      setGeneration(g => g + 1);
-    },
-    [source, say, t],
-  );
-  return { older, before, loaded, busy, load, seq, generation };
-}
+import { hubSession, SESSION_SOURCE, useSessionSource, type SessionSource, type State } from "./session-source";
+import type { Timeline } from "./timeline";
+import { useSessionThread, type Live } from "./use-session-thread";
 
 /** What keeps the page from being live: the station offline (a banner: nothing new comes or goes until it is back), the stream lost, the session stopped. */
 function Notices({ session: s, live, t }: { session: DrivenView; live: Live; t: SessionCopy }) {
@@ -90,17 +59,6 @@ function useFollow(source: SessionSource, s: DrivenView, opened: string | null) 
   }, [source, s.continuedAs, opened, router]);
 }
 
-/** Loads the newest history once, when the page opens. */
-function useFirstLoad(load: (before: null) => void) {
-  const started = useRef(false);
-  useEffect(() => {
-    if (!started.current) {
-      started.current = true;
-      load(null);
-    }
-  }, [load]);
-}
-
 /** Where the conversation comes from: the station that keeps it, and whether it comes in live. */
 function sourceOf(s: DrivenView, live: Live, t: SessionCopy) {
   const liveness = live === "live" ? t.live : t.connecting;
@@ -108,10 +66,19 @@ function sourceOf(s: DrivenView, live: Live, t: SessionCopy) {
   return fill(t.source, { station: s.station, how });
 }
 
-type HeaderProps = { title: string; session: DrivenView; timeline: Timeline; live: Live; stopWords: StopWords; workspaces: AgentWorkspaces; t: SessionCopy };
+type HeaderProps = {
+  title: string;
+  session: DrivenView;
+  timeline: Timeline;
+  live: Live;
+  stopWords: StopWords;
+  workspaces: AgentWorkspaces;
+  reload: ReloadChoice;
+  t: SessionCopy;
+};
 
 /** The header, as the Claude app's: back to the side bar (on a phone), the title, the context used as a ring, and the ⋯ menu. */
-function SessionHeader({ title, session: s, timeline, live, stopWords, workspaces, t }: HeaderProps) {
+function SessionHeader({ title, session: s, timeline, live, stopWords, workspaces, reload, t }: HeaderProps) {
   const usage = timeline.usage ?? s.usage;
   const actions = (
     <>
@@ -121,13 +88,38 @@ function SessionHeader({ title, session: s, timeline, live, stopWords, workspace
           {live === "live" ? t.live : t.connecting}
         </span>
       )}
-      <SessionMenu session={s} words={stopWords} source={sourceOf(s, live, t)} workspaces={workspaces} t={t} />
+      <SessionMenu session={s} words={stopWords} source={sourceOf(s, live, t)} workspaces={workspaces} reload={reload} t={t} />
     </>
   );
   return <PageHeader title={title} back actions={actions} />;
 }
 
+/** The words of an archived session's banner (#337). */
+export type ArchivedWords = { banner: string; resume: string; resumed: string };
+
+/** An archived session's banner (#337): its conversation is read only here, and Resume starts it again, which brings it back. */
+export function ArchivedBanner({ session: s, words }: { session: DrivenView; words: ArchivedWords }) {
+  const say = useToast();
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    setBusy(true);
+    const r = await resume({ stationId: s.stationId, sessionId: s.sessionId });
+    setBusy(false);
+    say(r.ok, r.ok ? words.resumed : r.error);
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-muted px-3 py-2 text-sm" data-testid="archived">
+      <span className="min-w-0 flex-1">{words.banner}</span>
+      <Button type="button" size="sm" disabled={busy || !s.stationOnline} onClick={run}>
+        {words.resume}
+      </Button>
+    </div>
+  );
+}
+
 type PageProps = {
+  /** Set for an archived session (#337): its words; the conversation shows read only until it runs again. */
+  archived?: ArchivedWords;
   initial: State;
   title: string;
   intro: string;
@@ -135,52 +127,72 @@ type PageProps = {
   maxText: number;
   stopWords: StopWords;
   workspaces: AgentWorkspaces;
+  /** What Reload can choose from (#338); without it, or without an offer, Reload reloads at once. */
+  reload?: ReloadChoice;
   /** Where the session is read and steered; the hub's by default, a local door's for this machine's stations (#320). */
   local?: SessionSource;
 };
 
-/** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
-export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, local }: PageProps) {
-  const say = useToast();
-  const [state, setState] = useState<State>(initial);
-  const s = state.session;
-  const hub = useMemo(() => hubSession({ station: s.stationId, session: s.sessionId }), [s.stationId, s.sessionId]);
-  const source = local ?? hub;
-  const h = useHistory(source, say, t);
-  const { load } = h;
-  const onReload = useCallback(() => load(null), [load]);
-  const { live, steps } = useLive(source, s.sessionId, { ready: h.loaded, after: h.seq, generation: h.generation, onReload }, setState);
-  useFirstLoad(load);
-  useFollow(source, s, initial.session.continuedAs);
-  const timeline = useMemo(() => fold([...h.older, ...steps]), [h.older, steps]);
+/** Over the conversation: the title the agent gave it, when it isn't the session's name, and what keeps it from being live. */
+function Above({ session: s, timeline, live, t }: { session: DrivenView; timeline: Timeline; live: Live; t: SessionCopy }) {
   return (
-    <SESSION_SOURCE value={source}>
-      <SessionHeader title={title} session={s} timeline={timeline} live={live} stopWords={stopWords} workspaces={workspaces} t={t} />
-      <div className="mx-auto grid max-w-[1100px] gap-4 px-5 py-4 max-nav:px-3">
-        <p className="text-[12px] text-muted-foreground max-nav:hidden">{intro}</p>
-        <SessionBody state={state} timeline={timeline} history={h} live={live} maxText={maxText} t={t} />
-      </div>
-    </SESSION_SOURCE>
+    <>
+      {timeline.title && timeline.title !== nameOf(s) && <p className="text-sm text-muted-foreground">{fill(t.agentTitle, { title: timeline.title })}</p>}
+      <Notices session={s} live={live} t={t} />
+    </>
   );
 }
 
-type BodyProps = { state: State; timeline: Timeline; history: ReturnType<typeof useHistory>; live: Live; maxText: number; t: SessionCopy };
-
-/** The conversation, what waits on the person and the composer, with the plan and subagents beside them on a wide screen. */
-function SessionBody({ state, timeline, history: h, live, maxText, t }: BodyProps) {
-  const s = state.session;
-  const mode = timeline.mode ?? s.mode ?? "default";
+/** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
+export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, reload = null, local, archived }: PageProps) {
+  const say = useToast();
+  const at = initial.session;
+  const hub = useMemo(() => hubSession({ station: at.stationId, session: at.sessionId }), [at.stationId, at.sessionId]);
+  const source = local ?? hub;
+  const c = useSessionThread({
+    source,
+    sessionId: at.sessionId,
+    initial,
+    say,
+    failed: t.failed,
+    answeredText: t.answered,
+    sent: t.sent,
+    cancelled: t.cancelled,
+  });
+  const s = c.state.session;
+  useFollow(source, s, initial.session.continuedAs);
+  const mode = c.timeline.mode ?? s.mode ?? "default";
+  // Archived until it runs again: a resume ends the archive in the hub, and the page goes on as for any session.
+  const readOnly = archived && s.status === "stopped" ? archived : undefined;
+  const header = <SessionHeader {...{ title, stopWords, workspaces, reload, t }} session={s} timeline={c.timeline} live={c.live} />;
   return (
-    <div className="grid gap-4 lg:grid-flow-col lg:grid-cols-[minmax(0,1fr)] lg:auto-cols-[300px]" data-testid="driven-session" data-live={live}>
-      <div className="grid min-w-0 content-start gap-4">
-        {timeline.title && timeline.title !== nameOf(s) && <p className="text-sm text-muted-foreground">{fill(t.agentTitle, { title: timeline.title })}</p>}
-        <Notices session={s} live={live} t={t} />
-        <SessionTimeline items={timeline.items} before={h.before} loaded={h.loaded} busy={h.busy} onEarlier={() => h.load(h.before)} t={t}>
-          <NeedsYou requests={state.requests} t={t} />
-          <Composer session={s} name={nameOf(s)} maxText={maxText} settings={<SessionSettings session={s} current={mode} t={t} />} t={t} />
-        </SessionTimeline>
-      </div>
-      <SessionPanels session={s} timeline={timeline} t={t} />
-    </div>
+    <SESSION_SOURCE value={source}>
+      <AssistantRuntimeProvider runtime={c.runtime}>
+        <SessionThread
+          loaded={c.loaded}
+          header={header}
+          intro={<p className="text-[12px] text-muted-foreground max-nav:hidden">{intro}</p>}
+          above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
+          panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
+          live={c.live}
+          t={t}
+        >
+          <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} t={t} />
+          {readOnly ? (
+            <ArchivedBanner session={s} words={readOnly} />
+          ) : (
+            <Composer
+              session={s}
+              name={nameOf(s)}
+              maxText={maxText}
+              settings={<SessionSettings session={s} current={mode} t={t} />}
+              onSend={c.send}
+              onStop={c.cancel}
+              t={t}
+            />
+          )}
+        </SessionThread>
+      </AssistantRuntimeProvider>
+    </SESSION_SOURCE>
   );
 }

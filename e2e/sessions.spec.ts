@@ -28,7 +28,7 @@ async function addStation(page: Page): Promise<string> {
   await expect(page.getByRole("heading", { name: "No stations yet" })).toBeVisible();
   await page.getByRole("button", { name: "Add station" }).first().click();
   await page.getByLabel("Station name").fill("e2e-box");
-  await page.getByLabel("Start folder").fill("/srv/work");
+  await page.getByLabel("Default folder").fill("/srv/work");
   await expect(page.getByLabel("Claude command")).toHaveAttribute("placeholder", "claude");
   await expect(page.getByLabel("Claude configuration folder")).toHaveAttribute("placeholder", "~/.claude");
   await page.getByLabel("Claude command").fill("apple-claude");
@@ -70,7 +70,7 @@ async function connectStation(page: Page, baseURL: string, token: string): Promi
   return station;
 }
 
-/** Starts a session with a first request: the station gets the command with the text unchanged. */
+/** Starts a session with a first request: the station gets it as the new session's first prompt, the text unchanged. */
 async function startSession(page: Page, station: FakeStation) {
   const prompt = `Fix "it" with $(nothing)\nand a second line`;
   const dialog = await openStart(page, "e2e-box");
@@ -78,7 +78,7 @@ async function startSession(page: Page, station: FakeStation) {
   await dialog.getByRole("button", { name: "Start session" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: /Started .* on e2e-box/ })).toBeVisible();
   await expect(dialog).toBeHidden();
-  expect(station.commands.find(c => c.action === "start")!.args.prompt).toBe(prompt);
+  await expect.poll(() => station.acp.find(m => m.method === "session/prompt")?.params?.prompt).toEqual([{ type: "text", text: prompt }]);
   await page.goto("/sessions/e2e-box");
 }
 
@@ -162,15 +162,17 @@ async function refreshStation(page: Page, station: FakeStation) {
   await expect.poll(() => station.commands.some(c => c.action === "refresh")).toBe(true);
 }
 
-/** Edits the station from its ⋯ menu on the Stations page: a new name and start folder; its row shows the new name. */
+/** Changes the station's station settings from its ⋯ menu on the Stations page (#301): a new name and default folder; its row shows the new name. */
 async function editStation(page: Page) {
   await page.goto("/sessions");
-  await pickAction(page.getByTestId("station"), "Edit");
+  await pickAction(page.getByTestId("station"), "Settings");
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Name", { exact: true }).fill("e2e-mac");
-  await dialog.getByLabel("Start folder").fill("/srv/e2e");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog.getByRole("heading", { name: "Session settings" })).toBeVisible();
+  await dialog.getByLabel("Default folder").fill("/srv/e2e");
+  await dialog.getByRole("button", { name: "Save station settings" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "Renamed e2e-box to e2e-mac." })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByTestId("station")).toContainText("e2e-mac");
 }
 
@@ -239,7 +241,7 @@ test("a session waiting on you is dismissed from Needs you and brought back (#24
     .getByRole("complementary", { name: "Side bar" })
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Needs you" }) });
-  await expect(needsYou.getByRole("link", { name: /devbox-5e/ })).toBeVisible();
+  await expect(needsYou.getByRole("link", { name: /Fix the login of the web app/ })).toBeVisible();
   await pickAction(row, "Dismiss");
   await expect(page.getByTestId("toast").filter({ hasText: "Dismissed devbox-5e" })).toBeVisible();
   await expect(row).toHaveAttribute(STATE, "done");
@@ -247,7 +249,26 @@ test("a session waiting on you is dismissed from Needs you and brought back (#24
   await expect(needsYou).toHaveCount(0);
   await pickAction(row, "Bring back");
   await expect(row).toHaveAttribute(STATE, "needs_you");
-  await expect(needsYou.getByRole("link", { name: /devbox-5e/ })).toBeVisible();
+  await expect(needsYou.getByRole("link", { name: /Fix the login of the web app/ })).toBeVisible();
+  await station.disconnect();
+});
+
+test("a stopped session is archived out of the list, found under Archived and brought back (#337)", async ({ page, baseURL }) => {
+  await signInWithAgent(page, "arno@example.com");
+  const station = await connectStation(page, baseURL!, await addStation(page));
+  const row = page.locator(`#session-${STOPPED_ID}`);
+  const filter = page.getByRole("group", { name: /filter/i });
+  await pickAction(row, "Archive");
+  await expect(page.getByTestId("toast").filter({ hasText: "Archived devbox-9b07" })).toBeVisible();
+  await expect(row).toBeHidden();
+  await filter.getByRole("button", { name: /^Archived/ }).click();
+  await expect(row).toContainText("archived");
+  await pickAction(row, "Back to Stopped");
+  await expect(page.getByTestId("toast").filter({ hasText: "devbox-9b07 is back among the stopped sessions." })).toBeVisible();
+  await expect(filter.getByRole("button", { name: /^Archived/ })).toHaveCount(0);
+  await filter.getByRole("button", { name: /^All/ }).click();
+  await expect(row).toBeVisible();
+  expect(station.commands.filter(c => c.action === "remove")).toEqual([]);
   await station.disconnect();
 });
 

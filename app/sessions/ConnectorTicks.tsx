@@ -1,0 +1,113 @@
+// The start form's connectors and plugins (#338, ADR 0071): the station's offer as ticks, grouped by where each comes from, all ticked at
+// first, with None and All. What they make is selectionOf (selection.ts); the station refuses a name it doesn't offer.
+import { useId } from "react";
+import type { Connector } from "@/client/types";
+import { Button } from "@/components/ui/button";
+import type { SessionsCopy } from "./copy";
+import { allTicked, groupsOf, noneTicked, ticked, type Offer, type Ticks } from "./selection";
+import type { Ticking } from "./use-ticks";
+
+/** The words the ticks need, from the Sessions copy: the start form and a session's Reload share them. */
+export type TickWords = Pick<
+  SessionsCopy,
+  "connectorsLegend" | "connectorsAll" | "connectorsNone" | "connectorsClaude" | "connectorsPlugins" | "connectorsLocal" | "connectorsHint"
+>;
+
+type TicksProps = { offer: Offer; ticks: Ticks; setTicks: (t: Ticks) => void; t: TickWords };
+
+/** One tick. */
+function Tick({ label, checked, disabled = false, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
+}
+
+/** A group of connectors under its heading; nothing when it is empty. */
+function ConnectorGroup({ title, list, ticks, setTicks }: { title: string; list: Connector[]; ticks: Ticks; setTicks: (t: Ticks) => void }) {
+  if (!list.length) {
+    return null;
+  }
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-label text-muted-foreground">{title}</span>
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+        {list.map(c => (
+          <Tick key={c.name} label={c.name} checked={ticks.connectors.has(c.name)} onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The plugins, each with its servers under it; a server is off while its plugin is. */
+function PluginGroups({ offer, ticks, setTicks, t }: TicksProps) {
+  const { plugins } = groupsOf(offer);
+  if (!plugins.length) {
+    return null;
+  }
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-label text-muted-foreground">{t.connectorsPlugins}</span>
+      {plugins.map(({ plugin, servers }) => (
+        <div key={plugin.id} className="grid gap-1">
+          <Tick label={plugin.name} checked={ticks.plugins.has(plugin.id)} onChange={on => setTicks(ticked(ticks, "plugins", plugin.id, on))} />
+          {servers.length > 0 && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1 pl-6">
+              {servers.map(c => (
+                <Tick
+                  key={c.name}
+                  label={c.name}
+                  checked={ticks.plugins.has(plugin.id) && ticks.connectors.has(c.name)}
+                  disabled={!ticks.plugins.has(plugin.id)}
+                  onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The station's offer as ticks, with None and All; for a driven start or reload on a station that offers something. */
+export function ConnectorTicks({ offer, ticks, setTicks, t }: TicksProps) {
+  const hintId = useId();
+  const { claude, local } = groupsOf(offer);
+  return (
+    <fieldset className="grid gap-2" aria-describedby={hintId} data-testid="connector-ticks">
+      <legend className="mb-1.5 flex w-full items-center gap-2 text-[0.8125rem] font-medium">
+        {t.connectorsLegend}
+        <span className="ml-auto flex gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={() => setTicks(noneTicked())}>
+            {t.connectorsNone}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setTicks(allTicked(offer))}>
+            {t.connectorsAll}
+          </Button>
+        </span>
+      </legend>
+      <ConnectorGroup title={t.connectorsClaude} list={claude} ticks={ticks} setTicks={setTicks} />
+      <PluginGroups offer={offer} ticks={ticks} setTicks={setTicks} t={t} />
+      <ConnectorGroup title={t.connectorsLocal} list={local} ticks={ticks} setTicks={setTicks} />
+      <span id={hintId} className="text-xs text-muted-foreground">
+        {t.connectorsHint}
+      </span>
+    </fieldset>
+  );
+}
+
+/** The ticks of the station chosen, across the form; nothing for a station without an offer. */
+export function OfferTicks({ ticking, t }: { ticking: Ticking; t: SessionsCopy }) {
+  if (!ticking.offer) {
+    return null;
+  }
+  return (
+    <div className="md:col-span-4">
+      <ConnectorTicks offer={ticking.offer} ticks={ticking.ticks} setTicks={ticking.setTicks} t={t} />
+    </div>
+  );
+}

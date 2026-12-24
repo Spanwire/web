@@ -24,7 +24,7 @@ function template(t: NotificationsCopy, n: Pick<Notification, "kind" | "tone"> &
 export function headline(t: NotificationsCopy, n: Pick<Notification, "kind" | "tone" | "station" | "session" | "agent" | "detail">): string {
   return fill(template(t, n), {
     station: n.station?.name ?? t.someone.station,
-    session: n.session?.name || n.session?.id || t.someone.session,
+    session: n.session?.label || n.session?.name || n.session?.id || t.someone.session,
     agent: n.agent?.name ?? t.someone.agent,
     detail: n.detail ?? "",
   });

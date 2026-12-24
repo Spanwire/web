@@ -6,7 +6,7 @@ import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { HELD_ID, heldOf } from "@/app/sessions/local-approve";
 import { localHrefOf, needsYou, offHubSessions } from "@/app/sessions/local-take-over";
-import { labelOf, sessionHref } from "@/app/sessions/session-text";
+import { sessionHref } from "@/app/sessions/session-text";
 import type { Place } from "./nav";
 import type { SideGroups, SideItem } from "./SideLists";
 
@@ -84,10 +84,11 @@ export function sideLists(
   doors: LocalStation[] | null = null,
 ): SideLists {
   const groups: SideGroups = { needsYou: [], working: [], idle: [], stopped: [], chats: [] };
-  for (const x of [...sessions].sort((a, b) => movedAt(b) - movedAt(a))) {
+  // An archived session (#337) is out of every group: the Archived filter on its station's table lists it.
+  for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
     groups[groupOf(x)].push({
       href: sessionHref(x),
-      name: labelOf(x),
+      name: x.label,
       kind: "session",
       mark: markOf(x),
       label: t.sessions[`state_${x.state}`],

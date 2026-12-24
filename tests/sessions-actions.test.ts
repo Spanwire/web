@@ -1,7 +1,7 @@
 // The Stations pages' actions (#316): each is one call to the hub with the session in the path and its station in the body, answers what
 // the components take, and says a refusal in the page's language.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { add, closeTmux, configure, dismiss, joinWorkspaces, reissue, remove, start, stop, takeOver, wake } from "@/app/sessions/actions";
+import { add, archive, closeTmux, configure, dismiss, joinWorkspaces, reissue, remove, resume, start, stop, takeOver, wake } from "@/app/sessions/actions";
 import { hubSession } from "@/app/sessions/[station]/[session]/session-source";
 import { given } from "@/app/sessions/run-as";
 import { readSessionsPage } from "@/app/sessions/sessions-page";
@@ -22,6 +22,9 @@ describe("the Stations pages' actions", () => {
     await dismiss(AT);
     await dismiss({ ...AT, back: true });
     await remove({ ...AT, discardUnpushed: "" });
+    await archive(AT);
+    await archive({ ...AT, back: true });
+    await resume(AT);
     await start({ station: "box", prompt: "", bindAgent: "fixer", driven: true });
     expect(asked).toEqual([
       ["POST", "/api/v1/sessions/s1/stop", { station: "box" }],
@@ -30,6 +33,9 @@ describe("the Stations pages' actions", () => {
       ["PUT", "/api/v1/sessions/s1/dismissal", { station: "box" }],
       ["DELETE", "/api/v1/sessions/s1/dismissal?station=box", undefined],
       ["POST", "/api/v1/sessions/s1/remove", { station: "box" }],
+      ["PUT", "/api/v1/sessions/s1/archive", { station: "box" }],
+      ["DELETE", "/api/v1/sessions/s1/archive?station=box", undefined],
+      ["POST", "/api/v1/sessions/s1/reload", { station: "box" }],
       ["POST", "/api/v1/sessions", { station: "box", bindAgent: "fixer", driven: true }],
     ]);
   });
@@ -112,11 +118,11 @@ describe("the Stations pages' reads", () => {
     expect(await readSessionsPage("nope")).toBeNull();
   });
 
-  it("read a driven session with the agent it works as and its workspaces", async () => {
+  it("read a driven session with the agent it works as, its workspaces and whether it is archived", async () => {
     const state = { session: { stationId: "st1", sessionId: "s1", station: "box" }, requests: [] };
     hub(
       [200, state],
-      [200, { stations: [], sessions: [{ sessionId: "s1", agent: "fixer", agentWorkspaces: [{ id: "w1", name: "ops" }] }] }],
+      [200, { stations: [], sessions: [{ sessionId: "s1", agent: "fixer", agentWorkspaces: [{ id: "w1", name: "ops" }], archived: true }] }],
       [200, { workspaces: [{ id: "w1", name: "ops", org: "Acme" }], defaults: [] }],
     );
     expect(await readDrivenPage("box", "s1")).toEqual({
@@ -124,8 +130,19 @@ describe("the Stations pages' reads", () => {
       agent: "fixer",
       places: [{ id: "w1", name: "ops" }],
       choices: [{ id: "w1", name: "ops", org: "Acme" }],
+      offer: null,
+      archived: true,
     });
     hub([404, { error: "no such session", code: "not_found" }]);
     expect(await readDrivenPage("box", "gone")).toBeNull();
+  });
+
+  it("read a driven session with what its station offers to load, for Reload (#338)", async () => {
+    const state = { session: { stationId: "st1", sessionId: "s1", station: "box" }, requests: [] };
+    const offer = { connectors: [{ name: "Gmail", source: "claude.ai" }], plugins: [{ id: "teamscale@tools", name: "teamscale" }] };
+    hub([200, state], [200, { stations: [{ id: "st1", host: offer }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
+    expect((await readDrivenPage("box", "s1"))?.offer).toEqual(offer);
+    hub([200, state], [200, { stations: [{ id: "st1", host: { connectors: [], plugins: [] } }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
+    expect((await readDrivenPage("box", "s1"))?.offer).toBeNull();
   });
 });

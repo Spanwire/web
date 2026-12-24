@@ -18,7 +18,7 @@ for (const width of [1000, 1280]) {
     await signInWithWorkspace(page, `webkit${width}@example.com`, "WebKit");
     await connectDrivenStation(page, baseURL!, "studio");
     const token = await addStation(page, "laptop");
-    const laptop = new FakeStation(req => fetch(req), baseURL!, token, "9");
+    const laptop = new FakeStation(req => fetch(req), baseURL!, token);
     laptop.boundary = "presence";
     await laptop.connect();
     expect((await laptop.presence({ online: true, needsYou: 2 })).status).toBe(204);

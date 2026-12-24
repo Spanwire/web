@@ -101,8 +101,13 @@ export function discardsOf(r: { unpushed: number; dirty: number; worktree: strin
 }
 
 /** What the row offers: Stop while a process runs, Wake while it isn't working, Remove once it is stopped. */
-export function actionsOf(x: SessionView): { stop: boolean; wake: boolean; remove: boolean } {
-  return { stop: !x.stopped, wake: x.stopped || (x.status !== "busy" && x.reportedState !== "working"), remove: x.stopped };
+export function actionsOf(x: SessionView): { stop: boolean; wake: boolean; remove: boolean; archive: boolean } {
+  return {
+    stop: !x.stopped,
+    wake: x.stopped || (x.status !== "busy" && x.reportedState !== "working"),
+    remove: x.stopped,
+    archive: x.stopped && !x.archived,
+  };
 }
 
 /** What stopping the session would put at stake. */
@@ -120,6 +125,38 @@ export function presenceText(n: number, t: SessionsCopy): string {
     return t.presenceQuiet;
   }
   return n === 1 ? t.presenceNeedsYouOne : fill(t.presenceNeedsYou, { n });
+}
+
+/** From this much of its 5-hour limit used on, a station's Claude usage is shown as a warning (#425): where a coordinator stops sessions. */
+export const USAGE_WARN = 90;
+
+/** A station's Claude usage as its badge shows it: the two numbers, when each resets, and whether the 5-hour one is high. */
+export type UsageLine = { text: string; title: string; high: boolean };
+
+type UsageWindow = { utilization: number; resetsAt: string | null } | null;
+
+/** One window's use in percent, rounded; a dash when Anthropic gave none. */
+const percent = (w: UsageWindow, t: SessionsCopy) => (w ? fill(t.claudeUsagePercent, { n: Math.round(w.utilization) }) : "—");
+/** How long until a window resets; that it has reset when the time lies past (a reading is up to 30 minutes old); a dash when it gave none. */
+const until = (w: UsageWindow, now: number, t: SessionsCopy) => {
+  const at = ms(w?.resetsAt);
+  if (Number.isNaN(at)) {
+    return "—";
+  }
+  return at <= now ? t.claudeUsageHasReset : fill(t.claudeUsageResetsIn, { d: duration(at - now, t) });
+};
+
+/** How much of its Claude login's 5-hour and 7-day limits a station has used (#425); null when it reports none. */
+export function usageOf(s: StationView, now: number, t: SessionsCopy): UsageLine | null {
+  const u = s.host?.claudeUsage;
+  if (!u) {
+    return null;
+  }
+  return {
+    text: fill(t.claudeUsage, { five: percent(u.fiveHour, t), seven: percent(u.sevenDay, t) }),
+    title: fill(t.claudeUsageResets, { five: until(u.fiveHour, now, t), seven: until(u.sevenDay, now, t), ago: since(now, u.at, t) }),
+    high: (u.fiveHour?.utilization ?? 0) >= USAGE_WARN,
+  };
 }
 
 /** The station's detail column: it needs an update, what it runs (or for a presence-only one, how many sessions need you), or when it was
@@ -141,18 +178,20 @@ export function stationDetail(s: StationView, now: number, t: SessionsCopy): str
   return t.neverConnected;
 }
 
-/** The counts of sessions in each state. */
-export function countsOf(sessions: SessionView[]): Record<SessionState, number> {
-  const c = Object.fromEntries(ORDER.map(s => [s, 0])) as Record<SessionState, number>;
+/** What the sessions table's filter shows: all (but the archived), the sessions in one state, or the archived ones (#337). */
+export type Filter = SessionState | "all" | "archived";
+
+/** The counts of sessions in each state, and of the archived ones, which count in no state (#337). */
+export function countsOf(sessions: SessionView[]): Record<Exclude<Filter, "all">, number> {
+  const c = Object.fromEntries([...ORDER, "archived"].map(s => [s, 0])) as Record<Exclude<Filter, "all">, number>;
   for (const x of sessions) {
-    c[x.state]++;
+    c[x.archived ? "archived" : x.state]++;
   }
   return c;
 }
 
-/** A session's name on the pages (#270): the title Claude Code gives it, else the station's name for it, else its short id. */
-export const labelOf = (x: { title?: string | null; name: string; shortId?: string | null; sessionId: string }) =>
-  x.title || x.name || x.shortId || x.sessionId.slice(0, 8);
+/** Whether the filter shows the session: an archived one only under Archived, any other under all and its state. */
+const passes = (x: SessionView, filter: Filter) => (filter === "archived" ? x.archived : !x.archived && (filter === "all" || x.state === filter));
 
 /** A session's address: a driven session's page, where it opens as a conversation; any other its row on its station's page. */
 export function sessionHref(x: SessionView): string {
@@ -170,9 +209,9 @@ export function sessionMatches(x: SessionView, q: string): boolean {
 }
 
 /** The sessions the filter and the search leave, in the order asked for. */
-export function shownOf(sessions: SessionView[], filter: SessionState | "all", query: string, descending: boolean): SessionView[] {
+export function shownOf(sessions: SessionView[], filter: Filter, query: string, descending: boolean): SessionView[] {
   const q = query.trim().toLowerCase();
-  const list = sessions.filter(x => (filter === "all" || x.state === filter) && (!q || sessionMatches(x, q)));
+  const list = sessions.filter(x => passes(x, filter) && (!q || sessionMatches(x, q)));
   if (descending) {
     return [...list].reverse();
   }
@@ -225,6 +264,11 @@ export function removedNote({ removed, kept, failures }: RemovedMany, t: Session
     lines.push(`${t.failed} ${failures.join("; ")}`);
   }
   return { ok: !failures.length && !kept.length, text: lines.filter(Boolean).join(" ") };
+}
+
+/** The selected sessions that can be removed now: only those of an online station, as the single row's Remove is disabled offline. */
+export function removableOf(sessions: SessionView[]): SessionView[] {
+  return sessions.filter(x => x.stationOnline);
 }
 
 /** The title of the dialog that removes the selected sessions: one by name, more by count. */

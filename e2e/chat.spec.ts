@@ -1,4 +1,4 @@
-// The Messages chat (#239): a new message to agents picked from suggestions (#237), Ctrl+Enter to send, and an agent's answer appearing
+// The Messages chat (#239): a new message to agents picked from suggestions (#237), Return to send, and an agent's answer appearing
 // live in the open conversation and as an unread count on another one (#238), without a reload.
 import { expect, test, type Page } from "./fixtures";
 import { makeAgent, signInWithWorkspace } from "./seed";
@@ -16,7 +16,7 @@ async function agentWrites(page: Page, token: string, to: string, text: string) 
   expect(r.status()).toBe(201);
 }
 
-test("the chat: suggestions and chips, Ctrl+Enter, and answers arriving live", async ({ page }) => {
+test("the chat: suggestions and chips, Return to send, and answers arriving live", async ({ page }) => {
   await signInWithWorkspace(page, "chatty@example.com", "Chatroom");
   const helper = await agentWithToken(page, "Chatroom", "helper");
   const scout = await agentWithToken(page, "Chatroom", "scout");
@@ -53,10 +53,10 @@ test("the chat: suggestions and chips, Ctrl+Enter, and answers arriving live", a
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("recipient")).toHaveText("helper");
 
-  // Ctrl+Enter sends; the conversation opens with the line as sent.
+  // Return sends; the conversation opens with the line as sent.
   const text = page.getByRole("textbox", { name: "New message" });
   await text.fill("can you check the build?");
-  await text.press("Control+Enter");
+  await text.press("Enter");
   const thread = page.getByRole("region", { name: "helper" });
   await expect(thread.getByTestId("chat-line").filter({ hasText: "can you check the build?" })).toContainText("sent");
 
