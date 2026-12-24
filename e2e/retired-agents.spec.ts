@@ -1,13 +1,13 @@
-// An agent the hub made for a session retires with it (#406, Spanwire ADR 0087): once the station reports the session stopped, its agent
-// is no longer on the Agents page or on the workspace's graph.
+// An agent the hub made for a session retires with it (#406, Spanwire ADR 0087): once a person stops the session with Spanwire's Stop,
+// its agent is no longer on the Agents page or on the workspace's graph. (An idle stop or a crash would keep it.)
 import { expect, test } from "./fixtures";
 import { fixture, type Command, type WireResult } from "../tests/fake-station";
-import { connectDrivenStation, openStart, signInWithWorkspace } from "./seed";
+import { connectDrivenStation, openStart, pickAction, signInWithWorkspace } from "./seed";
 
 type Snapshot = { sessions: { shortId: string | null; pid?: number | null }[] };
 const SHORT_ID = "d1228030";
 
-test("a session that stops takes its agent off the Agents page and the graph", async ({ page, baseURL }) => {
+test("a session stopped on purpose takes its agent off the Agents page and the graph", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "retiree@example.com", "Retirees");
   const st = await connectDrivenStation(page, baseURL!, "retire-box");
   // A background start: it answers with the fixture's background session, which the snapshot reports.
@@ -29,6 +29,14 @@ test("a session that stops takes its agent off the Agents page and the graph", a
   await page.goto("/");
   await expect(page.getByRole("button", { name: new RegExp(`^${agent}, `) })).toBeVisible();
 
+  await page.goto("/sessions/retire-box");
+  await pickAction(row, "Stop");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Stop / })
+    .click();
+  await expect(page.getByTestId("toast").filter({ hasText: /Stopped / })).toBeVisible();
+  expect(st.commands.some(c => c.action === "stop")).toBe(true);
   const stopped = { ...running, sessions: running.sessions.map(x => (x.shortId === SHORT_ID ? { ...x, pid: 0 } : x)) };
   expect((await st.sendSnapshot(stopped)).status).toBe(204);
 
