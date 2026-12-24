@@ -146,7 +146,7 @@ test("a driven session's page: history, live updates, an answer and a prompt", a
   const st = await drivingStation(page, baseURL!);
 
   await page.goto(DRIVEN_BOX);
-  await page.getByRole("link", { name: "Open devbox-4b19" }).click();
+  await page.getByRole("link", { name: "Open Fix the flaky login test in webapp and open a pull request" }).click();
   await expect(page).toHaveURL(new RegExp(`/sessions/[^/]+/${SESSION}$`));
   // The history's turn and the batch's, each once: the batch is relayed while the page reads the history.
   await expect(page.getByTestId("timeline-user")).toHaveCount(2);
@@ -199,7 +199,7 @@ test("a driven session's page reads as a chat: Markdown, the composer at the foo
 }) => {
   const st = await drivingStation(page, baseURL!, "chatlook@example.com");
   await page.goto(DRIVEN_BOX);
-  await page.getByRole("link", { name: "Open devbox-4b19" }).click();
+  await page.getByRole("link", { name: "Open Fix the flaky login test in webapp and open a pull request" }).click();
   await expect(page.getByTestId("driven-session")).toHaveAttribute("data-live", "live");
   // Markdown in the history: the bold word is bold, not asterisks.
   await expect(page.getByTestId("timeline-agent").locator("strong", { hasText: "how" }).first()).toBeVisible();

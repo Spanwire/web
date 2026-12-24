@@ -161,10 +161,6 @@ export function countsOf(sessions: SessionView[]): Record<Exclude<Filter, "all">
 /** Whether the filter shows the session: an archived one only under Archived, any other under all and its state. */
 const passes = (x: SessionView, filter: Filter) => (filter === "archived" ? x.archived : !x.archived && (filter === "all" || x.state === filter));
 
-/** A session's name on the pages (#270): the title Claude Code gives it, else the station's name for it, else its short id. */
-export const labelOf = (x: { title?: string | null; name: string; shortId?: string | null; sessionId: string }) =>
-  x.title || x.name || x.shortId || x.sessionId.slice(0, 8);
-
 /** A session's address: a driven session's page, where it opens as a conversation; any other its row on its station's page. */
 export function sessionHref(x: SessionView): string {
   const station = `/sessions/${encodeURIComponent(x.stationId)}`;

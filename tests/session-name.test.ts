@@ -17,9 +17,7 @@ describe("a driven session's text", () => {
     expect(stoppedText(session({}), EN_SESSION)).toBe("Stopped — sending a prompt resumes it.");
   });
 
-  it("names the session by its Claude title, else as the station does, else by its short id (#270)", () => {
-    expect(nameOf(session({ name: HANDLE, title: "Fix the login" }))).toBe("Fix the login");
-    expect(nameOf(session({ name: HANDLE, title: null }))).toBe(HANDLE);
-    expect(nameOf(session({}))).toBe("8b0c6f2e");
+  it("names the session by the label the hub gives it, not its name (#417)", () => {
+    expect(nameOf(session({ name: HANDLE, title: null, firstRequest: "say pong", label: "say pong" }))).toBe("say pong");
   });
 });
