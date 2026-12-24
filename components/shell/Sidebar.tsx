@@ -9,7 +9,7 @@ import { NewMenu } from "./NewMenu";
 import type { NavKey } from "./nav";
 import type { Found } from "./search";
 import { SearchField } from "./SearchField";
-import { SIDE_CURRENT, SIDE_ROW } from "./side";
+import { SIDE_CURRENT, SIDE_LIST, SIDE_ROW } from "./side";
 import { SideLists as Lists } from "./SideLists";
 
 export type { SideGroups, SideItem } from "./SideLists";
@@ -31,7 +31,7 @@ const PLACES: { key: "stations" | "agents" | "workspaces"; href: string; also: N
 /** The places, as rows with their icons; the one the page belongs to is marked. */
 function Places({ t, here }: { t: Copy; here: SideHere }) {
   return (
-    <ul className="grid gap-px px-2">
+    <ul className={SIDE_LIST}>
       {PLACES.map(p => {
         const current = !here.href && !!here.nav && (here.nav === p.key || p.also.includes(here.nav));
         return (
@@ -96,12 +96,14 @@ function resultWords(t: Copy) {
 }
 
 /** Each session state in words, for a found session. */
-const statesOf = (t: Copy): Record<string, string> =>
-  Object.fromEntries(
+const statesOf = (t: Copy): Record<string, string> => ({
+  ...Object.fromEntries(
     Object.entries(t.sessions)
       .filter(([k]) => k.startsWith("state_"))
       .map(([k, v]) => [k.slice("state_".length), String(v)]),
-  );
+  ),
+  archived: t.sessions.archiveFilter,
+});
 
 type SidebarProps = { t: Copy; here: SideHere; lists: SideLists; top: ReactNode; foot: ReactNode; search: (q: string) => Promise<Found> };
 

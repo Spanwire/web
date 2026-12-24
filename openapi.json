@@ -6688,18 +6688,6 @@
                               }
                             ]
                           },
-                          "removes": {
-                            "type": "boolean"
-                          },
-                          "connectsAgents": {
-                            "type": "boolean"
-                          },
-                          "drives": {
-                            "type": "boolean"
-                          },
-                          "takesOver": {
-                            "type": "boolean"
-                          },
                           "lastSeenAt": {
                             "anyOf": [
                               {
@@ -6855,13 +6843,161 @@
                                     }
                                   },
                                   "stopIdleAfterMinutes": {
+                                    "default": 60,
                                     "type": "integer",
                                     "minimum": 0,
                                     "maximum": 10080
                                   },
-                                  "defaultRemoteControl": {
-                                    "default": false,
-                                    "type": "boolean"
+                                  "connectors": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "claude.ai",
+                                            "plugin",
+                                            "local"
+                                          ]
+                                        },
+                                        "plugin": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "source"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "plugins": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "name": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "claudeUsage": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "fiveHour": {
+                                            "default": null,
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "utilization": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 1000
+                                                  },
+                                                  "resetsAt": {
+                                                    "default": null,
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "maxLength": 40
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "utilization",
+                                                  "resetsAt"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "sevenDay": {
+                                            "default": null,
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "utilization": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 1000
+                                                  },
+                                                  "resetsAt": {
+                                                    "default": null,
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "maxLength": 40
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "utilization",
+                                                  "resetsAt"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "at": {
+                                            "type": "string",
+                                            "maxLength": 40
+                                          }
+                                        },
+                                        "required": [
+                                          "fiveHour",
+                                          "sevenDay",
+                                          "at"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -6877,7 +7013,10 @@
                                   "runner",
                                   "runnerReason",
                                   "roots",
-                                  "defaultRemoteControl"
+                                  "stopIdleAfterMinutes",
+                                  "connectors",
+                                  "plugins",
+                                  "claudeUsage"
                                 ],
                                 "additionalProperties": false
                               },
@@ -6960,10 +7099,6 @@
                           "boundary",
                           "online",
                           "outdatedProtocol",
-                          "removes",
-                          "connectsAgents",
-                          "drives",
-                          "takesOver",
                           "lastSeenAt",
                           "snapshotAt",
                           "tokenPrefix",
@@ -7156,17 +7291,760 @@
                             }
                           ]
                         },
-                        "removes": {
+                        "lastSeenAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "An ISO 8601 time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "snapshotAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "An ISO 8601 time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "tokenPrefix": {
+                          "type": "string"
+                        },
+                        "install": {
+                          "type": "object",
+                          "properties": {
+                            "startDir": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "claudeCommand": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "claudeConfigDir": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "startDir",
+                            "claudeCommand",
+                            "claudeConfigDir"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "host": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "hostname": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "os": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "version": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "startDir": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "doneAfterMinutes": {
+                                  "default": 120,
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "allowBypass": {
+                                  "default": false,
+                                  "type": "boolean"
+                                },
+                                "allowSlashCommands": {
+                                  "default": true,
+                                  "type": "boolean"
+                                },
+                                "defaultMode": {
+                                  "default": "auto",
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "limits": {
+                                  "type": "object",
+                                  "properties": {
+                                    "allowSlashCommands": {
+                                      "type": "boolean"
+                                    },
+                                    "allowBypass": {
+                                      "type": "boolean"
+                                    },
+                                    "roots": {
+                                      "maxItems": 100,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "maxLength": 20000
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "allowSlashCommands",
+                                    "allowBypass",
+                                    "roots"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "runner": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "acp",
+                                        "stream-json",
+                                        "installing"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "runnerReason": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "roots": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  }
+                                },
+                                "stopIdleAfterMinutes": {
+                                  "default": 60,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10080
+                                },
+                                "connectors": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "claude.ai",
+                                          "plugin",
+                                          "local"
+                                        ]
+                                      },
+                                      "plugin": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "plugins": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "name": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "claudeUsage": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "fiveHour": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "utilization": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1000
+                                                },
+                                                "resetsAt": {
+                                                  "default": null,
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "maxLength": 40
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "utilization",
+                                                "resetsAt"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "sevenDay": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "utilization": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1000
+                                                },
+                                                "resetsAt": {
+                                                  "default": null,
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "maxLength": 40
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "utilization",
+                                                "resetsAt"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "at": {
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "fiveHour",
+                                        "sevenDay",
+                                        "at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "hostname",
+                                "os",
+                                "version",
+                                "startDir",
+                                "doneAfterMinutes",
+                                "allowBypass",
+                                "allowSlashCommands",
+                                "defaultMode",
+                                "limits",
+                                "runner",
+                                "runnerReason",
+                                "roots",
+                                "stopIdleAfterMinutes",
+                                "connectors",
+                                "plugins",
+                                "claudeUsage"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sessions": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "needsYou": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "leftovers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "created": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "panes": {
+                                "default": 1,
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "created",
+                              "panes"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "failingSources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "error": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "error"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "owner",
+                        "boundary",
+                        "online",
+                        "outdatedProtocol",
+                        "lastSeenAt",
+                        "snapshotAt",
+                        "tokenPrefix",
+                        "install",
+                        "host",
+                        "sessions",
+                        "needsYou",
+                        "leftovers",
+                        "failingSources"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "install": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "station",
+                    "token",
+                    "install"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pairings/{code}": {
+      "get": {
+        "operationId": "readPairing",
+        "summary": "What a station waiting to be paired with this code reports (not with an API token)",
+        "description": "The REST counterpart of the MCP tool `read_pairing`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The code the station printed, like WXZB-HJKT",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The waiting station",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userCode": {
+                      "type": "string",
+                      "description": "The code, as the station printed it"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "description": "When the code runs out"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "The station's local name, its --name"
+                    },
+                    "hostname": {
+                      "type": "string"
+                    },
+                    "os": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "The station's version"
+                    },
+                    "roots": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The folders its sessions may run in"
+                    },
+                    "startDir": {
+                      "type": "string",
+                      "description": "The folder new sessions start in"
+                    },
+                    "boundary": {
+                      "type": "string",
+                      "enum": [
+                        "connected",
+                        "presence"
+                      ],
+                      "description": "connected, or presence: it keeps its sessions on its machine"
+                    }
+                  },
+                  "required": [
+                    "userCode",
+                    "expiresAt",
+                    "name",
+                    "hostname",
+                    "os",
+                    "version",
+                    "roots",
+                    "startDir",
+                    "boundary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pairings/{code}/approve": {
+      "post": {
+        "operationId": "approvePairing",
+        "summary": "Approve a waiting station: it is added as Add station adds one, and gets its token on its next poll (not with an API token)",
+        "description": "The REST counterpart of the MCP tool `approve_pairing`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The code the station printed, like WXZB-HJKT",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "The station's name in Spanwire; left out, the name the station gave itself.",
+                    "type": "string"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "An organization's id."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The station, added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "station": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "owner": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "person",
+                                "org"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "boundary": {
+                          "type": "string",
+                          "enum": [
+                            "connected",
+                            "presence"
+                          ]
+                        },
+                        "online": {
                           "type": "boolean"
                         },
-                        "connectsAgents": {
-                          "type": "boolean"
-                        },
-                        "drives": {
-                          "type": "boolean"
-                        },
-                        "takesOver": {
-                          "type": "boolean"
+                        "outdatedProtocol": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "lastSeenAt": {
                           "anyOf": [
@@ -7323,13 +8201,161 @@
                                   }
                                 },
                                 "stopIdleAfterMinutes": {
+                                  "default": 60,
                                   "type": "integer",
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
-                                "defaultRemoteControl": {
-                                  "default": false,
-                                  "type": "boolean"
+                                "connectors": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "claude.ai",
+                                          "plugin",
+                                          "local"
+                                        ]
+                                      },
+                                      "plugin": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "plugins": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "name": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "claudeUsage": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "fiveHour": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "utilization": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1000
+                                                },
+                                                "resetsAt": {
+                                                  "default": null,
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "maxLength": 40
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "utilization",
+                                                "resetsAt"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "sevenDay": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "utilization": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1000
+                                                },
+                                                "resetsAt": {
+                                                  "default": null,
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "maxLength": 40
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "utilization",
+                                                "resetsAt"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "at": {
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "fiveHour",
+                                        "sevenDay",
+                                        "at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -7345,7 +8371,10 @@
                                 "runner",
                                 "runnerReason",
                                 "roots",
-                                "defaultRemoteControl"
+                                "stopIdleAfterMinutes",
+                                "connectors",
+                                "plugins",
+                                "claudeUsage"
                               ],
                               "additionalProperties": false
                             },
@@ -7428,10 +8457,6 @@
                         "boundary",
                         "online",
                         "outdatedProtocol",
-                        "removes",
-                        "connectsAgents",
-                        "drives",
-                        "takesOver",
                         "lastSeenAt",
                         "snapshotAt",
                         "tokenPrefix",
@@ -7443,18 +8468,10 @@
                         "failingSources"
                       ],
                       "additionalProperties": false
-                    },
-                    "token": {
-                      "type": "string"
-                    },
-                    "install": {
-                      "type": "string"
                     }
                   },
                   "required": [
-                    "station",
-                    "token",
-                    "install"
+                    "station"
                   ],
                   "additionalProperties": false
                 }
@@ -7513,6 +8530,104 @@
           },
           "413": {
             "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pairings/{code}/refuse": {
+      "post": {
+        "operationId": "refusePairing",
+        "summary": "Refuse a waiting station: it hears so on its next poll, and nothing is added (not with an API token)",
+        "description": "The REST counterpart of the MCP tool `refuse_pairing`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The code the station printed, like WXZB-HJKT",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "refused"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8048,18 +9163,6 @@
                             }
                           ]
                         },
-                        "removes": {
-                          "type": "boolean"
-                        },
-                        "connectsAgents": {
-                          "type": "boolean"
-                        },
-                        "drives": {
-                          "type": "boolean"
-                        },
-                        "takesOver": {
-                          "type": "boolean"
-                        },
                         "lastSeenAt": {
                           "anyOf": [
                             {
@@ -8215,13 +9318,161 @@
                                   }
                                 },
                                 "stopIdleAfterMinutes": {
+                                  "default": 60,
                                   "type": "integer",
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
-                                "defaultRemoteControl": {
-                                  "default": false,
-                                  "type": "boolean"
+                                "connectors": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "claude.ai",
+                                          "plugin",
+                                          "local"
+                                        ]
+                                      },
+                                      "plugin": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "plugins": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "name": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "claudeUsage": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "fiveHour": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "utilization": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1000
+                                                },
+                                                "resetsAt": {
+                                                  "default": null,
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "maxLength": 40
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "utilization",
+                                                "resetsAt"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "sevenDay": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "utilization": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1000
+                                                },
+                                                "resetsAt": {
+                                                  "default": null,
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "maxLength": 40
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "utilization",
+                                                "resetsAt"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "at": {
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "fiveHour",
+                                        "sevenDay",
+                                        "at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -8237,7 +9488,10 @@
                                 "runner",
                                 "runnerReason",
                                 "roots",
-                                "defaultRemoteControl"
+                                "stopIdleAfterMinutes",
+                                "connectors",
+                                "plugins",
+                                "claudeUsage"
                               ],
                               "additionalProperties": false
                             },
@@ -8320,10 +9574,6 @@
                         "boundary",
                         "online",
                         "outdatedProtocol",
-                        "removes",
-                        "connectsAgents",
-                        "drives",
-                        "takesOver",
                         "lastSeenAt",
                         "snapshotAt",
                         "tokenPrefix",
@@ -8466,10 +9716,6 @@
                     "minimum": 0,
                     "maximum": 10080,
                     "description": "The minutes after which the station stops a driven session that stayed idle (no turn running, no request waiting, no new message), at most 10080; 0 never stops one. A stopped session keeps its conversation and goes on with the next prompt from Spanwire. Needs a station that reports it."
-                  },
-                  "defaultRemoteControl": {
-                    "description": "Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.",
-                    "type": "boolean"
                   }
                 }
               }
@@ -8513,9 +9759,6 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 10080
-                        },
-                        "defaultRemoteControl": {
-                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -8523,7 +9766,7 @@
                         "allowBypass",
                         "defaultMode",
                         "roots",
-                        "defaultRemoteControl"
+                        "stopIdleAfterMinutes"
                       ],
                       "additionalProperties": false
                     }
@@ -9103,18 +10346,6 @@
                               }
                             ]
                           },
-                          "removes": {
-                            "type": "boolean"
-                          },
-                          "connectsAgents": {
-                            "type": "boolean"
-                          },
-                          "drives": {
-                            "type": "boolean"
-                          },
-                          "takesOver": {
-                            "type": "boolean"
-                          },
                           "lastSeenAt": {
                             "anyOf": [
                               {
@@ -9270,13 +10501,161 @@
                                     }
                                   },
                                   "stopIdleAfterMinutes": {
+                                    "default": 60,
                                     "type": "integer",
                                     "minimum": 0,
                                     "maximum": 10080
                                   },
-                                  "defaultRemoteControl": {
-                                    "default": false,
-                                    "type": "boolean"
+                                  "connectors": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "claude.ai",
+                                            "plugin",
+                                            "local"
+                                          ]
+                                        },
+                                        "plugin": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "source"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "plugins": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "name": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "claudeUsage": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "fiveHour": {
+                                            "default": null,
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "utilization": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 1000
+                                                  },
+                                                  "resetsAt": {
+                                                    "default": null,
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "maxLength": 40
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "utilization",
+                                                  "resetsAt"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "sevenDay": {
+                                            "default": null,
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "utilization": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 1000
+                                                  },
+                                                  "resetsAt": {
+                                                    "default": null,
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "maxLength": 40
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "utilization",
+                                                  "resetsAt"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "at": {
+                                            "type": "string",
+                                            "maxLength": 40
+                                          }
+                                        },
+                                        "required": [
+                                          "fiveHour",
+                                          "sevenDay",
+                                          "at"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -9292,7 +10671,10 @@
                                   "runner",
                                   "runnerReason",
                                   "roots",
-                                  "defaultRemoteControl"
+                                  "stopIdleAfterMinutes",
+                                  "connectors",
+                                  "plugins",
+                                  "claudeUsage"
                                 ],
                                 "additionalProperties": false
                               },
@@ -9375,10 +10757,6 @@
                           "boundary",
                           "online",
                           "outdatedProtocol",
-                          "removes",
-                          "connectsAgents",
-                          "drives",
-                          "takesOver",
                           "lastSeenAt",
                           "snapshotAt",
                           "tokenPrefix",
@@ -9809,12 +11187,6 @@
                               "additionalProperties": false
                             }
                           },
-                          "lastSeq": {
-                            "default": 0,
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          },
                           "stoppedReason": {
                             "default": "",
                             "type": "string",
@@ -9833,12 +11205,56 @@
                               }
                             ]
                           },
-                          "remoteControl": {
+                          "selection": {
                             "default": null,
-                            "type": [
-                              "boolean",
-                              "null"
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "all"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "none"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "connectors": {
+                                        "maxItems": 500,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "plugins": {
+                                        "maxItems": 500,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "connectors",
+                                      "plugins"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
                             ]
+                          },
+                          "label": {
+                            "type": "string"
                           },
                           "state": {
                             "type": "string",
@@ -9875,9 +11291,6 @@
                           "stationOnline": {
                             "type": "boolean"
                           },
-                          "stationTakesOver": {
-                            "type": "boolean"
-                          },
                           "inRoots": {
                             "type": "boolean"
                           },
@@ -9908,6 +11321,9 @@
                           },
                           "dismissed": {
                             "type": "boolean"
+                          },
+                          "archived": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -9934,21 +11350,21 @@
                           "requests",
                           "usage",
                           "subagents",
-                          "lastSeq",
                           "stoppedReason",
                           "continuedAs",
-                          "remoteControl",
+                          "selection",
+                          "label",
                           "state",
                           "stopped",
                           "reportedState",
                           "stationId",
                           "station",
                           "stationOnline",
-                          "stationTakesOver",
                           "inRoots",
                           "stationRoots",
                           "agentWorkspaces",
-                          "dismissed"
+                          "dismissed",
+                          "archived"
                         ],
                         "additionalProperties": false
                       }
@@ -10086,8 +11502,49 @@
                     "description": "The folder a driven session works in, on the station's machine; it must lie under one of the station's roots. Left out, its start folder."
                   },
                   "remoteControl": {
-                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default.",
+                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); off by default.",
                     "type": "boolean"
+                  },
+                  "selection": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "all"
+                      },
+                      {
+                        "type": "string",
+                        "const": "none"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "connectors": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "plugins": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          }
+                        },
+                        "required": [
+                          "connectors",
+                          "plugins"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Which connectors and plugins a driven session loads: \"all\" (the default, everything its station offers), \"none\" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false)."
                   }
                 },
                 "required": [
@@ -10396,7 +11853,7 @@
                     "description": "The model a driven session uses (e.g. opus); left out, the agent's default."
                   },
                   "remoteControl": {
-                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default.",
+                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); off by default.",
                     "type": "boolean"
                   }
                 }
@@ -11143,12 +12600,6 @@
                             "additionalProperties": false
                           }
                         },
-                        "lastSeq": {
-                          "default": 0,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
                         "stoppedReason": {
                           "default": "",
                           "type": "string",
@@ -11167,12 +12618,56 @@
                             }
                           ]
                         },
-                        "remoteControl": {
+                        "selection": {
                           "default": null,
-                          "type": [
-                            "boolean",
-                            "null"
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": "all"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "none"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "connectors": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "plugins": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "connectors",
+                                    "plugins"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
                           ]
+                        },
+                        "label": {
+                          "type": "string"
                         },
                         "station": {
                           "type": "string"
@@ -11218,10 +12713,10 @@
                         "requests",
                         "usage",
                         "subagents",
-                        "lastSeq",
                         "stoppedReason",
                         "continuedAs",
-                        "remoteControl",
+                        "selection",
+                        "label",
                         "station",
                         "stationId",
                         "stationOnline",
@@ -11279,25 +12774,11 @@
                               "type": "null"
                             }
                           ]
-                        },
-                        "seq": {
-                          "default": null,
-                          "anyOf": [
-                            {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 9007199254740991
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
                         }
                       },
                       "required": [
                         "entries",
-                        "before",
-                        "seq"
+                        "before"
                       ],
                       "additionalProperties": false
                     },
@@ -11909,12 +13390,6 @@
                             "additionalProperties": false
                           }
                         },
-                        "lastSeq": {
-                          "default": 0,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
                         "stoppedReason": {
                           "default": "",
                           "type": "string",
@@ -11933,12 +13408,56 @@
                             }
                           ]
                         },
-                        "remoteControl": {
+                        "selection": {
                           "default": null,
-                          "type": [
-                            "boolean",
-                            "null"
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": "all"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "none"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "connectors": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "plugins": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "connectors",
+                                    "plugins"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
                           ]
+                        },
+                        "label": {
+                          "type": "string"
                         },
                         "station": {
                           "type": "string"
@@ -11984,10 +13503,10 @@
                         "requests",
                         "usage",
                         "subagents",
-                        "lastSeq",
                         "stoppedReason",
                         "continuedAs",
-                        "remoteControl",
+                        "selection",
+                        "label",
                         "station",
                         "stationId",
                         "stationOnline",
@@ -12419,6 +13938,47 @@
                     "minLength": 1,
                     "maxLength": 100,
                     "description": "A station's name or id from list_stations."
+                  },
+                  "selection": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "all"
+                      },
+                      {
+                        "type": "string",
+                        "const": "none"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "connectors": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "plugins": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          }
+                        },
+                        "required": [
+                          "connectors",
+                          "plugins"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Which connectors and plugins a driven session loads: \"all\" (the default, everything its station offers), \"none\" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false)."
                   }
                 }
               }
@@ -12443,146 +14003,6 @@
                   "required": [
                     "reloaded",
                     "station"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such thing (`not_found`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The request body is larger than 256 KiB (`too_large`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/sessions/{session}/remote-control": {
-      "post": {
-        "operationId": "setSessionRemoteControl",
-        "summary": "Switch a driven session's Remote Control (claude.ai) on or off, without a restart",
-        "description": "The REST counterpart of the MCP tool `set_session_remote_control`.",
-        "tags": [
-          "Sessions"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "session",
-            "in": "path",
-            "required": true,
-            "description": "The session's sessionId, short id or name",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "remoteControl": {
-                    "description": "Remote Control on (the session shows on claude.ai and in the Claude apps) or off (it leaves them).",
-                    "type": "boolean"
-                  },
-                  "station": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100,
-                    "description": "A station's name or id from list_stations."
-                  }
-                },
-                "required": [
-                  "remoteControl"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Remote Control as the station switched it",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "session": {
-                      "type": "string"
-                    },
-                    "station": {
-                      "type": "string"
-                    },
-                    "remoteControl": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "session",
-                    "station",
-                    "remoteControl"
                   ],
                   "additionalProperties": false
                 }
@@ -12966,7 +14386,7 @@
     "/sessions/{session}/remove": {
       "post": {
         "operationId": "removeSession",
-        "summary": "Remove a stopped session and its worktree (its conversation is kept); refused with what would be lost while work isn't pushed",
+        "summary": "Remove a stopped session for good, and its worktree; Spanwire can't resume it afterwards. Refused with what would be lost while work isn't pushed",
         "description": "The REST counterpart of the MCP tool `remove_session`.",
         "tags": [
           "Sessions"
@@ -13144,6 +14564,253 @@
           },
           "413": {
             "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session}/archive": {
+      "put": {
+        "operationId": "archiveSession",
+        "summary": "Archive a stopped session: out of the lists, kept on its station and resumable",
+        "description": "The REST counterpart of the MCP tool `archive_session`.",
+        "tags": [
+          "Sessions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "description": "The session's sessionId, short id or name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "station": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "A station's name or id from list_stations."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session": {
+                      "type": "string"
+                    },
+                    "station": {
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "session",
+                    "station",
+                    "archived"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unarchiveSession",
+        "summary": "Bring an archived session back into the lists, stopped",
+        "description": "The REST counterpart of the MCP tool `unarchive_session`.",
+        "tags": [
+          "Sessions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "description": "The session's sessionId, short id or name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "station",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "A station's name or id from list_stations."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Back among the stopped sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session": {
+                      "type": "string"
+                    },
+                    "station": {
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "session",
+                    "station",
+                    "archived"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -13863,11 +15530,15 @@
                                   },
                                   "name": {
                                     "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
-                                  "name"
+                                  "name",
+                                  "label"
                                 ],
                                 "additionalProperties": false
                               },

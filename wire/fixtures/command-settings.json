@@ -8,7 +8,6 @@
     "roots": [
       "/home/you/projects/spanwire"
     ],
-    "stopIdleAfterMinutes": 60,
-    "defaultRemoteControl": false
+    "stopIdleAfterMinutes": 60
   }
 }

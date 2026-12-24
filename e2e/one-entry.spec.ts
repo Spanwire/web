@@ -20,13 +20,14 @@ function snapshot(roots: string[]): Snap {
   return {
     ...snap,
     station: { ...snap.station, hostname: "shared-box", roots },
-    sessions: [DEV, BIZ, NOWHERE].map(x => ({ ...terminal, sessionId: x.id, name: x.name, cwd: x.cwd })),
+    // No first request, so each is labelled by its name (#404).
+    sessions: [DEV, BIZ, NOWHERE].map(x => ({ ...terminal, sessionId: x.id, name: x.name, cwd: x.cwd, firstRequest: null })),
   };
 }
 
 /** Adds a station on the Sessions page and connects a fake one for it with `roots`. */
 async function station(page: Page, baseURL: string, name: string, roots: string[]): Promise<FakeStation> {
-  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, name), "5");
+  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, name));
   const takeOver = { shortId: DEV.id.slice(0, 8), name: DEV.name, sessionId: DEV.id };
   st.answer = async c => ({ ok: true, result: (c.action === "take_over" && takeOver) || null }) as WireResult;
   expect((await st.connect()).status).toBe(200);

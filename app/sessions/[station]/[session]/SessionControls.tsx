@@ -14,6 +14,8 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Dialog } from "../../SessionDialogs";
 import { useWorkspacesPicker, type Place } from "../../Workspaces";
 import type { WorkspacesWords } from "../../workspaces-words";
+import { selectionText } from "../../selection";
+import { useReloadAction, type ReloadChoice } from "./ReloadDialog";
 import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 import { useRemoteControl } from "../../useRemoteControl";
@@ -99,39 +101,13 @@ function useStop(words: StopWords) {
   return { open, setOpen, busy, confirm };
 }
 
-/** Reloading the session (#245): it restarts and reads its plugins, skills and MCP servers again; only while it is idle or stopped. */
-function useReload(session: DrivenView, t: SessionCopy) {
-  const say = useToast();
-  const source = useSessionSource();
-  const [busy, setBusy] = useState(false);
-  const ready = session.stationOnline && session.status !== "working" && session.status !== "waiting";
-  async function run() {
-    setBusy(true);
-    const r = await source.reload();
-    setBusy(false);
-    say(r.ok, r.ok ? t.reloaded : `${t.failed} ${r.error}`);
-  }
-  return { disabled: busy || !ready, run };
-}
+type MenuProps = { session: DrivenView; words: StopWords; source: string; workspaces: AgentWorkspaces; reload: ReloadChoice; t: SessionCopy };
 
 /** The session's ⋯ menu in the header: where the conversation comes from, open it on claude.ai, Reload, On claude.ai (#293), Workspaces… (#286), and Stop behind a confirmation (the conversation stays on the station). */
-export function SessionMenu({
-  session,
-  words,
-  source,
-  workspaces,
-  t,
-}: {
-  session: DrivenView;
-  words: StopWords;
-  source: string;
-  workspaces: AgentWorkspaces;
-  t: SessionCopy;
-}) {
+export function SessionMenu({ session, words, source, workspaces, reload, t }: MenuProps) {
   const { open, setOpen, busy, confirm } = useStop(words);
-  const reloading = useReload(session, t);
-  const switcher = useSessionSource().remoteControl;
-  const remoteControl = useRemoteControl(session, t, switcher);
+  const reloading = useReloadAction(session, reload, t);
+  const remoteControl = useRemoteControl(session, t, useSessionSource().remoteControl);
   const router = useRouter();
   // The page's intro names the agent's workspaces: it is drawn again once the agent joined more.
   const picker = useWorkspacesPicker({ ...workspaces, onJoined: () => router.refresh() });
@@ -147,7 +123,7 @@ export function SessionMenu({
         }
         actions={[
           Boolean(remote) && { label: t.openRemote, icon: ACTION_ICONS.external, onSelect: () => window.open(remote!, "_blank", "noreferrer") },
-          { label: t.reload, icon: ACTION_ICONS.refresh, disabled: reloading.disabled, onSelect: reloading.run },
+          { ...reloading.action, icon: ACTION_ICONS.refresh },
           remoteControl,
           picker.action,
           {
@@ -160,6 +136,7 @@ export function SessionMenu({
         ]}
       />
       <StopDialog open={open} busy={busy} words={words} onClose={() => setOpen(false)} onStop={confirm} />
+      {reloading.dialog}
       {picker.dialog}
     </>
   );
@@ -187,7 +164,7 @@ export function ContextRing({ used, size, t }: { used: number; size: number; t: 
 /** The session's agent and its workspaces, for the ⋯ menu's Workspaces… (#286). */
 export type AgentWorkspaces = { agent: string | null; places: Place[]; choices: WorkspaceChoices["workspaces"]; w: WorkspacesWords };
 
-/** The mode and the model, in the composer's + menu: the mode switches at once, the model is what the session runs. */
+/** The mode, the model and the connectors, in the composer's + menu: the mode switches at once, the model and connectors are what the session runs with (ADR 0071). */
 export function SessionSettings({ session, current, t }: { session: DrivenView; current: string; t: SessionCopy }) {
   return (
     <div className="grid gap-2" data-testid="session-settings">
@@ -195,6 +172,10 @@ export function SessionSettings({ session, current, t }: { session: DrivenView; 
       <p className="text-sm">
         <span className="text-muted-foreground">{t.model} </span>
         {session.model ?? t.defaultModel}
+      </p>
+      <p className="text-sm" data-testid="session-selection">
+        <span className="text-muted-foreground">{t.connectors} </span>
+        {selectionText(session.selection, t)}
       </p>
     </div>
   );

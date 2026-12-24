@@ -1,11 +1,10 @@
 // A driven session's name, the same on its page as in the Stations list, and why it stopped (#222).
 import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
-import { labelOf } from "../../session-text";
 import type { SessionCopy } from "./copy";
 
-/** The session's name, the same as in the side bar and the Stations list: the title Claude Code gives it, else the station's name (#270). */
-export const nameOf = (s: DrivenView) => labelOf(s);
+/** The session's name, the same as in the side bar and the Stations list: the label the hub gives it (#270, #404, #417). */
+export const nameOf = (s: DrivenView) => s.label;
 
 /** Why the session stopped, when the station said more than that it was stopped. */
 export const stoppedText = (s: DrivenView, t: SessionCopy) =>

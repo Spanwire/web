@@ -1,6 +1,7 @@
 // The Sessions pages' actions (#316): each is one call to the hub's API as the person signed in, which checks the input against the same
 // fields as the MCP tools; refusals come back in the reader's language (run-as.ts).
 import { call } from "@/client/hub";
+import type { Selection } from "@/client/types";
 import { done, given } from "./run-as";
 
 export type { Done } from "./run-as";
@@ -18,6 +19,8 @@ export async function start(input: {
   mode?: string;
   folder?: string;
   remoteControl?: boolean;
+  /** The connectors and plugins of a driven start (ADR 0071); left out, everything the station offers. */
+  selection?: Selection;
 }) {
   return done(call("startSession", { body: { ...given(input), station: input.station } }));
 }
@@ -48,6 +51,22 @@ export async function dismiss(input: { stationId: string; sessionId: string; bac
     return done(call("undismissSession", { params: { session: input.sessionId }, query: { station: input.stationId } }));
   }
   return done(call("dismissSession", at(input)));
+}
+
+/**
+ * Archives a stopped session (#337): out of the lists, still on its station and resumable; (back) brings it back among the stopped ones
+ * without resuming it.
+ */
+export async function archive(input: { stationId: string; sessionId: string; back?: boolean }) {
+  if (input.back) {
+    return done(call("unarchiveSession", { params: { session: input.sessionId }, query: { station: input.stationId } }));
+  }
+  return done(call("archiveSession", at(input)));
+}
+
+/** Resumes a stopped driven session without a prompt (#337): its process starts again on the same conversation. */
+export async function resume(input: { stationId: string; sessionId: string }) {
+  return done(call("reloadSession", at(input)));
 }
 
 /** Continue in Spanwire (#253): takes a terminal session over as a driven one; its claude in the terminal ends. */

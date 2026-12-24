@@ -1,6 +1,6 @@
 // What several end-to-end tests start from: a person signed in, with a workspace, an agent in it, and a message they wrote to that agent.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { FakeStation, fixture, type Command, type WireResult } from "../tests/fake-station";
+import { FakeStation, fixture } from "../tests/fake-station";
 
 /** Who signs in, and the names of what they make. */
 export type Seed = { email: string; workspace: string; agent: string; text: string };
@@ -74,12 +74,11 @@ export async function addStation(page: Page, name: string): Promise<string> {
 }
 
 /**
- * Adds a station named `name` on the Stations page and connects a fake protocol-4 station for it with the driven snapshot: three sessions,
+ * Adds a station named `name` on the Stations page and connects a fake station for it with the driven snapshot: three sessions,
  * one waiting on the person, one working, one stopped. Returns the station, which keeps its command stream open until the test ends.
  */
 export async function connectDrivenStation(page: Page, baseURL: string, name: string): Promise<FakeStation> {
-  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, name), "4");
-  st.answer = (c: Command): WireResult => (c.action === "history" ? fixture<WireResult>("result-history.json") : { ok: true, result: null });
+  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, name));
   expect((await st.connect()).status).toBe(200);
   expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);
   return st;

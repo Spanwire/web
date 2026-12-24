@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 import { call, follow } from "@/client/hub";
 import type { StreamState } from "@/client/hub";
 import type { AnswerSessionBody } from "@/client/hub-types";
-import type { DrivenView, HistoryPage, OpenRequest } from "@/client/types";
+import type { DrivenView, HistoryPage, OpenRequest, Selection } from "@/client/types";
 import { done, type Done } from "../../run-as";
 
 /** What the live part sends as the session's state: the session and the requests it waits on. */
@@ -15,8 +15,16 @@ export type Relayed = { method?: string; params?: unknown; result?: unknown };
 /** An answer to a request the session waits on: a permission option, or a question's values (or "decline"). */
 export type Answering = { request: string; option?: string; values?: Record<string, unknown> };
 
-/** What the live part tells: the state, each relayed message with its seq, and `reload` when the history must be read again. */
-export type SessionEvents = { state: (s: State) => void; message: (seq: number, message: Relayed) => void; reload: () => void };
+/**
+ * What the live part tells: the state, each relayed message with its seq, each answer to a request the session waited on with who gave it
+ * (null when the hub doesn't know), and `reload` when the history must be read again.
+ */
+export type SessionEvents = {
+  state: (s: State) => void;
+  message: (seq: number, message: Relayed) => void;
+  answered: (request: string, by: string | null) => void;
+  reload: () => void;
+};
 
 /** One session: its history, the actions on it, and what comes live. */
 export type SessionSource = {
@@ -28,8 +36,8 @@ export type SessionSource = {
   answer: (a: Answering) => Promise<Done<unknown>>;
   /** Switches its permission mode. */
   mode: (mode: string) => Promise<Done<unknown>>;
-  /** Restarts it on its station, so it reads its plugins, skills and MCP servers again (#245). */
-  reload: () => Promise<Done<unknown>>;
+  /** Restarts it on its station, so it reads its plugins, skills and MCP servers again (#245), with other connectors and plugins if given (#338). */
+  reload: (selection?: Selection) => Promise<Done<unknown>>;
   /** Stops it; its conversation stays on its station. */
   stop: () => Promise<Done<unknown>>;
   /** Switches its Remote Control (claude.ai) on or off without a restart (#293); null where the source can't (this machine's door). */
@@ -51,14 +59,19 @@ export function hubSession({ station, session }: { station: string; session: str
       // The hub checks the values against the question's fields (FIELDS.formValues).
       done(call("answerSession", { params, body: { station, ...rest, ...(values && { values: values as AnswerSessionBody["values"] }) } })),
     mode: mode => done(call("setSessionMode", { params, body: { station, mode } })),
-    reload: () => done(call("reloadSession", { params, body: { station } })),
+    reload: selection => done(call("reloadSession", { params, body: { station, ...(selection && { selection }) } })),
     stop: () => done(call("stopSession", { params, body: { station } })),
     remoteControl: on => done(call("setSessionRemoteControl", { params, body: { station, remoteControl: on } })),
     href: id => `/sessions/${encodeURIComponent(station)}/${encodeURIComponent(id)}`,
     follow: (after, on, live) =>
       follow(
         "/api/live/session",
-        { session: s => on.state(s as State), acp: a => on.message(a.seq, a.message as Relayed), reload: () => on.reload() },
+        {
+          session: s => on.state(s as State),
+          acp: a => on.message(a.seq, a.message as Relayed),
+          answered: a => on.answered(String(a.requestId), a.answeredBy),
+          reload: () => on.reload(),
+        },
         { station, session, ...(after !== null ? { after: String(after) } : {}) },
         live,
       ),

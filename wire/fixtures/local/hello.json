@@ -1,6 +1,6 @@
 {
   "type": "hello",
-  "protocol": 3,
+  "protocol": 4,
   "name": "devbox",
   "boundary": "presence",
   "approve": true,
@@ -11,8 +11,7 @@
     "allowBypass": false,
     "defaultMode": "auto",
     "roots": ["/home/you/projects"],
-    "stopIdleAfterMinutes": 60,
-    "defaultRemoteControl": false
+    "stopIdleAfterMinutes": 60
   },
   "limits": {
     "allowSlashCommands": true,

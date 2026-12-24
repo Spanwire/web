@@ -5,7 +5,7 @@ import { useDates } from "next-app-kit-ui";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import type { LocalStation } from "@/client/local";
 import { useLocalStations } from "@/client/local";
-import type { SessionState, SessionView, SessionsList, StationView, WorkspaceChoices } from "@/client/types";
+import type { SessionView, SessionsList, StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { NAV_ICONS } from "@/components/icons";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -18,9 +18,10 @@ import type { SessionsCopy } from "./copy";
 import { RemoveDialog, RemoveManyDialog, WakeDialog, type Removing } from "./SessionActions";
 import { SettingsDialog } from "./StationSettings";
 import { ReissueDialog } from "./Reissue";
-import { CloseTmuxDialog, Dialog, EditDialog, RevokeDialog, StopDialog, type Closing, type Say } from "./SessionDialogs";
-import { type SessionsFilter } from "./SessionsTable";
-import { CARD, countsOf, shownOf } from "./session-text";
+import { CloseTmuxDialog, Dialog, RevokeDialog, StopDialog, type Closing, type Say } from "./SessionDialogs";
+import { type SessionsFilter } from "./SessionsFilterBar";
+import { CARD, countsOf, removableOf, shownOf, type Filter } from "./session-text";
+import { archiveMany } from "./useArchive";
 import { StartForm, type StartAgent } from "./StartForm";
 import { HeaderAction, stationActsOf } from "./StationParts";
 import { EveryStation, OneStation } from "./StationsPage";
@@ -60,7 +61,7 @@ function useNow(server: number) {
 
 /** The search, state filter and order of the sessions table, and the sessions they leave. */
 function useSessionsFilter(sessions: SessionView[]) {
-  const [filter, setFilter] = useState<SessionState | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [descending, setDescending] = useState(false);
   const counts = useMemo(() => countsOf(sessions), [sessions]);
@@ -119,13 +120,12 @@ function useSessionDialogs() {
   return { toStop, setToStop, toRemove, setToRemove, waking, setWaking, removing, setRemoving };
 }
 
-/** The dialogs' state: the sessions' ones, which station is edited, given a new install command, revoked or has a leftover closed, and whether one works. */
+/** The dialogs' state: the sessions' ones, which station's settings are open, which is given a new install command, revoked or has a leftover closed, and whether one works. */
 function useDialogs(add: boolean, start: boolean) {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(add);
   // Start session's dialog: null while closed, else the station chosen as it opens ("" for the first that can start).
   const [starting, setStarting] = useState<string | null>(start ? "" : null);
-  const [editing, setEditing] = useState<StationView | null>(null);
   const [reissuing, setReissuing] = useState<StationView | null>(null);
   const [revoking, setRevoking] = useState<StationView | null>(null);
   const [closing, setClosing] = useState<Closing | null>(null);
@@ -135,7 +135,7 @@ function useDialogs(add: boolean, start: boolean) {
   }
   return {
     ...useSessionDialogs(),
-    ...{ busy, setBusy, adding, setAdding, editing, setEditing, reissuing, setReissuing, revoking, setRevoking },
+    ...{ busy, setBusy, adding, setAdding, reissuing, setReissuing, revoking, setRevoking },
     ...{ closing, setClosing, configuring, setConfiguring, starting, setStarting },
     addStation,
   };
@@ -197,11 +197,10 @@ function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, ma
       <WakeDialog waking={d.waking} setWaking={d.setWaking} say={say} maxText={maxText} t={t} />
       <RemoveDialog removing={d.removing} setRemoving={d.setRemoving} say={say} t={t} />
       <RemoveManyDialog toRemove={d.toRemove} setToRemove={d.setToRemove} onDone={clearSelection} say={say} t={t} />
-      <EditDialog editing={d.editing} setEditing={d.setEditing} setData={setData} say={say} t={t} />
       <ReissueDialog reissuing={d.reissuing} setReissuing={d.setReissuing} t={t} />
       <RevokeDialog revoking={d.revoking} setRevoking={d.setRevoking} setData={setData} say={say} t={t} />
       <CloseTmuxDialog closing={d.closing} setClosing={d.setClosing} busy={d.busy} setBusy={d.setBusy} say={say} t={t} />
-      <SettingsDialog configuring={d.configuring} setConfiguring={d.setConfiguring} say={say} t={t} />
+      <SettingsDialog configuring={d.configuring} setConfiguring={d.setConfiguring} setData={setData} onReissue={d.setReissuing} say={say} t={t} />
       <AddStation open={d.adding} onClose={() => d.setAdding(false)} t={t} orgs={orgs} />
     </>
   );
@@ -299,11 +298,11 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const clearSelection = () => setSelected(new Set());
   const stopNow = () => stopSessions(d, t, clearSelection, say);
   const table = { ...filtered, sessions, now, t, choices: choices.workspaces, selected, setSelected };
-  const removes = (x: SessionView) => data.stations.some(s => s.id === x.stationId && s.removes);
   const stationActs = stationActsOf(d, say, t);
-  const removeMany = (xs: SessionView[]) => d.setToRemove(xs.filter(removes));
-  const onRemove = (x: SessionView) => d.setRemoving({ session: x, removes: removes(x), step: "confirm", refusal: null, error: null });
-  return { data, setData, live, updated, reconnect, now, table, say, d, doors, stopNow, clearSelection, stationActs, onRemove, removeMany };
+  const removeMany = (xs: SessionView[]) => d.setToRemove(removableOf(xs));
+  const onArchiveMany = (xs: SessionView[]) => archiveMany(removableOf(xs), t, clearSelection, say);
+  const onRemove = (x: SessionView) => d.setRemoving({ session: x, step: "confirm", refusal: null, error: null });
+  return { data, setData, live, updated, reconnect, now, table, say, d, doors, stopNow, clearSelection, stationActs, onRemove, removeMany, onArchiveMany };
 }
 
 /** The Sessions page itself: the live list of stations and sessions, and everything the person does with them. */

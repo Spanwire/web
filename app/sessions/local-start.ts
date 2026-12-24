@@ -5,7 +5,7 @@ import { ask, windowBridge, type Bridge } from "./[station]/[session]/local-sour
 import { fill } from "@/components/fill";
 import type { SessionsCopy } from "./copy";
 import type { Done } from "./run-as";
-import type { Drive } from "./StartForm";
+import type { Drive } from "./DrivenFields";
 
 /** The local page of a station's session, read and steered over its door. */
 export const localPageOf = (station: string, session: string) => `/local/${encodeURIComponent(station)}/${encodeURIComponent(session)}`;

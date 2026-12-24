@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { SessionsCopy } from "./copy";
 import { refresh } from "./actions";
 import type { Closing, Say } from "./SessionDialogs";
-import { CARD, LINKED, stationDetail } from "./session-text";
+import { CARD, LINKED, stationDetail, usageOf } from "./session-text";
 
 /** What the stations section takes: the stations, the time, the words and what its menus open. */
 export type StationsProps = {
@@ -18,7 +18,6 @@ export type StationsProps = {
   now: number;
   t: SessionsCopy;
   onAdd: () => void;
-  onEdit: (s: StationView) => void;
   onReissue: (s: StationView) => void;
   onRevoke: (s: StationView) => void;
   onSettings: (s: StationView) => void;
@@ -29,22 +28,21 @@ export type StationsProps = {
   /** On the station's own page, whose header has Start session already. */
   single?: boolean;
 };
-type RowProps = Pick<StationsProps, "now" | "t" | "onEdit" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh" | "onCloseTmux" | "single"> & {
+type RowProps = Pick<StationsProps, "now" | "t" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh" | "onCloseTmux" | "single"> & {
   s: StationView;
 };
 
 /**
- * A station's ⋯ menu: refreshing it (while online), its settings (a driving station's), editing it, a new install command and revoking it.
- * A presence-only station takes no command (ADR 0065): no refreshing it, and no settings.
+ * A station's ⋯ menu: refreshing it (while online), its settings (#301: its session settings and its station settings, in one dialog), a new
+ * install command and revoking it. A presence-only station takes no command (ADR 0065): no refreshing it.
  */
-export function StationMenu({ s, t, onEdit, onReissue, onRevoke, onSettings, onRefresh }: Omit<RowProps, "now" | "single" | "onCloseTmux">) {
+export function StationMenu({ s, t, onReissue, onRevoke, onSettings, onRefresh }: Omit<RowProps, "now" | "single" | "onCloseTmux">) {
   return (
     <RowMenu
       label={fill(t.moreFor, { name: s.name })}
       actions={[
         s.online && s.boundary !== "presence" && { label: t.refresh, icon: ACTION_ICONS.refresh, onSelect: () => onRefresh(s) },
-        Boolean(s.drives && s.host) && { label: t.settings, icon: ACTION_ICONS.settings, onSelect: () => onSettings(s) },
-        { label: t.edit, icon: ACTION_ICONS.edit, onSelect: () => onEdit(s) },
+        { label: t.settings, icon: ACTION_ICONS.settings, onSelect: () => onSettings(s) },
         { label: t.reissue, icon: ACTION_ICONS.install, onSelect: () => onReissue(s) },
         { label: t.revoke, icon: ACTION_ICONS.revoke, danger: true, onSelect: () => onRevoke(s) },
       ]}
@@ -64,6 +62,19 @@ export function PresenceBadge({ s, t }: { s: StationView; t: SessionsCopy }) {
   );
 }
 
+/** How much of its Claude login's limits a station has used (#425), when to warn at 90 % of the 5-hour one; nothing when it reports none. */
+export function UsageBadge({ s, now, t }: { s: StationView; now: number; t: SessionsCopy }) {
+  const u = usageOf(s, now, t);
+  if (!u) {
+    return null;
+  }
+  return (
+    <Badge variant={u.high ? "warning" : "neutral"} title={u.title} aria-label={`${u.text}. ${u.title}`} data-testid="claude-usage" className="tabular-nums">
+      {u.text}
+    </Badge>
+  );
+}
+
 /** Start session on a station: its page, with the start form open. */
 export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
   return (
@@ -76,9 +87,25 @@ export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
   );
 }
 
+/** A station card's first line: its name, to its page, whether it is online, whether it is presence-only, and its Claude usage. */
+function CardTitle({ s, now, t }: { s: StationView; now: number; t: SessionsCopy }) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-2">
+      <Link href={`/sessions/${encodeURIComponent(s.id)}`} className="truncate font-medium hover:underline">
+        {s.name}
+      </Link>
+      <Badge variant={s.online ? "success" : "neutral"} dot>
+        {s.online ? t.online : t.offline}
+      </Badge>
+      <PresenceBadge s={s} t={t} />
+      <UsageBadge s={s} now={now} t={t} />
+    </span>
+  );
+}
+
 /** One station's card: its name, whether it is online, what it runs, Start session while it can, in its ⋯ menu refreshing it, its
- * settings, editing it, a new install command and revoking it, and on its own page the tmux leftovers of an online one. */
-function StationCard({ s, now, t, onEdit, onReissue, onRevoke, onSettings, onRefresh, onCloseTmux, single }: RowProps) {
+ * settings, a new install command and revoking it, and on its own page the tmux leftovers of an online one. */
+function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, onCloseTmux, single }: RowProps) {
   return (
     <li
       id={`station-${s.id}`}
@@ -87,19 +114,11 @@ function StationCard({ s, now, t, onEdit, onReissue, onRevoke, onSettings, onRef
       className={`${CARD} ${LINKED} flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3`}
     >
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="flex min-w-0 items-center gap-2">
-          <Link href={`/sessions/${encodeURIComponent(s.id)}`} className="truncate font-medium hover:underline">
-            {s.name}
-          </Link>
-          <Badge variant={s.online ? "success" : "neutral"} dot>
-            {s.online ? t.online : t.offline}
-          </Badge>
-          <PresenceBadge s={s} t={t} />
-        </span>
+        <CardTitle s={s} now={now} t={t} />
         <small className="truncate tabular-nums text-label text-muted-foreground">{stationDetail(s, now, t)}</small>
       </span>
-      {s.online && s.drives && !single && <StartLink s={s} t={t} />}
-      <StationMenu s={s} t={t} onEdit={onEdit} onReissue={onReissue} onRevoke={onRevoke} onSettings={onSettings} onRefresh={onRefresh} />
+      {s.online && s.boundary === "connected" && !single && <StartLink s={s} t={t} />}
+      <StationMenu s={s} t={t} onReissue={onReissue} onRevoke={onRevoke} onSettings={onSettings} onRefresh={onRefresh} />
       {single && s.boundary === "presence" && <p className="basis-full border-t border-border pt-2 text-sm text-muted-foreground">{t.presenceIntro}</p>}
       {single && s.online && s.leftovers.length > 0 && (
         <div className="grid basis-full gap-2 border-t border-border pt-2 text-sm">
@@ -124,7 +143,6 @@ function StationsCard({ stations, now, t, ...acts }: Omit<StationsProps, "onAdd"
 /** The page's dialogs that a station's card, row and menu open. */
 type StationDialogs = {
   addStation: () => void;
-  setEditing: (s: StationView) => void;
   setReissuing: (s: StationView) => void;
   setRevoking: (s: StationView) => void;
   setConfiguring: (s: StationView) => void;
@@ -141,7 +159,6 @@ export function stationActsOf(d: StationDialogs, say: Say, t: SessionsCopy) {
   }
   return {
     onAdd: d.addStation,
-    onEdit: d.setEditing,
     onReissue: d.setReissuing,
     onRevoke: d.setRevoking,
     onSettings: d.setConfiguring,
