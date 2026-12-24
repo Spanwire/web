@@ -94,6 +94,7 @@ export const EN_SESSION = {
   model: "Model",
   codingAgent: "Works with",
   agentModel: "{agent} · {model}",
+  unaskedMode: "Runs everything without asking",
   unaskedWarning: "In Auto mode, Qwen Code changes files and runs commands without asking you first. That includes deleting files and using the network.",
   defaultModel: "default",
   connectors: "Connectors",

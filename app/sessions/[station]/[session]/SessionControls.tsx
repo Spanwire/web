@@ -19,7 +19,7 @@ import { useReloadAction, type ReloadChoice } from "./ReloadDialog";
 import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 import { useRemoteControl } from "../../useRemoteControl";
-import { runsUnasked } from "../../coding-agents";
+import { modeName, runsUnasked } from "../../coding-agents";
 
 const BYPASS = "bypassPermissions";
 const number = (n: number) => n.toLocaleString();
@@ -54,7 +54,7 @@ function ModeField({ session, current, t }: { session: DrivenView; current: stri
       >
         {modes.map(m => (
           <NativeSelectOption key={m.id} value={m.id}>
-            {m.name || m.id}
+            {modeName((session.codingAgent as DrivenView["codingAgent"] | undefined)?.id, m, t)}
           </NativeSelectOption>
         ))}
       </NativeSelect>

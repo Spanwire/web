@@ -96,6 +96,7 @@ export const DE_SESSION: Copy["session"] = {
   model: "Modell",
   codingAgent: "Arbeitet mit",
   agentModel: "{agent} · {model}",
+  unaskedMode: "Führt alles aus, ohne zu fragen",
   unaskedWarning:
     "Im Modus Auto ändert Qwen Code Dateien und führt Befehle aus, ohne dich vorher zu fragen. Das schließt das Löschen von Dateien und Zugriffe aufs Netzwerk ein.",
   defaultModel: "Standard",

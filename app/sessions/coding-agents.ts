@@ -36,6 +36,12 @@ export function agentText(agent: { name: string } | undefined, model: string | n
 /** Whether the mode lets the agent edit and run commands without asking first: Qwen Code's Auto. */
 export const runsUnasked = (agentId: string | undefined, mode: string): boolean => agentId === "qwen-code" && mode === "auto";
 
+/** A mode's name in a switch: Qwen Code's Auto carries its warning in the name, so it is read before it is chosen (a native option holds one line). */
+export function modeName(agentId: string | undefined, mode: { id: string; name?: string }, w: { unaskedMode: string }): string {
+  const name = mode.name || mode.id;
+  return runsUnasked(agentId, mode.id) ? `${name} – ${w.unaskedMode}` : name;
+}
+
 /** The mode a start runs in: the one chosen, else the agent's default, else the station's. */
 export function modeOf(drive: Drive, agent: CodingAgent | null | undefined, stationDefault: string | undefined): string {
   return drive.mode || agent?.defaultMode || stationDefault || "auto";

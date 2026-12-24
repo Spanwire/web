@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { CodingAgent, DrivenView, SessionView, StationView } from "@/client/types";
 import { AgentChoice } from "@/app/sessions/AgentChoice";
-import { agentsOf, agentText, chosenOf, codingAgentArg, driveFor, entryOf, freshDrive, modeOf, runsUnasked } from "@/app/sessions/coding-agents";
+import { agentsOf, agentText, chosenOf, codingAgentArg, driveFor, entryOf, freshDrive, modeName, modeOf, runsUnasked } from "@/app/sessions/coding-agents";
 import { DrivenFields, type Drive } from "@/app/sessions/DrivenFields";
 import { SESSION_SOURCE, type SessionSource } from "@/app/sessions/[station]/[session]/session-source";
 import { copyFor } from "@/components/copy";
@@ -31,6 +31,7 @@ const { SessionSettings } = await import("@/app/sessions/[station]/[session]/Ses
 const { StartForm } = await import("@/app/sessions/StartForm");
 
 const EN = copyFor("en");
+const DE = copyFor("de");
 const T = EN.sessions;
 const QWEN_ID = "qwen-code";
 const MODEL = "qwen4-35b-a3b";
@@ -281,5 +282,25 @@ describe("a session's settings", () => {
     expect(noConnectors).not.toContain('data-testid="session-selection"');
     // A session over this Mac's door carries no agent of the hub's.
     expect(settings("default", { ...session, codingAgent: undefined } as unknown as DrivenView)).not.toContain('data-testid="session-agent"');
+  });
+
+  it("say in the mode switch, before Auto is chosen, that Qwen Code's Auto runs everything without asking", () => {
+    const session = {
+      status: "idle",
+      modes: QWEN.modes,
+      allowBypass: false,
+      codingAgent: { id: QWEN_ID, name: "Qwen Code" },
+      model: MODEL,
+    } as unknown as DrivenView;
+    const html = (s: DrivenView, t = EN.session) =>
+      renderToStaticMarkup(
+        createElement(SESSION_SOURCE, { value: {} as SessionSource }, createElement(SessionSettings, { session: s, current: "default", t })),
+      );
+    expect(html(session)).toContain(`>Auto – ${EN.session.unaskedMode}</option>`);
+    expect(html(session, DE.session)).toContain(`– ${DE.session.unaskedMode}</option>`);
+    expect(html(session)).toContain(">Default</option>");
+    const claude = { ...session, modes: [{ id: "auto", name: "Auto" }], codingAgent: { id: "claude-code", name: "Claude Code" } } as unknown as DrivenView;
+    expect(html(claude)).not.toContain(EN.session.unaskedMode);
+    expect(modeName(undefined, { id: "plan" }, EN.session)).toBe("plan");
   });
 });
