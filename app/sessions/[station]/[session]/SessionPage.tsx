@@ -6,7 +6,7 @@ import { AssistantRuntimeProvider } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
 import { useEffect, useMemo, useState } from "react";
-import type { DrivenView } from "@/client/types";
+import type { CodingAgent, DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { Button } from "@/components/ui/button";
 import { resume } from "../../actions";
@@ -74,11 +74,12 @@ type HeaderProps = {
   stopWords: StopWords;
   workspaces: AgentWorkspaces;
   reload: ReloadChoice;
+  codingAgent: CodingAgent | null;
   t: SessionCopy;
 };
 
 /** The header, as the Claude app's: back to the side bar (on a phone), the title, the context used as a ring, and the ⋯ menu. */
-function SessionHeader({ title, session: s, timeline, live, stopWords, workspaces, reload, t }: HeaderProps) {
+function SessionHeader({ title, session: s, timeline, live, stopWords, workspaces, reload, codingAgent, t }: HeaderProps) {
   const usage = timeline.usage ?? s.usage;
   const actions = (
     <>
@@ -88,7 +89,7 @@ function SessionHeader({ title, session: s, timeline, live, stopWords, workspace
           {live === "live" ? t.live : t.connecting}
         </span>
       )}
-      <SessionMenu session={s} words={stopWords} source={sourceOf(s, live, t)} workspaces={workspaces} reload={reload} t={t} />
+      <SessionMenu session={s} words={stopWords} source={sourceOf(s, live, t)} workspaces={workspaces} reload={reload} codingAgent={codingAgent} t={t} />
     </>
   );
   return <PageHeader title={title} back actions={actions} />;
@@ -131,6 +132,8 @@ type PageProps = {
   reload?: ReloadChoice;
   /** Where the session is read and steered; the hub's by default, a local door's for this machine's stations (#320). */
   local?: SessionSource;
+  /** The agent running it as its station offers it (#443): no Remote Control in the menu where it takes none. */
+  codingAgent?: CodingAgent | null;
 };
 
 /** Over the conversation: the title the agent gave it, when it isn't the session's name, and what keeps it from being live. */
@@ -144,7 +147,7 @@ function Above({ session: s, timeline, live, t }: { session: DrivenView; timelin
 }
 
 /** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
-export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, reload = null, local, archived }: PageProps) {
+export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, reload = null, local, archived, codingAgent = null }: PageProps) {
   const say = useToast();
   const at = initial.session;
   const hub = useMemo(() => hubSession({ station: at.stationId, session: at.sessionId }), [at.stationId, at.sessionId]);
@@ -164,7 +167,7 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
   const mode = c.timeline.mode ?? s.mode ?? "default";
   // Archived until it runs again: a resume ends the archive in the hub, and the page goes on as for any session.
   const readOnly = archived && s.status === "stopped" ? archived : undefined;
-  const header = <SessionHeader {...{ title, stopWords, workspaces, reload, t }} session={s} timeline={c.timeline} live={c.live} />;
+  const header = <SessionHeader {...{ title, stopWords, workspaces, reload, codingAgent, t }} session={s} timeline={c.timeline} live={c.live} />;
   return (
     <SESSION_SOURCE value={source}>
       <AssistantRuntimeProvider runtime={c.runtime}>

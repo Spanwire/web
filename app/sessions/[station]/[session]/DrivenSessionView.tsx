@@ -8,6 +8,7 @@ import { MAX_TEXT } from "../../../messages/messages";
 import { useDrivenPage, type DrivenRead } from "./session-page";
 import { workspacesWords } from "../../workspaces-words";
 import { SessionPage, type ArchivedWords } from "./SessionPage";
+import { agentText } from "../../coding-agents";
 
 /** The Sessions page's words for stopping one session, filled in with its name. */
 export function stopWordsOf(ts: Copy["sessions"], name: string) {
@@ -26,11 +27,12 @@ export function archivedWordsOf(ts: Copy["sessions"], name: string): ArchivedWor
   return { banner: ts.archivedBanner, resume: ts.resumeSession, resumed: fill(ts.resumed, { name }) };
 }
 
-/** What the tab says under its title: the station, and the agent the session works as with its workspaces. */
+/** What the tab says under its title: the station, the agent running it with its model (#443), and the agent it works as with its workspaces. */
 function introOf(read: DrivenRead, t: Copy): string {
+  const at = read.state.session;
   const where = read.places.length ? fill(t.sessions.inWorkspaces, { workspaces: read.places.map(p => p.name).join(", ") }) : t.sessions.noWorkspace;
   const agent = read.agent ? `${fill(t.session.agentPart, { agent: read.agent })} · ${where}` : "";
-  return fill(t.session.intro, { station: read.state.session.station, agent });
+  return fill(t.session.intro, { station: `${at.station} · ${agentText(at.codingAgent, at.model, t.session)}`, agent });
 }
 
 /** The tab while the session is read: the shell, nothing in it yet. */
@@ -67,6 +69,7 @@ export function DrivenSessionView({ lang, station, session }: { lang: Language; 
           workspaces={{ agent: read.agent, places: read.places, choices: read.choices, w: workspacesWords(t.sessions) }}
           archived={read.archived ? archivedWordsOf(t.sessions, name) : undefined}
           reload={read.offer && { offer: read.offer, w: t.sessions }}
+          codingAgent={read.codingAgent}
         />
       </main>
     </AppShell>

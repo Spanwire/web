@@ -378,6 +378,92 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "agents": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                              },
+                              "name": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "model": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "modes": {
+                                "default": [],
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "name": {
+                                      "default": "",
+                                      "type": "string",
+                                      "maxLength": 20000
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "defaultMode": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "remoteControl": {
+                                "default": false,
+                                "type": "boolean"
+                              },
+                              "connectors": {
+                                "default": false,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "model",
+                              "modes",
+                              "defaultMode",
+                              "remoteControl",
+                              "connectors"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -397,7 +483,8 @@
                         "defaultRemoteControl",
                         "connectors",
                         "plugins",
-                        "claudeUsage"
+                        "claudeUsage",
+                        "agents"
                       ],
                       "additionalProperties": false
                     },
@@ -1027,6 +1114,22 @@
                     "type": "string"
                   }
                 },
+                "codingAgent": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
                 "agentWorkspaces": {
                   "type": "array",
                   "items": {
@@ -1090,6 +1193,7 @@
                 "stationOnline",
                 "inRoots",
                 "stationRoots",
+                "codingAgent",
                 "agentWorkspaces",
                 "dismissed",
                 "archived"
@@ -2350,6 +2454,22 @@
               "stationOnline": {
                 "type": "boolean"
               },
+              "codingAgent": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
               "allowBypass": {
                 "type": "boolean"
               },
@@ -2393,6 +2513,7 @@
               "station",
               "stationId",
               "stationOnline",
+              "codingAgent",
               "allowBypass",
               "allowSlashCommands",
               "slashCommandsOffOnMachine"

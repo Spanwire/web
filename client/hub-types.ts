@@ -907,6 +907,41 @@ export type ListStationsOk = {
         } | null;
         at: string;
       } | null;
+      /**
+       * @minItems 1
+       */
+      agents: [
+        {
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        },
+        ...{
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        }[],
+      ];
     } | null;
     sessions: number;
     needsYou: number;
@@ -993,6 +1028,41 @@ export type AddStationOk = {
         } | null;
         at: string;
       } | null;
+      /**
+       * @minItems 1
+       */
+      agents: [
+        {
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        },
+        ...{
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        }[],
+      ];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1137,6 +1207,41 @@ export type ApprovePairingOk = {
         } | null;
         at: string;
       } | null;
+      /**
+       * @minItems 1
+       */
+      agents: [
+        {
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        },
+        ...{
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        }[],
+      ];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1286,6 +1391,41 @@ export type ReissueStationOk = {
         } | null;
         at: string;
       } | null;
+      /**
+       * @minItems 1
+       */
+      agents: [
+        {
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        },
+        ...{
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        }[],
+      ];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1455,6 +1595,41 @@ export type ListSessionsOk = {
         } | null;
         at: string;
       } | null;
+      /**
+       * @minItems 1
+       */
+      agents: [
+        {
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        },
+        ...{
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        }[],
+      ];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1561,6 +1736,10 @@ export type ListSessionsOk = {
     stationOnline: boolean;
     inRoots: boolean;
     stationRoots: string[];
+    codingAgent: {
+      id: string;
+      name: string;
+    };
     agentWorkspaces: {
       id: string;
       name: string;
@@ -1614,6 +1793,10 @@ export type StartSessionBody = {
    * true (the default on a station that drives sessions): the station runs the session itself and Spanwire shows it live, prompts it and answers its requests; false: a background session (claude --bg).
    */
   driven?: boolean;
+  /**
+   * Which agent runs a driven session: an id from the station's host.agents (list_stations), claude-code (the default) or another it offers, such as qwen-code. Modes, model, Remote Control and the connector choice follow that agent's entry; an agent the station doesn't offer is refused.
+   */
+  codingAgent?: string;
   /**
    * The permission mode of a driven session: "auto" (the default), "default" (asks before acting), "acceptEdits", "plan", or another the session offers; "bypassPermissions" only on a station configured to allow it.
    */
@@ -1798,6 +1981,10 @@ export type ReadSessionOk = {
     station: string;
     stationId: string;
     stationOnline: boolean;
+    codingAgent: {
+      id: string;
+      name: string;
+    };
     allowBypass: boolean;
     allowSlashCommands: boolean;
     slashCommandsOffOnMachine: boolean;
@@ -1937,6 +2124,10 @@ export type GetSessionStateOk = {
     station: string;
     stationId: string;
     stationOnline: boolean;
+    codingAgent: {
+      id: string;
+      name: string;
+    };
     allowBypass: boolean;
     allowSlashCommands: boolean;
     slashCommandsOffOnMachine: boolean;
@@ -2781,6 +2972,41 @@ export type LiveSessionsSessions = {
         } | null;
         at: string;
       } | null;
+      /**
+       * @minItems 1
+       */
+      agents: [
+        {
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        },
+        ...{
+          id: string;
+          name: string;
+          model: string | null;
+          /**
+           * @maxItems 50
+           */
+          modes: {
+            id: string;
+            name: string;
+          }[];
+          defaultMode: string | null;
+          remoteControl: boolean;
+          connectors: boolean;
+        }[],
+      ];
     } | null;
     sessions: number;
     needsYou: number;
@@ -2887,6 +3113,10 @@ export type LiveSessionsSessions = {
     stationOnline: boolean;
     inRoots: boolean;
     stationRoots: string[];
+    codingAgent: {
+      id: string;
+      name: string;
+    };
     agentWorkspaces: {
       id: string;
       name: string;
@@ -3165,6 +3395,10 @@ export type LiveSessionSession = {
     station: string;
     stationId: string;
     stationOnline: boolean;
+    codingAgent: {
+      id: string;
+      name: string;
+    };
     allowBypass: boolean;
     allowSlashCommands: boolean;
     slashCommandsOffOnMachine: boolean;

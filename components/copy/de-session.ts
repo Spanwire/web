@@ -94,6 +94,10 @@ export const DE_SESSION: Copy["session"] = {
   reloadCancel: "Abbrechen",
   reloaded: "Neu geladen: Sie läuft mit ihren aktuellen Plugins, Skills und MCP-Servern.",
   model: "Modell",
+  codingAgent: "Arbeitet mit",
+  agentModel: "{agent} · {model}",
+  unaskedWarning:
+    "Im Modus Auto ändert Qwen Code Dateien und führt Befehle aus, ohne dich vorher zu fragen. Das schließt das Löschen von Dateien und Zugriffe aufs Netzwerk ein.",
   defaultModel: "Standard",
   connectors: "Konnektoren",
   selectionAll: "Alle Konnektoren",
