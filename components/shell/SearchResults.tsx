@@ -5,7 +5,7 @@ import type { Found } from "./search";
 import { fill } from "@/components/fill";
 import { ITEM_ICONS, Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
-import { SIDE_ROW, SIDE_SECTION } from "./side";
+import { SIDE_LIST, SIDE_ROW, SIDE_SECTION } from "./side";
 
 /** The results' words. */
 export type ResultWords = { sessions: string; messages: string; all: string; nothing: string; searching: string; results: string };
@@ -42,7 +42,7 @@ export function SearchResults({ query, found, busy, states, words, onOpen }: Pro
       {found && found.sessions.length > 0 && (
         <>
           <h2 className={SIDE_SECTION}>{words.sessions}</h2>
-          <ul className="grid gap-px px-2">
+          <ul className={SIDE_LIST}>
             {found.sessions.map(x => (
               <Hit key={x.href} href={x.href} name={x.name} under={`${x.station} · ${states[x.state] ?? x.state}`} onOpen={onOpen} />
             ))}
@@ -52,7 +52,7 @@ export function SearchResults({ query, found, busy, states, words, onOpen }: Pro
       {found && found.messages.length > 0 && (
         <>
           <h2 className={SIDE_SECTION}>{words.messages}</h2>
-          <ul className="grid gap-px px-2">
+          <ul className={SIDE_LIST}>
             {found.messages.map(m => (
               <Hit key={m.id} href={m.href} name={m.with} under={m.text} onOpen={onOpen} />
             ))}

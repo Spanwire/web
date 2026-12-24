@@ -880,6 +880,21 @@ export type ListStationsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      /**
+       * @maxItems 500
+       */
+      connectors: {
+        name: string;
+        source: "claude.ai" | "plugin" | "local";
+        plugin?: string;
+      }[];
+      /**
+       * @maxItems 500
+       */
+      plugins: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     sessions: number;
     needsYou: number;
@@ -939,6 +954,21 @@ export type AddStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      /**
+       * @maxItems 500
+       */
+      connectors: {
+        name: string;
+        source: "claude.ai" | "plugin" | "local";
+        plugin?: string;
+      }[];
+      /**
+       * @maxItems 500
+       */
+      plugins: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1056,6 +1086,21 @@ export type ApprovePairingOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      /**
+       * @maxItems 500
+       */
+      connectors: {
+        name: string;
+        source: "claude.ai" | "plugin" | "local";
+        plugin?: string;
+      }[];
+      /**
+       * @maxItems 500
+       */
+      plugins: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1178,6 +1223,21 @@ export type ReissueStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      /**
+       * @maxItems 500
+       */
+      connectors: {
+        name: string;
+        source: "claude.ai" | "plugin" | "local";
+        plugin?: string;
+      }[];
+      /**
+       * @maxItems 500
+       */
+      plugins: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1315,6 +1375,21 @@ export type ListSessionsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      /**
+       * @maxItems 500
+       */
+      connectors: {
+        name: string;
+        source: "claude.ai" | "plugin" | "local";
+        plugin?: string;
+      }[];
+      /**
+       * @maxItems 500
+       */
+      plugins: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1395,6 +1470,23 @@ export type ListSessionsOk = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    selection:
+      | (
+          | "all"
+          | "none"
+          | {
+              /**
+               * @maxItems 500
+               */
+              connectors: string[];
+              /**
+               * @maxItems 500
+               */
+              plugins: string[];
+            }
+        )
+      | null;
+    label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -1471,6 +1563,22 @@ export type StartSessionBody = {
    * Whether a driven session is reachable from claude.ai (Remote Control); off by default.
    */
   remoteControl?: boolean;
+  /**
+   * Which connectors and plugins a driven session loads: "all" (the default, everything its station offers), "none" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false).
+   */
+  selection?:
+    | "all"
+    | "none"
+    | {
+        /**
+         * @maxItems 500
+         */
+        connectors: string[];
+        /**
+         * @maxItems 500
+         */
+        plugins: string[];
+      };
 };
 /** Stop a session (its conversation is kept) */
 export type StopSessionOk = {
@@ -1602,6 +1710,23 @@ export type ReadSessionOk = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    selection:
+      | (
+          | "all"
+          | "none"
+          | {
+              /**
+               * @maxItems 500
+               */
+              connectors: string[];
+              /**
+               * @maxItems 500
+               */
+              plugins: string[];
+            }
+        )
+      | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -1723,6 +1848,23 @@ export type GetSessionStateOk = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    selection:
+      | (
+          | "all"
+          | "none"
+          | {
+              /**
+               * @maxItems 500
+               */
+              connectors: string[];
+              /**
+               * @maxItems 500
+               */
+              plugins: string[];
+            }
+        )
+      | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -1789,6 +1931,22 @@ export type ReloadSessionBody = {
    * A station's name or id from list_stations.
    */
   station?: string;
+  /**
+   * Which connectors and plugins a driven session loads: "all" (the default, everything its station offers), "none" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false).
+   */
+  selection?:
+    | "all"
+    | "none"
+    | {
+        /**
+         * @maxItems 500
+         */
+        connectors: string[];
+        /**
+         * @maxItems 500
+         */
+        plugins: string[];
+      };
 };
 /** Answer a permission prompt or a question a driven session waits on (the first answer wins) */
 export type AnswerSessionOk = {
@@ -1945,6 +2103,7 @@ export type ListNotificationsOk = {
     session: {
       id: string;
       name: string;
+      label: string;
     } | null;
     agent: {
       id: string | null;
@@ -2463,6 +2622,21 @@ export type LiveSessionsSessions = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      /**
+       * @maxItems 500
+       */
+      connectors: {
+        name: string;
+        source: "claude.ai" | "plugin" | "local";
+        plugin?: string;
+      }[];
+      /**
+       * @maxItems 500
+       */
+      plugins: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     sessions: number;
     needsYou: number;
@@ -2543,6 +2717,23 @@ export type LiveSessionsSessions = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    selection:
+      | (
+          | "all"
+          | "none"
+          | {
+              /**
+               * @maxItems 500
+               */
+              connectors: string[];
+              /**
+               * @maxItems 500
+               */
+              plugins: string[];
+            }
+        )
+      | null;
+    label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -2597,6 +2788,7 @@ export type LiveNotificationsNotifications = {
     session: {
       id: string;
       name: string;
+      label: string;
     } | null;
     agent: {
       id: string | null;
@@ -2804,6 +2996,23 @@ export type LiveSessionSession = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    selection:
+      | (
+          | "all"
+          | "none"
+          | {
+              /**
+               * @maxItems 500
+               */
+              connectors: string[];
+              /**
+               * @maxItems 500
+               */
+              plugins: string[];
+            }
+        )
+      | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;

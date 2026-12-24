@@ -3,7 +3,7 @@
 import { call } from "@/client/hub";
 import type { SessionView } from "@/client/types";
 import { conversationHref, keyOf, sessionsByAgent } from "@/app/messages/party";
-import { labelOf, sessionHref, sessionMatches } from "@/app/sessions/session-text";
+import { sessionHref, sessionMatches } from "@/app/sessions/session-text";
 
 /** How many of each kind the search shows. */
 const SHOWN = 6;
@@ -29,7 +29,7 @@ export async function searchEverything(query: string, you: string, all: SessionV
   const sessions = all.filter(x => sessionMatches(x, q.toLowerCase())).slice(0, SHOWN);
   const messages = found.ok ? found.value.messages : [];
   return {
-    sessions: sessions.map(x => ({ href: sessionHref(x), name: labelOf(x), station: x.station, state: x.state })),
+    sessions: sessions.map(x => ({ href: sessionHref(x), name: x.label, station: x.station, state: x.state })),
     messages: messages.map(m => {
       const mine = m.from === you && m.from_person === you;
       const other = mine ? { agent: m.to, person: m.to_person } : { agent: m.from, person: m.from_person };
