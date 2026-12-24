@@ -7,7 +7,7 @@ import { expect, test } from "./fixtures";
 import { signInWithWorkspace } from "./seed";
 
 /** The wire protocol the fixtures are written for (wire/fixtures/README.md). */
-const PROTOCOL = "10";
+const PROTOCOL = "12";
 
 type Started = { deviceCode: string; userCode: string; verificationUri: string; verificationUriComplete: string; interval: number };
 type Poll = { status: string; token?: string; name?: string; approvedBy?: { handle: string; org: unknown } };
@@ -70,7 +70,7 @@ test("a station without a token pairs: the person approves its code and the stat
   await expect(page.getByText(`@${approved.approvedBy!.handle} approved it`)).toBeVisible();
 
   // The token is the station's own: it connects with it and shows online under the name the person gave it.
-  const st = new FakeStation(req => fetch(req), baseURL!, approved.token!, PROTOCOL);
+  const st = new FakeStation(req => fetch(req), baseURL!, approved.token!);
   expect((await st.connect()).status).toBe(200);
   await page.getByRole("link", { name: "Open paired-box" }).click();
   await expect(page.getByTestId("station")).toHaveAttribute("data-online", "true");
