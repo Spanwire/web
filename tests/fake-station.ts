@@ -35,6 +35,8 @@ export class FakeStation {
   private controller: AbortController | null = null;
   private reading: Promise<void> | null = null;
   private waiters: (() => void)[] = [];
+  /** The ACP messages being answered: disconnect waits for them, so no answer reaches the hub after its test. */
+  private answering = new Set<Promise<void>>();
   /** The boundary it sends in Station-Boundary (protocol 8, ADR 0065); null sends none, which is connected. */
   boundary: string | null = null;
   /** Why the stream ended: "closed" when Spanwire ended it, "aborted" when this station did. */
@@ -103,7 +105,9 @@ export class FakeStation {
     if (lines.includes("event: command")) {
       this.handle(data() as Command);
     } else if (lines.includes("event: acp")) {
-      this.handleAcp(data() as Acp);
+      const p = this.handleAcp(data() as Acp).catch(() => {});
+      this.answering.add(p);
+      void p.finally(() => this.answering.delete(p));
     }
   }
 
@@ -198,6 +202,8 @@ export class FakeStation {
   async disconnect(): Promise<void> {
     this.controller?.abort();
     await this.reading?.catch(() => {});
+    // An answer still held back (a promise the test never resolves) is not waited for past a second.
+    await Promise.race([Promise.all(this.answering), new Promise(r => setTimeout(r, 1000))]);
   }
 }
 
@@ -205,6 +211,7 @@ export class FakeStation {
 export const FIXTURE_SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 /** The fixtures' permission request and question, by the ids the station posts them with (`<session>:<gen>:<id>`). */
 export const PERMISSION_ID = `${FIXTURE_SESSION}:1:7`;
+/** The fixtures' question (elicitation), by the id the station posts it with. */
 export const QUESTION_ID = `${FIXTURE_SESSION}:1:8`;
 
 /** The station's echo of a prompt it took (META.prompt). */
