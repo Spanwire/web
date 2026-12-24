@@ -23,7 +23,7 @@ const FILTERS = ["all", "online", "offline", "needs"] as const;
 type Filter = (typeof FILTERS)[number];
 
 type Row = { j: JoinedStation; needs: number };
-type Acts = Pick<StationsProps, "onEdit" | "onReissue" | "onRevoke" | "onSettings" | "onRefresh"> & {
+type Acts = Pick<StationsProps, "onReissue" | "onRevoke" | "onSettings" | "onRefresh"> & {
   /** Start session over a station's door here, in the start dialog with that station chosen (its startValueOf). */
   onStartHere: (key: string) => void;
 };

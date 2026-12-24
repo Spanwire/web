@@ -6,12 +6,12 @@ import type { StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { start as actStart } from "./actions";
 import type { LocalStation } from "@/client/local";
 import { FIRST_LOCAL_DRIVE, namesAgents, placesOf, useChosenStation, useDoorStart, type Place } from "./start-places";
+import { FolderField } from "./FolderField";
 import type { SessionsCopy } from "./copy";
 import type { Say } from "./SessionDialogs";
 import { CARD } from "./session-text";
@@ -101,8 +101,9 @@ function AgentField({
 export type Drive = { driven: boolean; mode: string; folder: string; remoteControl: boolean; reachableAs?: string };
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 
-/** What the driven fields need of the station: whether it allows bypassing permissions, and its default mode. */
-type DriveHost = Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> | null | undefined;
+/** What the driven fields need of the station: whether it allows bypassing permissions, its default mode, and where it has them its default
+ * and allowed folders (a door doesn't say). */
+export type DriveHost = (Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> & { startDir?: string; roots?: string[] }) | null | undefined;
 type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy; reachable?: boolean };
 
 /** Driven or in the background. */
@@ -147,12 +148,7 @@ export function DrivenFields({ drive, setDrive, host, t, reachable = false }: Dr
       <legend className="sr-only">{t.driveLegend}</legend>
       <RunField drive={drive} setDrive={setDrive} t={t} />
       <ModeField drive={drive} setDrive={setDrive} host={host} t={t} />
-      <label className="grid gap-1.5 md:col-span-2">
-        <span className="text-[0.8125rem] font-medium">
-          {t.folder} <span className="font-normal text-muted-foreground">{t.optional}</span>
-        </span>
-        <Input value={drive.folder} placeholder={t.folderPlaceholder} onChange={e => setDrive({ ...drive, folder: e.target.value })} />
-      </label>
+      <FolderField drive={drive} setDrive={setDrive} host={host} t={t} />
       <label className="flex items-center gap-2 text-sm md:pb-2">
         <input type="checkbox" checked={drive.remoteControl} disabled={!drive.driven} onChange={e => setDrive({ ...drive, remoteControl: e.target.checked })} />
         {t.remoteControl}

@@ -28,7 +28,7 @@ async function addStation(page: Page): Promise<string> {
   await expect(page.getByRole("heading", { name: "No stations yet" })).toBeVisible();
   await page.getByRole("button", { name: "Add station" }).first().click();
   await page.getByLabel("Station name").fill("e2e-box");
-  await page.getByLabel("Start folder").fill("/srv/work");
+  await page.getByLabel("Default folder").fill("/srv/work");
   await expect(page.getByLabel("Claude command")).toHaveAttribute("placeholder", "claude");
   await expect(page.getByLabel("Claude configuration folder")).toHaveAttribute("placeholder", "~/.claude");
   await page.getByLabel("Claude command").fill("apple-claude");
@@ -162,15 +162,17 @@ async function refreshStation(page: Page, station: FakeStation) {
   await expect.poll(() => station.commands.some(c => c.action === "refresh")).toBe(true);
 }
 
-/** Edits the station from its ⋯ menu on the Stations page: a new name and start folder; its row shows the new name. */
+/** Changes the station's station settings from its ⋯ menu on the Stations page (#301): a new name and default folder; its row shows the new name. */
 async function editStation(page: Page) {
   await page.goto("/sessions");
-  await pickAction(page.getByTestId("station"), "Edit");
+  await pickAction(page.getByTestId("station"), "Settings");
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Name", { exact: true }).fill("e2e-mac");
-  await dialog.getByLabel("Start folder").fill("/srv/e2e");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog.getByRole("heading", { name: "Session settings" })).toBeVisible();
+  await dialog.getByLabel("Default folder").fill("/srv/e2e");
+  await dialog.getByRole("button", { name: "Save station settings" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "Renamed e2e-box to e2e-mac." })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByTestId("station")).toContainText("e2e-mac");
 }
 
