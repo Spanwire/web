@@ -1,8 +1,8 @@
 // Screenshots of a driven session's page at a phone's size (390×844), light and dark, for reviewing its look against the Claude app's
-// (#284): a finished conversation, its steps opened, a turn in progress, the + menu, the ⋯ menu and the page with the keyboard open (the
-// viewport shrunk as `interactive-widget=resizes-content` does). Runs only with E2E_SHOTS set to the folder they go into; it checks
+// (#284): a finished conversation, its steps opened, a turn in progress, the + menu, the ⋯ menu, the page with the keyboard open (the
+// viewport shrunk as `interactive-widget=resizes-content` does), and a permission prompt, a question and a notice waiting. Runs only with E2E_SHOTS set to the folder they go into; it checks
 // nothing, so it also runs on an older page for a before-and-after, skipping what that page lacks.
-import { expect, test } from "./fixtures";
+import { expect, test, type Page } from "./fixtures";
 import { connectDrivenStation } from "./seed";
 import { fixture } from "../tests/fake-station";
 
@@ -27,6 +27,25 @@ function snapshot(status: string) {
     { status, requests: [] },
   );
   return snap;
+}
+
+/** The page with what waits on the person: the batch's permission prompt (request 7, with its options) and question (8), and a notice. */
+async function needsYouShot(page: Page, baseURL: string, theme: string) {
+  await page.goto(`/api/test/sign-in?email=asks-${theme}%40example.com&next=/sessions`);
+  const st = await connectDrivenStation(page, baseURL, "devbox");
+  const asking = fixture<Snapshot>("snapshot-driven.json");
+  asking.sessions
+    .find(x => x.sessionId === SESSION)!
+    .requests!.push({ id: 8, kind: "question", title: "Which branch should the pull request go to?", at: "2026-12-05T09:21:14.000Z" });
+  expect((await st.postACP(fixture("acp-batch.json"))).status).toBeLessThan(300);
+  const notice = relayed(15, { sessionUpdate: "notice", title: "Context compacted", description: "older turns were summarized" });
+  expect((await st.postACP({ messages: [notice] })).status).toBeLessThan(300);
+  expect((await st.sendSnapshot(asking)).status).toBe(204);
+  await page.goto(`/sessions/devbox/${SESSION}`);
+  await expect(page.getByTestId("needs-you").getByRole("button").first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${DIR}/${theme}-7-needs-you.png` });
+  await st.disconnect();
 }
 
 for (const theme of ["light", "dark"] as const) {
@@ -96,7 +115,12 @@ for (const theme of ["light", "dark"] as const) {
       await page.setViewportSize({ width: 390, height: 844 - 336 });
       await page.waitForTimeout(500);
       await shot("6-keyboard");
+
       await st.disconnect();
+    });
+
+    test(`session page screenshot with what waits on the person, ${theme}`, async ({ page, baseURL }) => {
+      await needsYouShot(page, baseURL!, theme);
     });
   });
 }

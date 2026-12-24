@@ -133,6 +133,16 @@ async function cancelAndStop(page: Page, st: FakeStation) {
   expect(st.commands.filter(c => c.action === "reload").map(c => c.args)).toEqual([fixture<Command>("command-reload.json").args]);
 }
 
+/** Answers the permission prompt: the first answer wins (ADR 0055), and the prompt stays, saying who answered it, until the station drops it. */
+async function answerPermission(page: Page, st: FakeStation) {
+  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(page.getByTestId("toast").filter({ hasText: "Answered." })).toBeVisible();
+  expect(acps(st)).toContainEqual(fixture<Command>("command-acp-answer-permission.json").args.message);
+  const permission = page.getByTestId("request").filter({ hasText: "git push -u origin fix-login" });
+  await expect(permission).toContainText(/Answered by \S+\./);
+  await expect(permission.getByRole("button")).toHaveCount(0);
+}
+
 test("a driven session's page: history, live updates, an answer and a prompt", async ({ page, baseURL }) => {
   const st = await drivingStation(page, baseURL!);
 
@@ -154,9 +164,7 @@ test("a driven session's page: history, live updates, an answer and a prompt", a
   // Before the answers: it reloads the page, and Chromium keeps the JS coverage of the page's last document only (e2e/fixtures.ts).
   await slashRefused(page, st);
 
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Answered." })).toBeVisible();
-  expect(acps(st)).toContainEqual(fixture<Command>("command-acp-answer-permission.json").args.message);
+  await answerPermission(page, st);
 
   await answerQuestion(page, st);
 
