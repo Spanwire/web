@@ -31,6 +31,7 @@ const HOST = {
   runnerReason: "",
   roots: [PROJECTS, WORK],
   stopIdleAfterMinutes: 0,
+  defaultRemoteControl: true,
   connectors: [],
   plugins: [],
   claudeUsage: null,
@@ -89,6 +90,8 @@ describe("the settings dialog's parts", () => {
     expect(inside).toContain(T.rootsLabel);
     expect(inside).toContain(T.sessionSettingsSave);
     expect(inside).not.toContain(NOT_INSIDE);
+    // The Remote Control default for new sessions (#293), ticked as the station reports it.
+    expect(inside).toMatch(/<input type="checkbox" name="remote-control" checked=""\/>Start new sessions on claude.ai too \(Remote Control\)/);
     const outside = renderToStaticMarkup(createElement(SessionPart, { station: station({ host: { ...HOST, startDir: YOU } }), say: noop, t: T }));
     expect(outside).toContain("The default folder /home/you is not inside an allowed folder");
     const offline = renderToStaticMarkup(createElement(SessionPart, { station: station({ online: false }), say: noop, t: T }));

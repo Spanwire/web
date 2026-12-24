@@ -37,7 +37,6 @@ describe("the Stations pages' actions", () => {
     await dismiss(AT);
     await dismiss({ ...AT, back: true });
     await remove({ ...AT, discardUnpushed: "" });
-    await setRemoteControl({ ...AT, remoteControl: false });
     await archive(AT);
     await archive({ ...AT, back: true });
     await resume(AT);
@@ -49,7 +48,6 @@ describe("the Stations pages' actions", () => {
       ["PUT", "/api/v1/sessions/s1/dismissal", { station: "box" }],
       ["DELETE", "/api/v1/sessions/s1/dismissal?station=box", undefined],
       ["POST", "/api/v1/sessions/s1/remove", { station: "box" }],
-      ["POST", "/api/v1/sessions/s1/remote-control", { station: "box", remoteControl: false }],
       ["PUT", "/api/v1/sessions/s1/archive", { station: "box" }],
       ["DELETE", "/api/v1/sessions/s1/archive?station=box", undefined],
       ["POST", "/api/v1/sessions/s1/reload", { station: "box" }],
@@ -106,6 +104,14 @@ describe("the Stations pages' actions", () => {
 
   it("leave out what was not given", () => {
     expect(given({ a: "", b: " ", c: "x", d: undefined, e: false })).toEqual({ c: "x", e: false });
+  });
+});
+
+describe("switching Remote Control (#293)", () => {
+  it("calls the hub with the session in the path and its station and the state in the body", async () => {
+    const asked = hub([200, { remoteControl: false }]);
+    expect(await setRemoteControl({ ...AT, remoteControl: false })).toEqual({ ok: true, value: { remoteControl: false } });
+    expect(asked.map(([m, u, b]) => [m, u, b])).toEqual([["POST", "/api/v1/sessions/s1/remote-control", { station: "box", remoteControl: false }]]);
   });
 });
 

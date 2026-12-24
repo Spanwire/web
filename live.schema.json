@@ -224,6 +224,10 @@
                           "minimum": 0,
                           "maximum": 10080
                         },
+                        "defaultRemoteControl": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "connectors": {
                           "default": [],
                           "maxItems": 500,
@@ -390,6 +394,7 @@
                         "runnerReason",
                         "roots",
                         "stopIdleAfterMinutes",
+                        "defaultRemoteControl",
                         "connectors",
                         "plugins",
                         "claudeUsage"
@@ -971,6 +976,10 @@
                     }
                   ]
                 },
+                "remoteControl": {
+                  "default": false,
+                  "type": "boolean"
+                },
                 "label": {
                   "type": "string"
                 },
@@ -1071,6 +1080,7 @@
                 "stoppedReason",
                 "continuedAs",
                 "selection",
+                "remoteControl",
                 "label",
                 "state",
                 "stopped",
@@ -2307,6 +2317,10 @@
                   }
                 ]
               },
+              "remoteControl": {
+                "default": false,
+                "type": "boolean"
+              },
               "label": {
                 "type": "string"
               },
@@ -2357,6 +2371,7 @@
               "stoppedReason",
               "continuedAs",
               "selection",
+              "remoteControl",
               "label",
               "station",
               "stationId",

@@ -33,6 +33,26 @@ async function refusesOutsideRoot(dialog: Locator) {
   await expect(dialog.getByRole("alert")).toContainText("/srv/other is not under");
 }
 
+/** What the station gets once changeAndSave saved: the whole set, the Remote Control default for new sessions (#293) included. */
+const SAVED = {
+  allowSlashCommands: false,
+  allowBypass: false,
+  defaultMode: "plan",
+  defaultRemoteControl: true,
+  roots: ["/home/you/projects/spanwire"],
+  stopIdleAfterMinutes: 30,
+};
+
+/** Changes every session setting the machine allows, then saves them. */
+async function changeAndSave(dialog: Locator) {
+  await dialog.getByRole("checkbox", { name: /Send slash commands/ }).uncheck();
+  await dialog.getByLabel("Mode new sessions start in").selectOption("plan");
+  await dialog.getByRole("checkbox", { name: /Start new sessions on claude.ai too/ }).check();
+  await dialog.getByLabel(/Allowed folders/).fill("/home/you/projects/spanwire");
+  await dialog.getByLabel(/Stop a driven session after this many idle minutes/).fill("30");
+  await dialog.getByRole("button", { name: "Save session settings" }).click();
+}
+
 test("a station's settings: what the machine turned off stays off, the rest is saved", async ({ page, baseURL }) => {
   const st = new FakeStation(req => fetch(req), baseURL!, await addStation(page));
   st.answer = answer;
@@ -49,23 +69,8 @@ test("a station's settings: what the machine turned off stays off, the rest is s
   expect(a11y.violations.map(v => v.id)).toEqual([]);
 
   await refusesOutsideRoot(dialog);
-  await dialog.getByRole("checkbox", { name: /Send slash commands/ }).uncheck();
-  await dialog.getByLabel("Mode new sessions start in").selectOption("plan");
-  await dialog.getByRole("checkbox", { name: /Start new sessions on claude.ai too/ }).check();
-  await dialog.getByLabel(/Allowed folders/).fill("/home/you/projects/spanwire");
-  await dialog.getByLabel(/Stop a driven session after this many idle minutes/).fill("30");
-  await dialog.getByRole("button", { name: "Save session settings" }).click();
+  await changeAndSave(dialog);
   await expect(page.getByTestId("toast").filter({ hasText: "settings-box applied the settings." })).toBeVisible();
-  const sent = st.commands.filter(c => c.action === "settings").map(c => c.args);
-  expect(sent).toEqual([
-    {
-      allowSlashCommands: false,
-      allowBypass: false,
-      defaultMode: "plan",
-      defaultRemoteControl: true,
-      roots: ["/home/you/projects/spanwire"],
-      stopIdleAfterMinutes: 30,
-    },
-  ]);
+  expect(st.commands.filter(c => c.action === "settings").map(c => c.args)).toEqual([SAVED]);
   await st.disconnect();
 });
