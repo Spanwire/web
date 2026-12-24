@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/input";
 import type { SessionsCopy } from "./copy";
-import type { Drive } from "./StartForm";
+import type { Drive } from "./DrivenFields";
 
 /** The agent a driven session on a presence station works as (#378): others reach it by this name; empty, it stays off Spanwire. */
 export function ReachableField({ drive, setDrive, t }: { drive: Drive; setDrive: (d: Drive) => void; t: SessionsCopy }) {

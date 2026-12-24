@@ -14,6 +14,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Dialog } from "../../SessionDialogs";
 import { useWorkspacesPicker, type Place } from "../../Workspaces";
 import type { WorkspacesWords } from "../../workspaces-words";
+import { selectionText } from "../../selection";
 import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 
@@ -183,7 +184,7 @@ export function ContextRing({ used, size, t }: { used: number; size: number; t: 
 /** The session's agent and its workspaces, for the ⋯ menu's Workspaces… (#286). */
 export type AgentWorkspaces = { agent: string | null; places: Place[]; choices: WorkspaceChoices["workspaces"]; w: WorkspacesWords };
 
-/** The mode and the model, in the composer's + menu: the mode switches at once, the model is what the session runs. */
+/** The mode, the model and the connectors, in the composer's + menu: the mode switches at once, the model and connectors are what the session runs with (ADR 0071). */
 export function SessionSettings({ session, current, t }: { session: DrivenView; current: string; t: SessionCopy }) {
   return (
     <div className="grid gap-2" data-testid="session-settings">
@@ -191,6 +192,10 @@ export function SessionSettings({ session, current, t }: { session: DrivenView; 
       <p className="text-sm">
         <span className="text-muted-foreground">{t.model} </span>
         {session.model ?? t.defaultModel}
+      </p>
+      <p className="text-sm" data-testid="session-selection">
+        <span className="text-muted-foreground">{t.connectors} </span>
+        {selectionText(session.selection, t)}
       </p>
     </div>
   );
