@@ -51,15 +51,16 @@ test("a station without a token pairs: the person approves its code and the stat
 
   // The person types the code as they read it off the terminal: small letters, no dash.
   await page.goto("/pair");
-  await page.getByLabel("Code").fill(pairing.userCode.replace("-", "").toLowerCase());
-  await page.getByRole("button", { name: "Continue" }).click();
+  const enter = page.getByRole("form", { name: "Enter the station's code" });
+  await enter.getByRole("textbox", { name: "Code", exact: true }).fill(pairing.userCode.replace("-", "").toLowerCase());
+  await enter.getByRole("button", { name: "Continue" }).click();
   const form = page.getByRole("form", { name: "devbox asks to join Spanwire" });
   await expect(form).toBeVisible();
   await expect(page.getByTestId("pair-code")).toHaveText(pairing.userCode);
   await expect(page.getByText("Only approve if this code is on a terminal in front of you.")).toBeVisible();
   await expect(page.getByText("/home/you/projects").first()).toBeVisible();
-  await expect(form.getByLabel("Name in Spanwire")).toHaveValue("devbox");
-  await form.getByLabel("Name in Spanwire").fill("paired-box");
+  await expect(form.getByRole("textbox", { name: "Name in Spanwire", exact: true })).toHaveValue("devbox");
+  await form.getByRole("textbox", { name: "Name in Spanwire", exact: true }).fill("paired-box");
   await form.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText(/^Added\. On the station's terminal, confirm that @\S+ approved it/)).toBeVisible();
 
