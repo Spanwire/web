@@ -5,7 +5,6 @@
 import { useState, type FormEvent } from "react";
 import type { Removal, SessionView } from "@/client/types";
 import { fill } from "@/components/fill";
-import { Button } from "@/components/ui/button";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { remove, wake } from "./actions";
@@ -19,8 +18,6 @@ export type Refused = Extract<Removal, { removed: false }>;
 /** A session being removed: asked first, refused with what would be lost, or about to be removed with that discarded. */
 export type Removing = {
   session: SessionView;
-  /** Whether its station removes sessions; an older one is to be updated first. */
-  removes: boolean;
   step: "confirm" | "refused" | "discard";
   refusal: Refused | null;
   error: string | null;
@@ -138,21 +135,6 @@ async function removeNow(r: Removing, p: RemoveProps, setBusy: (b: boolean) => v
 
 type StepProps = { r: Removing; p: RemoveProps; busy: boolean; setBusy: (b: boolean) => void };
 
-/** An older station: nothing to do here but update it. */
-function UpdateFirst({ r, p }: StepProps) {
-  return (
-    <>
-      <DialogTitle id="remove-h">{fill(p.t.removeTitle, { name: r.session.name })}</DialogTitle>
-      <p className="text-sm text-muted-foreground">{fill(p.t.removeUpdateStation, { station: r.session.station })}</p>
-      <div className="flex justify-end">
-        <Button type="button" variant="secondary" autoFocus onClick={() => p.setRemoving(null)}>
-          {p.t.close}
-        </Button>
-      </div>
-    </>
-  );
-}
-
 /** The first question: remove it, as far as that is safe. */
 function AskRemove({ r, p, busy, setBusy }: StepProps) {
   const { t } = p;
@@ -220,9 +202,6 @@ function AskDiscard({ r, refusal, p, busy, setBusy }: StepProps & { refusal: Ref
 function RemoveStep({ r, p }: { r: Removing; p: RemoveProps }) {
   const [busy, setBusy] = useState(false);
   const step = { r, p, busy, setBusy };
-  if (!r.removes) {
-    return <UpdateFirst {...step} />;
-  }
   if (r.refusal && r.step === "refused") {
     return <Refusal {...step} refusal={r.refusal} />;
   }

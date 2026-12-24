@@ -253,6 +253,11 @@ export function removedNote({ removed, kept, failures }: RemovedMany, t: Session
   return { ok: !failures.length && !kept.length, text: lines.filter(Boolean).join(" ") };
 }
 
+/** The selected sessions that can be removed now: only those of an online station, as the single row's Remove is disabled offline. */
+export function removableOf(sessions: SessionView[]): SessionView[] {
+  return sessions.filter(x => x.stationOnline);
+}
+
 /** The title of the dialog that removes the selected sessions: one by name, more by count. */
 export function removeManyTitle(sessions: SessionView[], t: SessionsCopy): string {
   if (sessions.length === 1) {

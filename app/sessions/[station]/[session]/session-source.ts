@@ -15,8 +15,16 @@ export type Relayed = { method?: string; params?: unknown; result?: unknown };
 /** An answer to a request the session waits on: a permission option, or a question's values (or "decline"). */
 export type Answering = { request: string; option?: string; values?: Record<string, unknown> };
 
-/** What the live part tells: the state, each relayed message with its seq, and `reload` when the history must be read again. */
-export type SessionEvents = { state: (s: State) => void; message: (seq: number, message: Relayed) => void; reload: () => void };
+/**
+ * What the live part tells: the state, each relayed message with its seq, each answer to a request the session waited on with who gave it
+ * (null when the hub doesn't know), and `reload` when the history must be read again.
+ */
+export type SessionEvents = {
+  state: (s: State) => void;
+  message: (seq: number, message: Relayed) => void;
+  answered: (request: string, by: string | null) => void;
+  reload: () => void;
+};
 
 /** One session: its history, the actions on it, and what comes live. */
 export type SessionSource = {
@@ -55,7 +63,12 @@ export function hubSession({ station, session }: { station: string; session: str
     follow: (after, on, live) =>
       follow(
         "/api/live/session",
-        { session: s => on.state(s as State), acp: a => on.message(a.seq, a.message as Relayed), reload: () => on.reload() },
+        {
+          session: s => on.state(s as State),
+          acp: a => on.message(a.seq, a.message as Relayed),
+          answered: a => on.answered(String(a.requestId), a.answeredBy),
+          reload: () => on.reload(),
+        },
         { station, session, ...(after !== null ? { after: String(after) } : {}) },
         live,
       ),

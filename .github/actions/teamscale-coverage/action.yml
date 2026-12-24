@@ -1,0 +1,95 @@
+name: Teamscale coverage
+description: (Copied from Spanwire/spanwire, project spanwire-web.) Compacts an LCOV report into Teamscale Compact Coverage and uploads it into one partition, for the commit Teamscale analyzes. A failed compaction or upload fails the step (#323), after the job summary said how it went; without an access key (a pull request from a fork or from Dependabot, which get no secrets) it skips.
+
+inputs:
+  lcov-dir:
+    description: The folder with the LCOV report (lcov.info).
+    required: true
+  partition:
+    description: The Teamscale partition, one per test stage.
+    required: true
+  user:
+    description: The Teamscale user with the Build role on the project.
+    required: true
+  accesskey:
+    description: The user's access key. Empty (a pull request from a fork or from Dependabot) skips the upload.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Best practice for coverage uploads: one Compact Coverage report and one upload per test stage (docs.teamscale.com,
+    # introduction/best-practices/external-coverage-uploads).
+    - name: Compact the coverage
+      id: compact
+      if: inputs.accesskey != ''
+      continue-on-error: true
+      shell: bash
+      env:
+        LCOV_DIR: ${{ inputs.lcov-dir }}
+        TEAMSCALE_BUILD_VERSION: v0.4.1
+        SHA256: 899cfa1a6d17eeee7a6b67020eb4b545ec5561bd0f63784460f751b9e60ef460
+      run: |
+        set -euo pipefail
+        # An empty report would replace the partition's coverage with nothing.
+        if [ ! -s "$LCOV_DIR/lcov.info" ]; then
+          echo "::error::$LCOV_DIR/lcov.info is missing or empty"
+          exit 1
+        fi
+        tool="$RUNNER_TEMP/teamscale-build"
+        if [ ! -x "$tool/teamscale-build-linux-amd64/bin/teamscale-build" ]; then
+          mkdir -p "$tool"
+          curl -fsSL -o "$tool/tb.zip" "https://downloads.teamscale.com/tools/teamscale-build/$TEAMSCALE_BUILD_VERSION/teamscale-build-linux-amd64.zip"
+          echo "$SHA256  $tool/tb.zip" | sha256sum -c -
+          unzip -q -o "$tool/tb.zip" -d "$tool"
+        fi
+        out="$RUNNER_TEMP/compact-$(echo "$LCOV_DIR" | tr '/ ' '__').json"
+        "$tool/teamscale-build-linux-amd64/bin/teamscale-build" coverage compact -i "$LCOV_DIR" -o "$out" -f LCOV
+        echo "files=$(jq '.coverage | length' "$out")" >> "$GITHUB_OUTPUT"
+        echo "report=$out" >> "$GITHUB_OUTPUT"
+
+    # A pull request's coverage belongs to its head commit: github.sha is GitHub's merge commit, which Teamscale never sees.
+    - name: Upload to Teamscale
+      id: upload
+      if: inputs.accesskey != '' && steps.compact.outcome == 'success'
+      continue-on-error: true
+      # Pinned by commit, since it gets the access key.
+      uses: cqse/teamscale-upload-action@dfded2cf52aeef4c12bc25442b773a24bf58533e # v2.11.2
+      with:
+        server: https://teamscale.marceltov.de/
+        project: spanwire-web
+        user: ${{ inputs.user }}
+        accesskey: ${{ inputs.accesskey }}
+        partition: ${{ inputs.partition }}
+        format: TEAMSCALE_COMPACT_COVERAGE
+        files: ${{ steps.compact.outputs.report }}
+        revision: ${{ github.event.pull_request.head.sha || github.sha }}
+        message: "${{ inputs.partition }} coverage from ${{ github.workflow }} run ${{ github.run_id }}"
+
+    - name: Report the upload
+      if: always()
+      shell: bash
+      env:
+        PARTITION: ${{ inputs.partition }}
+        HAS_KEY: ${{ inputs.accesskey != '' }}
+        COMPACT: ${{ steps.compact.outcome }}
+        UPLOAD: ${{ steps.upload.outcome }}
+        FILES: ${{ steps.compact.outputs.files }}
+        REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+      run: |
+        if [ "$HAS_KEY" != "true" ]; then
+          line="skipped: no TEAMSCALE_ACCESS_KEY (a pull request from a fork or from Dependabot)"
+        elif [ "$COMPACT" != "success" ]; then
+          line="failed: the coverage could not be compacted ($COMPACT)"
+          echo "::error title=Teamscale ($PARTITION)::$line"
+        elif [ "$UPLOAD" = "success" ]; then
+          line="uploaded: $FILES files for commit \`$REVISION\`"
+        else
+          line="failed: the upload did not go through ($UPLOAD), see the step \"Upload to Teamscale\""
+          echo "::error title=Teamscale ($PARTITION)::$line"
+        fi
+        echo "### Teamscale coverage, $PARTITION" >> "$GITHUB_STEP_SUMMARY"
+        echo "$line" >> "$GITHUB_STEP_SUMMARY"
+        # Teamscale votes only once every partition arrived: a green job without the upload hid why it never voted (#323).
+        case "$line" in failed:*) exit 1 ;; esac

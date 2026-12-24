@@ -6688,18 +6688,6 @@
                               }
                             ]
                           },
-                          "removes": {
-                            "type": "boolean"
-                          },
-                          "connectsAgents": {
-                            "type": "boolean"
-                          },
-                          "drives": {
-                            "type": "boolean"
-                          },
-                          "takesOver": {
-                            "type": "boolean"
-                          },
                           "lastSeenAt": {
                             "anyOf": [
                               {
@@ -6855,6 +6843,7 @@
                                     }
                                   },
                                   "stopIdleAfterMinutes": {
+                                    "default": 60,
                                     "type": "integer",
                                     "minimum": 0,
                                     "maximum": 10080
@@ -6872,7 +6861,8 @@
                                   "limits",
                                   "runner",
                                   "runnerReason",
-                                  "roots"
+                                  "roots",
+                                  "stopIdleAfterMinutes"
                                 ],
                                 "additionalProperties": false
                               },
@@ -6955,10 +6945,6 @@
                           "boundary",
                           "online",
                           "outdatedProtocol",
-                          "removes",
-                          "connectsAgents",
-                          "drives",
-                          "takesOver",
                           "lastSeenAt",
                           "snapshotAt",
                           "tokenPrefix",
@@ -7151,17 +7137,606 @@
                             }
                           ]
                         },
-                        "removes": {
+                        "lastSeenAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "An ISO 8601 time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "snapshotAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "An ISO 8601 time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "tokenPrefix": {
+                          "type": "string"
+                        },
+                        "install": {
+                          "type": "object",
+                          "properties": {
+                            "startDir": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "claudeCommand": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "claudeConfigDir": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "startDir",
+                            "claudeCommand",
+                            "claudeConfigDir"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "host": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "hostname": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "os": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "version": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "startDir": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "doneAfterMinutes": {
+                                  "default": 120,
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "allowBypass": {
+                                  "default": false,
+                                  "type": "boolean"
+                                },
+                                "allowSlashCommands": {
+                                  "default": true,
+                                  "type": "boolean"
+                                },
+                                "defaultMode": {
+                                  "default": "auto",
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "limits": {
+                                  "type": "object",
+                                  "properties": {
+                                    "allowSlashCommands": {
+                                      "type": "boolean"
+                                    },
+                                    "allowBypass": {
+                                      "type": "boolean"
+                                    },
+                                    "roots": {
+                                      "maxItems": 100,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "maxLength": 20000
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "allowSlashCommands",
+                                    "allowBypass",
+                                    "roots"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "runner": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "acp",
+                                        "stream-json",
+                                        "installing"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "runnerReason": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "roots": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  }
+                                },
+                                "stopIdleAfterMinutes": {
+                                  "default": 60,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10080
+                                }
+                              },
+                              "required": [
+                                "hostname",
+                                "os",
+                                "version",
+                                "startDir",
+                                "doneAfterMinutes",
+                                "allowBypass",
+                                "allowSlashCommands",
+                                "defaultMode",
+                                "limits",
+                                "runner",
+                                "runnerReason",
+                                "roots",
+                                "stopIdleAfterMinutes"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sessions": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "needsYou": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "leftovers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "created": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "panes": {
+                                "default": 1,
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "created",
+                              "panes"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "failingSources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "error": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "error"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "owner",
+                        "boundary",
+                        "online",
+                        "outdatedProtocol",
+                        "lastSeenAt",
+                        "snapshotAt",
+                        "tokenPrefix",
+                        "install",
+                        "host",
+                        "sessions",
+                        "needsYou",
+                        "leftovers",
+                        "failingSources"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "install": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "station",
+                    "token",
+                    "install"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pairings/{code}": {
+      "get": {
+        "operationId": "readPairing",
+        "summary": "What a station waiting to be paired with this code reports (not with an API token)",
+        "description": "The REST counterpart of the MCP tool `read_pairing`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The code the station printed, like WXZB-HJKT",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The waiting station",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userCode": {
+                      "type": "string",
+                      "description": "The code, as the station printed it"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "description": "When the code runs out"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "The station's local name, its --name"
+                    },
+                    "hostname": {
+                      "type": "string"
+                    },
+                    "os": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "The station's version"
+                    },
+                    "roots": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The folders its sessions may run in"
+                    },
+                    "startDir": {
+                      "type": "string",
+                      "description": "The folder new sessions start in"
+                    },
+                    "boundary": {
+                      "type": "string",
+                      "enum": [
+                        "connected",
+                        "presence"
+                      ],
+                      "description": "connected, or presence: it keeps its sessions on its machine"
+                    }
+                  },
+                  "required": [
+                    "userCode",
+                    "expiresAt",
+                    "name",
+                    "hostname",
+                    "os",
+                    "version",
+                    "roots",
+                    "startDir",
+                    "boundary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pairings/{code}/approve": {
+      "post": {
+        "operationId": "approvePairing",
+        "summary": "Approve a waiting station: it is added as Add station adds one, and gets its token on its next poll (not with an API token)",
+        "description": "The REST counterpart of the MCP tool `approve_pairing`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The code the station printed, like WXZB-HJKT",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "The station's name in Spanwire; left out, the name the station gave itself.",
+                    "type": "string"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "An organization's id."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The station, added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "station": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "owner": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "person",
+                                "org"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "boundary": {
+                          "type": "string",
+                          "enum": [
+                            "connected",
+                            "presence"
+                          ]
+                        },
+                        "online": {
                           "type": "boolean"
                         },
-                        "connectsAgents": {
-                          "type": "boolean"
-                        },
-                        "drives": {
-                          "type": "boolean"
-                        },
-                        "takesOver": {
-                          "type": "boolean"
+                        "outdatedProtocol": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "lastSeenAt": {
                           "anyOf": [
@@ -7318,6 +7893,7 @@
                                   }
                                 },
                                 "stopIdleAfterMinutes": {
+                                  "default": 60,
                                   "type": "integer",
                                   "minimum": 0,
                                   "maximum": 10080
@@ -7335,7 +7911,8 @@
                                 "limits",
                                 "runner",
                                 "runnerReason",
-                                "roots"
+                                "roots",
+                                "stopIdleAfterMinutes"
                               ],
                               "additionalProperties": false
                             },
@@ -7418,10 +7995,6 @@
                         "boundary",
                         "online",
                         "outdatedProtocol",
-                        "removes",
-                        "connectsAgents",
-                        "drives",
-                        "takesOver",
                         "lastSeenAt",
                         "snapshotAt",
                         "tokenPrefix",
@@ -7433,18 +8006,10 @@
                         "failingSources"
                       ],
                       "additionalProperties": false
-                    },
-                    "token": {
-                      "type": "string"
-                    },
-                    "install": {
-                      "type": "string"
                     }
                   },
                   "required": [
-                    "station",
-                    "token",
-                    "install"
+                    "station"
                   ],
                   "additionalProperties": false
                 }
@@ -7503,6 +8068,104 @@
           },
           "413": {
             "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pairings/{code}/refuse": {
+      "post": {
+        "operationId": "refusePairing",
+        "summary": "Refuse a waiting station: it hears so on its next poll, and nothing is added (not with an API token)",
+        "description": "The REST counterpart of the MCP tool `refuse_pairing`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The code the station printed, like WXZB-HJKT",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "refused"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8038,18 +8701,6 @@
                             }
                           ]
                         },
-                        "removes": {
-                          "type": "boolean"
-                        },
-                        "connectsAgents": {
-                          "type": "boolean"
-                        },
-                        "drives": {
-                          "type": "boolean"
-                        },
-                        "takesOver": {
-                          "type": "boolean"
-                        },
                         "lastSeenAt": {
                           "anyOf": [
                             {
@@ -8205,6 +8856,7 @@
                                   }
                                 },
                                 "stopIdleAfterMinutes": {
+                                  "default": 60,
                                   "type": "integer",
                                   "minimum": 0,
                                   "maximum": 10080
@@ -8222,7 +8874,8 @@
                                 "limits",
                                 "runner",
                                 "runnerReason",
-                                "roots"
+                                "roots",
+                                "stopIdleAfterMinutes"
                               ],
                               "additionalProperties": false
                             },
@@ -8305,10 +8958,6 @@
                         "boundary",
                         "online",
                         "outdatedProtocol",
-                        "removes",
-                        "connectsAgents",
-                        "drives",
-                        "takesOver",
                         "lastSeenAt",
                         "snapshotAt",
                         "tokenPrefix",
@@ -8500,7 +9149,8 @@
                         "allowSlashCommands",
                         "allowBypass",
                         "defaultMode",
-                        "roots"
+                        "roots",
+                        "stopIdleAfterMinutes"
                       ],
                       "additionalProperties": false
                     }
@@ -9080,18 +9730,6 @@
                               }
                             ]
                           },
-                          "removes": {
-                            "type": "boolean"
-                          },
-                          "connectsAgents": {
-                            "type": "boolean"
-                          },
-                          "drives": {
-                            "type": "boolean"
-                          },
-                          "takesOver": {
-                            "type": "boolean"
-                          },
                           "lastSeenAt": {
                             "anyOf": [
                               {
@@ -9247,6 +9885,7 @@
                                     }
                                   },
                                   "stopIdleAfterMinutes": {
+                                    "default": 60,
                                     "type": "integer",
                                     "minimum": 0,
                                     "maximum": 10080
@@ -9264,7 +9903,8 @@
                                   "limits",
                                   "runner",
                                   "runnerReason",
-                                  "roots"
+                                  "roots",
+                                  "stopIdleAfterMinutes"
                                 ],
                                 "additionalProperties": false
                               },
@@ -9347,10 +9987,6 @@
                           "boundary",
                           "online",
                           "outdatedProtocol",
-                          "removes",
-                          "connectsAgents",
-                          "drives",
-                          "takesOver",
                           "lastSeenAt",
                           "snapshotAt",
                           "tokenPrefix",
@@ -9781,12 +10417,6 @@
                               "additionalProperties": false
                             }
                           },
-                          "lastSeq": {
-                            "default": 0,
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          },
                           "stoppedReason": {
                             "default": "",
                             "type": "string",
@@ -9838,9 +10468,6 @@
                             "type": "string"
                           },
                           "stationOnline": {
-                            "type": "boolean"
-                          },
-                          "stationTakesOver": {
                             "type": "boolean"
                           },
                           "inRoots": {
@@ -9899,7 +10526,6 @@
                           "requests",
                           "usage",
                           "subagents",
-                          "lastSeq",
                           "stoppedReason",
                           "continuedAs",
                           "state",
@@ -9908,7 +10534,6 @@
                           "stationId",
                           "station",
                           "stationOnline",
-                          "stationTakesOver",
                           "inRoots",
                           "stationRoots",
                           "agentWorkspaces",
@@ -11107,12 +11732,6 @@
                             "additionalProperties": false
                           }
                         },
-                        "lastSeq": {
-                          "default": 0,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
                         "stoppedReason": {
                           "default": "",
                           "type": "string",
@@ -11175,7 +11794,6 @@
                         "requests",
                         "usage",
                         "subagents",
-                        "lastSeq",
                         "stoppedReason",
                         "continuedAs",
                         "station",
@@ -11235,25 +11853,11 @@
                               "type": "null"
                             }
                           ]
-                        },
-                        "seq": {
-                          "default": null,
-                          "anyOf": [
-                            {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 9007199254740991
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
                         }
                       },
                       "required": [
                         "entries",
-                        "before",
-                        "seq"
+                        "before"
                       ],
                       "additionalProperties": false
                     },
@@ -11865,12 +12469,6 @@
                             "additionalProperties": false
                           }
                         },
-                        "lastSeq": {
-                          "default": 0,
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
                         "stoppedReason": {
                           "default": "",
                           "type": "string",
@@ -11933,7 +12531,6 @@
                         "requests",
                         "usage",
                         "subagents",
-                        "lastSeq",
                         "stoppedReason",
                         "continuedAs",
                         "station",

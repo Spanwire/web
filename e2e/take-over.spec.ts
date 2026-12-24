@@ -2,7 +2,7 @@
 // asks first; the station gets take_over, and once it reports the session driven its page opens. A busy session doesn't offer it.
 import { expect, test } from "./fixtures";
 import { FakeStation, fixture, type Command, type WireResult } from "../tests/fake-station";
-import { pickAction } from "./seed";
+import { addStation, pickAction } from "./seed";
 
 /** The action's name, in the menu and on the dialog's button. */
 const CONTINUE = "Continue in Spanwire";
@@ -22,18 +22,13 @@ function takenOver(): Snap {
 
 test("a terminal session continues in Spanwire", async ({ page, baseURL }) => {
   await page.goto(`/api/test/sign-in?email=${encodeURIComponent("tara@example.com")}&next=/sessions`);
-  await page.getByRole("button", { name: "Add station" }).first().click();
-  await page.getByLabel("Station name").fill("terminal-box");
-  await page.getByRole("dialog").getByRole("button", { name: "Add station" }).click();
-  const install = (await page.getByTestId("install-command").textContent())!;
-  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  const st = new FakeStation(req => fetch(req), baseURL!, install.match(/STATION_TOKEN=(\S+)/)![1]!, "5");
+  const st = new FakeStation(req => fetch(req), baseURL!, await addStation(page, "terminal-box"));
   st.answer = async (c: Command): Promise<WireResult> => {
     if (c.action === "take_over") {
       expect((await st.sendSnapshot(takenOver())).status).toBe(204);
       return { ok: true, result: { shortId: TERMINAL.id.slice(0, 8), name: TERMINAL.name, sessionId: TERMINAL.id } };
     }
-    return c.action === "history" ? fixture<WireResult>("result-history.json") : { ok: true, result: null };
+    return { ok: true, result: null };
   };
   expect((await st.connect()).status).toBe(200);
   expect((await st.sendSnapshot(fixture("snapshot.json"))).status).toBe(204);

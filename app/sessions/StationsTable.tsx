@@ -209,7 +209,7 @@ function ActionsCell({ j, t, onStartHere, ...acts }: { j: JoinedStation; t: Sess
         {t.startButton}
       </Button>
     );
-  } else if (s?.online && s.drives) {
+  } else if (s?.online && s.boundary === "connected") {
     start = <StartLink s={s} t={t} />;
   }
   return (

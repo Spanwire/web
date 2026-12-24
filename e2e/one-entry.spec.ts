@@ -27,7 +27,7 @@ function snapshot(roots: string[]): Snap {
 
 /** Adds a station on the Sessions page and connects a fake one for it with `roots`. */
 async function station(page: Page, baseURL: string, name: string, roots: string[]): Promise<FakeStation> {
-  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, name), "5");
+  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, name));
   const takeOver = { shortId: DEV.id.slice(0, 8), name: DEV.name, sessionId: DEV.id };
   st.answer = async c => ({ ok: true, result: (c.action === "take_over" && takeOver) || null }) as WireResult;
   expect((await st.connect()).status).toBe(200);

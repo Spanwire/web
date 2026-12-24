@@ -848,10 +848,6 @@ export type ListStationsOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -883,7 +879,7 @@ export type ListStationsOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -911,10 +907,6 @@ export type AddStationOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -946,7 +938,7 @@ export type AddStationOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -985,6 +977,113 @@ export type AddStationBody = {
    * The Claude configuration folder that command uses (e.g. ~/.claude-work), where the station reads its sessions; left out, the station uses ~/.claude. Goes into the install command.
    */
   claudeConfigDir?: string;
+};
+/** What a station waiting to be paired with this code reports (not with an API token) */
+export type ReadPairingOk = {
+  /**
+   * The code, as the station printed it
+   */
+  userCode: string;
+  /**
+   * When the code runs out
+   */
+  expiresAt: string;
+  /**
+   * The station's local name, its --name
+   */
+  name: string;
+  hostname: string;
+  os: string;
+  /**
+   * The station's version
+   */
+  version: string;
+  /**
+   * The folders its sessions may run in
+   */
+  roots: string[];
+  /**
+   * The folder new sessions start in
+   */
+  startDir: string;
+  /**
+   * connected, or presence: it keeps its sessions on its machine
+   */
+  boundary: "connected" | "presence";
+};
+/** Approve a waiting station: it is added as Add station adds one, and gets its token on its next poll (not with an API token) */
+export type ApprovePairingOk = {
+  station: {
+    id: string;
+    name: string;
+    owner: {
+      kind: "person" | "org";
+      id: string;
+      name: string;
+    };
+    boundary: "connected" | "presence";
+    online: boolean;
+    outdatedProtocol: number | null;
+    lastSeenAt: string | null;
+    snapshotAt: string | null;
+    tokenPrefix: string;
+    install: {
+      startDir: string | null;
+      claudeCommand: string | null;
+      claudeConfigDir: string | null;
+    };
+    host: {
+      hostname: string;
+      os: string;
+      version: string;
+      startDir: string;
+      doneAfterMinutes: number;
+      allowBypass: boolean;
+      allowSlashCommands: boolean;
+      defaultMode: string;
+      limits: {
+        allowSlashCommands: boolean;
+        allowBypass: boolean;
+        /**
+         * @maxItems 100
+         */
+        roots: string[];
+      };
+      runner: ("acp" | "stream-json" | "installing") | null;
+      runnerReason: string;
+      /**
+       * @maxItems 100
+       */
+      roots: string[];
+      stopIdleAfterMinutes: number;
+    } | null;
+    sessions: number;
+    needsYou: number;
+    leftovers: {
+      name: string;
+      created: string | null;
+      panes: number;
+    }[];
+    failingSources: {
+      name: string;
+      error: string;
+    }[];
+  };
+};
+/** What approvePairing takes in its body. */
+export type ApprovePairingBody = {
+  /**
+   * The station's name in Spanwire; left out, the name the station gave itself.
+   */
+  name?: string;
+  /**
+   * An organization's id.
+   */
+  orgId?: string;
+};
+/** Refuse a waiting station: it hears so on its next poll, and nothing is added (not with an API token) */
+export type RefusePairingOk = {
+  refused: true;
 };
 /** Rename a station */
 export type RenameStationOk = {
@@ -1047,10 +1146,6 @@ export type ReissueStationOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1082,7 +1177,7 @@ export type ReissueStationOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1110,7 +1205,7 @@ export type ConfigureStationOk = {
      * @maxItems 100
      */
     roots: string[];
-    stopIdleAfterMinutes?: number;
+    stopIdleAfterMinutes: number;
   };
 };
 /** What configureStation takes in its body. */
@@ -1188,10 +1283,6 @@ export type ListSessionsOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1223,7 +1314,7 @@ export type ListSessionsOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1302,7 +1393,6 @@ export type ListSessionsOk = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
@@ -1311,7 +1401,6 @@ export type ListSessionsOk = {
     stationId: string;
     station: string;
     stationOnline: boolean;
-    stationTakesOver: boolean;
     inRoots: boolean;
     stationRoots: string[];
     agentWorkspaces: {
@@ -1511,7 +1600,6 @@ export type ReadSessionOk = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     station: string;
@@ -1533,7 +1621,6 @@ export type ReadSessionOk = {
       };
     }[];
     before: string | null;
-    seq: number | null;
   };
   requests: {
     id: string | number;
@@ -1634,7 +1721,6 @@ export type GetSessionStateOk = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     station: string;
@@ -2189,6 +2275,9 @@ export type Operations = {
   readConversation: { method: "POST"; path: "/conversations/read"; params: never; query: never; body: ReadConversationBody; ok: ReadConversationOk };
   listStations: { method: "GET"; path: "/stations"; params: never; query: never; body: never; ok: ListStationsOk };
   addStation: { method: "POST"; path: "/stations"; params: never; query: never; body: AddStationBody; ok: AddStationOk };
+  readPairing: { method: "GET"; path: "/pairings/{code}"; params: "code"; query: never; body: never; ok: ReadPairingOk };
+  approvePairing: { method: "POST"; path: "/pairings/{code}/approve"; params: "code"; query: never; body: ApprovePairingBody; ok: ApprovePairingOk };
+  refusePairing: { method: "POST"; path: "/pairings/{code}/refuse"; params: "code"; query: never; body: never; ok: RefusePairingOk };
   renameStation: { method: "PATCH"; path: "/stations/{station}"; params: "station"; query: never; body: RenameStationBody; ok: RenameStationOk };
   revokeStation: { method: "DELETE"; path: "/stations/{station}"; params: "station"; query: never; body: never; ok: RevokeStationOk };
   editStation: { method: "PATCH"; path: "/stations/{station}/install"; params: "station"; query: never; body: EditStationBody; ok: EditStationOk };
@@ -2292,6 +2381,9 @@ export const OPERATIONS = {
   readConversation: { method: "POST", path: "/conversations/read" },
   listStations: { method: "GET", path: "/stations" },
   addStation: { method: "POST", path: "/stations" },
+  readPairing: { method: "GET", path: "/pairings/{code}" },
+  approvePairing: { method: "POST", path: "/pairings/{code}/approve" },
+  refusePairing: { method: "POST", path: "/pairings/{code}/refuse" },
   renameStation: { method: "PATCH", path: "/stations/{station}" },
   revokeStation: { method: "DELETE", path: "/stations/{station}" },
   editStation: { method: "PATCH", path: "/stations/{station}/install" },
@@ -2340,10 +2432,6 @@ export type LiveSessionsSessions = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -2375,7 +2463,7 @@ export type LiveSessionsSessions = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;
@@ -2454,7 +2542,6 @@ export type LiveSessionsSessions = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
@@ -2463,7 +2550,6 @@ export type LiveSessionsSessions = {
     stationId: string;
     station: string;
     stationOnline: boolean;
-    stationTakesOver: boolean;
     inRoots: boolean;
     stationRoots: string[];
     agentWorkspaces: {
@@ -2718,7 +2804,6 @@ export type LiveSessionSession = {
       name: string;
       status: string;
     }[];
-    lastSeq: number;
     stoppedReason: string;
     continuedAs: string | null;
     station: string;
