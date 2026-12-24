@@ -37,7 +37,7 @@ export function useDrivenPage(station: string, session: string): DrivenRead | nu
   const [read, setRead] = useState<DrivenRead | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    void readDrivenPage(station, session).then(r => live && setRead(r));
+    readDrivenPage(station, session).then(r => live && setRead(r));
     return () => {
       live = false;
     };

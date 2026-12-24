@@ -88,7 +88,7 @@ function SessionHeader({ title, session: s, timeline, live, stopWords, workspace
 export type ArchivedWords = { banner: string; resume: string; resumed: string };
 
 /** An archived session's banner (#337): its conversation is read only here, and Resume starts it again, which brings it back. */
-function ArchivedBanner({ session: s, words }: { session: DrivenView; words: ArchivedWords }) {
+export function ArchivedBanner({ session: s, words }: { session: DrivenView; words: ArchivedWords }) {
   const say = useToast();
   const [busy, setBusy] = useState(false);
   async function run() {

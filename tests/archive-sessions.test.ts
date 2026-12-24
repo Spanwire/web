@@ -1,10 +1,15 @@
 // Archiving stopped sessions (#337): the table's filter keeps archived sessions out of all and every state and lists them under Archived,
 // Archive is offered for a stopped session only, and archiving several says how it went.
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { archivedWordsOf } from "@/app/sessions/[station]/[session]/DrivenSessionView";
+import { ArchivedBanner } from "@/app/sessions/[station]/[session]/SessionPage";
 import { actionsOf, countsOf, shownOf } from "@/app/sessions/session-text";
-import { archiveEach } from "@/app/sessions/useArchive";
-import type { SessionView } from "@/client/types";
+import { archiveEach, archiveMany, archiveNote } from "@/app/sessions/useArchive";
+import type { DrivenView, SessionView } from "@/client/types";
 import { EN } from "@/components/copy/en";
+import { hub } from "./fake-hub";
 
 const T = EN.sessions;
 
@@ -64,5 +69,47 @@ describe("archiving", () => {
     const many = await archiveEach([STOPPED, ARCHIVED, RUNNING], async x => (x === RUNNING ? { ok: false, error: "station offline" } : { ok: true }), T);
     expect(many).toEqual({ ok: false, text: "Archived 2 sessions; write to one or resume it, and it is back. That didn't work: running: station offline" });
     expect(asked).toEqual(["id-stopped"]);
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("archiving through the hub", () => {
+  it("archives the selected sessions one by one, clears the selection and says how it went", async () => {
+    const asked = hub([200, {}], [409, { error: "it runs again" }]);
+    const said: [boolean, string][] = [];
+    let cleared = false;
+    await archiveMany(
+      [STOPPED, ARCHIVED],
+      T,
+      () => (cleared = true),
+      (ok, text) => said.push([ok, text]),
+    );
+    expect(asked.map(([method, url]) => `${method} ${url}`)).toEqual(["PUT /api/v1/sessions/id-stopped/archive", "PUT /api/v1/sessions/id-archived/archive"]);
+    expect(cleared).toBe(true);
+    expect(said).toHaveLength(1);
+    expect(said[0]![0]).toBe(false);
+    expect(said[0]![1]).toContain("archived");
+  });
+
+  it("says a row's Archive and Back to Stopped by name, and a refusal as it came", () => {
+    expect(archiveNote({ ok: true }, STOPPED, false, T)).toContain("stopped");
+    expect(archiveNote({ ok: true }, ARCHIVED, true, T)).toContain("archived");
+    expect(archiveNote({ ok: false, error: "no such session" }, STOPPED, false, T)).toBe("no such session");
+  });
+});
+
+describe("an archived session's page", () => {
+  const words = archivedWordsOf(T, "fixer");
+  const banner = (stationOnline: boolean) =>
+    renderToStaticMarkup(createElement(ArchivedBanner, { session: { stationId: "box", sessionId: "s1", stationOnline } as DrivenView, words }));
+
+  it("says the conversation is archived and offers Resume while its station is online", () => {
+    expect(words).toEqual({ banner: T.archivedBanner, resume: T.resumeSession, resumed: expect.stringContaining("fixer") });
+    const online = banner(true);
+    expect(online).toContain('data-testid="archived"');
+    expect(online).toContain(T.resumeSession);
+    expect(online).not.toContain(`disabled=""`);
+    expect(banner(false)).toContain(`disabled=""`);
   });
 });

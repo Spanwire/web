@@ -51,6 +51,14 @@ export async function archiveMany(sessions: SessionView[], t: SessionsCopy, done
   say(note.ok, note.text);
 }
 
+/** What the person is told after a row's Archive or Back to Stopped: that it was done, by name, else the refusal. */
+export function archiveNote(r: Answer, x: SessionView, back: boolean, t: SessionsCopy): string {
+  if (!r.ok) {
+    return r.error;
+  }
+  return fill(back ? t.unarchived : t.archivedOne, { name: x.name });
+}
+
 /** Archive (a stopped session) or Back to Stopped (an archived one), an action of the row's ⋯ menu; none for a running session. */
 export function useArchive(x: SessionView, t: SessionsCopy): RowAction | false {
   const say = useToast();
@@ -61,7 +69,7 @@ export function useArchive(x: SessionView, t: SessionsCopy): RowAction | false {
     setBusy(true);
     const r = await archive({ stationId: x.stationId, sessionId: x.sessionId, back });
     setBusy(false);
-    say(r.ok, r.ok ? fill(back ? t.unarchived : t.archivedOne, { name: x.name }) : r.error);
+    say(r.ok, archiveNote(r, x, back, t));
     router.refresh();
   }
   if (!x.stopped && !back) {
