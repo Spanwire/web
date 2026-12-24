@@ -253,6 +253,25 @@ test("a session waiting on you is dismissed from Needs you and brought back (#24
   await station.disconnect();
 });
 
+test("a stopped session is archived out of the list, found under Archived and brought back (#337)", async ({ page, baseURL }) => {
+  await signInWithAgent(page, "arno@example.com");
+  const station = await connectStation(page, baseURL!, await addStation(page));
+  const row = page.locator(`#session-${STOPPED_ID}`);
+  const filter = page.getByRole("group", { name: /filter/i });
+  await pickAction(row, "Archive");
+  await expect(page.getByTestId("toast").filter({ hasText: "Archived devbox-9b07" })).toBeVisible();
+  await expect(row).toBeHidden();
+  await filter.getByRole("button", { name: /^Archived/ }).click();
+  await expect(row).toContainText("archived");
+  await pickAction(row, "Back to Stopped");
+  await expect(page.getByTestId("toast").filter({ hasText: "devbox-9b07 is back among the stopped sessions." })).toBeVisible();
+  await expect(filter.getByRole("button", { name: /^Archived/ })).toHaveCount(0);
+  await filter.getByRole("button", { name: /^All/ }).click();
+  await expect(row).toBeVisible();
+  expect(station.commands.filter(c => c.action === "remove")).toEqual([]);
+  await station.disconnect();
+});
+
 test("a running session's row says what it does now, a stopped one's doesn't (#218)", async ({ page, baseURL }) => {
   await signInWithAgent(page, "aida@example.com");
   const station = await connectStation(page, baseURL!, await addStation(page));

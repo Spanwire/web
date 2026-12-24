@@ -1,11 +1,13 @@
 import type { Copy } from "./en";
 import { DE_HELD } from "./de-held";
+import { DE_SETTINGS } from "./de-settings";
 
 const ADD_STATION = "Station hinzufügen";
 
 /** The German copy of the Stations page. */
 export const DE_SESSIONS: Copy["sessions"] = {
   ...DE_HELD,
+  ...DE_SETTINGS,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",
   needYou: "{n} brauchen dich",
@@ -53,6 +55,11 @@ export const DE_SESSIONS: Copy["sessions"] = {
   doorShutWhy: "Diese App kann ihre Tür nicht öffnen ({error}).",
   doorShutFix: "Wenn die Station für eine andere App gebaut ist, aktualisiere sie: Sie erscheint hier, sobald ihre Tür offen ist.",
   presenceOnly: "Nur auf ihrem Rechner",
+  claudeUsage: "Claude 5h {five} · 7d {seven}",
+  claudeUsagePercent: "{n} %",
+  claudeUsageResets: "Verbrauch ihres Claude-Logins: Das 5-Stunden-Limit {five}, das 7-Tage-Limit {seven}; gelesen vor {ago}.",
+  claudeUsageResetsIn: "setzt sich in {d} zurück",
+  claudeUsageHasReset: "ist seitdem zurückgesetzt",
   presenceNeedsYou: "{n} Sitzungen brauchen dich",
   presenceNeedsYouOne: "1 Sitzung braucht dich",
   presenceQuiet: "Keine Sitzung braucht dich",
@@ -77,34 +84,6 @@ export const DE_SESSIONS: Copy["sessions"] = {
   reissueConfirm: "Neuen Installationsbefehl erstellen",
   reissuedTitle: "Installationsbefehl für {name}",
   settings: "Einstellungen",
-  settingsTitle: "Einstellungen von {name}",
-  folderOutside: "{folder} liegt in keinem erlaubten Ordner: Die Station würde ihn ablehnen.",
-  folderAllowed: "Erlaubt: {folders} und jeder Ordner darin.",
-  folderPlaceholderNone: "Der Standardordner der Station",
-  newInstallCommand: "Neuer Installationsbefehl …",
-  runsWith: "Bis sie neu installiert ist, läuft sie mit {folder} als Standardordner.",
-  stationSettingsSave: "Stationseinstellungen speichern",
-  stationSettingsReinstall: "Der Ordner und die Befehle gelten, nachdem die Station mit einem neuen Installationsbefehl neu installiert wurde.",
-  stationSettingsBody:
-    "Wie die Station auf ihrer Maschine eingerichtet ist. Nur Spanwire verwendet den Namen, er ändert sich sofort; auf dem Server ändert sich nichts, und ihre Sitzungen laufen weiter.",
-  stationSettings: "Stationseinstellungen",
-  defaultOutside: "Der Standardordner {folder} liegt in keinem erlaubten Ordner, deshalb wird eine Sitzung ohne Ordner abgelehnt.",
-  sessionSettingsSave: "Sitzungseinstellungen speichern",
-  sessionSettingsPresence: "{name} behält ihre Sitzungen auf ihrer Maschine, deshalb werden deren Einstellungen dort geändert.",
-  sessionSettingsOffline: "{name} ist offline: Ihre Sitzungseinstellungen lassen sich ändern, während sie online ist.",
-  sessionSettingsBody:
-    "Wie Sitzungen auf dieser Station laufen. Sie gelten, sobald du sie speicherst; was die Maschine in ihrer eigenen Konfiguration ausgeschaltet hat, bleibt hier aus.",
-  sessionSettings: "Sitzungseinstellungen",
-  slashCommandsLabel: "Slash-Befehle (/plugin, /mcp …) an ihre Sitzungen senden",
-  bypassLabel: "bypassPermissions erlauben (Sitzungen handeln, ohne zu fragen)",
-  offOnMachine: "Auf der Maschine ausgeschaltet.",
-  defaultModeLabel: "Modus, in dem neue Sitzungen starten",
-  rootsLabel: "Erlaubte Ordner, einer pro Zeile",
-  rootsHint: "Sitzungen dürfen in diesen Ordnern und in jedem Ordner darin starten. Jeder muss unter {roots} liegen.",
-  stopIdleLabel: "Gesteuerte Sitzung nach so vielen untätigen Minuten beenden",
-  stopIdleHint:
-    "0 beendet keine. Eine beendete Sitzung behält ihr Gespräch und läuft mit deinem nächsten Prompt hier weiter; in der Claude-App ist sie bis dahin weg.",
-  settingsSaved: "{name} hat die Einstellungen übernommen.",
   stationDefaultMode: "Standard der Station ({mode})",
   startTitle: "Sitzung starten",
   station: "Station",
@@ -195,7 +174,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   removeSelected: "Ausgewählte entfernen",
   removeTitleMany: "{n} Sitzungen entfernen?",
   removeManyBody:
-    "Sie verschwinden aus der Liste, und ihre Worktrees werden gelöscht. Ihre Gespräche bleiben erhalten: claude --resume listet sie weiter. Eine Sitzung, deren Worktree Arbeit hat, die nicht gepusht ist, bleibt; entferne sie einzeln, um zu sehen, was verloren ginge.",
+    "Sie werden endgültig entfernt: Spanwire kann sie danach nicht mehr fortsetzen. Ihre Worktrees werden gelöscht; ihre Gespräche bleiben auf dem Server, wo claude --resume sie weiter listet. Um sie aus dem Blick zu nehmen und fortsetzbar zu halten, archiviere sie stattdessen. Eine Sitzung, deren Worktree Arbeit hat, die nicht gepusht ist, bleibt; entferne sie einzeln, um zu sehen, was verloren ginge.",
   removeConfirmMany: "{n} Sitzungen entfernen",
   removedMany: "{n} Sitzungen entfernt.",
   keptUnpushed: "Behalten, weil ihre Arbeit nicht gepusht ist: {names}. Entferne sie einzeln, um zu sehen, was verloren ginge.",
@@ -224,6 +203,17 @@ export const DE_SESSIONS: Copy["sessions"] = {
   dismissedNote: "ausgeblendet",
   undismiss: "Zurückholen",
   undismissed: "{name} ist wieder in „Braucht dich“.",
+  archive: "Archivieren",
+  archiveFilter: "Archiviert",
+  archivedOne: "{name} archiviert; schreib ihr oder setze sie fort, dann ist sie zurück.",
+  archivedMany: "{n} Sitzungen archiviert; schreib einer oder setze sie fort, dann ist sie zurück.",
+  archivedNote: "archiviert",
+  archiveSelected: "Ausgewählte archivieren",
+  unarchive: "Zurück zu Beendet",
+  unarchived: "{name} ist wieder bei den beendeten Sitzungen.",
+  archivedBanner: "Archiviert: Das Gespräch wird nur zum Lesen gezeigt. Setze sie fort, um weiterzumachen; sobald sie läuft, ist sie wieder in den Listen.",
+  resumeSession: "Fortsetzen",
+  resumed: "{name} läuft wieder.",
   inTerminal: "Läuft in einem Terminal; „In Spanwire fortsetzen“ (im ⋯-Menü) holt sie hierher",
   takeOver: "In Spanwire fortsetzen",
   takeOverTitle: "{name} in Spanwire fortsetzen?",
@@ -243,7 +233,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   remove: "Entfernen",
   removeTitle: "{name} entfernen?",
   removeBody:
-    "Sie verschwindet aus der Liste, und ihr Worktree wird gelöscht. Das Gespräch bleibt erhalten: claude --resume listet es weiter. Hat der Worktree Arbeit, die nicht gepusht ist, wird nichts entfernt, und du siehst, was verloren ginge.",
+    "Sie wird endgültig entfernt: Spanwire kann sie danach nicht mehr fortsetzen. Ihr Worktree wird gelöscht; das Gespräch bleibt auf dem Server, wo claude --resume es weiter listet. Um sie aus dem Blick zu nehmen und fortsetzbar zu halten, archiviere sie stattdessen. Hat der Worktree Arbeit, die nicht gepusht ist, wird nichts entfernt, und du siehst, was verloren ginge.",
   removeConfirm: "{name} entfernen",
   removed: "{name} entfernt.",
   removeRefusedTitle: "{name} hat Arbeit, die nicht gepusht ist",

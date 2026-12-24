@@ -1,31 +1,24 @@
-// The Sessions page's table of all sessions: search, the state filter, selecting, stopping and removing, and one row per session with what it
-// offers: Stop while a process runs, Wake while it isn't working, Remove once it is stopped.
+// The Sessions page's table of all sessions: search, the state filter, selecting, stopping, archiving and removing, and one row per session
+// with what it offers: Stop while a process runs, Wake while it isn't working, Archive and Remove once it is stopped (#337).
 import Link from "@/components/Link";
-import type { SessionState, SessionView, WorkspaceChoices } from "@/client/types";
+import type { SessionView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon, ITEM_ICONS } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { PrList } from "./PrList";
-import { actionsOf, BADGE, CARD, LINKED, ORDER, sessionKey, timerOf, workOf } from "./session-text";
+import { actionsOf, BADGE, CARD, LINKED, sessionKey, timerOf, workOf } from "./session-text";
+import { SearchAndFilter, type Counts, type SessionsFilter } from "./SessionsFilterBar";
+
+export type { SessionsFilter } from "./SessionsFilterBar";
+import { useArchive } from "./useArchive";
 import { useDismiss } from "./useDismiss";
 import { useTakeOver } from "./TakeOver";
 import { AgentLine, useRowWorkspaces, type Picker } from "./Workspaces";
-
-/** The search, the state filter and the order the person picked, with their setters. */
-export type SessionsFilter = {
-  filter: SessionState | "all";
-  setFilter: (f: SessionState | "all") => void;
-  query: string;
-  setQuery: (q: string) => void;
-  descending: boolean;
-  setDescending: (d: (was: boolean) => boolean) => void;
-};
 
 /** The selected sessions, by key, with their setter. */
 type Selection = { selected: Set<string>; setSelected: (s: Set<string>) => void };
@@ -43,47 +36,19 @@ type TableProps = {
 } & RowActions &
   Selection;
 
-/** What the selection bar opens: the stop dialog for the running ones, the remove dialog for the stopped ones. */
-type BarProps = Selection & { sessions: SessionView[]; onStop: (x: SessionView[]) => void; onRemoveMany: (x: SessionView[]) => void; t: SessionsCopy };
+/** What the selection bar does: the stop dialog for the running ones; archiving, or the remove dialog for, the stopped ones. */
+type ManyActions = { onRemoveMany: (x: SessionView[]) => void; onArchiveMany: (x: SessionView[]) => void };
+type BarProps = Selection & ManyActions & { sessions: SessionView[]; onStop: (x: SessionView[]) => void; t: SessionsCopy };
 
-/** One button of the state filter, with the count of sessions in that state. */
-function FilterButton({ f, n, view, t }: { f: SessionState | "all"; n: number; view: SessionsFilter; t: SessionsCopy }) {
-  return (
-    <Button type="button" size="sm" variant={view.filter === f ? "default" : "secondary"} aria-pressed={view.filter === f} onClick={() => view.setFilter(f)}>
-      {f === "all" ? t.all : t[`state_${f}`]}
-      <span className="font-normal">{n}</span>
-    </Button>
-  );
-}
-
-/** The search field and the state filter: all, and each state that has sessions. */
-function SearchAndFilter({ view, counts, total, t }: { view: SessionsFilter; counts: Record<SessionState, number>; total: number; t: SessionsCopy }) {
-  const states = ORDER.filter(f => counts[f]);
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Input
-        type="search"
-        aria-label={t.search}
-        placeholder={t.searchPlaceholder}
-        value={view.query}
-        onChange={e => view.setQuery(e.target.value)}
-        className="min-w-0 flex-[1_1_240px] sm:max-w-[360px]"
-      />
-      <fieldset aria-label={t.filterLabel} className="flex min-w-0 flex-[1_1_320px] flex-wrap gap-2">
-        <FilterButton f="all" n={total} view={view} t={t} />
-        {states.map(f => (
-          <FilterButton key={f} f={f} n={counts[f]} view={view} t={t} />
-        ))}
-      </fieldset>
-    </div>
-  );
-}
-
-/** The bar over the table while sessions are selected: how many, stop the running ones, remove the stopped ones, clear the selection. */
-function SelectionBar({ selected, setSelected, sessions, onStop, onRemoveMany, t }: BarProps) {
+/**
+ * The bar over the table while sessions are selected: how many, stop the running ones, archive the stopped ones (the default, #337) or
+ * remove them for good, clear the selection.
+ */
+function SelectionBar({ selected, setSelected, sessions, onStop, onRemoveMany, onArchiveMany, t }: BarProps) {
   const picked = sessions.filter(x => selected.has(sessionKey(x)));
   const running = picked.filter(x => !x.stopped);
   const stopped = picked.filter(x => x.stopped);
+  const archivable = stopped.filter(x => !x.archived);
   return (
     <section
       aria-label={t.selectedSessions}
@@ -92,6 +57,9 @@ function SelectionBar({ selected, setSelected, sessions, onStop, onRemoveMany, t
       <strong>{fill(t.selected, { n: selected.size })}</strong>
       <Button type="button" variant="destructive" size="sm" disabled={running.length === 0} onClick={() => onStop(running)}>
         {t.stopSelected}
+      </Button>
+      <Button type="button" size="sm" disabled={archivable.length === 0} onClick={() => onArchiveMany(archivable)}>
+        {t.archiveSelected}
       </Button>
       <Button type="button" variant="destructive" size="sm" disabled={stopped.length === 0} onClick={() => onRemoveMany(stopped)}>
         {t.removeSelected}
@@ -186,6 +154,7 @@ function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionVie
   const can = actionsOf(x);
   const off = !x.stationOnline;
   const dismissAction = useDismiss(x, t);
+  const archiveAction = useArchive(x, t);
   const takeOver = useTakeOver(x, t);
   return (
     <TableCell className="text-right max-nav:order-5 max-nav:ml-auto">
@@ -199,6 +168,7 @@ function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionVie
             picker.action,
             can.wake && { label: t.wake, icon: ACTION_ICONS.resume, disabled: off, onSelect: () => onWake(x) },
             can.stop && { label: t.stop, icon: ACTION_ICONS.stop, disabled: off, danger: true, onSelect: () => onStop([x]) },
+            archiveAction,
             can.remove && { label: t.remove, icon: ACTION_ICONS.delete, disabled: off, danger: true, onSelect: () => onRemove(x) },
           ]}
         />
@@ -244,6 +214,7 @@ function SessionRow({ x, now, t, choices, onStop, onWake, onRemove, ...selection
           {t[`state_${x.state}`]}
         </Badge>
         {x.dismissed && <small className="ml-1.5 text-label text-faint">{t.dismissedNote}</small>}
+        {x.archived && <small className="ml-1.5 text-label text-faint">{t.archivedNote}</small>}
       </TableCell>
       <TableCell className="max-nav:order-1 max-nav:flex-1">
         <SessionName x={x} t={t} />
@@ -312,16 +283,15 @@ function SessionsBody({ total, ...p }: TableProps & { total: number }) {
 }
 
 /** The section of all sessions: search and filter, the selection bar, the table and its footer. */
-export function AllSessions(
-  p: TableProps & { sessions: SessionView[]; counts: Record<SessionState, number>; live: boolean; onRemoveMany: (x: SessionView[]) => void },
-) {
-  const { sessions, counts, live, t, view, onRemoveMany, ...table } = p;
+export function AllSessions(p: TableProps & ManyActions & { sessions: SessionView[]; counts: Counts; live: boolean }) {
+  const { sessions, counts, live, t, view, onRemoveMany, onArchiveMany, ...table } = p;
+  const many = { onRemoveMany, onArchiveMany };
   return (
     <section aria-label={t.allSessions} className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      <SearchAndFilter view={view} counts={counts} total={sessions.length} t={t} />
+      <SearchAndFilter view={view} counts={counts} total={sessions.length - counts.archived} t={t} />
       <div className={CARD}>
         {table.selected.size > 0 && (
-          <SelectionBar selected={table.selected} setSelected={table.setSelected} sessions={sessions} onStop={table.onStop} onRemoveMany={onRemoveMany} t={t} />
+          <SelectionBar selected={table.selected} setSelected={table.setSelected} sessions={sessions} onStop={table.onStop} {...many} t={t} />
         )}
         <SessionsBody {...table} view={view} t={t} total={sessions.length} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-data text-muted-foreground">

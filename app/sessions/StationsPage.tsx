@@ -10,7 +10,17 @@ import { ThisMac } from "./ThisMac";
 
 /** The sessions' table with what it does: stop, wake and remove, one or the selected. */
 function SessionsPart({ b }: { b: Body }) {
-  return <AllSessions {...b.table} live={b.live === "live"} onStop={b.d.setToStop} onWake={b.d.setWaking} onRemove={b.onRemove} onRemoveMany={b.removeMany} />;
+  return (
+    <AllSessions
+      {...b.table}
+      live={b.live === "live"}
+      onStop={b.d.setToStop}
+      onWake={b.d.setWaking}
+      onRemove={b.onRemove}
+      onRemoveMany={b.removeMany}
+      onArchiveMany={b.onArchiveMany}
+    />
+  );
 }
 
 /**

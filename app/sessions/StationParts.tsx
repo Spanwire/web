@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { SessionsCopy } from "./copy";
 import { refresh } from "./actions";
 import type { Closing, Say } from "./SessionDialogs";
-import { CARD, LINKED, stationDetail } from "./session-text";
+import { CARD, LINKED, stationDetail, usageOf } from "./session-text";
 
 /** What the stations section takes: the stations, the time, the words and what its menus open. */
 export type StationsProps = {
@@ -62,6 +62,19 @@ export function PresenceBadge({ s, t }: { s: StationView; t: SessionsCopy }) {
   );
 }
 
+/** How much of its Claude login's limits a station has used (#425), when to warn at 90 % of the 5-hour one; nothing when it reports none. */
+export function UsageBadge({ s, now, t }: { s: StationView; now: number; t: SessionsCopy }) {
+  const u = usageOf(s, now, t);
+  if (!u) {
+    return null;
+  }
+  return (
+    <Badge variant={u.high ? "warning" : "neutral"} title={u.title} aria-label={`${u.text}. ${u.title}`} data-testid="claude-usage" className="tabular-nums">
+      {u.text}
+    </Badge>
+  );
+}
+
 /** Start session on a station: its page, with the start form open. */
 export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
   return (
@@ -71,6 +84,22 @@ export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
         {t.startButton}
       </Link>
     </Button>
+  );
+}
+
+/** A station card's first line: its name, to its page, whether it is online, whether it is presence-only, and its Claude usage. */
+function CardTitle({ s, now, t }: { s: StationView; now: number; t: SessionsCopy }) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-2">
+      <Link href={`/sessions/${encodeURIComponent(s.id)}`} className="truncate font-medium hover:underline">
+        {s.name}
+      </Link>
+      <Badge variant={s.online ? "success" : "neutral"} dot>
+        {s.online ? t.online : t.offline}
+      </Badge>
+      <PresenceBadge s={s} t={t} />
+      <UsageBadge s={s} now={now} t={t} />
+    </span>
   );
 }
 
@@ -85,15 +114,7 @@ function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, on
       className={`${CARD} ${LINKED} flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3`}
     >
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="flex min-w-0 items-center gap-2">
-          <Link href={`/sessions/${encodeURIComponent(s.id)}`} className="truncate font-medium hover:underline">
-            {s.name}
-          </Link>
-          <Badge variant={s.online ? "success" : "neutral"} dot>
-            {s.online ? t.online : t.offline}
-          </Badge>
-          <PresenceBadge s={s} t={t} />
-        </span>
+        <CardTitle s={s} now={now} t={t} />
         <small className="truncate tabular-nums text-label text-muted-foreground">{stationDetail(s, now, t)}</small>
       </span>
       {s.online && s.boundary === "connected" && !single && <StartLink s={s} t={t} />}

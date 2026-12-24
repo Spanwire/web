@@ -45,6 +45,7 @@ describe("the side bar's lists", () => {
         session({ sessionId: "c", name: "c", state: "unsaved", statusSince: "2026-12-15T11:00:00Z" }),
         session({ sessionId: "d", name: "d", state: "stopped", kind: "background" }),
         session({ sessionId: "e", name: "e", state: "done" }),
+        session({ sessionId: "f", name: "f", state: "stopped", archived: true }),
       ],
       [
         chat("old", "2026-12-14T00:00:00Z"),
@@ -97,6 +98,15 @@ describe("the side bar's search", () => {
       ["fixer", "/sessions/box/s1"],
       ["bot", "/messages?with=bot%40ben"],
     ]);
+  });
+
+  it("finds archived sessions too, marked archived (#337)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ messages: [] }))),
+    );
+    const found = await searchEverything("old", "ana", [session({ sessionId: "s3", name: "old-fix", state: "stopped", archived: true })]);
+    expect(found.sessions.map(x => [x.name, x.state])).toEqual([["old-fix", "archived"]]);
   });
 
   it("asks nothing for an empty query", async () => {

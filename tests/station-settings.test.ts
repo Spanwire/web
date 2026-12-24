@@ -33,6 +33,7 @@ const HOST = {
   stopIdleAfterMinutes: 0,
   connectors: [],
   plugins: [],
+  claudeUsage: null,
 } satisfies NonNullable<StationView["host"]>;
 const station = (more: Partial<StationView> = {}) =>
   ({
