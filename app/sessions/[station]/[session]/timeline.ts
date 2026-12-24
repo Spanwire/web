@@ -189,7 +189,11 @@ export function apply(t: Timeline, u: Update, n: number, of?: string): Timeline 
 }
 
 /** One step of the stream: an update, and the session it is of when that is not the session itself (a subagent's). */
-export type Step = { update: Update; of?: string };
+/**
+ * One update of the session, and its number: rows are keyed by the number of the update that started them, so a row keeps its key when
+ * older pages come in before it (the page counts back from 0, what comes live counts on). Without one, its place in the fold.
+ */
+export type Step = { update: Update; of?: string; n?: number };
 
 // One message as wakeText writes it: who wrote, the owner, the workspace, the text as a JSON string, and how to answer.
 const MESSAGE =
@@ -222,7 +226,7 @@ function withMessages(items: Item[]): Item[] {
 
 /** The timeline of every step, oldest first. */
 export const fold = (steps: Step[]): Timeline => {
-  const t = steps.reduce((t, s, i) => apply(t, s.update, i, s.of), EMPTY);
+  const t = steps.reduce((t, s, i) => apply(t, s.update, s.n ?? i, s.of), EMPTY);
   return { ...t, items: withMessages(t.items) };
 };
 
@@ -234,41 +238,3 @@ export function toolTitle(title: string): string {
 
 /** Whether a tool call sends a message on Spanwire, so the page marks it as kept there. */
 export const sendsMessage = (title: string) => /spanwire/i.test(title) && /send_message/.test(title);
-
-/** The step a relayed message is, when it is a session/update: `of` is set for an update of another (a subagent's) session. */
-export function stepOf(message: { method?: string; params?: unknown }, sessionId: string): Step | null {
-  if (message.method !== "session/update") {
-    return null;
-  }
-  const p = message.params as { sessionId?: string; update?: Update } | undefined;
-  if (!p?.update || typeof p.update.sessionUpdate !== "string") {
-    return null;
-  }
-  return p.sessionId && p.sessionId !== sessionId ? { update: p.update, of: p.sessionId } : { update: p.update };
-}
-
-/** Whether a relayed message ends the turn: the response to a prompt (its stopReason). */
-export const endsTurn = (message: { result?: unknown }) => !!(message.result as { stopReason?: string } | undefined)?.stopReason;
-
-type ToolItem = Extract<Item, { kind: "tool" }>;
-
-/** A row as the page draws it: one item, or a run of tool calls folded together (#284). */
-export type Drawn = { key: string; item: Item } | { key: string; steps: ToolItem[] };
-
-/** Folds each run of consecutive tool calls into one row, as the Claude app does; a message sent through Spanwire reads as a reply and stays its own row. */
-export function drawn(items: Item[]): Drawn[] {
-  const out: Drawn[] = [];
-  for (const x of items) {
-    const last = out.at(-1);
-    if (x.kind === "tool" && !x.sent) {
-      if (last && "steps" in last) {
-        last.steps.push(x);
-      } else {
-        out.push({ key: `steps-${x.key}`, steps: [x] });
-      }
-      continue;
-    }
-    out.push({ key: x.key, item: x });
-  }
-  return out;
-}

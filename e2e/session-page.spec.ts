@@ -2,7 +2,7 @@
 // an update relayed while it reads history shows exactly once; a permission prompt and a question are answered there, a prompt is sent, the mode is switched, a turn is cancelled, a stop is shown, the stopped session is reloaded, and each reaches the fake station as the ACP message the fixtures write.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "./fixtures";
-import { acpDefault, FakeStation, fixture, type Command } from "../tests/fake-station";
+import { acpDefault, FakeStation, fixture, QUESTION_ID, type Command } from "../tests/fake-station";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 /** The ⋯ menu in the session page's header (#284). */
@@ -23,7 +23,7 @@ const SNAPSHOT_DRIVEN = "snapshot-driven.json";
 
 type DrivenSnapshot = {
   station: { allowSlashCommands: boolean; limits: { allowSlashCommands: boolean } };
-  sessions: { sessionId: string; status: string; stoppedReason: string; requests: { id: number; kind: string; title: string; at: string }[] | null }[];
+  sessions: { sessionId: string; status: string; stoppedReason: string; requests: { id: string | number; kind: string; title: string; at: string }[] | null }[];
 };
 
 /** The driven snapshot, which also lists the batch's question as open: a request a snapshot leaves out was settled at the station. */
@@ -31,7 +31,7 @@ function snapshotAsking(): DrivenSnapshot {
   const snap = fixture<DrivenSnapshot>(SNAPSHOT_DRIVEN);
   snap.sessions
     .find(x => x.sessionId === SESSION)!
-    .requests!.push({ id: 8, kind: "question", title: "Which branch should the pull request go to?", at: "2026-12-05T09:21:14.000Z" });
+    .requests!.push({ id: QUESTION_ID, kind: "question", title: "Which branch should the pull request go to?", at: "2026-12-05T09:21:14.000Z" });
   return snap;
 }
 
@@ -80,7 +80,7 @@ async function answerQuestion(page: Page, st: FakeStation) {
   await needsYou.getByLabel("Open as draft").check();
   await needsYou.getByRole("button", { name: "Answer", exact: true }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "Answered." }).last()).toBeVisible();
-  const elicitation = fixture<{ id: number }>("acp-answer-elicitation.json");
+  const elicitation = fixture<{ id: string }>("acp-answer-elicitation.json");
   await expect
     .poll(() => acps(st).find(m => m.id === elicitation.id))
     .toMatchObject({ result: { action: "accept", content: { branch: "fix-login", draft: true } } });
@@ -132,6 +132,16 @@ async function cancelAndStop(page: Page, st: FakeStation) {
   expect(st.commands.filter(c => c.action === "reload").map(c => c.args)).toEqual([fixture<Command>("command-reload.json").args]);
 }
 
+/** Answers the permission prompt: the first answer wins (ADR 0055), and the prompt stays, saying who answered it, until the station drops it. */
+async function answerPermission(page: Page, st: FakeStation) {
+  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(page.getByTestId("toast").filter({ hasText: "Answered." })).toBeVisible();
+  expect(acps(st)).toContainEqual(fixture("acp-answer-permission.json"));
+  const permission = page.getByTestId("request").filter({ hasText: "git push -u origin fix-login" });
+  await expect(permission).toContainText(/Answered by \S+\./);
+  await expect(permission.getByRole("button")).toHaveCount(0);
+}
+
 test("a driven session's page: history, live updates, an answer and a prompt", async ({ page, baseURL }) => {
   const st = await drivingStation(page, baseURL!);
 
@@ -153,9 +163,7 @@ test("a driven session's page: history, live updates, an answer and a prompt", a
   // Before the answers: it reloads the page, and Chromium keeps the JS coverage of the page's last document only (e2e/fixtures.ts).
   await slashRefused(page, st);
 
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Answered." })).toBeVisible();
-  expect(acps(st)).toContainEqual(fixture("acp-answer-permission.json"));
+  await answerPermission(page, st);
 
   await answerQuestion(page, st);
 

@@ -2,7 +2,7 @@
 // (conventions: language), so no route carries it.
 /// <reference types="vite/client" />
 import { createRootRoute, createRoute, createRouter, type AnyRoute } from "@tanstack/react-router";
-import { createElement, type ComponentType } from "react";
+import { createElement, lazy, Suspense, type ComponentType } from "react";
 import { pageLanguage } from "@/client/language";
 import { AccountViewPage } from "@/components/AccountViewPage";
 import { NativeSignIn } from "@/components/NativeSignIn";
@@ -14,8 +14,6 @@ import { NotificationsView } from "./notifications/NotificationsView";
 import { OrganizationsView } from "./organizations/OrganizationsView";
 import { OverviewView } from "./OverviewView";
 import { NotFound, Root } from "./Root";
-import { DrivenSessionView } from "./sessions/[station]/[session]/DrivenSessionView";
-import { LocalSessionView } from "./sessions/[station]/[session]/LocalSessionView";
 import { SessionsPageView } from "./sessions/SessionsPageView";
 import { TokensView } from "./tokens/TokensView";
 import { WorkspacesView } from "./workspaces/WorkspacesView";
@@ -63,14 +61,27 @@ function StationPage() {
   return <SessionsPageView lang={LANG} station={STATION_PAGE.useParams().station} />;
 }
 
+// A session's page draws its conversation with assistant-ui (ADR 0079): it loads as a chunk of its own when a session is opened, so the
+// other pages don't download it.
+const DRIVEN_VIEW = lazy(() => import("./sessions/[station]/[session]/DrivenSessionView").then(m => ({ default: m.DrivenSessionView })));
+const LOCAL_VIEW = lazy(() => import("./sessions/[station]/[session]/LocalSessionView").then(m => ({ default: m.LocalSessionView })));
+
 function SessionPage() {
   const { station: id, session } = SESSION_PAGE.useParams();
-  return <DrivenSessionView lang={LANG} station={id} session={session} />;
+  return (
+    <Suspense fallback={null}>
+      <DRIVEN_VIEW lang={LANG} station={id} session={session} />
+    </Suspense>
+  );
 }
 
 function LocalSessionPage() {
   const { station, session } = LOCAL_SESSION_PAGE.useParams();
-  return <LocalSessionView lang={LANG} station={station} session={session} />;
+  return (
+    <Suspense fallback={null}>
+      <LOCAL_VIEW lang={LANG} station={station} session={session} />
+    </Suspense>
+  );
 }
 
 const TREE = ROOT.addChildren([

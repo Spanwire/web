@@ -1,5 +1,7 @@
 // The tool calls of a driven session's conversation (#222), folded as the Claude app folds them (#284): a run of steps is one line that
-// says what ran ("2 commands run ›", or the step running now) and opens to show each step with its files, diffs and output.
+// says what ran ("2 commands run ›", or the step running now) and opens to show each step with its files, diffs and output. assistant-ui
+// groups the run (its ToolGroup); each step comes as a tool-call part with its row as the artifact.
+import type { ReactNode } from "react";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -99,8 +101,8 @@ export function stepName(x: Tool, t: SessionCopy): string {
   return toolTitle(x.title) || toolTitle(x.name) || kind || t.tool;
 }
 
-/** A run of tool calls folded into one line, as the Claude app does ("2 commands run ›"): it opens to show each step. */
-export function StepsRow({ steps, t }: { steps: Tool[]; t: SessionCopy }) {
+/** A run of tool calls folded into one line, as the Claude app does ("2 commands run ›"): it opens to the list of its steps, drawn as `children`. */
+export function StepsRow({ steps, children, t }: { steps: Tool[]; children: ReactNode; t: SessionCopy }) {
   const running = steps.some(x => x.status === "in_progress" || x.status === "pending");
   return (
     <li data-testid="tool-steps" data-running={running}>
@@ -110,11 +112,7 @@ export function StepsRow({ steps, t }: { steps: Tool[]; t: SessionCopy }) {
           <span className="min-w-0 truncate">{stepsText(steps, t)}</span>
           <Icon icon={ACTION_ICONS.expand} className="shrink-0 self-center! transition-transform group-open:rotate-90" />
         </summary>
-        <ol className="mt-2 grid gap-3 border-l-2 border-border pl-3">
-          {steps.map(x => (
-            <ToolRow key={x.key} x={x} t={t} />
-          ))}
-        </ol>
+        <ol className="mt-2 grid gap-3 border-l-2 border-border pl-3">{children}</ol>
       </details>
     </li>
   );

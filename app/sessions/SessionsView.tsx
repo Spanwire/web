@@ -20,7 +20,7 @@ import { SettingsDialog } from "./StationSettings";
 import { ReissueDialog } from "./Reissue";
 import { CloseTmuxDialog, Dialog, EditDialog, RevokeDialog, StopDialog, type Closing, type Say } from "./SessionDialogs";
 import { type SessionsFilter } from "./SessionsTable";
-import { CARD, countsOf, shownOf } from "./session-text";
+import { CARD, countsOf, removableOf, shownOf } from "./session-text";
 import { StartForm, type StartAgent } from "./StartForm";
 import { HeaderAction, stationActsOf } from "./StationParts";
 import { EveryStation, OneStation } from "./StationsPage";
@@ -300,7 +300,7 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const stopNow = () => stopSessions(d, t, clearSelection, say);
   const table = { ...filtered, sessions, now, t, choices: choices.workspaces, selected, setSelected };
   const stationActs = stationActsOf(d, say, t);
-  const removeMany = (xs: SessionView[]) => d.setToRemove(xs);
+  const removeMany = (xs: SessionView[]) => d.setToRemove(removableOf(xs));
   const onRemove = (x: SessionView) => d.setRemoving({ session: x, step: "confirm", refusal: null, error: null });
   return { data, setData, live, updated, reconnect, now, table, say, d, doors, stopNow, clearSelection, stationActs, onRemove, removeMany };
 }
