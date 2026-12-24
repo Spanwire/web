@@ -1,8 +1,8 @@
 // A station's settings (#222, #301), in one dialog of two parts. Session settings: how sessions on it run (slash commands, bypassPermissions,
 // the mode new driven sessions start in, the allowed folders, after how many idle minutes a driven session is stopped where the station
-// reports it), sent to the running station and live at once; what the machine turned off in its own configuration is shown off and can't be
-// turned on. Station settings: its name, which only Spanwire uses, and what its install command carries (default folder, Claude command,
-// Claude configuration folder), which take effect after reinstalling it.
+// reports it, whether new driven sessions start on claude.ai too, #293), sent to the running station and live at once; what the machine
+// turned off in its own configuration is shown off and can't be turned on. Station settings: its name, which only Spanwire uses, and what
+// its install command carries (default folder, Claude command, Claude configuration folder), which take effect after reinstalling it.
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { SessionsList, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
@@ -18,7 +18,14 @@ import { Failed, HINT, PART, SaveRow, StationPart, useSave } from "./StationPart
 import { Dialog, type Say } from "./SessionDialogs";
 
 type Host = NonNullable<StationView["host"]>;
-type Settings = { allowSlashCommands: boolean; allowBypass: boolean; defaultMode: string; roots: string; stopIdleAfterMinutes?: string };
+type Settings = {
+  allowSlashCommands: boolean;
+  allowBypass: boolean;
+  defaultMode: string;
+  roots: string;
+  stopIdleAfterMinutes?: string;
+  defaultRemoteControl: boolean;
+};
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 const FIELD = "text-[0.8125rem] font-medium";
 
@@ -124,7 +131,7 @@ const withBypass = (s: Settings, on: boolean): Settings => ({
   defaultMode: !on && s.defaultMode === "bypassPermissions" ? "auto" : s.defaultMode,
 });
 
-/** The two on/off settings. */
+/** The on/off settings: slash commands, bypass, and whether new sessions start on claude.ai (#293), which no machine limit holds. */
 function Switches({ s, set, host, t }: { s: Settings; set: (s: Settings) => void; host: Host; t: SessionsCopy }) {
   return (
     <>
@@ -137,6 +144,14 @@ function Switches({ s, set, host, t }: { s: Settings; set: (s: Settings) => void
         t={t}
       />
       <Switch id="bypass" label={t.bypassLabel} checked={s.allowBypass} allowed={host.limits.allowBypass} onChange={on => set(withBypass(s, on))} t={t} />
+      <Switch
+        id="remote-control"
+        label={t.defaultRemoteControlLabel}
+        checked={s.defaultRemoteControl}
+        allowed
+        onChange={on => set({ ...s, defaultRemoteControl: on })}
+        t={t}
+      />
     </>
   );
 }
@@ -162,6 +177,7 @@ function SessionSettingsForm({ station, host, say, t }: { station: StationView; 
     defaultMode: host.defaultMode,
     roots: host.roots.join("\n"),
     stopIdleAfterMinutes: host.stopIdleAfterMinutes === undefined ? undefined : String(host.stopIdleAfterMinutes),
+    defaultRemoteControl: host.defaultRemoteControl,
   });
   const { error, pending, submit } = useSave(() => save(station, s, say, t));
   return (

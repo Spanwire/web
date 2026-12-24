@@ -880,6 +880,7 @@ export type ListStationsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      defaultRemoteControl: boolean;
       /**
        * @maxItems 500
        */
@@ -965,6 +966,7 @@ export type AddStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      defaultRemoteControl: boolean;
       /**
        * @maxItems 500
        */
@@ -1108,6 +1110,7 @@ export type ApprovePairingOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      defaultRemoteControl: boolean;
       /**
        * @maxItems 500
        */
@@ -1256,6 +1259,7 @@ export type ReissueStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      defaultRemoteControl: boolean;
       /**
        * @maxItems 500
        */
@@ -1310,6 +1314,7 @@ export type ConfigureStationOk = {
      */
     roots: string[];
     stopIdleAfterMinutes: number;
+    defaultRemoteControl: boolean;
   };
 };
 /** What configureStation takes in its body. */
@@ -1337,6 +1342,10 @@ export type ConfigureStationBody = {
    * The minutes after which the station stops a driven session that stayed idle (no turn running, no request waiting, no new message), at most 10080; 0 never stops one. A stopped session keeps its conversation and goes on with the next prompt from Spanwire. Needs a station that reports it.
    */
   stopIdleAfterMinutes?: number;
+  /**
+   * Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.
+   */
+  defaultRemoteControl?: boolean;
 };
 /** Stop a station's done sessions, remove its stopped ones that are done, and close its tmux leftovers (or, with dryRun, list them) */
 export type CleanUpOk = {
@@ -1419,6 +1428,7 @@ export type ListSessionsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      defaultRemoteControl: boolean;
       /**
        * @maxItems 500
        */
@@ -1541,6 +1551,7 @@ export type ListSessionsOk = {
             }
         )
       | null;
+    remoteControl: boolean;
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -1612,11 +1623,11 @@ export type StartSessionBody = {
    */
   model?: string;
   /**
-   * The folder a driven session works in, on the station's machine; it must lie under one of the station's roots. Left out, its start folder.
+   * The folder a driven session works in, on the station's machine; it must lie under one of the station's roots. Left out, its default folder.
    */
   folder?: string;
   /**
-   * Whether a driven session is reachable from claude.ai (Remote Control); off by default.
+   * Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default (defaultRemoteControl).
    */
   remoteControl?: boolean;
   /**
@@ -1675,7 +1686,7 @@ export type TakeOverSessionBody = {
    */
   model?: string;
   /**
-   * Whether a driven session is reachable from claude.ai (Remote Control); off by default.
+   * Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default (defaultRemoteControl).
    */
   remoteControl?: boolean;
 };
@@ -1782,6 +1793,7 @@ export type ReadSessionOk = {
             }
         )
       | null;
+    remoteControl: boolean;
     label: string;
     station: string;
     stationId: string;
@@ -1920,6 +1932,7 @@ export type GetSessionStateOk = {
             }
         )
       | null;
+    remoteControl: boolean;
     label: string;
     station: string;
     stationId: string;
@@ -2040,6 +2053,23 @@ export type SetSessionModeBody = {
    * The permission mode of a driven session: "auto" (the default), "default" (asks before acting), "acceptEdits", "plan", or another the session offers; "bypassPermissions" only on a station configured to allow it.
    */
   mode: string;
+  /**
+   * A station's name or id from list_stations.
+   */
+  station?: string;
+};
+/** Switch a driven session's Remote Control (claude.ai) on or off, without a restart */
+export type SetSessionRemoteControlOk = {
+  session: string;
+  station: string;
+  remoteControl: boolean;
+};
+/** What setSessionRemoteControl takes in its body. */
+export type SetSessionRemoteControlBody = {
+  /**
+   * Remote Control on (the session shows on claude.ai and in the Claude apps) or off (it leaves them).
+   */
+  remoteControl: boolean;
   /**
    * A station's name or id from list_stations.
    */
@@ -2545,6 +2575,14 @@ export type Operations = {
   reloadSession: { method: "POST"; path: "/sessions/{session}/reload"; params: "session"; query: never; body: ReloadSessionBody; ok: ReloadSessionOk };
   answerSession: { method: "POST"; path: "/sessions/{session}/answer"; params: "session"; query: never; body: AnswerSessionBody; ok: AnswerSessionOk };
   setSessionMode: { method: "POST"; path: "/sessions/{session}/mode"; params: "session"; query: never; body: SetSessionModeBody; ok: SetSessionModeOk };
+  setSessionRemoteControl: {
+    method: "POST";
+    path: "/sessions/{session}/remote-control";
+    params: "session";
+    query: never;
+    body: SetSessionRemoteControlBody;
+    ok: SetSessionRemoteControlOk;
+  };
   removeSession: { method: "POST"; path: "/sessions/{session}/remove"; params: "session"; query: never; body: RemoveSessionBody; ok: RemoveSessionOk };
   archiveSession: { method: "PUT"; path: "/sessions/{session}/archive"; params: "session"; query: never; body: ArchiveSessionBody; ok: ArchiveSessionOk };
   unarchiveSession: {
@@ -2653,6 +2691,7 @@ export const OPERATIONS = {
   reloadSession: { method: "POST", path: "/sessions/{session}/reload" },
   answerSession: { method: "POST", path: "/sessions/{session}/answer" },
   setSessionMode: { method: "POST", path: "/sessions/{session}/mode" },
+  setSessionRemoteControl: { method: "POST", path: "/sessions/{session}/remote-control" },
   removeSession: { method: "POST", path: "/sessions/{session}/remove" },
   archiveSession: { method: "PUT", path: "/sessions/{session}/archive" },
   unarchiveSession: { method: "DELETE", path: "/sessions/{session}/archive" },
@@ -2715,6 +2754,7 @@ export type LiveSessionsSessions = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      defaultRemoteControl: boolean;
       /**
        * @maxItems 500
        */
@@ -2837,6 +2877,7 @@ export type LiveSessionsSessions = {
             }
         )
       | null;
+    remoteControl: boolean;
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -3119,6 +3160,7 @@ export type LiveSessionSession = {
             }
         )
       | null;
+    remoteControl: boolean;
     label: string;
     station: string;
     stationId: string;

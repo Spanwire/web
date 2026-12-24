@@ -17,6 +17,7 @@ import { SearchAndFilter, type Counts, type SessionsFilter } from "./SessionsFil
 export type { SessionsFilter } from "./SessionsFilterBar";
 import { useArchive } from "./useArchive";
 import { useDismiss } from "./useDismiss";
+import { useRemoteControl } from "./useRemoteControl";
 import { useTakeOver } from "./TakeOver";
 import { AgentLine, useRowWorkspaces, type Picker } from "./Workspaces";
 
@@ -155,6 +156,7 @@ function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionVie
   const off = !x.stationOnline;
   const dismissAction = useDismiss(x, t);
   const archiveAction = useArchive(x, t);
+  const remoteControl = useRemoteControl(x, t);
   const takeOver = useTakeOver(x, t);
   return (
     <TableCell className="text-right max-nav:order-5 max-nav:ml-auto">
@@ -165,6 +167,7 @@ function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionVie
           actions={[
             dismissAction,
             takeOver.action,
+            remoteControl,
             picker.action,
             can.wake && { label: t.wake, icon: ACTION_ICONS.resume, disabled: off, onSelect: () => onWake(x) },
             can.stop && { label: t.stop, icon: ACTION_ICONS.stop, disabled: off, danger: true, onSelect: () => onStop([x]) },

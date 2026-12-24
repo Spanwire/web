@@ -38,6 +38,7 @@ function fakeSource(pages: Record<string, { entries: unknown[]; before: string |
     mode: m => ok(m),
     reload: () => ok(undefined),
     stop: () => ok(undefined),
+    remoteControl: null,
     href: id => id,
     follow: (after, events) => {
       followed.push(after);
