@@ -1054,10 +1054,6 @@ export type ApprovePairingOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
-    removes: boolean;
-    connectsAgents: boolean;
-    drives: boolean;
-    takesOver: boolean;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1089,7 +1085,7 @@ export type ApprovePairingOk = {
        * @maxItems 100
        */
       roots: string[];
-      stopIdleAfterMinutes?: number;
+      stopIdleAfterMinutes: number;
     } | null;
     sessions: number;
     needsYou: number;

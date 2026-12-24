@@ -7858,18 +7858,6 @@
                             }
                           ]
                         },
-                        "removes": {
-                          "type": "boolean"
-                        },
-                        "connectsAgents": {
-                          "type": "boolean"
-                        },
-                        "drives": {
-                          "type": "boolean"
-                        },
-                        "takesOver": {
-                          "type": "boolean"
-                        },
                         "lastSeenAt": {
                           "anyOf": [
                             {
@@ -8025,6 +8013,7 @@
                                   }
                                 },
                                 "stopIdleAfterMinutes": {
+                                  "default": 60,
                                   "type": "integer",
                                   "minimum": 0,
                                   "maximum": 10080
@@ -8042,7 +8031,8 @@
                                 "limits",
                                 "runner",
                                 "runnerReason",
-                                "roots"
+                                "roots",
+                                "stopIdleAfterMinutes"
                               ],
                               "additionalProperties": false
                             },
@@ -8125,10 +8115,6 @@
                         "boundary",
                         "online",
                         "outdatedProtocol",
-                        "removes",
-                        "connectsAgents",
-                        "drives",
-                        "takesOver",
                         "lastSeenAt",
                         "snapshotAt",
                         "tokenPrefix",
