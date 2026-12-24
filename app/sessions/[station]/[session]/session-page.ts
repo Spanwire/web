@@ -11,6 +11,8 @@ export type DrivenRead = {
   agent: string | null;
   places: { id: string; name: string }[];
   choices: WorkspaceChoices["workspaces"];
+  /** Whether it is archived (#337): its conversation shows read only, with Resume. */
+  archived: boolean;
   /** The connectors and plugins its station offers, to choose from again on a reload; null when it offers none. */
   offer: Offer | null;
 };
@@ -26,7 +28,14 @@ export async function readDrivenPage(station: string, session: string): Promise<
   const x = fleet.ok ? fleet.value.sessions.find(y => y.sessionId === at.sessionId) : undefined;
   const host = fleet.ok ? fleet.value.stations.find(s => s.id === at.stationId)?.host : undefined;
   const offer = hasOffer(host) ? { connectors: host.connectors, plugins: host.plugins } : null;
-  return { state: r.value, agent: x?.agent ?? null, places: x?.agentWorkspaces ?? [], choices: choices.ok ? choices.value.workspaces : [], offer };
+  return {
+    state: r.value,
+    agent: x?.agent ?? null,
+    places: x?.agentWorkspaces ?? [],
+    choices: choices.ok ? choices.value.workspaces : [],
+    offer,
+    archived: x?.archived ?? false,
+  };
 }
 
 /** The page's read: undefined while reading, null for a session the person doesn't direct. */

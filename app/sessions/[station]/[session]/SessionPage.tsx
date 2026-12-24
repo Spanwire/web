@@ -5,9 +5,11 @@
 import { AssistantRuntimeProvider } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
+import { Button } from "@/components/ui/button";
+import { resume } from "../../actions";
 import { useToast } from "@/components/shell/Toasts";
 import { Composer } from "./Composer";
 import type { SessionCopy } from "./copy";
@@ -92,7 +94,32 @@ function SessionHeader({ title, session: s, timeline, live, stopWords, workspace
   return <PageHeader title={title} back actions={actions} />;
 }
 
+/** The words of an archived session's banner (#337). */
+export type ArchivedWords = { banner: string; resume: string; resumed: string };
+
+/** An archived session's banner (#337): its conversation is read only here, and Resume starts it again, which brings it back. */
+export function ArchivedBanner({ session: s, words }: { session: DrivenView; words: ArchivedWords }) {
+  const say = useToast();
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    setBusy(true);
+    const r = await resume({ stationId: s.stationId, sessionId: s.sessionId });
+    setBusy(false);
+    say(r.ok, r.ok ? words.resumed : r.error);
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-muted px-3 py-2 text-sm" data-testid="archived">
+      <span className="min-w-0 flex-1">{words.banner}</span>
+      <Button type="button" size="sm" disabled={busy || !s.stationOnline} onClick={run}>
+        {words.resume}
+      </Button>
+    </div>
+  );
+}
+
 type PageProps = {
+  /** Set for an archived session (#337): its words; the conversation shows read only until it runs again. */
+  archived?: ArchivedWords;
   initial: State;
   title: string;
   intro: string;
@@ -117,7 +144,7 @@ function Above({ session: s, timeline, live, t }: { session: DrivenView; timelin
 }
 
 /** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
-export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, reload = null, local }: PageProps) {
+export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, reload = null, local, archived }: PageProps) {
   const say = useToast();
   const at = initial.session;
   const hub = useMemo(() => hubSession({ station: at.stationId, session: at.sessionId }), [at.stationId, at.sessionId]);
@@ -135,6 +162,8 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
   const s = c.state.session;
   useFollow(source, s, initial.session.continuedAs);
   const mode = c.timeline.mode ?? s.mode ?? "default";
+  // Archived until it runs again: a resume ends the archive in the hub, and the page goes on as for any session.
+  const readOnly = archived && s.status === "stopped" ? archived : undefined;
   const header = <SessionHeader {...{ title, stopWords, workspaces, reload, t }} session={s} timeline={c.timeline} live={c.live} />;
   return (
     <SESSION_SOURCE value={source}>
@@ -149,15 +178,19 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
           t={t}
         >
           <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} t={t} />
-          <Composer
-            session={s}
-            name={nameOf(s)}
-            maxText={maxText}
-            settings={<SessionSettings session={s} current={mode} t={t} />}
-            onSend={c.send}
-            onStop={c.cancel}
-            t={t}
-          />
+          {readOnly ? (
+            <ArchivedBanner session={s} words={readOnly} />
+          ) : (
+            <Composer
+              session={s}
+              name={nameOf(s)}
+              maxText={maxText}
+              settings={<SessionSettings session={s} current={mode} t={t} />}
+              onSend={c.send}
+              onStop={c.cancel}
+              t={t}
+            />
+          )}
         </SessionThread>
       </AssistantRuntimeProvider>
     </SESSION_SOURCE>

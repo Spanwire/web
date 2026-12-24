@@ -7,7 +7,7 @@ import { AppShell } from "@/components/shell/Shell";
 import { MAX_TEXT } from "../../../messages/messages";
 import { useDrivenPage, type DrivenRead } from "./session-page";
 import { workspacesWords } from "../../workspaces-words";
-import { SessionPage } from "./SessionPage";
+import { SessionPage, type ArchivedWords } from "./SessionPage";
 
 /** The Sessions page's words for stopping one session, filled in with its name. */
 export function stopWordsOf(ts: Copy["sessions"], name: string) {
@@ -19,6 +19,11 @@ export function stopWordsOf(ts: Copy["sessions"], name: string) {
     confirm: fill(ts.stopConfirm, { name }),
     done: fill(ts.stopped, { name }),
   };
+}
+
+/** The words of an archived session's banner (#337), filled in with its name. */
+export function archivedWordsOf(ts: Copy["sessions"], name: string): ArchivedWords {
+  return { banner: ts.archivedBanner, resume: ts.resumeSession, resumed: fill(ts.resumed, { name }) };
 }
 
 /** What the tab says under its title: the station, and the agent the session works as with its workspaces. */
@@ -60,6 +65,7 @@ export function DrivenSessionView({ lang, station, session }: { lang: Language; 
           maxText={MAX_TEXT}
           stopWords={stopWordsOf(t.sessions, name)}
           workspaces={{ agent: read.agent, places: read.places, choices: read.choices, w: workspacesWords(t.sessions) }}
+          archived={read.archived ? archivedWordsOf(t.sessions, name) : undefined}
           reload={read.offer && { offer: read.offer, w: t.sessions }}
         />
       </main>

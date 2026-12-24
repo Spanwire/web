@@ -96,12 +96,14 @@ function resultWords(t: Copy) {
 }
 
 /** Each session state in words, for a found session. */
-const statesOf = (t: Copy): Record<string, string> =>
-  Object.fromEntries(
+const statesOf = (t: Copy): Record<string, string> => ({
+  ...Object.fromEntries(
     Object.entries(t.sessions)
       .filter(([k]) => k.startsWith("state_"))
       .map(([k, v]) => [k.slice("state_".length), String(v)]),
-  );
+  ),
+  archived: t.sessions.archiveFilter,
+});
 
 type SidebarProps = { t: Copy; here: SideHere; lists: SideLists; top: ReactNode; foot: ReactNode; search: (q: string) => Promise<Found> };
 
