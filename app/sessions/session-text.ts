@@ -179,10 +179,6 @@ export function countsOf(sessions: SessionView[]): Record<SessionState, number> 
   return c;
 }
 
-/** A session's name on the pages (#270): the title Claude Code gives it, else the station's name for it, else its short id. */
-export const labelOf = (x: { title?: string | null; name: string; shortId?: string | null; sessionId: string }) =>
-  x.title || x.name || x.shortId || x.sessionId.slice(0, 8);
-
 /** A session's address: a driven session's page, where it opens as a conversation; any other its row on its station's page. */
 export function sessionHref(x: SessionView): string {
   const station = `/sessions/${encodeURIComponent(x.stationId)}`;

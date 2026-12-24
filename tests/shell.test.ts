@@ -25,6 +25,8 @@ function session(over: Partial<SessionView>): SessionView {
     firstRequest: null,
     clones: [],
     ...over,
+    // The hub labels every listed session (#417); here by its name, unless a test gives one.
+    label: over.label ?? over.name ?? "s",
   } as SessionView;
 }
 

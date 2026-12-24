@@ -11253,6 +11253,9 @@
                               }
                             ]
                           },
+                          "label": {
+                            "type": "string"
+                          },
                           "state": {
                             "type": "string",
                             "enum": [
@@ -11347,6 +11350,7 @@
                           "stoppedReason",
                           "continuedAs",
                           "selection",
+                          "label",
                           "state",
                           "stopped",
                           "reportedState",
@@ -12658,6 +12662,9 @@
                             }
                           ]
                         },
+                        "label": {
+                          "type": "string"
+                        },
                         "station": {
                           "type": "string"
                         },
@@ -12705,6 +12712,7 @@
                         "stoppedReason",
                         "continuedAs",
                         "selection",
+                        "label",
                         "station",
                         "stationId",
                         "stationOnline",
@@ -13444,6 +13452,9 @@
                             }
                           ]
                         },
+                        "label": {
+                          "type": "string"
+                        },
                         "station": {
                           "type": "string"
                         },
@@ -13491,6 +13502,7 @@
                         "stoppedReason",
                         "continuedAs",
                         "selection",
+                        "label",
                         "station",
                         "stationId",
                         "stationOnline",
@@ -15267,11 +15279,15 @@
                                   },
                                   "name": {
                                     "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
-                                  "name"
+                                  "name",
+                                  "label"
                                 ],
                                 "additionalProperties": false
                               },
