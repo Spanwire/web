@@ -68,6 +68,31 @@ export function selectionOf(offer: Offer, ticks: Ticks): Selection {
   return { connectors, plugins };
 }
 
+/**
+ * The ticks a session's selection makes over the offer, for choosing again on a reload: "all" (or none known) ticks everything, "none"
+ * nothing; of a list only what the station still offers.
+ */
+export function ticksOf(offer: Offer, selection: Selection | null | undefined): Ticks {
+  if (selection === undefined || selection === null || selection === "all") {
+    return allTicked(offer);
+  }
+  if (selection === "none") {
+    return noneTicked();
+  }
+  const connectors = new Set(selection.connectors);
+  const plugins = new Set(selection.plugins);
+  return {
+    connectors: new Set(offer.connectors.filter(c => connectors.has(c.name)).map(c => c.name)),
+    plugins: new Set(offer.plugins.filter(p => plugins.has(p.id)).map(p => p.id)),
+  };
+}
+
+/** What a reload sends: the selection the ticks make, or nothing when they make the one the session had, so it reloads as it is. */
+export function reloadSelection(offer: Offer, had: Selection | null | undefined, ticks: Ticks): Selection | undefined {
+  const next = selectionOf(offer, ticks);
+  return JSON.stringify(next) === JSON.stringify(selectionOf(offer, ticksOf(offer, had))) ? undefined : next;
+}
+
 /** What a start sends: nothing for a background start, which can't take one, or for "all", the default. */
 export const sentSelection = (selection: Selection | undefined, driven: boolean): Selection | undefined =>
   driven && selection !== "all" ? selection : undefined;

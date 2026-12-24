@@ -127,6 +127,38 @@ export function presenceText(n: number, t: SessionsCopy): string {
   return n === 1 ? t.presenceNeedsYouOne : fill(t.presenceNeedsYou, { n });
 }
 
+/** From this much of its 5-hour limit used on, a station's Claude usage is shown as a warning (#425): where a coordinator stops sessions. */
+export const USAGE_WARN = 90;
+
+/** A station's Claude usage as its badge shows it: the two numbers, when each resets, and whether the 5-hour one is high. */
+export type UsageLine = { text: string; title: string; high: boolean };
+
+type UsageWindow = { utilization: number; resetsAt: string | null } | null;
+
+/** One window's use in percent, rounded; a dash when Anthropic gave none. */
+const percent = (w: UsageWindow, t: SessionsCopy) => (w ? fill(t.claudeUsagePercent, { n: Math.round(w.utilization) }) : "—");
+/** How long until a window resets; that it has reset when the time lies past (a reading is up to 30 minutes old); a dash when it gave none. */
+const until = (w: UsageWindow, now: number, t: SessionsCopy) => {
+  const at = ms(w?.resetsAt);
+  if (Number.isNaN(at)) {
+    return "—";
+  }
+  return at <= now ? t.claudeUsageHasReset : fill(t.claudeUsageResetsIn, { d: duration(at - now, t) });
+};
+
+/** How much of its Claude login's 5-hour and 7-day limits a station has used (#425); null when it reports none. */
+export function usageOf(s: StationView, now: number, t: SessionsCopy): UsageLine | null {
+  const u = s.host?.claudeUsage;
+  if (!u) {
+    return null;
+  }
+  return {
+    text: fill(t.claudeUsage, { five: percent(u.fiveHour, t), seven: percent(u.sevenDay, t) }),
+    title: fill(t.claudeUsageResets, { five: until(u.fiveHour, now, t), seven: until(u.sevenDay, now, t), ago: since(now, u.at, t) }),
+    high: (u.fiveHour?.utilization ?? 0) >= USAGE_WARN,
+  };
+}
+
 /** The station's detail column: it needs an update, what it runs (or for a presence-only one, how many sessions need you), or when it was
  * last seen. */
 export function stationDetail(s: StationView, now: number, t: SessionsCopy): string {
