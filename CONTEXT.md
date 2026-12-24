@@ -135,6 +135,10 @@ _Avoid_: Run, job
 A Claude Code session its station runs behind ACP (ADR 0055, ADR 0082): Spanwire shows what it does live, answers its requests and prompts it, and keeps none of it. Its opposite is a background session (`claude --bg`), which can only be woken.
 _Avoid_: Interactive session, remote session
 
+**Selection**:
+Which connectors and plugins a driven session loads, chosen when it starts or reloads (ADR 0071): all (the default), none, or the names ticked from its station's **offer**, the connectors and plugins its Claude configuration has. The station enforces it; Spanwire's own MCP server is always on.
+_Avoid_: Profile, toolset
+
 **Relay**:
 How a driven session's messages reach Spanwire: the station posts them in numbered batches, Spanwire hands each to the pages watching the session and stores none (ADR 0055).
 
