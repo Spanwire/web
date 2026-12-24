@@ -70,7 +70,7 @@ test("a station without a token pairs: the person approves its code and the stat
   await expect(page.getByText(`@${approved.approvedBy!.handle} approved it`)).toBeVisible();
 
   // The token is the station's own: it connects with it and shows online under the name the person gave it.
-  const st = new FakeStation(req => fetch(req), baseURL!, approved.token!, PROTOCOL);
+  const st = new FakeStation(req => fetch(req), baseURL!, approved.token!);
   expect((await st.connect()).status).toBe(200);
   await page.getByRole("link", { name: "Open paired-box" }).click();
   await expect(page.getByTestId("station")).toHaveAttribute("data-online", "true");
