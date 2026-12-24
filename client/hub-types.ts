@@ -1623,7 +1623,7 @@ export type StartSessionBody = {
    */
   model?: string;
   /**
-   * The folder a driven session works in, on the station's machine; it must lie under one of the station's roots. Left out, its start folder.
+   * The folder a driven session works in, on the station's machine; it must lie under one of the station's roots. Left out, its default folder.
    */
   folder?: string;
   /**
