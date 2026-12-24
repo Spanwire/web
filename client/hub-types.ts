@@ -1395,6 +1395,7 @@ export type ListSessionsOk = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -1602,6 +1603,7 @@ export type ReadSessionOk = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -1723,6 +1725,7 @@ export type GetSessionStateOk = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -2544,6 +2547,7 @@ export type LiveSessionsSessions = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -2806,6 +2810,7 @@ export type LiveSessionSession = {
     }[];
     stoppedReason: string;
     continuedAs: string | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;

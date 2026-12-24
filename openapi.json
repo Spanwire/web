@@ -10435,6 +10435,9 @@
                               }
                             ]
                           },
+                          "label": {
+                            "type": "string"
+                          },
                           "state": {
                             "type": "string",
                             "enum": [
@@ -10528,6 +10531,7 @@
                           "subagents",
                           "stoppedReason",
                           "continuedAs",
+                          "label",
                           "state",
                           "stopped",
                           "reportedState",
@@ -11750,6 +11754,9 @@
                             }
                           ]
                         },
+                        "label": {
+                          "type": "string"
+                        },
                         "station": {
                           "type": "string"
                         },
@@ -11796,6 +11803,7 @@
                         "subagents",
                         "stoppedReason",
                         "continuedAs",
+                        "label",
                         "station",
                         "stationId",
                         "stationOnline",
@@ -12487,6 +12495,9 @@
                             }
                           ]
                         },
+                        "label": {
+                          "type": "string"
+                        },
                         "station": {
                           "type": "string"
                         },
@@ -12533,6 +12544,7 @@
                         "subagents",
                         "stoppedReason",
                         "continuedAs",
+                        "label",
                         "station",
                         "stationId",
                         "stationOnline",

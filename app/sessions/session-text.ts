@@ -150,36 +150,6 @@ export function countsOf(sessions: SessionView[]): Record<SessionState, number> 
   return c;
 }
 
-/** How many characters of a first request a session's label keeps (#404). */
-export const LABEL_MAX = 60;
-
-/** The first line of a first request with something on it, its spaces collapsed, cut to LABEL_MAX characters with an ellipsis. */
-export function firstLine(text: string | null | undefined): string {
-  const line = (text ?? "")
-    .split(/\r?\n/)
-    .map(l => l.replace(/\s+/g, " ").trim())
-    .find(Boolean);
-  if (!line) {
-    return "";
-  }
-  const chars = Array.from(line);
-  if (chars.length <= LABEL_MAX) {
-    return line;
-  }
-  return `${chars
-    .slice(0, LABEL_MAX - 1)
-    .join("")
-    .trimEnd()}…`;
-}
-
-/**
- * A session's label on the pages (#270, #404): the title Claude Code gives it, else its first request (one line, cut short), else the
- * station's name for it, else its short id. Claude Code titles no session whose prompts are throwaway ones ("say pong"); the name, for a
- * session started without one its agent's `<station>-<4 hex>`, stays its identity and is shown beside the label where it differs.
- */
-export const labelOf = (x: { title?: string | null; firstRequest?: string | null; name: string; shortId?: string | null; sessionId: string }) =>
-  x.title?.trim() || firstLine(x.firstRequest) || x.name || x.shortId || x.sessionId.slice(0, 8);
-
 /** A session's address: a driven session's page, where it opens as a conversation; any other its row on its station's page. */
 export function sessionHref(x: SessionView): string {
   const station = `/sessions/${encodeURIComponent(x.stationId)}`;

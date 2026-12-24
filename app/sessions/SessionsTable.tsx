@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { PrList } from "./PrList";
-import { actionsOf, BADGE, CARD, labelOf, LINKED, ORDER, sessionKey, timerOf, workOf } from "./session-text";
+import { actionsOf, BADGE, CARD, LINKED, ORDER, sessionKey, timerOf, workOf } from "./session-text";
 import { useDismiss } from "./useDismiss";
 import { useTakeOver } from "./TakeOver";
 import { AgentLine, useRowWorkspaces, type Picker } from "./Workspaces";
@@ -211,7 +211,7 @@ function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionVie
 
 /** A session's name: a driven session's links to its page (#222). */
 function SessionName({ x, t }: { x: SessionView; t: SessionsCopy }) {
-  const name = labelOf(x);
+  const name = x.label;
   if (x.kind !== "driven") {
     return (
       <span className="flex min-w-0 items-center gap-1.5 font-medium" title={t.inTerminal}>
@@ -248,7 +248,7 @@ function SessionRow({ x, now, t, choices, onStop, onWake, onRemove, ...selection
       <TableCell className="max-nav:order-1 max-nav:flex-1">
         <SessionName x={x} t={t} />
         <small className="block truncate text-label text-muted-foreground">
-          {x.name && labelOf(x) !== x.name ? `${x.name} · ` : ""}
+          {x.name && x.label !== x.name ? `${x.name} · ` : ""}
           {x.station}
           {x.agent && <AgentLine agent={x.agent} places={places} t={t} />}
         </small>

@@ -61,7 +61,9 @@ export function localView(station: string, door: DoorStation | undefined, sessio
   const defaults = { activity: null, title: null, continuedAs: null, requests: [], modes: [], clones: [], subagents: [], usage: null, lastSeq: 0 };
   // The station enforces its own limits; the page offers no bypass it may refuse, and leaves slash commands to it.
   const onStation = { station, stationId: station, stationOnline: Boolean(door?.hello) && !door?.error, allowBypass: false, allowSlashCommands: true };
-  return { ...defaults, ...session, ...onStation, slashCommandsOffOnMachine: false } as unknown as DrivenView;
+  // Its label as This Mac lists it: the hub, which labels the sessions it lists (#417), never sees a session that stays on its machine.
+  const label = session.name || session.shortId;
+  return { ...defaults, ...session, label, ...onStation, slashCommandsOffOnMachine: false } as unknown as DrivenView;
 }
 
 /** The request a relayed message asks of the person, if it is one a person answers (as Spanwire's backend/domain/relay.ts reads it). */
