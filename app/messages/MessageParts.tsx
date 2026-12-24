@@ -18,7 +18,7 @@ function isToYou(m: Found, you: You): boolean {
   return m.to === you.handle && m.to_person === you.handle;
 }
 
-/** A message's state in words: sent by the person, read or unread when it was to them, else delivered or waiting. */
+/** A message's state in words: sent by the person, read or unread when it was to them, else read or waiting (search_messages knows no delivered). */
 function stateOf(m: Found, you: You, t: Copy): State {
   if (m.from_person === you.handle && m.from === you.handle) {
     return { variant: "outline", text: t.messagesPage.sentByYou };
@@ -26,7 +26,7 @@ function stateOf(m: Found, you: You, t: Copy): State {
   if (isToYou(m, you)) {
     return m.read ? { variant: "neutral", text: t.messagesPage.read } : { variant: "warning", text: t.dash.unread };
   }
-  return m.read ? { variant: "success", text: t.grid.delivered } : { variant: "warning", text: t.grid.waiting };
+  return m.read ? { variant: "neutral", text: t.grid.read } : { variant: "warning", text: t.grid.waiting };
 }
 
 /** The person's messages as a log: time, from and to, workspace, text and state; unread ones marked at the edge. */

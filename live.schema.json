@@ -1619,6 +1619,11 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "delivered": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "otherCompany": {
                   "type": "boolean"
                 },
@@ -1640,6 +1645,7 @@
                 "status",
                 "lastSeenAt",
                 "waiting",
+                "delivered",
                 "otherCompany",
                 "activity"
               ],
@@ -1707,8 +1713,13 @@
                   "type": "string",
                   "description": "An ISO 8601 time"
                 },
-                "delivered": {
-                  "type": "boolean"
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "delivered",
+                    "read"
+                  ]
                 }
               },
               "required": [
@@ -1719,12 +1730,17 @@
                 "to",
                 "text",
                 "createdAt",
-                "delivered"
+                "state"
               ],
               "additionalProperties": false
             }
           },
           "waiting": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "delivered": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
@@ -1804,6 +1820,7 @@
           "wires",
           "messages",
           "waiting",
+          "delivered",
           "lastDay",
           "lastMinute",
           "rejected",

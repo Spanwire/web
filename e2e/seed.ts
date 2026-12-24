@@ -84,6 +84,19 @@ export async function connectDrivenStation(page: Page, baseURL: string, name: st
   return st;
 }
 
+/** Binds `agent` to the station's session over /api/v1 (bind_agent), with an API token made on the Tokens page. */
+export async function bindSession(page: Page, agent: string, station: string, session: string) {
+  await page.goto("/tokens");
+  const card = page.getByRole("region", { name: "API tokens" });
+  await card.getByRole("textbox", { name: "Name (what uses it)" }).fill("e2e");
+  await card.getByRole("combobox", { name: "May" }).selectOption({ label: "read and write" });
+  await card.getByRole("button", { name: "Create token" }).click();
+  await expect(card).toContainText("Copy it now");
+  const token = (await card.textContent())!.match(/swp_[\w-]+/)![0];
+  const r = await page.request.put(`/api/v1/agents/${agent}/session`, { headers: { authorization: `Bearer ${token}` }, data: { session, station } });
+  expect(r.status(), await r.text()).toBe(200);
+}
+
 /** Opens Start session on the station's tab (its action opens the form in a dialog) and answers with the dialog. */
 export async function openStart(page: Page, station: string) {
   await page.goto(`/sessions/${encodeURIComponent(station)}`);
