@@ -180,7 +180,10 @@ test("a long session name is cut short with an ellipsis, and the needs-you tag s
 test("the search's results cut a long session name short too, inside the side bar", async ({ page, baseURL }) => {
   const side = await withLongNames(page, baseURL!, "long-search@example.com");
   await side.getByRole("searchbox", { name: "Search sessions and messages" }).fill("far too long");
-  const found = side.getByRole("region", { name: "Search results" }).getByRole("link", { name: /far too long/ });
+  const found = side
+    .getByRole("region", { name: "Search results" })
+    .getByRole("list")
+    .getByRole("link", { name: /far too long/ });
   await expect(found).toHaveCount(3);
   await insideAndCut(side, found);
 });
