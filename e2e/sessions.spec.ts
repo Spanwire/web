@@ -70,7 +70,7 @@ async function connectStation(page: Page, baseURL: string, token: string): Promi
   return station;
 }
 
-/** Starts a session with a first request: the station gets the command with the text unchanged. */
+/** Starts a session with a first request: the station gets it as the new session's first prompt, the text unchanged. */
 async function startSession(page: Page, station: FakeStation) {
   const prompt = `Fix "it" with $(nothing)\nand a second line`;
   const dialog = await openStart(page, "e2e-box");
@@ -78,7 +78,7 @@ async function startSession(page: Page, station: FakeStation) {
   await dialog.getByRole("button", { name: "Start session" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: /Started .* on e2e-box/ })).toBeVisible();
   await expect(dialog).toBeHidden();
-  expect(station.commands.find(c => c.action === "start")!.args.prompt).toBe(prompt);
+  await expect.poll(() => station.acp.find(m => m.method === "session/prompt")?.params?.prompt).toEqual([{ type: "text", text: prompt }]);
   await page.goto("/sessions/e2e-box");
 }
 

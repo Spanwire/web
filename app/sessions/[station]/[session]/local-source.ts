@@ -80,6 +80,11 @@ function requestOf(m: Asking, at: string): OpenRequest | null {
   return null;
 }
 
+/** The last seq the door relayed of the session: only the local door numbers its messages (the hub numbers its own, ADR 0082). */
+function lastSeqOf(v: DrivenView | null): number {
+  return (v as (DrivenView & { lastSeq?: number }) | null)?.lastSeq ?? 0;
+}
+
 /** The JSON-RPC response that answers the request: the chosen option, the question's values, or its refusal. */
 function responseTo(q: OpenRequest, a: Answering) {
   if (q.kind === "permission") {
@@ -94,7 +99,7 @@ function responseTo(q: OpenRequest, a: Answering) {
 /** The door's history page as the hub's: `before` as text, and the seq the live part goes on after (the session's last). */
 function pageOf(r: unknown, lastSeq: number): { page: HistoryPage; seq: number } {
   const { entries, before, seq } = r as { entries: HistoryPage["entries"]; before: number | string | null; seq?: number };
-  return { page: { entries, before: before === null || before === undefined ? null : String(before), seq: seq ?? null }, seq: seq ?? lastSeq };
+  return { page: { entries, before: before === null || before === undefined ? null : String(before) }, seq: seq ?? lastSeq };
 }
 
 /** The requests the session waits on: what the station relayed asking, and what its door reports, without the answered ones. */
@@ -132,7 +137,7 @@ function followDoor({ bridge, station, sessionId, state, note }: Following, afte
   live("connecting");
   tell();
   // The door relays again what came after `from`; when it keeps less than that, the page reads the history again.
-  const from = after ?? state()?.session.lastSeq ?? 0;
+  const from = after ?? lastSeqOf(state()?.session ?? null);
   ask(bridge, station, "replay", { sessionId, afterSeq: from }, r => (r as { oldestSeq?: number } | null)?.oldestSeq).then(r => {
     if (closed) {
       return;
@@ -173,9 +178,7 @@ export function localSession(station: string, sessionId: string, bridge: Bridge 
   };
   return {
     history: before =>
-      ask(bridge, station, "history", { sessionId, before: before === null ? null : Number(before), limit: HISTORY_LIMIT }, r =>
-        pageOf(r, view()?.lastSeq ?? 0),
-      ),
+      ask(bridge, station, "history", { sessionId, before: before === null ? null : Number(before), limit: HISTORY_LIMIT }, r => pageOf(r, lastSeqOf(view()))),
     prompt: text => own("session/prompt", { prompt: [{ type: "text", text }] }),
     cancel: () => acp({ jsonrpc: "2.0", method: "session/cancel", params: { sessionId } }),
     answer: async a => {

@@ -1,7 +1,7 @@
 // Removing the selected sessions (#277): each is removed on its own and never discarded, a session the station keeps for work that
 // isn't pushed is named, and the dialog names one by name and more by count.
 import { describe, expect, it } from "vitest";
-import { removedNote, removeEach, removeManyConfirm, removeManyTitle } from "@/app/sessions/session-text";
+import { removableOf, removedNote, removeEach, removeManyConfirm, removeManyTitle } from "@/app/sessions/session-text";
 import type { SessionView } from "@/client/types";
 import { EN } from "@/components/copy/en";
 
@@ -56,5 +56,13 @@ describe("removing the selected sessions", () => {
     expect(removeManyConfirm([ONE], T)).toBe("Remove devbox-1");
     expect(removeManyTitle([ONE, TWO], T)).toBe("Remove 2 sessions?");
     expect(removeManyConfirm([ONE, TWO], T)).toBe("Remove 2 sessions");
+  });
+});
+
+describe("which selected sessions are removed", () => {
+  it("leaves out the sessions of offline stations, whose single Remove is disabled too", () => {
+    const online = { ...ONE, stationOnline: true };
+    const offline = { ...TWO, stationOnline: false };
+    expect(removableOf([online, offline])).toEqual([online]);
   });
 });

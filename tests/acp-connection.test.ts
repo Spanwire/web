@@ -12,10 +12,11 @@ import type { Done } from "@/app/sessions/run-as";
 import { fixture } from "./fake-station";
 
 /** The station's batch of a driven session's ACP messages (wire/fixtures/acp-batch.json). */
-type AcpBatch = { messages: { seq: number; message: { method?: string; params?: unknown } }[] };
+type AcpBatch = { method?: string; params?: unknown }[];
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
-const BATCH = fixture<AcpBatch>("acp-batch.json").messages;
+// Numbered as the hub numbers what it relays (Spanwire ADR 0082).
+const BATCH = fixture<AcpBatch>("acp-batch.json").map((message, i) => ({ seq: i + 1, message }));
 const NOTIFICATIONS = BATCH.flatMap(m => notificationOf(m.message, SESSION) ?? []);
 
 const ok = <T>(value: T) => Promise.resolve({ ok: true as const, value });

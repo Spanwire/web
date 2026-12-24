@@ -7,12 +7,13 @@ import { connectDrivenStation, newWorkspace, openStart, pickAction, signInWithWo
 test("a new agent joins the ticked workspace at the start, and more from the row's ⋯ menu", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "crew@example.com", "Crew");
   const st = await connectDrivenStation(page, baseURL!, "crew-box");
-  // The start answers with the fixture's background session, which the snapshot reports.
+  // A background start: it answers with the fixture's background session, which the snapshot reports.
   st.answer = (c: Command): WireResult => (c.action === "start" ? fixture<WireResult>("result-ok.json") : { ok: true, result: null });
 
   const dialog = await openStart(page, "crew-box");
   const ticks = dialog.getByRole("group", { name: "Workspaces" });
   await expect(ticks.getByRole("checkbox", { name: "Crew" })).toBeChecked();
+  await dialog.getByLabel("Runs").selectOption("background");
   await dialog.getByRole("button", { name: "Start session" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: /joined Crew/ })).toBeVisible();
   expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);

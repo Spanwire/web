@@ -211,7 +211,6 @@ export const EN_SESSIONS = {
     "The claude in its terminal ends, and the conversation goes on here: you see it whole, write to it and answer what it asks on this page. Whoever has the terminal open sees it end.",
   takeOverOutside:
     "It runs on {station}, in {folder}, which is outside its folders ({roots}), so it can't continue in Spanwire. Add the folder in {station}'s Settings first.",
-  takeOverUpdate: "{station} has to be updated first: its station is too old to hand sessions over to Spanwire.",
   takeOverDone: "{name} continues in Spanwire",
   wake: "Wake",
   wakeTitle: "Wake {name}",
@@ -235,7 +234,6 @@ export const EN_SESSIONS = {
   discardTitle: "Discard this work and remove {name}?",
   discardBody: "This can't be undone. Lost for good:",
   discardConfirm: "Discard and remove {name}",
-  removeUpdateStation: "{station} can't remove sessions yet: update the station, then try again.",
   refresh: "Refresh",
   leftoversIntro: "{n} tmux sessions with only an idle shell and no Claude in them.",
   tmuxName: "tmux {name}",

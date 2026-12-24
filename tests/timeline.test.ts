@@ -8,12 +8,12 @@ import { readFileSync } from "node:fs";
 import { fixture } from "./fake-station";
 
 /** The station's batch of a driven session's ACP messages (wire/fixtures/acp-batch.json). */
-type AcpBatch = { messages: { message: { method?: string; params?: unknown } }[] };
+type AcpBatch = { method?: string; params?: unknown }[];
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const steps = () =>
-  fixture<AcpBatch>("acp-batch.json").messages.flatMap(m => {
-    const n = notificationOf(m.message, SESSION);
+  fixture<AcpBatch>("acp-batch.json").flatMap(m => {
+    const n = notificationOf(m, SESSION);
     return n ? [stepOfNotification(n, SESSION)] : [];
   });
 

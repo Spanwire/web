@@ -35,7 +35,9 @@ async function connect(page: Page, baseURL: string, token: string): Promise<Fake
 /** Starts a session: the result is a toast and a fourth notification; opening the bell lists them and marks them read. */
 async function startAndOpenBell(page: Page) {
   const bell = page.getByTestId("bell");
-  await (await openStart(page, "bell-box")).getByRole("button", { name: START }).click();
+  const dialog = await openStart(page, "bell-box");
+  await dialog.getByLabel("Runs").selectOption("background");
+  await dialog.getByRole("button", { name: START }).click();
   await expect(page.getByTestId("toast")).toContainText("Started bell-new on bell-box");
   await expect(bell).toHaveAccessibleName("Notifications, 4 unread");
   await bell.click();
@@ -72,7 +74,9 @@ async function filterAndFollow(page: Page) {
 /** A failure: the toast says why, and it stays in the notification center. */
 async function failToStart(page: Page, station: FakeStation) {
   station.answer = () => ({ ok: false, error: NOT_TRUSTED });
-  await (await openStart(page, "bell-box")).getByRole("button", { name: START }).click();
+  const dialog = await openStart(page, "bell-box");
+  await dialog.getByLabel("Runs").selectOption("background");
+  await dialog.getByRole("button", { name: START }).click();
   await expect(page.locator('[data-testid="toast"][data-ok="false"]')).toContainText(NOT_TRUSTED);
   await page.goto("/notifications?kind=session.start");
   const starts = page.getByRole("list", { name: "Notifications" }).getByTestId("notification");

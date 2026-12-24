@@ -2,7 +2,7 @@
 // an update relayed while it reads history shows exactly once; a permission prompt and a question are answered there, a prompt is sent, the mode is switched, a turn is cancelled, a stop is shown, the stopped session is reloaded, and each reaches the fake station as the ACP message the fixtures write.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "./fixtures";
-import { FakeStation, fixture, type Command, type WireResult } from "../tests/fake-station";
+import { acpDefault, FakeStation, fixture, QUESTION_ID, type Command } from "../tests/fake-station";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 /** The ⋯ menu in the session page's header (#284). */
@@ -23,7 +23,7 @@ const SNAPSHOT_DRIVEN = "snapshot-driven.json";
 
 type DrivenSnapshot = {
   station: { allowSlashCommands: boolean; limits: { allowSlashCommands: boolean } };
-  sessions: { sessionId: string; status: string; stoppedReason: string; requests: { id: number; kind: string; title: string; at: string }[] | null }[];
+  sessions: { sessionId: string; status: string; stoppedReason: string; requests: { id: string | number; kind: string; title: string; at: string }[] | null }[];
 };
 
 /** The driven snapshot, which also lists the batch's question as open: a request a snapshot leaves out was settled at the station. */
@@ -31,7 +31,7 @@ function snapshotAsking(): DrivenSnapshot {
   const snap = fixture<DrivenSnapshot>(SNAPSHOT_DRIVEN);
   snap.sessions
     .find(x => x.sessionId === SESSION)!
-    .requests!.push({ id: 8, kind: "question", title: "Which branch should the pull request go to?", at: "2026-12-05T09:21:14.000Z" });
+    .requests!.push({ id: QUESTION_ID, kind: "question", title: "Which branch should the pull request go to?", at: "2026-12-05T09:21:14.000Z" });
   return snap;
 }
 
@@ -53,25 +53,24 @@ async function slashRefused(page: Page, st: FakeStation) {
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
 }
 
-/** A connected protocol-6 station (driven sessions and reload) with the driven snapshot, which relays the batch while the page reads its first history page. */
+/** A connected station with the driven snapshot, which relays the batch while the page loads the session (session/load). */
 const DRIVEN_BOX = "/sessions/driven-box";
 
 async function drivingStation(page: Page, baseURL: string, email?: string) {
-  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, email), "6");
+  const st = new FakeStation(req => fetch(req), baseURL, await addStation(page, email));
   // The batch must show exactly once (Review Focus 3).
-  st.answer = async (c: Command): Promise<WireResult> => {
-    if (c.action !== "history") {
-      return { ok: true, result: null };
+  st.respond = async m => {
+    if (m.method === "session/load") {
+      await st.postACP(fixture("acp-batch.json"));
     }
-    await st.postACP(fixture("acp-batch.json"));
-    return fixture<WireResult>("result-history.json");
+    return acpDefault(m);
   };
   expect((await st.connect()).status).toBe(200);
   expect((await st.sendSnapshot(fixture(SNAPSHOT_DRIVEN))).status).toBe(204);
   return st;
 }
 
-const acps = (st: FakeStation) => st.commands.filter(c => c.action === "acp").map(c => (c.args as { message: Record<string, unknown> }).message);
+const acps = (st: FakeStation): Record<string, unknown>[] => st.acp;
 
 /** The question in the batch is a form: its choice and checkbox are filled in and answered, and the station gets the values as typed. */
 async function answerQuestion(page: Page, st: FakeStation) {
@@ -81,7 +80,7 @@ async function answerQuestion(page: Page, st: FakeStation) {
   await needsYou.getByLabel("Open as draft").check();
   await needsYou.getByRole("button", { name: "Answer", exact: true }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "Answered." }).last()).toBeVisible();
-  const elicitation = fixture<Command>("command-acp-answer-elicitation.json").args.message as { id: number };
+  const elicitation = fixture<{ id: string }>("acp-answer-elicitation.json");
   await expect
     .poll(() => acps(st).find(m => m.id === elicitation.id))
     .toMatchObject({ result: { action: "accept", content: { branch: "fix-login", draft: true } } });
@@ -92,8 +91,8 @@ const SUBAGENT = "3e9a5d71-0c2b-4f8e-a6d4-b19c7e2f5a03";
 /** A subagent's tool call arrives live and shows as its activity; the mode is switched in the bar, the turn cancelled and the session stopped from the bar; its snapshot then says why it stopped. */
 async function cancelAndStop(page: Page, st: FakeStation) {
   const toolCall = { sessionUpdate: "tool_call", toolCallId: "toolu_01GrepExample", title: "grep -rn page.url() e2e", kind: "search", status: "pending" };
-  const update = { jsonrpc: "2.0", method: "session/update", params: { sessionId: SUBAGENT, update: toolCall } };
-  expect((await st.postACP({ messages: [{ sessionId: SESSION, seq: 15, message: update }] })).status).toBeLessThan(300);
+  const update = { jsonrpc: "2.0", method: "session/update", params: { sessionId: SUBAGENT, update: toolCall, _meta: { "spanwire.app/parent": SESSION } } };
+  expect((await st.postACP([update])).status).toBeLessThan(300);
   await expect(page.getByTestId("subagents")).toContainText("grep -rn page.url() e2e");
 
   await page.getByRole("button", { name: "Mode and model" }).click();
@@ -104,7 +103,7 @@ async function cancelAndStop(page: Page, st: FakeStation) {
 
   await page.getByRole("button", { name: "Cancel turn" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "Cancelled the turn." })).toBeVisible();
-  expect(acps(st)).toContainEqual(fixture<Command>("command-acp-cancel.json").args.message);
+  expect(acps(st)).toContainEqual(fixture("acp-session-cancel.json"));
 
   await moreMenu(page).click();
   await page.getByRole("menuitem", { name: "Stop" }).click();
@@ -114,7 +113,7 @@ async function cancelAndStop(page: Page, st: FakeStation) {
   await expect(page.getByTestId("toast").filter({ hasText: /^Stopped / })).toBeVisible();
   // Radix hides the rest of the page (aria-hidden) until the dialog has gone, after its closing animation: the axe check that follows waits for it.
   await expect(dialog).toHaveCount(0);
-  await expect.poll(() => st.commands.find(c => c.action === "stop")?.args.sessionId).toBe(SESSION);
+  await expect.poll(() => acps(st).find(m => m.method === "session/close")?.params).toEqual({ sessionId: SESSION });
 
   const stopped = snapshotAsking();
   Object.assign(
@@ -137,7 +136,7 @@ async function cancelAndStop(page: Page, st: FakeStation) {
 async function answerPermission(page: Page, st: FakeStation) {
   await page.getByRole("button", { name: "Yes", exact: true }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "Answered." })).toBeVisible();
-  expect(acps(st)).toContainEqual(fixture<Command>("command-acp-answer-permission.json").args.message);
+  expect(acps(st)).toContainEqual(fixture("acp-answer-permission.json"));
   const permission = page.getByTestId("request").filter({ hasText: "git push -u origin fix-login" });
   await expect(permission).toContainText(/Answered by \S+\./);
   await expect(permission.getByRole("button")).toHaveCount(0);
@@ -181,24 +180,17 @@ test("a driven session's page: history, live updates, an answer and a prompt", a
 });
 
 /** A live batch of Claude's answers in Markdown, long enough that the page scrolls. */
-function markdownBatch(from: number) {
-  const method = "session/update";
-  const answer = (seq: number, text: string) => ({
-    sessionId: SESSION,
-    seq,
-    message: {
-      jsonrpc: "2.0",
-      method,
-      params: { sessionId: SESSION, update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text } } },
-    },
+function markdownBatch() {
+  const answer = (text: string) => ({
+    jsonrpc: "2.0",
+    method: "session/update",
+    params: { sessionId: SESSION, update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text } } },
   });
   const long = Array.from({ length: 40 }, (_step, i) => `- step ${i + 1} of the fix`).join("\n");
-  return {
-    messages: [
-      answer(from, `The race:\n\n${long}\n\n`),
-      answer(from + 1, "Run `npm test` again:\n\n```sh\nnpx vitest run tests/login.test.ts\n```\n\nSee [the docs](https://docs.spanwire.app).\n\n## Done"),
-    ],
-  };
+  return [
+    answer(`The race:\n\n${long}\n\n`),
+    answer("Run `npm test` again:\n\n```sh\nnpx vitest run tests/login.test.ts\n```\n\nSee [the docs](https://docs.spanwire.app).\n\n## Done"),
+  ];
 }
 
 test("a driven session's page reads as a chat: Markdown, the composer at the foot, the context in the header, the newest turn in view", async ({
@@ -212,8 +204,7 @@ test("a driven session's page reads as a chat: Markdown, the composer at the foo
   // Markdown in the history: the bold word is bold, not asterisks.
   await expect(page.getByTestId("timeline-agent").locator("strong", { hasText: "how" }).first()).toBeVisible();
 
-  // The fixture's batch ends at seq 14: this one goes on from there.
-  expect((await st.postACP(markdownBatch(15))).status).toBeLessThan(300);
+  expect((await st.postACP(markdownBatch())).status).toBeLessThan(300);
   const last = page.getByTestId("timeline-agent").last();
   await expect(last.locator("li")).toHaveCount(40);
   await expect(last.locator("pre code")).toHaveText("npx vitest run tests/login.test.ts");

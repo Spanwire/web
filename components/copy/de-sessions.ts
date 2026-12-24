@@ -215,7 +215,6 @@ export const DE_SESSIONS: Copy["sessions"] = {
     "Das claude in seinem Terminal wird beendet, und das Gespräch geht hier weiter: Du siehst es ganz, schreibst ihm und beantwortest seine Fragen auf dieser Seite. Wer das Terminal offen hat, sieht es enden.",
   takeOverOutside:
     "Sie läuft auf {station}, in {folder}, außerhalb der Ordner dieser Station ({roots}), darum kann sie nicht in Spanwire fortgesetzt werden. Nimm den Ordner zuerst in den Einstellungen von {station} auf.",
-  takeOverUpdate: "{station} muss zuerst aktualisiert werden: Seine Station ist zu alt, um Sitzungen an Spanwire zu übergeben.",
   takeOverDone: "{name} läuft jetzt in Spanwire weiter",
   wake: "Wecken",
   wakeTitle: "{name} wecken",
@@ -239,7 +238,6 @@ export const DE_SESSIONS: Copy["sessions"] = {
   discardTitle: "Diese Arbeit verwerfen und {name} entfernen?",
   discardBody: "Das lässt sich nicht rückgängig machen. Endgültig verloren:",
   discardConfirm: "Verwerfen und {name} entfernen",
-  removeUpdateStation: "{station} kann noch keine Sitzungen entfernen: Aktualisiere die Station und versuche es dann noch einmal.",
   refresh: "Aktualisieren",
   leftoversIntro: "{n} tmux-Sitzungen mit nur einer leeren Shell und ohne Claude.",
   tmuxName: "tmux {name}",

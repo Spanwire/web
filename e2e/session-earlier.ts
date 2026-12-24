@@ -3,7 +3,7 @@
 // differently, so both run it (session-earlier.spec.ts, session-earlier.webkit.spec.ts).
 import { expect, type Page } from "./fixtures";
 import { connectDrivenStation, signInWithWorkspace } from "./seed";
-import type { Command, WireResult } from "../tests/fake-station";
+import { acpDefault, type Acp } from "../tests/fake-station";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const LONG = Array.from({ length: 12 }, (_line, i) => `- line ${i + 1} of the answer`).join("\n");
@@ -13,8 +13,18 @@ const turn = (name: string) => [
   { at: "2026-12-05T09:14:02.117Z", update: { sessionUpdate: "user_message_chunk", content: { type: "text", text: `Prompt of ${name}` } } },
   { at: "2026-12-05T09:14:09.530Z", update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: `Answer of ${name}\n\n${LONG}` } } },
 ];
-const page = (names: string[], before: string | null): WireResult => ({ ok: true, result: { entries: names.flatMap(turn), before } });
 const turns = (from: string, n: number) => Array.from({ length: n }, (_turn, i) => `${from} turn ${i + 1}`);
+/** How many turns the hub's newest page holds: it pages a load by 50 entries (HISTORY_LIMIT), two a turn. */
+const NEWEST = 25;
+/** The station's replay of the whole session for a load: four older turns, then a newest page's worth. */
+const replay = (m: Acp) => [
+  ...[...turns("older", 4), ...turns("newer", NEWEST)].flatMap(turn).map(({ at, update }) => ({
+    jsonrpc: "2.0",
+    method: "session/update",
+    params: { sessionId: SESSION, update, _meta: { "spanwire.app/load": m.id, "spanwire.app/at": at } },
+  })),
+  { jsonrpc: "2.0", id: m.id, result: {} },
+];
 
 /** The person's prompts on the page. */
 const prompts = (p: Page) => p.getByTestId("timeline-user");
@@ -32,15 +42,10 @@ const offsetOf = (p: Page, name: string) =>
 export async function earlierKeepsPlace(p: Page, baseURL: string, email: string) {
   await signInWithWorkspace(p, email, `${email.split("@")[0]}-team`);
   const st = await connectDrivenStation(p, baseURL, "long-box");
-  st.answer = (c: Command): WireResult => {
-    if (c.action !== "history") {
-      return { ok: true, result: null };
-    }
-    return (c.args as { before?: string | null }).before === "p1" ? page(turns("older", 4), null) : page(turns("newer", 4), "p1");
-  };
+  st.respond = m => (m.method === "session/load" ? replay(m) : acpDefault(m));
   await p.goto(`/sessions/long-box/${SESSION}`);
   await expect(p.getByTestId("driven-session")).toHaveAttribute("data-live", "live");
-  await expect(prompts(p)).toHaveCount(4);
+  await expect(prompts(p)).toHaveCount(NEWEST);
   await expect(p.getByTestId("load-earlier")).toBeVisible();
 
   // The first turn of the newest page at the top, the button just above it; then the person scrolls up, a little at a time, to the button.
@@ -48,12 +53,12 @@ export async function earlierKeepsPlace(p: Page, baseURL: string, email: string)
   await thread.evaluate((el, at) => el.scrollBy(0, at), (await offsetOf(p, FIRST_READ)) - 10);
   await thread.hover();
   let before = 0;
-  for (let i = 0; i < 20 && (await prompts(p).count()) === 4; i += 1) {
+  for (let i = 0; i < 20 && (await prompts(p).count()) === NEWEST; i += 1) {
     before = await offsetOf(p, FIRST_READ);
     await p.mouse.wheel(0, -30);
     await p.waitForTimeout(100);
   }
-  await expect(prompts(p)).toHaveCount(8);
+  await expect(prompts(p)).toHaveCount(NEWEST + 4);
   await expect(prompts(p).first()).toContainText("Prompt of older turn 1");
   // What was on the screen stays there: the older turns came in above it, out of view.
   await expect.poll(async () => Math.abs((await offsetOf(p, FIRST_READ)) - before)).toBeLessThan(60);

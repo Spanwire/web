@@ -260,7 +260,7 @@ function HubFields({
   const { t } = driving;
   return (
     <>
-      <AgentField agents={agents} agent={places.agent} setAgent={places.setAgent} connects={!!target?.connectsAgents} t={t} />
+      <AgentField agents={agents} agent={places.agent} setAgent={places.setAgent} connects={target?.boundary === "connected"} t={t} />
       <div className="md:col-span-3">
         <WorkspaceTicks
           choices={choices.workspaces}
@@ -272,7 +272,7 @@ function HubFields({
           w={workspacesWords(t)}
         />
       </div>
-      {target?.drives && <DrivenFields {...driving} host={target.host} />}
+      {target?.boundary === "connected" && <DrivenFields {...driving} host={target.host} />}
     </>
   );
 }
@@ -290,7 +290,7 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
   const startOverDoor = useDoorStart(t, onDone);
   const target = place?.hub ?? null;
   // A station too old for agents starts a new session with none: only an agent picked can join anything.
-  const joining = !!target?.connectsAgents || !!agent;
+  const joining = target?.boundary === "connected" || !!agent;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!place?.enabled) {
@@ -302,7 +302,7 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
       after = await startOverDoor(place.door, prompt, localDrive, setPrompt);
     } else {
       after = await startFrom(
-        requestOf({ chosen: place.value, prompt, agent, workspaces: places.toJoin, drive }, joining, !!target?.drives),
+        requestOf({ chosen: place.value, prompt, agent, workspaces: places.toJoin, drive }, joining, target?.boundary === "connected"),
         setPrompt,
         onDone,
         t,
