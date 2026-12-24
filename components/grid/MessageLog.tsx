@@ -1,4 +1,4 @@
-// The live message log: time, from and to, the text, and its state in words (delivered, waiting, rejected). A row that just arrived
+// The live message log: time, from and to, the text, and its state in words (waiting, delivered, read, rejected; #409). A row that just arrived
 // flashes once and its text resolves from glyphs; under reduced motion it simply appears.
 import { useDates } from "next-app-kit-ui";
 import { useEffect, useMemo, useState } from "react";
@@ -14,6 +14,7 @@ export type LogCopy = {
   logLabel: string;
   routeTo: string;
   delivered: string;
+  read: string;
   waiting: string;
   rejected: string;
   rejectedReason: string;
@@ -75,14 +76,15 @@ function Decode({ text, run }: { text: string; run: boolean }) {
   );
 }
 
-type LogState = "delivered" | "waiting" | "rejected";
-const STATE_BADGE = { delivered: "success", waiting: "warning", rejected: "destructive" } as const;
+/** Waiting until it reaches the agent, delivered when a wake carried it whole into the agent's session, read when the agent asked for it. */
+type LogState = GridMessage["state"] | "rejected";
+const STATE_BADGE = { waiting: "warning", delivered: "success", read: "neutral", rejected: "destructive" } as const;
 
 function stateOf(r: LogRow): LogState {
   if (r.kind === "rejected") {
     return "rejected";
   }
-  return r.message.delivered ? "delivered" : "waiting";
+  return r.message.state;
 }
 
 /** Who a row is from and to, and its text: a refusal says why. */
