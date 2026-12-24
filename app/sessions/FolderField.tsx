@@ -4,7 +4,7 @@ import { fill } from "@/components/fill";
 import { Input } from "@/components/ui/input";
 import type { SessionsCopy } from "./copy";
 import { folderChoices, insideAllowed } from "./folders";
-import type { Drive, DriveHost } from "./StartForm";
+import type { Drive, DriveHost } from "./DrivenFields";
 
 type Props = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy };
 

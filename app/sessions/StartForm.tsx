@@ -11,13 +11,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { start as actStart } from "./actions";
 import type { LocalStation } from "@/client/local";
 import { FIRST_LOCAL_DRIVE, namesAgents, placesOf, useChosenStation, useDoorStart, type Place } from "./start-places";
-import { FolderField } from "./FolderField";
 import type { SessionsCopy } from "./copy";
 import type { Say } from "./SessionDialogs";
 import { CARD } from "./session-text";
-import { ReachableField } from "./ReachableField";
+import { DrivenFields, drivenArgs, type Drive } from "./DrivenFields";
 import { WorkspaceTicks } from "./Workspaces";
 import { workspacesWords } from "./workspaces-words";
+import { OfferTicks } from "./ConnectorTicks";
+import { sentSelection } from "./selection";
+import { useTicks, type Ticking } from "./use-ticks";
 
 /** One of the person's agents, with the ids of the workspaces it is in. */
 export type StartAgent = { id: string; name: string; workspaces: string[] };
@@ -97,80 +99,6 @@ function AgentField({
   );
 }
 
-/** How a session on a station that drives sessions starts: driven or in the background, its mode, folder and Remote Control. */
-export type Drive = { driven: boolean; mode: string; folder: string; remoteControl: boolean; reachableAs?: string };
-const MODES = ["auto", "default", "acceptEdits", "plan"];
-
-/** What the driven fields need of the station: whether it allows bypassing permissions, its default mode, and where it has them its default
- * and allowed folders (a door doesn't say). */
-export type DriveHost = (Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> & { startDir?: string; roots?: string[] }) | null | undefined;
-type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy; reachable?: boolean };
-
-/** Driven or in the background. */
-function RunField({ drive, setDrive, t }: Pick<DriveProps, "drive" | "setDrive" | "t">) {
-  return (
-    <label className="grid gap-1.5">
-      <span className="text-[0.8125rem] font-medium">{t.runAs}</span>
-      <NativeSelect value={drive.driven ? "driven" : "background"} onChange={e => setDrive({ ...drive, driven: e.target.value === "driven" })}>
-        <NativeSelectOption value="driven">{t.runDriven}</NativeSelectOption>
-        <NativeSelectOption value="background">{t.runBackground}</NativeSelectOption>
-      </NativeSelect>
-    </label>
-  );
-}
-
-/** The mode a driven session starts in; left at the station's default unless chosen. */
-function ModeField({ drive, setDrive, host, t }: DriveProps) {
-  const modes = host?.allowBypass ? [...MODES, "bypassPermissions"] : MODES;
-  const defaultMode = host?.defaultMode ?? "auto";
-  return (
-    <label className="grid gap-1.5">
-      <span className="text-[0.8125rem] font-medium">{t.permissionMode}</span>
-      <NativeSelect value={drive.mode} disabled={!drive.driven} onChange={e => setDrive({ ...drive, mode: e.target.value })}>
-        <NativeSelectOption value="">{fill(t.stationDefaultMode, { mode: defaultMode })}</NativeSelectOption>
-        {modes.map(m => (
-          <NativeSelectOption key={m} value={m}>
-            {m}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </label>
-  );
-}
-
-/**
- * The choices of a driven start; shown only for a station that drives sessions. Its fields take their places in the form's grid. On a
- * presence station whose door names agents (`reachable`), the agent it works as.
- */
-export function DrivenFields({ drive, setDrive, host, t, reachable = false }: DriveProps) {
-  return (
-    <fieldset className="contents">
-      <legend className="sr-only">{t.driveLegend}</legend>
-      <RunField drive={drive} setDrive={setDrive} t={t} />
-      <ModeField drive={drive} setDrive={setDrive} host={host} t={t} />
-      <FolderField drive={drive} setDrive={setDrive} host={host} t={t} />
-      <label className="flex items-center gap-2 text-sm md:pb-2">
-        <input type="checkbox" checked={drive.remoteControl} disabled={!drive.driven} onChange={e => setDrive({ ...drive, remoteControl: e.target.checked })} />
-        {t.remoteControl}
-      </label>
-      {reachable && <ReachableField drive={drive} setDrive={setDrive} t={t} />}
-    </fieldset>
-  );
-}
-
-/** What the start action gets of the driven choices: nothing for a station that doesn't drive, no mode for a background start. */
-function drivenArgs(drive: Drive | null) {
-  if (!drive) {
-    return {};
-  }
-  if (!drive.driven) {
-    return { driven: false, folder: drive.folder };
-  }
-  // No mode chosen: the station's default mode (its settings).
-  const { mode, ...rest } = drive;
-  return mode ? drive : rest;
-}
-
 type StartProps = {
   t: SessionsCopy;
   stations: StationView[];
@@ -239,24 +167,12 @@ function useWorkspaces(agents: Agent[], choices: WorkspaceChoices) {
 }
 
 /** What a start through the hub asks and one over a door doesn't: the agent, the workspaces it joins, and how a driving station runs it. */
-function HubFields({
-  target,
-  agents,
-  places,
-  joining,
-  choices,
-  ...driving
-}: {
-  target: StationView | null;
-  agents: Agent[];
-  places: ReturnType<typeof useWorkspaces>;
-  joining: boolean;
-  choices: WorkspaceChoices;
-} & Omit<DriveProps, "host">) {
-  const { t } = driving;
+function HubFields({ form, agents, choices, t }: { form: StartFormState; agents: Agent[]; choices: WorkspaceChoices; t: SessionsCopy }) {
+  const { target, places, joining, ticking, drive, setDrive } = form;
+  const drives = target?.boundary === "connected";
   return (
     <>
-      <AgentField agents={agents} agent={places.agent} setAgent={places.setAgent} connects={target?.boundary === "connected"} t={t} />
+      <AgentField agents={agents} agent={places.agent} setAgent={places.setAgent} connects={drives} t={t} />
       <div className="md:col-span-3">
         <WorkspaceTicks
           choices={choices.workspaces}
@@ -268,25 +184,39 @@ function HubFields({
           w={workspacesWords(t)}
         />
       </div>
-      {target?.boundary === "connected" && <DrivenFields {...driving} host={target.host} />}
+      {drives && <DrivenFields drive={drive} setDrive={setDrive} host={target.host} t={t} />}
+      {drives && drive.driven && <OfferTicks ticking={ticking} t={t} />}
     </>
   );
 }
 
+/** A start over this Mac's door: what it says, and how the session runs. */
+function DoorFields({ form, t }: { form: StartFormState; t: SessionsCopy }) {
+  const door = form.place?.door ?? null;
+  return (
+    <>
+      <p className="text-sm text-muted-foreground md:col-span-3">{t.thisMacStart}</p>
+      <DrivenFields drive={form.localDrive} setDrive={form.setLocalDrive} host={door?.settings} t={t} reachable={namesAgents(door)} />
+    </>
+  );
+}
+
+/** The start's drive settings with the connectors and plugins ticked (#338); none for a background start. */
+const withSelection = (drive: Drive, ticking: Ticking): Drive => ({ ...drive, selection: sentSelection(ticking.selection, drive.driven) });
+
 /** The form's choices, where it starts, and its submit. */
 function useStartForm({ t, stations, doors = null, first = "", single = false, agents, choices, onDone }: StartProps) {
-  const options = placesOf(stations, doors, single, t);
-  const { place, shown, choose: setStation } = useChosenStation(options, first, t);
+  const { place, shown: options, choose: setStation } = useChosenStation(placesOf(stations, doors, single, t), first, t);
   const [prompt, setPrompt] = useState("");
   const places = useWorkspaces(agents, choices);
-  const { agent } = places;
   const [pending, setPending] = useState(false);
   const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: true });
   const [localDrive, setLocalDrive] = useState<Drive>(FIRST_LOCAL_DRIVE);
   const startOverDoor = useDoorStart(t, onDone);
   const target = place?.hub ?? null;
+  const ticking = useTicks(target);
   // A station too old for agents starts a new session with none: only an agent picked can join anything.
-  const joining = target?.boundary === "connected" || !!agent;
+  const joining = target?.boundary === "connected" || !!places.agent;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!place?.enabled) {
@@ -297,44 +227,36 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
     if (place.door) {
       after = await startOverDoor(place.door, prompt, localDrive, setPrompt);
     } else {
-      after = await startFrom(
-        requestOf({ chosen: place.value, prompt, agent, workspaces: places.toJoin, drive }, joining, target?.boundary === "connected"),
-        setPrompt,
-        onDone,
-        t,
-      );
+      const request = { chosen: place.value, prompt, agent: places.agent, workspaces: places.toJoin, drive: withSelection(drive, ticking) };
+      after = await startFrom(requestOf(request, joining, target?.boundary === "connected"), setPrompt, onDone, t);
     }
     setPending(false);
     after();
   }
-  return { options: shown, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit };
+  return { options, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, ticking, submit };
 }
+
+/** What the start form's hook gives its parts. */
+type StartFormState = ReturnType<typeof useStartForm>;
 
 /** The form that starts a session on an online station, or over a door here; it says how that went through `onDone`. */
 export function StartForm(props: StartProps) {
   const { t, agents, choices, maxText, plain = false } = props;
-  const { options, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, submit } =
-    useStartForm(props);
+  const form = useStartForm(props);
+  const { place } = form;
   return (
     <form
       aria-labelledby="new-h"
       className={plain ? "flex flex-col gap-3 [&>button]:self-end" : `${CARD} grid items-end gap-3 px-5 py-4 md:grid-cols-4`}
-      onSubmit={submit}
+      onSubmit={form.submit}
     >
       <h2 id="new-h" className="text-data font-semibold md:col-span-4">
         {t.startTitle}
       </h2>
-      <StationField places={options} chosen={place?.value ?? ""} setStation={setStation} t={t} />
-      {place?.overDoor ? (
-        <>
-          <p className="text-sm text-muted-foreground md:col-span-3">{t.thisMacStart}</p>
-          <DrivenFields drive={localDrive} setDrive={setLocalDrive} host={place.door?.settings} t={t} reachable={namesAgents(place.door)} />
-        </>
-      ) : (
-        <HubFields target={target} agents={agents} places={places} joining={joining} choices={choices} drive={drive} setDrive={setDrive} t={t} />
-      )}
-      <PromptField prompt={prompt} setPrompt={setPrompt} maxText={maxText} t={t} />
-      <Button type="submit" disabled={pending || !place?.enabled} className="md:col-start-4 md:justify-self-end">
+      <StationField places={form.options} chosen={place?.value ?? ""} setStation={form.setStation} t={t} />
+      {place?.overDoor ? <DoorFields form={form} t={t} /> : <HubFields form={form} agents={agents} choices={choices} t={t} />}
+      <PromptField prompt={form.prompt} setPrompt={form.setPrompt} maxText={maxText} t={t} />
+      <Button type="submit" disabled={form.pending || !place?.enabled} className="md:col-start-4 md:justify-self-end">
         <Icon icon={ACTION_ICONS.start} />
         {t.startButton}
       </Button>

@@ -1,6 +1,7 @@
 // The Sessions pages' actions (#316): each is one call to the hub's API as the person signed in, which checks the input against the same
 // fields as the MCP tools; refusals come back in the reader's language (run-as.ts).
 import { call } from "@/client/hub";
+import type { Selection } from "@/client/types";
 import { done, given } from "./run-as";
 
 export type { Done } from "./run-as";
@@ -18,6 +19,8 @@ export async function start(input: {
   mode?: string;
   folder?: string;
   remoteControl?: boolean;
+  /** The connectors and plugins of a driven start (ADR 0071); left out, everything the station offers. */
+  selection?: Selection;
 }) {
   return done(call("startSession", { body: { ...given(input), station: input.station } }));
 }

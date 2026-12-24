@@ -10,7 +10,7 @@ import type { SessionsCopy } from "./copy";
 import { isLocalKey, joinStations, startsOverDoor, startsThroughHub, startValueOf } from "./joined-stations";
 import { localPageOf, startLocal } from "./local-start";
 import type { Say } from "./SessionDialogs";
-import type { Drive } from "./StartForm";
+import type { Drive } from "./DrivenFields";
 
 /** A station the form can start on: one of the hub's, or one of this machine's over its door. */
 export type Place = {

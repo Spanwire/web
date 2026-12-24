@@ -31,6 +31,8 @@ const HOST = {
   runnerReason: "",
   roots: [PROJECTS, WORK],
   stopIdleAfterMinutes: 0,
+  connectors: [],
+  plugins: [],
 } satisfies NonNullable<StationView["host"]>;
 const station = (more: Partial<StationView> = {}) =>
   ({
