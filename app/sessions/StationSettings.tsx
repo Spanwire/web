@@ -1,16 +1,21 @@
-// A station's settings (#222): whoever directs it turns slash commands and bypassPermissions on or off, picks the mode new driven sessions
-// start in and the folders they may start in, and after how many idle minutes a driven session is stopped (station#64; only where the
-// station reports it). What the machine turned off in its own configuration is shown off and can't be turned on.
-import { useState, type FormEvent } from "react";
-import type { StationView } from "@/client/types";
+// A station's settings (#222, #301), in one dialog of two parts. Session settings: how sessions on it run (slash commands, bypassPermissions,
+// the mode new driven sessions start in, the allowed folders, after how many idle minutes a driven session is stopped where the station
+// reports it), sent to the running station and live at once; what the machine turned off in its own configuration is shown off and can't be
+// turned on. Station settings: its name, which only Spanwire uses, and what its install command carries (default folder, Claude command,
+// Claude configuration folder), which take effect after reinstalling it.
+import { useState, type Dispatch, type SetStateAction } from "react";
+import type { SessionsList, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
+import { Button } from "@/components/ui/button";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { configure } from "./actions";
 import type { SessionsCopy } from "./copy";
-import { Dialog, FormButtons, type Say } from "./SessionDialogs";
+import { insideAllowed, linesOf } from "./folders";
+import { Failed, HINT, PART, SaveRow, StationPart, useSave } from "./StationPart";
+import { Dialog, type Say } from "./SessionDialogs";
 
 type Host = NonNullable<StationView["host"]>;
 type Settings = { allowSlashCommands: boolean; allowBypass: boolean; defaultMode: string; roots: string; stopIdleAfterMinutes?: string };
@@ -35,7 +40,7 @@ function Switch({ id, label, checked, allowed, onChange, t }: SwitchProps) {
         {label}
       </label>
       {!allowed && (
-        <span id={`${id}-off`} className="pl-6 text-xs text-muted-foreground">
+        <span id={`${id}-off`} className={`pl-6 ${HINT}`}>
           {t.offOnMachine}
         </span>
       )}
@@ -60,15 +65,27 @@ function ModeField({ s, set, t }: { s: Settings; set: (s: Settings) => void; t: 
   );
 }
 
-/** The folders sessions may start in, one per line, with the machine's roots they must lie under. */
+/** The allowed folders, one per line, with the machine's roots they must lie under, and a warning while the default folder is outside them. */
 function RootsField({ s, set, host, t }: { s: Settings; set: (s: Settings) => void; host: Host; t: SessionsCopy }) {
+  const outside = !insideAllowed(host.startDir, linesOf(s.roots));
   return (
     <label className="grid gap-1.5">
       <span className={FIELD}>{t.rootsLabel}</span>
-      <Textarea name="roots" rows={3} value={s.roots} aria-describedby="roots-hint" onChange={e => set({ ...s, roots: e.target.value })} />
-      <span id="roots-hint" className="font-mono text-xs text-muted-foreground">
+      <Textarea
+        name="roots"
+        rows={3}
+        value={s.roots}
+        aria-describedby={outside ? "roots-hint roots-default" : "roots-hint"}
+        onChange={e => set({ ...s, roots: e.target.value })}
+      />
+      <span id="roots-hint" className={HINT}>
         {fill(t.rootsHint, { roots: host.limits.roots.join(", ") })}
       </span>
+      {outside && (
+        <span id="roots-default" className="text-xs text-warning">
+          {fill(t.defaultOutside, { folder: host.startDir })}
+        </span>
+      )}
     </label>
   );
 }
@@ -93,7 +110,7 @@ function IdleField({ s, set, t }: { s: Settings; set: (s: Settings) => void; t: 
         aria-describedby="idle-hint"
         onChange={e => set({ ...s, stopIdleAfterMinutes: e.target.value })}
       />
-      <span id="idle-hint" className="text-xs text-muted-foreground">
+      <span id="idle-hint" className={HINT}>
         {t.stopIdleHint}
       </span>
     </label>
@@ -126,10 +143,7 @@ function Switches({ s, set, host, t }: { s: Settings; set: (s: Settings) => void
 
 /** Sends the settings; null once the station applied them, the error otherwise. */
 async function save(station: StationView, s: Settings, say: Say, t: SessionsCopy): Promise<string | null> {
-  const roots = s.roots
-    .split("\n")
-    .map(r => r.trim())
-    .filter(Boolean);
+  const roots = linesOf(s.roots);
   const { stopIdleAfterMinutes, ...rest } = s;
   const idle = stopIdleAfterMinutes === undefined ? {} : { stopIdleAfterMinutes: Number(stopIdleAfterMinutes) };
   const r = await configure({ stationId: station.id, ...rest, roots, ...idle });
@@ -140,10 +154,8 @@ async function save(station: StationView, s: Settings, say: Say, t: SessionsCopy
   return null;
 }
 
-type FormProps = { station: StationView; host: Host; onClose: () => void; say: Say; t: SessionsCopy };
-
-/** The settings form of one station, as it reports them now. */
-function SettingsForm({ station, host, onClose, say, t }: FormProps) {
+/** The session settings of a station that takes them now, as it reports them; saved, they are live at once. */
+function SessionSettingsForm({ station, host, say, t }: { station: StationView; host: Host; say: Say; t: SessionsCopy }) {
   const [s, set] = useState<Settings>({
     allowSlashCommands: host.allowSlashCommands,
     allowBypass: host.allowBypass,
@@ -151,46 +163,68 @@ function SettingsForm({ station, host, onClose, say, t }: FormProps) {
     roots: host.roots.join("\n"),
     stopIdleAfterMinutes: host.stopIdleAfterMinutes === undefined ? undefined : String(host.stopIdleAfterMinutes),
   });
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setPending(true);
-    const failed = await save(station, s, say, t);
-    setPending(false);
-    setError(failed);
-    if (!failed) {
-      onClose();
-    }
-  }
+  const { error, pending, submit } = useSave(() => save(station, s, say, t));
   return (
-    <form className="grid gap-4" onSubmit={submit} aria-label={fill(t.settingsAria, { name: station.name })}>
-      <p className="text-sm text-muted-foreground">{t.settingsBody}</p>
+    <form className="grid gap-4" onSubmit={submit} aria-labelledby="session-settings-h">
       <Switches s={s} set={set} host={host} t={t} />
       <ModeField s={s} set={set} t={t} />
       <RootsField s={s} set={set} host={host} t={t} />
       <IdleField s={s} set={set} t={t} />
-      {error && (
-        <p role="alert" className="text-destructive">
-          {t.failed} {error}
-        </p>
-      )}
-      <FormButtons cancel={t.cancel} onCancel={onClose} submit={t.settingsSave} pending={pending} />
+      <Failed error={error} t={t} />
+      <SaveRow label={t.sessionSettingsSave} pending={pending} />
     </form>
   );
 }
 
-type Props = { configuring: StationView | null; setConfiguring: (s: StationView | null) => void; say: Say; t: SessionsCopy };
+/** Why a station's session settings can't be changed from here now: it keeps its sessions on its machine, or it is offline. */
+export function sessionSettingsAbsent(station: StationView, t: SessionsCopy): string | null {
+  if (station.boundary === "presence") {
+    return fill(t.sessionSettingsPresence, { name: station.name });
+  }
+  return station.online && station.host ? null : fill(t.sessionSettingsOffline, { name: station.name });
+}
 
-/** The dialog with a station's settings while `configuring` names one. */
-export function SettingsDialog({ configuring, setConfiguring, say, t }: Props) {
-  const host = configuring?.host;
+/** The Session settings part: the form while the station takes them, else why not. */
+export function SessionPart({ station, say, t }: { station: StationView; say: Say; t: SessionsCopy }) {
+  const absent = sessionSettingsAbsent(station, t);
   return (
-    <Dialog open={configuring !== null} onClose={() => setConfiguring(null)} labelledBy="settings-h">
-      {configuring && host && (
+    <section className={PART} aria-labelledby="session-settings-h">
+      <h3 id="session-settings-h" className="text-[0.9375rem] font-semibold">
+        {t.sessionSettings}
+      </h3>
+      <p className="text-sm text-muted-foreground">{absent ?? t.sessionSettingsBody}</p>
+      {!absent && station.host && <SessionSettingsForm station={station} host={station.host} say={say} t={t} />}
+    </section>
+  );
+}
+
+type Props = {
+  configuring: StationView | null;
+  setConfiguring: (s: StationView | null) => void;
+  setData: Dispatch<SetStateAction<SessionsList>>;
+  /** Opens the new install command's dialog in place of this one. */
+  onReissue: (s: StationView) => void;
+  say: Say;
+  t: SessionsCopy;
+};
+
+/** The dialog with a station's settings while `configuring` names one: its session settings, then its station settings. */
+export function SettingsDialog({ configuring, setConfiguring, setData, onReissue, say, t }: Props) {
+  const close = () => setConfiguring(null);
+  return (
+    <Dialog open={configuring !== null} onClose={close} labelledBy="settings-h" wide>
+      {configuring && (
         <>
           <DialogTitle id="settings-h">{fill(t.settingsTitle, { name: configuring.name })}</DialogTitle>
-          <SettingsForm key={configuring.id} station={configuring} host={host} onClose={() => setConfiguring(null)} say={say} t={t} />
+          <div key={configuring.id} className="grid gap-4">
+            <SessionPart station={configuring} say={say} t={t} />
+            <StationPart station={configuring} setData={setData} onReissue={s => (close(), onReissue(s))} say={say} t={t} />
+          </div>
+          <div className="flex justify-end">
+            <Button type="button" variant="secondary" onClick={close}>
+              {t.close}
+            </Button>
+          </div>
         </>
       )}
     </Dialog>

@@ -18,7 +18,7 @@ export const EN_PAIR = {
   version: "Station version",
   roots: "Folders",
   noRoots: "None",
-  startDir: "Start folder",
+  startDir: "Default folder",
   homeFolder: "The home folder",
   boundary: "Boundary",
   boundaryConnected: "Connected to Spanwire",
