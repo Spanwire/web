@@ -73,7 +73,7 @@ jobs:
       packages: read
     env:
       # The hub image the tests run against: main's, or a Spanwire/spanwire pull request's (pr-<n>) while a change spans both repositories.
-      SPANWIRE_HUB_IMAGE: ghcr.io/spanwire/spanwire:main
+      SPANWIRE_HUB_IMAGE: ghcr.io/spanwire/spanwire:pr-436
     steps:
       - uses: actions/checkout@v5
         with: { submodules: true }

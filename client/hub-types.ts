@@ -880,6 +880,17 @@ export type ListStationsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -939,6 +950,17 @@ export type AddStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1056,6 +1078,17 @@ export type ApprovePairingOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1178,6 +1211,17 @@ export type ReissueStationOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1315,6 +1359,17 @@ export type ListSessionsOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -2463,6 +2518,17 @@ export type LiveSessionsSessions = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
