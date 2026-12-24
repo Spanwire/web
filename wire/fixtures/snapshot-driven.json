@@ -14,17 +14,32 @@
       "/home/you/projects"
     ],
     "stopIdleAfterMinutes": 60,
-    "claudeUsage": {
-      "fiveHour": {
-        "utilization": 81,
-        "resetsAt": "2026-12-05T12:00:00.000Z"
+    "claudeUsage": { "fiveHour": { "utilization": 81, "resetsAt": "2026-12-05T12:00:00.000Z" }, "sevenDay": { "utilization": 33.5, "resetsAt": "2026-12-09T08:00:00.000Z" }, "at": "2026-12-05T09:20:00.000Z" },
+    "connectors": [
+      {
+        "name": "claude.ai Gmail",
+        "source": "claude.ai"
       },
-      "sevenDay": {
-        "utilization": 33.5,
-        "resetsAt": "2026-12-09T08:00:00.000Z"
+      {
+        "name": "plugin:teamscale:teamscale",
+        "source": "plugin",
+        "plugin": "teamscale@teamscale"
       },
-      "at": "2026-12-05T09:20:00.000Z"
-    },
+      {
+        "name": "playwright",
+        "source": "local"
+      }
+    ],
+    "plugins": [
+      {
+        "id": "teamscale@teamscale",
+        "name": "teamscale"
+      },
+      {
+        "id": "frontend-design@claude-plugins-official",
+        "name": "frontend-design"
+      }
+    ],
     "limits": {
       "allowSlashCommands": true,
       "allowBypass": false,
@@ -91,7 +106,15 @@
           "status": "running"
         }
       ],
-      "stoppedReason": ""
+      "stoppedReason": "",
+      "selection": {
+        "connectors": [
+          "plugin:teamscale:teamscale"
+        ],
+        "plugins": [
+          "teamscale@teamscale"
+        ]
+      }
     },
     {
       "sessionId": "c2f81e4a-9d63-4b07-a5e1-7f0b3c8d2e19",
@@ -117,7 +140,8 @@
       "requests": [],
       "usage": null,
       "subagents": [],
-      "stoppedReason": "the agent exited (code 1)"
+      "stoppedReason": "the agent exited (code 1)",
+      "selection": "all"
     },
     {
       "sessionId": "d1228030-0bba-43b2-b263-4ed5e947cc88",

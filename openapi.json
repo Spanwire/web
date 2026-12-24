@@ -6848,6 +6848,64 @@
                                     "minimum": 0,
                                     "maximum": 10080
                                   },
+                                  "connectors": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "claude.ai",
+                                            "plugin",
+                                            "local"
+                                          ]
+                                        },
+                                        "plugin": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "source"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "plugins": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "name": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
                                   "claudeUsage": {
                                     "default": null,
                                     "anyOf": [
@@ -6956,6 +7014,8 @@
                                   "runnerReason",
                                   "roots",
                                   "stopIdleAfterMinutes",
+                                  "connectors",
+                                  "plugins",
                                   "claudeUsage"
                                 ],
                                 "additionalProperties": false
@@ -7391,6 +7451,64 @@
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
+                                "connectors": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "claude.ai",
+                                          "plugin",
+                                          "local"
+                                        ]
+                                      },
+                                      "plugin": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "plugins": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "name": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
                                 "claudeUsage": {
                                   "default": null,
                                   "anyOf": [
@@ -7499,6 +7617,8 @@
                                 "runnerReason",
                                 "roots",
                                 "stopIdleAfterMinutes",
+                                "connectors",
+                                "plugins",
                                 "claudeUsage"
                               ],
                               "additionalProperties": false
@@ -8086,6 +8206,64 @@
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
+                                "connectors": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "claude.ai",
+                                          "plugin",
+                                          "local"
+                                        ]
+                                      },
+                                      "plugin": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "plugins": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "name": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
                                 "claudeUsage": {
                                   "default": null,
                                   "anyOf": [
@@ -8194,6 +8372,8 @@
                                 "runnerReason",
                                 "roots",
                                 "stopIdleAfterMinutes",
+                                "connectors",
+                                "plugins",
                                 "claudeUsage"
                               ],
                               "additionalProperties": false
@@ -9143,6 +9323,64 @@
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
+                                "connectors": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "claude.ai",
+                                          "plugin",
+                                          "local"
+                                        ]
+                                      },
+                                      "plugin": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "plugins": {
+                                  "default": [],
+                                  "maxItems": 500,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "name": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
                                 "claudeUsage": {
                                   "default": null,
                                   "anyOf": [
@@ -9251,6 +9489,8 @@
                                 "runnerReason",
                                 "roots",
                                 "stopIdleAfterMinutes",
+                                "connectors",
+                                "plugins",
                                 "claudeUsage"
                               ],
                               "additionalProperties": false
@@ -10266,6 +10506,64 @@
                                     "minimum": 0,
                                     "maximum": 10080
                                   },
+                                  "connectors": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "claude.ai",
+                                            "plugin",
+                                            "local"
+                                          ]
+                                        },
+                                        "plugin": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "source"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "plugins": {
+                                    "default": [],
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "name": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
                                   "claudeUsage": {
                                     "default": null,
                                     "anyOf": [
@@ -10374,6 +10672,8 @@
                                   "runnerReason",
                                   "roots",
                                   "stopIdleAfterMinutes",
+                                  "connectors",
+                                  "plugins",
                                   "claudeUsage"
                                 ],
                                 "additionalProperties": false
@@ -10905,6 +11205,54 @@
                               }
                             ]
                           },
+                          "selection": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "all"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "none"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "connectors": {
+                                        "maxItems": 500,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "plugins": {
+                                        "maxItems": 500,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "connectors",
+                                      "plugins"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "state": {
                             "type": "string",
                             "enum": [
@@ -10998,6 +11346,7 @@
                           "subagents",
                           "stoppedReason",
                           "continuedAs",
+                          "selection",
                           "state",
                           "stopped",
                           "reportedState",
@@ -11147,6 +11496,47 @@
                   "remoteControl": {
                     "description": "Whether a driven session is reachable from claude.ai (Remote Control); off by default.",
                     "type": "boolean"
+                  },
+                  "selection": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "all"
+                      },
+                      {
+                        "type": "string",
+                        "const": "none"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "connectors": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "plugins": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          }
+                        },
+                        "required": [
+                          "connectors",
+                          "plugins"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Which connectors and plugins a driven session loads: \"all\" (the default, everything its station offers), \"none\" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false)."
                   }
                 },
                 "required": [
@@ -12220,6 +12610,54 @@
                             }
                           ]
                         },
+                        "selection": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": "all"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "none"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "connectors": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "plugins": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "connectors",
+                                    "plugins"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "station": {
                           "type": "string"
                         },
@@ -12266,6 +12704,7 @@
                         "subagents",
                         "stoppedReason",
                         "continuedAs",
+                        "selection",
                         "station",
                         "stationId",
                         "stationOnline",
@@ -12957,6 +13396,54 @@
                             }
                           ]
                         },
+                        "selection": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": "all"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "none"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "connectors": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "plugins": {
+                                      "maxItems": 500,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "connectors",
+                                    "plugins"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "station": {
                           "type": "string"
                         },
@@ -13003,6 +13490,7 @@
                         "subagents",
                         "stoppedReason",
                         "continuedAs",
+                        "selection",
                         "station",
                         "stationId",
                         "stationOnline",
@@ -13434,6 +13922,47 @@
                     "minLength": 1,
                     "maxLength": 100,
                     "description": "A station's name or id from list_stations."
+                  },
+                  "selection": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "all"
+                      },
+                      {
+                        "type": "string",
+                        "const": "none"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "connectors": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "plugins": {
+                            "maxItems": 500,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          }
+                        },
+                        "required": [
+                          "connectors",
+                          "plugins"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Which connectors and plugins a driven session loads: \"all\" (the default, everything its station offers), \"none\" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false)."
                   }
                 }
               }
