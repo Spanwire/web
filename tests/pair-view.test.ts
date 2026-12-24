@@ -5,7 +5,14 @@ import { describe, expect, it, vi } from "vitest";
 import { copyFor } from "@/components/copy";
 
 // Link moves through the app's router; rendered on its own, there is none.
-vi.mock("@/client/navigation", () => ({ useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined }) }));
+vi.mock("@/client/navigation", () => {
+  const router = {
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+  };
+  return { useRouter: () => router };
+});
 
 const { Another, Ending, Folders } = await import("@/app/pair/PairView");
 
