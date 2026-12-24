@@ -33,14 +33,14 @@ test("the side bar is a drawer: the menu button opens it, and going to a page cl
   const drawer = page.getByRole("dialog", { name: "Side bar" });
   const nav = drawer.getByRole("navigation", { name: "Navigation" });
   await expect(nav.getByRole("link", { name: "Stations", exact: true })).toHaveAttribute(...CURRENT);
-  await expect(drawer.getByRole("button", { name: "New" })).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "New", exact: true })).toBeVisible();
   await expect(drawer.getByRole("button", { name: /^Account menu for / })).toBeVisible();
   // The session that waits on the person opens its page; the drawer closes, and marks it the next time.
-  await nav.getByRole("link", { name: /devbox-4b19/ }).tap();
+  await nav.getByRole("link", { name: /Fix the flaky login test/ }).tap();
   await expect(page).toHaveURL(new RegExp(`/sessions/[^/]+/${SESSION}$`));
   await expect(drawer).toBeHidden();
   await page.getByRole("button", { name: OPEN }).tap();
-  await expect(nav.getByRole("link", { name: /devbox-4b19/ })).toHaveAttribute(...CURRENT);
+  await expect(nav.getByRole("link", { name: /Fix the flaky login test/ })).toHaveAttribute(...CURRENT);
   await nav.getByRole("link", { name: "Agents", exact: true }).tap();
   await expect(page).toHaveURL(/\/agents$/);
   await expect(drawer).toBeHidden();

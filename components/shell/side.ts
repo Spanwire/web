@@ -3,6 +3,11 @@
 /** A row: a place, New, Search, a session or a chat. */
 export const SIDE_ROW =
   "flex min-h-9 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[14px] text-sidebar-foreground hover:bg-muted max-nav:min-h-11 max-nav:text-[16px]";
+/**
+ * A list of rows, one column no wider than the side bar: a grid's own column grows to its longest row, so a long name would never be
+ * cut short and what ends the row would be pushed past the side bar's edge (#369, #300).
+ */
+export const SIDE_LIST = "grid grid-cols-[minmax(0,1fr)] gap-px px-2";
 /** The row of what is open. */
 export const SIDE_CURRENT = "bg-primary-soft hover:bg-primary-soft";
 /** A group's heading (Needs you, Pinned, Recents). */
