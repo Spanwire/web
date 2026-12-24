@@ -1,6 +1,6 @@
 // The side bar on a desktop (issue #235, ADR 0059), as in the Claude and ChatGPT apps: New and Search, the places, what is pinned, the
 // sessions by state and the chats, and the account at its foot, in the Conversation colours. The phone's drawer is side-bar.phone.spec.ts.
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Locator, type Page } from "./fixtures";
 import { fixture } from "../tests/fake-station";
 import { connectDrivenStation, signInWithWorkspace } from "./seed";
 
@@ -135,25 +135,55 @@ test("with no workspace yet, Workspaces opens with the way to make one", async (
   await expect(page).toHaveURL(/\/workspaces$/);
 });
 
-test("a long session name is cut short with an ellipsis, and the needs-you tag stays inside the side bar", async ({ page, baseURL }) => {
+/** Signs in with a station whose sessions all have names far too long for the side bar, and opens the overview. */
+async function withLongNames(page: Page, baseURL: string, email: string) {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await signInWithWorkspace(page, "long@example.com", "Long");
-  const st = await connectDrivenStation(page, baseURL!, "devbox");
+  await signInWithWorkspace(page, email, "Long");
+  const st = await connectDrivenStation(page, baseURL, "devbox");
   const snapshot = fixture<{ sessions: { name: string }[] }>("snapshot-driven.json");
   for (const x of snapshot.sessions) {
     x.name = `${x.name} with a name far too long for the side bar to show whole`;
   }
   expect((await st.sendSnapshot(snapshot)).status).toBe(204);
   await page.goto("/");
-  const side = sideBar(page);
+  return sideBar(page);
+}
+
+/** Whether a name is cut short: its text is wider than the box that shows it. */
+const isCut = (name: Locator) => name.evaluate(el => el.scrollWidth > el.clientWidth);
+
+/** Every one of these rows ends inside the side bar, and its long name is cut short. */
+async function insideAndCut(side: Locator, rows: Locator) {
   const edge = (await side.boundingBox())!;
-  const rows = side.getByRole("link", { name: /far too long/ });
-  await expect(rows).toHaveCount(2);
   for (const row of await rows.all()) {
     const box = (await row.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(edge.x + edge.width);
+    expect(await isCut(row.getByText(/far too long/))).toBe(true);
   }
+}
+
+test("a long session name is cut short with an ellipsis, and the needs-you tag stays inside the side bar", async ({ page, baseURL }) => {
+  const side = await withLongNames(page, baseURL!, "long@example.com");
+  const rows = side.getByRole("link", { name: /far too long/ });
+  await expect(rows).toHaveCount(2);
+  await insideAndCut(side, rows);
   await expect(side.getByText("waits")).toBeInViewport({ ratio: 1 });
-  const tag = (await side.getByText("waits").boundingBox())!;
-  expect(tag.x + tag.width).toBeLessThanOrEqual(edge.x + edge.width);
+  // The tag ends inside its row, before the space the row keeps for the pin button: the name is what gives way (#300).
+  const waiting = rows.filter({ hasText: "waits" });
+  const row = (await waiting.boundingBox())!;
+  const pinSpace = await waiting.evaluate(el => parseFloat(getComputedStyle(el).paddingRight));
+  expect(pinSpace).toBeGreaterThan(0);
+  const tag = (await waiting.getByText("waits", { exact: true }).boundingBox())!;
+  expect(tag.x + tag.width).toBeLessThanOrEqual(row.x + row.width - pinSpace + 0.5);
+});
+
+test("the search's results cut a long session name short too, inside the side bar", async ({ page, baseURL }) => {
+  const side = await withLongNames(page, baseURL!, "long-search@example.com");
+  await side.getByRole("searchbox", { name: "Search sessions and messages" }).fill("far too long");
+  const found = side
+    .getByRole("region", { name: "Search results" })
+    .getByRole("list")
+    .getByRole("link", { name: /far too long/ });
+  await expect(found).toHaveCount(3);
+  await insideAndCut(side, found);
 });
