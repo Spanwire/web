@@ -8,8 +8,8 @@ import { labelOf, sessionHref, sessionMatches } from "@/app/sessions/session-tex
 /** How many of each kind the search shows. */
 const SHOWN = 6;
 
-/** A session the search found: where it opens, its name, its station and its state. */
-export type FoundSession = { href: string; name: string; station: string; state: SessionView["state"] };
+/** A session the search found: where it opens, its name, its station and its state, or archived for an archived one (#337). */
+export type FoundSession = { href: string; name: string; station: string; state: SessionView["state"] | "archived" };
 /** A message the search found: the chat it opens, who it is with, its text and when. */
 export type FoundMessage = { id: string; href: string; with: string; text: string; at: string };
 /** What the search found. */
@@ -29,7 +29,7 @@ export async function searchEverything(query: string, you: string, all: SessionV
   const sessions = all.filter(x => sessionMatches(x, q.toLowerCase())).slice(0, SHOWN);
   const messages = found.ok ? found.value.messages : [];
   return {
-    sessions: sessions.map(x => ({ href: sessionHref(x), name: labelOf(x), station: x.station, state: x.state })),
+    sessions: sessions.map(x => ({ href: sessionHref(x), name: labelOf(x), station: x.station, state: x.archived ? "archived" : x.state })),
     messages: messages.map(m => {
       const mine = m.from === you && m.from_person === you;
       const other = mine ? { agent: m.to, person: m.to_person } : { agent: m.from, person: m.from_person };

@@ -5,7 +5,7 @@ import { useDates } from "next-app-kit-ui";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import type { LocalStation } from "@/client/local";
 import { useLocalStations } from "@/client/local";
-import type { SessionState, SessionView, SessionsList, StationView, WorkspaceChoices } from "@/client/types";
+import type { SessionView, SessionsList, StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { NAV_ICONS } from "@/components/icons";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -19,8 +19,9 @@ import { RemoveDialog, RemoveManyDialog, WakeDialog, type Removing } from "./Ses
 import { SettingsDialog } from "./StationSettings";
 import { ReissueDialog } from "./Reissue";
 import { CloseTmuxDialog, Dialog, EditDialog, RevokeDialog, StopDialog, type Closing, type Say } from "./SessionDialogs";
-import { type SessionsFilter } from "./SessionsTable";
-import { CARD, countsOf, removableOf, shownOf } from "./session-text";
+import { type SessionsFilter } from "./SessionsFilterBar";
+import { CARD, countsOf, removableOf, shownOf, type Filter } from "./session-text";
+import { archiveMany } from "./useArchive";
 import { StartForm, type StartAgent } from "./StartForm";
 import { HeaderAction, stationActsOf } from "./StationParts";
 import { EveryStation, OneStation } from "./StationsPage";
@@ -60,7 +61,7 @@ function useNow(server: number) {
 
 /** The search, state filter and order of the sessions table, and the sessions they leave. */
 function useSessionsFilter(sessions: SessionView[]) {
-  const [filter, setFilter] = useState<SessionState | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [descending, setDescending] = useState(false);
   const counts = useMemo(() => countsOf(sessions), [sessions]);
@@ -301,8 +302,9 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const table = { ...filtered, sessions, now, t, choices: choices.workspaces, selected, setSelected };
   const stationActs = stationActsOf(d, say, t);
   const removeMany = (xs: SessionView[]) => d.setToRemove(removableOf(xs));
+  const onArchiveMany = (xs: SessionView[]) => archiveMany(removableOf(xs), t, clearSelection, say);
   const onRemove = (x: SessionView) => d.setRemoving({ session: x, step: "confirm", refusal: null, error: null });
-  return { data, setData, live, updated, reconnect, now, table, say, d, doors, stopNow, clearSelection, stationActs, onRemove, removeMany };
+  return { data, setData, live, updated, reconnect, now, table, say, d, doors, stopNow, clearSelection, stationActs, onRemove, removeMany, onArchiveMany };
 }
 
 /** The Sessions page itself: the live list of stations and sessions, and everything the person does with them. */

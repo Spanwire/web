@@ -101,8 +101,13 @@ export function discardsOf(r: { unpushed: number; dirty: number; worktree: strin
 }
 
 /** What the row offers: Stop while a process runs, Wake while it isn't working, Remove once it is stopped. */
-export function actionsOf(x: SessionView): { stop: boolean; wake: boolean; remove: boolean } {
-  return { stop: !x.stopped, wake: x.stopped || (x.status !== "busy" && x.reportedState !== "working"), remove: x.stopped };
+export function actionsOf(x: SessionView): { stop: boolean; wake: boolean; remove: boolean; archive: boolean } {
+  return {
+    stop: !x.stopped,
+    wake: x.stopped || (x.status !== "busy" && x.reportedState !== "working"),
+    remove: x.stopped,
+    archive: x.stopped && !x.archived,
+  };
 }
 
 /** What stopping the session would put at stake. */
@@ -141,14 +146,20 @@ export function stationDetail(s: StationView, now: number, t: SessionsCopy): str
   return t.neverConnected;
 }
 
-/** The counts of sessions in each state. */
-export function countsOf(sessions: SessionView[]): Record<SessionState, number> {
-  const c = Object.fromEntries(ORDER.map(s => [s, 0])) as Record<SessionState, number>;
+/** What the sessions table's filter shows: all (but the archived), the sessions in one state, or the archived ones (#337). */
+export type Filter = SessionState | "all" | "archived";
+
+/** The counts of sessions in each state, and of the archived ones, which count in no state (#337). */
+export function countsOf(sessions: SessionView[]): Record<Exclude<Filter, "all">, number> {
+  const c = Object.fromEntries([...ORDER, "archived"].map(s => [s, 0])) as Record<Exclude<Filter, "all">, number>;
   for (const x of sessions) {
-    c[x.state]++;
+    c[x.archived ? "archived" : x.state]++;
   }
   return c;
 }
+
+/** Whether the filter shows the session: an archived one only under Archived, any other under all and its state. */
+const passes = (x: SessionView, filter: Filter) => (filter === "archived" ? x.archived : !x.archived && (filter === "all" || x.state === filter));
 
 /** A session's name on the pages (#270): the title Claude Code gives it, else the station's name for it, else its short id. */
 export const labelOf = (x: { title?: string | null; name: string; shortId?: string | null; sessionId: string }) =>
@@ -170,9 +181,9 @@ export function sessionMatches(x: SessionView, q: string): boolean {
 }
 
 /** The sessions the filter and the search leave, in the order asked for. */
-export function shownOf(sessions: SessionView[], filter: SessionState | "all", query: string, descending: boolean): SessionView[] {
+export function shownOf(sessions: SessionView[], filter: Filter, query: string, descending: boolean): SessionView[] {
   const q = query.trim().toLowerCase();
-  const list = sessions.filter(x => (filter === "all" || x.state === filter) && (!q || sessionMatches(x, q)));
+  const list = sessions.filter(x => passes(x, filter) && (!q || sessionMatches(x, q)));
   if (descending) {
     return [...list].reverse();
   }

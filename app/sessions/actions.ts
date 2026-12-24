@@ -43,6 +43,22 @@ export async function dismiss(input: { stationId: string; sessionId: string; bac
   return done(call("dismissSession", at(input)));
 }
 
+/**
+ * Archives a stopped session (#337): out of the lists, still on its station and resumable; (back) brings it back among the stopped ones
+ * without resuming it.
+ */
+export async function archive(input: { stationId: string; sessionId: string; back?: boolean }) {
+  if (input.back) {
+    return done(call("unarchiveSession", { params: { session: input.sessionId }, query: { station: input.stationId } }));
+  }
+  return done(call("archiveSession", at(input)));
+}
+
+/** Resumes a stopped driven session without a prompt (#337): its process starts again on the same conversation. */
+export async function resume(input: { stationId: string; sessionId: string }) {
+  return done(call("reloadSession", at(input)));
+}
+
 /** Continue in Spanwire (#253): takes a terminal session over as a driven one; its claude in the terminal ends. */
 export async function takeOver(input: { stationId: string; sessionId: string }) {
   return done(call("takeOverSession", at(input)));

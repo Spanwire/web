@@ -834,6 +834,9 @@
                 },
                 "dismissed": {
                   "type": "boolean"
+                },
+                "archived": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -871,7 +874,8 @@
                 "inRoots",
                 "stationRoots",
                 "agentWorkspaces",
-                "dismissed"
+                "dismissed",
+                "archived"
               ],
               "additionalProperties": false
             }

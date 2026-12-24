@@ -84,7 +84,8 @@ export function sideLists(
   doors: LocalStation[] | null = null,
 ): SideLists {
   const groups: SideGroups = { needsYou: [], working: [], idle: [], stopped: [], chats: [] };
-  for (const x of [...sessions].sort((a, b) => movedAt(b) - movedAt(a))) {
+  // An archived session (#337) is out of every group: the Archived filter on its station's table lists it.
+  for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
     groups[groupOf(x)].push({
       href: sessionHref(x),
       name: labelOf(x),

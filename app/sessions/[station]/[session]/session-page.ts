@@ -5,7 +5,14 @@ import { call } from "@/client/hub";
 import type { SessionStateView, WorkspaceChoices } from "@/client/types";
 
 /** What SessionPage starts from. */
-export type DrivenRead = { state: SessionStateView; agent: string | null; places: { id: string; name: string }[]; choices: WorkspaceChoices["workspaces"] };
+export type DrivenRead = {
+  state: SessionStateView;
+  agent: string | null;
+  places: { id: string; name: string }[];
+  choices: WorkspaceChoices["workspaces"];
+  /** Whether it is archived (#337): its conversation shows read only, with Resume. */
+  archived: boolean;
+};
 
 /** The session on the station (names or ids); null when it is not one the person directs. */
 export async function readDrivenPage(station: string, session: string): Promise<DrivenRead | null> {
@@ -16,7 +23,13 @@ export async function readDrivenPage(station: string, session: string): Promise<
   const at = r.value.session;
   const [fleet, choices] = await Promise.all([call("listSessions", { query: { station: at.stationId } }), call("listWorkspaceChoices")]);
   const x = fleet.ok ? fleet.value.sessions.find(y => y.sessionId === at.sessionId) : undefined;
-  return { state: r.value, agent: x?.agent ?? null, places: x?.agentWorkspaces ?? [], choices: choices.ok ? choices.value.workspaces : [] };
+  return {
+    state: r.value,
+    agent: x?.agent ?? null,
+    places: x?.agentWorkspaces ?? [],
+    choices: choices.ok ? choices.value.workspaces : [],
+    archived: x?.archived ?? false,
+  };
 }
 
 /** The page's read: undefined while reading, null for a session the person doesn't direct. */
