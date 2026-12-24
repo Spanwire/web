@@ -96,7 +96,6 @@ jobs:
       # Two attempts of 3 minutes (about 35 s normally); between them it ends the apt-get a cut-off attempt leaves holding dpkg's lock.
       - name: Install the browsers
         timeout-minutes: 9
-        env: { BROWSERS_FIRST_LIMIT: 5s } # THROWAWAY: tries the retry for real; removed before review.
         run: .github/install-browsers.sh
       # E2E_COVERAGE_DIR: each test's browser coverage (e2e/fixtures.ts), mapped back to the sources by e2e/coverage.mjs.
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
