@@ -1,14 +1,17 @@
 // The composer of a driven session's tab (#222, #239, #268): one place to write to the session, drawn as the Claude app's bar (#284): +
 // (the mode and the model), the field, the microphone and the round send arrow; while the session works the field queues the prompt into
 // its running turn and a round stop button cancels the turn. Messages from other agents come in through Spanwire and show in the
-// conversation, marked. Ctrl+Enter (⌘+Enter) sends. While the station is offline nothing can go in, and it says so.
+// conversation, marked. Return sends, Shift+Return and ⌘+Return (Ctrl+Return off the Mac) make a new line; on a touch device without a
+// hardware keyboard Return is a new line and the send arrow sends (#303, components/composer-keys.ts). While the station is offline
+// nothing can go in, and it says so.
 import { ComposerPrimitive, useAui, useAuiState } from "@assistant-ui/react";
 import { isSlashCommand } from "@/lib/slash";
-import { useCallback, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useState, type FormEvent, type ReactNode } from "react";
 import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { cn } from "@/lib/utils";
 import { ACTION_ICONS, Icon } from "@/components/icons";
+import { useReturnKeys, useSendHint } from "@/components/composer-keys";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { SessionCopy } from "./copy";
@@ -41,14 +44,6 @@ function useComposerText() {
   return { text, add, clear };
 }
 
-/** Ctrl+Enter (⌘+Enter on a Mac) sends the form; Enter alone is a new line. */
-function sendOnCtrlEnter(e: KeyboardEvent<HTMLTextAreaElement>) {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    e.currentTarget.form?.requestSubmit();
-  }
-}
-
 type TextProps = { placeholder: string; off: boolean; slash: boolean; maxText: number };
 
 /**
@@ -57,6 +52,7 @@ type TextProps = { placeholder: string; off: boolean; slash: boolean; maxText: n
  * assistant-ui keeps its text; the page's own form sends it, so a prompt goes into a running turn too (the station queues it there).
  */
 function ComposerText({ placeholder, off, slash, maxText }: TextProps) {
+  const keys = useReturnKeys();
   return (
     <ComposerPrimitive.Input
       id="composer-text"
@@ -66,9 +62,8 @@ function ComposerText({ placeholder, off, slash, maxText }: TextProps) {
       maxLength={maxText}
       placeholder={placeholder}
       submitMode="none"
-      onKeyDown={slash ? undefined : sendOnCtrlEnter}
+      {...keys}
       aria-describedby={slash ? "composer-slash" : undefined}
-      aria-keyshortcuts="Control+Enter Meta+Enter"
     />
   );
 }
@@ -125,6 +120,7 @@ type ButtonsProps = { text: string; working: boolean; off: boolean; refused: boo
 /** The bar's end: the microphone while the field is empty or it listens, the round stop while it works, the round send arrow when there is something to send. */
 function BarButtons({ text, working, off, refused, dictation, onStop, t }: ButtonsProps) {
   const empty = !text.trim();
+  const hint = useSendHint(t);
   const [stopping, setStopping] = useState(false);
   const stop = () => {
     setStopping(true);
@@ -140,7 +136,7 @@ function BarButtons({ text, working, off, refused, dictation, onStop, t }: Butto
         </Button>
       )}
       {(!working || !empty) && (
-        <Button type="submit" size="icon" className={ROUND} title={t.sendHint} aria-label={t.send} disabled={off || empty || refused}>
+        <Button type="submit" size="icon" className={ROUND} title={hint} aria-label={t.send} disabled={off || empty || refused}>
           <Icon icon={ACTION_ICONS.submit} className={CENTRED} />
         </Button>
       )}
