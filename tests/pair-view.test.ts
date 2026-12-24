@@ -11,7 +11,10 @@ vi.mock("@/client/navigation", () => {
     replace: vi.fn(),
     refresh: vi.fn(),
   };
-  return { useRouter: () => router };
+  function useRouter() {
+    return router;
+  }
+  return { useRouter };
 });
 
 const { Another, Ending, Folders } = await import("@/app/pair/PairView");
