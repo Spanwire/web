@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 import { call, follow } from "@/client/hub";
 import type { StreamState } from "@/client/hub";
 import type { AnswerSessionBody } from "@/client/hub-types";
-import type { DrivenView, HistoryPage, OpenRequest } from "@/client/types";
+import type { DrivenView, HistoryPage, OpenRequest, Selection } from "@/client/types";
 import { done, type Done } from "../../run-as";
 
 /** What the live part sends as the session's state: the session and the requests it waits on. */
@@ -36,8 +36,8 @@ export type SessionSource = {
   answer: (a: Answering) => Promise<Done<unknown>>;
   /** Switches its permission mode. */
   mode: (mode: string) => Promise<Done<unknown>>;
-  /** Restarts it on its station, so it reads its plugins, skills and MCP servers again (#245). */
-  reload: () => Promise<Done<unknown>>;
+  /** Restarts it on its station, so it reads its plugins, skills and MCP servers again (#245), with other connectors and plugins if given (#338). */
+  reload: (selection?: Selection) => Promise<Done<unknown>>;
   /** Stops it; its conversation stays on its station. */
   stop: () => Promise<Done<unknown>>;
   /** Where another session of the same station is shown: the one it went on as after /clear (#267). */
@@ -57,7 +57,7 @@ export function hubSession({ station, session }: { station: string; session: str
       // The hub checks the values against the question's fields (FIELDS.formValues).
       done(call("answerSession", { params, body: { station, ...rest, ...(values && { values: values as AnswerSessionBody["values"] }) } })),
     mode: mode => done(call("setSessionMode", { params, body: { station, mode } })),
-    reload: () => done(call("reloadSession", { params, body: { station } })),
+    reload: selection => done(call("reloadSession", { params, body: { station, ...(selection && { selection }) } })),
     stop: () => done(call("stopSession", { params, body: { station } })),
     href: id => `/sessions/${encodeURIComponent(station)}/${encodeURIComponent(id)}`,
     follow: (after, on, live) =>
