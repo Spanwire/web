@@ -12,6 +12,7 @@ test("on a phone the first request's example fits and Start comes last", async (
   const request = form.getByLabel(/first request/i);
   expect(await request.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
   await expect(form.locator("input, select, textarea, button").last()).toHaveText("Start session");
-  await expect(form.getByRole("checkbox", { name: /Remote Control/ })).toBeChecked();
+  // Remote Control starts from the station's default, off in the fixture (#293).
+  await expect(form.getByRole("checkbox", { name: /Remote Control/ })).not.toBeChecked();
   await st.disconnect();
 });

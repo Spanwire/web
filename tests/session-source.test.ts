@@ -20,12 +20,14 @@ describe("the hub's source", () => {
     await hub.answer({ request: "r1", option: "allow" });
     await hub.mode("plan");
     await hub.reload();
+    await hub.remoteControl?.(false);
     expect(asked).toEqual([
       ["POST", "/api/v1/sessions/se-1/prompt", { station: "st 1", text: "hello" }],
       ["POST", "/api/v1/sessions/se-1/cancel", { station: "st 1" }],
       ["POST", "/api/v1/sessions/se-1/answer", { station: "st 1", request: "r1", option: "allow" }],
       ["POST", "/api/v1/sessions/se-1/mode", { station: "st 1", mode: "plan" }],
       ["POST", "/api/v1/sessions/se-1/reload", { station: "st 1" }],
+      ["POST", "/api/v1/sessions/se-1/remote-control", { station: "st 1", remoteControl: false }],
     ]);
   });
 

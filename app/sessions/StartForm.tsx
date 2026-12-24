@@ -210,7 +210,7 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
   const [prompt, setPrompt] = useState("");
   const places = useWorkspaces(agents, choices);
   const [pending, setPending] = useState(false);
-  const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: true });
+  const [drive, setDrive] = useState<Drive>({ driven: true, mode: "", folder: "", remoteControl: null });
   const [localDrive, setLocalDrive] = useState<Drive>(FIRST_LOCAL_DRIVE);
   const startOverDoor = useDoorStart(t, onDone);
   const target = place?.hub ?? null;

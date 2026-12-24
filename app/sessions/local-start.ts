@@ -27,7 +27,7 @@ function startArgs(prompt: string, drive: Drive): Record<string, unknown> {
     mode: (drive.driven && drive.mode) || "",
     model: null,
     folder: drive.folder.trim() || null,
-    remoteControl: drive.driven && drive.remoteControl,
+    remoteControl: drive.driven && drive.remoteControl === true,
     // only a driven session works as an agent; the door refuses it anywhere but on a presence station
     ...(drive.driven && drive.reachableAs?.trim() ? { reachableAs: drive.reachableAs.trim() } : {}),
   };

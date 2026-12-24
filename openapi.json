@@ -6848,6 +6848,10 @@
                                     "minimum": 0,
                                     "maximum": 10080
                                   },
+                                  "defaultRemoteControl": {
+                                    "default": false,
+                                    "type": "boolean"
+                                  },
                                   "connectors": {
                                     "default": [],
                                     "maxItems": 500,
@@ -7014,6 +7018,7 @@
                                   "runnerReason",
                                   "roots",
                                   "stopIdleAfterMinutes",
+                                  "defaultRemoteControl",
                                   "connectors",
                                   "plugins",
                                   "claudeUsage"
@@ -7451,6 +7456,10 @@
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
+                                "defaultRemoteControl": {
+                                  "default": false,
+                                  "type": "boolean"
+                                },
                                 "connectors": {
                                   "default": [],
                                   "maxItems": 500,
@@ -7617,6 +7626,7 @@
                                 "runnerReason",
                                 "roots",
                                 "stopIdleAfterMinutes",
+                                "defaultRemoteControl",
                                 "connectors",
                                 "plugins",
                                 "claudeUsage"
@@ -8206,6 +8216,10 @@
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
+                                "defaultRemoteControl": {
+                                  "default": false,
+                                  "type": "boolean"
+                                },
                                 "connectors": {
                                   "default": [],
                                   "maxItems": 500,
@@ -8372,6 +8386,7 @@
                                 "runnerReason",
                                 "roots",
                                 "stopIdleAfterMinutes",
+                                "defaultRemoteControl",
                                 "connectors",
                                 "plugins",
                                 "claudeUsage"
@@ -9323,6 +9338,10 @@
                                   "minimum": 0,
                                   "maximum": 10080
                                 },
+                                "defaultRemoteControl": {
+                                  "default": false,
+                                  "type": "boolean"
+                                },
                                 "connectors": {
                                   "default": [],
                                   "maxItems": 500,
@@ -9489,6 +9508,7 @@
                                 "runnerReason",
                                 "roots",
                                 "stopIdleAfterMinutes",
+                                "defaultRemoteControl",
                                 "connectors",
                                 "plugins",
                                 "claudeUsage"
@@ -9716,6 +9736,10 @@
                     "minimum": 0,
                     "maximum": 10080,
                     "description": "The minutes after which the station stops a driven session that stayed idle (no turn running, no request waiting, no new message), at most 10080; 0 never stops one. A stopped session keeps its conversation and goes on with the next prompt from Spanwire. Needs a station that reports it."
+                  },
+                  "defaultRemoteControl": {
+                    "description": "Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.",
+                    "type": "boolean"
                   }
                 }
               }
@@ -9759,6 +9783,10 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 10080
+                        },
+                        "defaultRemoteControl": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -9766,7 +9794,8 @@
                         "allowBypass",
                         "defaultMode",
                         "roots",
-                        "stopIdleAfterMinutes"
+                        "stopIdleAfterMinutes",
+                        "defaultRemoteControl"
                       ],
                       "additionalProperties": false
                     }
@@ -10506,6 +10535,10 @@
                                     "minimum": 0,
                                     "maximum": 10080
                                   },
+                                  "defaultRemoteControl": {
+                                    "default": false,
+                                    "type": "boolean"
+                                  },
                                   "connectors": {
                                     "default": [],
                                     "maxItems": 500,
@@ -10672,6 +10705,7 @@
                                   "runnerReason",
                                   "roots",
                                   "stopIdleAfterMinutes",
+                                  "defaultRemoteControl",
                                   "connectors",
                                   "plugins",
                                   "claudeUsage"
@@ -11253,6 +11287,10 @@
                               }
                             ]
                           },
+                          "remoteControl": {
+                            "default": false,
+                            "type": "boolean"
+                          },
                           "label": {
                             "type": "string"
                           },
@@ -11353,6 +11391,7 @@
                           "stoppedReason",
                           "continuedAs",
                           "selection",
+                          "remoteControl",
                           "label",
                           "state",
                           "stopped",
@@ -11499,10 +11538,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 4096,
-                    "description": "The folder a driven session works in, on the station's machine; it must lie under one of the station's roots. Left out, its start folder."
+                    "description": "The folder a driven session works in, on the station's machine; it must lie under one of the station's roots. Left out, its default folder."
                   },
                   "remoteControl": {
-                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); off by default.",
+                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default (defaultRemoteControl).",
                     "type": "boolean"
                   },
                   "selection": {
@@ -11853,7 +11892,7 @@
                     "description": "The model a driven session uses (e.g. opus); left out, the agent's default."
                   },
                   "remoteControl": {
-                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); off by default.",
+                    "description": "Whether a driven session is reachable from claude.ai (Remote Control); left out, the station's default (defaultRemoteControl).",
                     "type": "boolean"
                   }
                 }
@@ -12666,6 +12705,10 @@
                             }
                           ]
                         },
+                        "remoteControl": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "label": {
                           "type": "string"
                         },
@@ -12716,6 +12759,7 @@
                         "stoppedReason",
                         "continuedAs",
                         "selection",
+                        "remoteControl",
                         "label",
                         "station",
                         "stationId",
@@ -13456,6 +13500,10 @@
                             }
                           ]
                         },
+                        "remoteControl": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "label": {
                           "type": "string"
                         },
@@ -13506,6 +13554,7 @@
                         "stoppedReason",
                         "continuedAs",
                         "selection",
+                        "remoteControl",
                         "label",
                         "station",
                         "stationId",
@@ -14314,6 +14363,146 @@
                   },
                   "required": [
                     "mode"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session}/remote-control": {
+      "post": {
+        "operationId": "setSessionRemoteControl",
+        "summary": "Switch a driven session's Remote Control (claude.ai) on or off, without a restart",
+        "description": "The REST counterpart of the MCP tool `set_session_remote_control`.",
+        "tags": [
+          "Sessions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "description": "The session's sessionId, short id or name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "remoteControl": {
+                    "description": "Remote Control on (the session shows on claude.ai and in the Claude apps) or off (it leaves them).",
+                    "type": "boolean"
+                  },
+                  "station": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "A station's name or id from list_stations."
+                  }
+                },
+                "required": [
+                  "remoteControl"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Remote Control as the station switched it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session": {
+                      "type": "string"
+                    },
+                    "station": {
+                      "type": "string"
+                    },
+                    "remoteControl": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "session",
+                    "station",
+                    "remoteControl"
                   ],
                   "additionalProperties": false
                 }

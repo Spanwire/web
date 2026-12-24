@@ -12,7 +12,8 @@ export type Drive = {
   driven: boolean;
   mode: string;
   folder: string;
-  remoteControl: boolean;
+  /** Remote Control (claude.ai); null until the person changes it: the station's default then (#293). */
+  remoteControl: boolean | null;
   reachableAs?: string;
   /** The connectors and plugins of a driven start through the hub (ADR 0071); left out, everything the station offers. */
   selection?: Selection;
@@ -20,8 +21,11 @@ export type Drive = {
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 
 /** What the driven fields need of the station: whether it allows bypassing permissions, its default mode, and where it has them its default
- * and allowed folders (#301; a door doesn't say). */
-export type DriveHost = (Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> & { startDir?: string; roots?: string[] }) | null | undefined;
+ * and allowed folders (#301) and whether new sessions start on claude.ai (#293; a door doesn't say). */
+export type DriveHost =
+  | (Pick<NonNullable<StationView["host"]>, "allowBypass" | "defaultMode"> & { startDir?: string; roots?: string[]; defaultRemoteControl?: boolean })
+  | null
+  | undefined;
 /** What the driven fields take: the choices, the station they run on, and on a door that names agents, `reachable`. */
 export type DriveProps = { drive: Drive; setDrive: (d: Drive) => void; host: DriveHost; t: SessionsCopy; reachable?: boolean };
 
@@ -57,6 +61,11 @@ function ModeField({ drive, setDrive, host, t }: DriveProps) {
   );
 }
 
+/** Whether the Remote Control box is ticked: as the person set it, else as the station's default (#293), else off. */
+export function remoteControlOf(drive: Drive, host: DriveHost): boolean {
+  return drive.remoteControl ?? host?.defaultRemoteControl ?? false;
+}
+
 /**
  * The choices of a driven start; shown only for a station that drives sessions. Its fields take their places in the form's grid. On a
  * presence station whose door names agents (`reachable`), the agent it works as.
@@ -69,7 +78,12 @@ export function DrivenFields({ drive, setDrive, host, t, reachable = false }: Dr
       <ModeField drive={drive} setDrive={setDrive} host={host} t={t} />
       <FolderField drive={drive} setDrive={setDrive} host={host} t={t} />
       <label className="flex items-center gap-2 text-sm md:pb-2">
-        <input type="checkbox" checked={drive.remoteControl} disabled={!drive.driven} onChange={e => setDrive({ ...drive, remoteControl: e.target.checked })} />
+        <input
+          type="checkbox"
+          checked={remoteControlOf(drive, host)}
+          disabled={!drive.driven}
+          onChange={e => setDrive({ ...drive, remoteControl: e.target.checked })}
+        />
         {t.remoteControl}
       </label>
       {reachable && <ReachableField drive={drive} setDrive={setDrive} t={t} />}
@@ -85,7 +99,7 @@ export function drivenArgs(drive: Drive | null) {
   if (!drive.driven) {
     return { driven: false, folder: drive.folder };
   }
-  // No mode chosen: the station's default mode (its settings).
-  const { mode, ...rest } = drive;
-  return mode ? drive : rest;
+  // No mode or Remote Control chosen: the station's defaults (its settings).
+  const { mode, remoteControl, ...rest } = drive;
+  return { ...rest, ...(mode && { mode }), ...(remoteControl !== null && { remoteControl }) };
 }

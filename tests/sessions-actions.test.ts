@@ -1,7 +1,22 @@
 // The Stations pages' actions (#316): each is one call to the hub with the session in the path and its station in the body, answers what
 // the components take, and says a refusal in the page's language.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { add, archive, closeTmux, configure, dismiss, joinWorkspaces, reissue, remove, resume, start, stop, takeOver, wake } from "@/app/sessions/actions";
+import {
+  add,
+  archive,
+  closeTmux,
+  configure,
+  dismiss,
+  joinWorkspaces,
+  reissue,
+  remove,
+  resume,
+  setRemoteControl,
+  start,
+  stop,
+  takeOver,
+  wake,
+} from "@/app/sessions/actions";
 import { hubSession } from "@/app/sessions/[station]/[session]/session-source";
 import { given } from "@/app/sessions/run-as";
 import { readSessionsPage } from "@/app/sessions/sessions-page";
@@ -47,12 +62,12 @@ describe("the Stations pages' actions", () => {
       value: { name: "box", install: "curl …" },
     });
     expect(await reissue("st1")).toEqual({ ok: true, value: { name: "box", install: "curl again" } });
-    await configure({ stationId: "st1", allowSlashCommands: true, allowBypass: false, defaultMode: "default", roots: [] });
+    await configure({ stationId: "st1", allowSlashCommands: true, allowBypass: false, defaultMode: "default", roots: [], defaultRemoteControl: true });
     await closeTmux({ stationId: "st1", name: "old" });
     expect(asked.map(([m, u, b]) => [m, u, b])).toEqual([
       ["POST", "/api/v1/stations", { name: "box" }],
       ["POST", "/api/v1/stations/st1/token", undefined],
-      ["PATCH", "/api/v1/stations/st1/settings", { allowSlashCommands: true, allowBypass: false, defaultMode: "default" }],
+      ["PATCH", "/api/v1/stations/st1/settings", { allowSlashCommands: true, allowBypass: false, defaultMode: "default", defaultRemoteControl: true }],
       ["DELETE", "/api/v1/stations/st1/tmux/old", undefined],
     ]);
   });
@@ -89,6 +104,14 @@ describe("the Stations pages' actions", () => {
 
   it("leave out what was not given", () => {
     expect(given({ a: "", b: " ", c: "x", d: undefined, e: false })).toEqual({ c: "x", e: false });
+  });
+});
+
+describe("switching Remote Control (#293)", () => {
+  it("calls the hub with the session in the path and its station and the state in the body", async () => {
+    const asked = hub([200, { remoteControl: false }]);
+    expect(await setRemoteControl({ ...AT, remoteControl: false })).toEqual({ ok: true, value: { remoteControl: false } });
+    expect(asked.map(([m, u, b]) => [m, u, b])).toEqual([["POST", "/api/v1/sessions/s1/remote-control", { station: "box", remoteControl: false }]]);
   });
 });
 
