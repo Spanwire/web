@@ -55,7 +55,7 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
   await expect(page.getByRole("radio")).toHaveCount(0);
   const composer = page.getByRole("textbox", { name: "Prompt" });
   await composer.fill(PROMPT);
-  await composer.press("Control+Enter");
+  await composer.press("Enter");
   await expect(page.getByTestId("toast").filter({ hasText: "Sent." })).toBeVisible();
   await expect.poll(() => prompts(st)).toContain(PROMPT);
   // The turn of that prompt: the agent answers it (the hub keeps it with the prompt's echo, and a page read later shows both).
