@@ -88,17 +88,38 @@ async function registrationOf(cdp: CDPSession, origin: string): Promise<string> 
   return found;
 }
 
-/** Hands `push` to the page's service worker as its push service would, and answers what it shows. */
-async function shown(page: Page, cdp: CDPSession, registrationId: string, origin: string, push: Push) {
+/** A notification Chromium displayed, as DevTools records it. */
+type Displayed = { registrationId: string; tag: string; title: string; body: string };
+
+/**
+ * Records every notification Chromium displays for the page's origin (DevTools' background services, the Application panel's
+ * "Notifications"). Chromium logs one when it hands it to the platform, after the service worker's showNotification wrote it.
+ *
+ * Not `registration.getNotifications()`: Chromium answers it from its notification database synchronized with what the platform says is on
+ * display, and deletes every entry written before the call that the platform doesn't list (PlatformNotificationContextImpl, `content/`). It
+ * writes a notification to the database first and displays it a task or two later; a poll that lands in between deletes the notification for
+ * good, and every later poll answers `[]` (#27).
+ */
+async function displayedNotifications(cdp: CDPSession): Promise<Displayed[]> {
+  const displayed: Displayed[] = [];
+  cdp.on("BackgroundService.backgroundServiceEventReceived", ({ backgroundServiceEvent: e }) => {
+    if (e.service === "notifications" && e.eventName === "Notification displayed") {
+      const meta = Object.fromEntries(e.eventMetadata.map(m => [m.key, m.value]));
+      displayed.push({ registrationId: e.serviceWorkerRegistrationId, tag: e.instanceId, title: meta.Title ?? "", body: meta.Body ?? "" });
+    }
+  });
+  await cdp.send("BackgroundService.setRecording", { shouldRecord: true, service: "notifications" });
+  await cdp.send("BackgroundService.startObserving", { service: "notifications" });
+  return displayed;
+}
+
+/**
+ * Hands `push` to the page's service worker as its push service would, and waits until Chromium displays what the worker shows. Where a tap
+ * leads (the notification's `data.url`) is tests/sw.test.ts's; here the push's `url` is checked as the hub sent it.
+ */
+async function shown(cdp: CDPSession, displayed: Displayed[], registrationId: string, origin: string, push: Push) {
   await cdp.send("ServiceWorker.deliverPushMessage", { origin, registrationId, data: JSON.stringify(push) });
-  await expect
-    .poll(async () =>
-      page.evaluate(async tag => {
-        const reg = await navigator.serviceWorker.ready;
-        return (await reg.getNotifications({ tag })).map(n => ({ title: n.title, body: n.body, url: (n.data as { url: string }).url }));
-      }, push.tag),
-    )
-    .toEqual([{ title: push.title, body: push.body, url: push.url }]);
+  await expect.poll(() => displayed.filter(d => d.tag === push.tag)).toEqual([{ registrationId, tag: push.tag, title: push.title, body: push.body }]);
 }
 
 test("a device turned on gets the test notification and a session's permission prompt, which links to the session", async ({ page, baseURL }) => {
@@ -108,6 +129,7 @@ test("a device turned on gets the test notification and a session's permission p
   await usePushService(page, service);
   const cdp = await page.context().newCDPSession(page);
   const registration = registrationOf(cdp, origin);
+  const displayed = await displayedNotifications(cdp);
 
   await page.goto(`/api/test/sign-in?email=${encodeURIComponent("pia@example.com")}&next=/account`);
   const card = page.getByTestId("push-card");
@@ -121,7 +143,7 @@ test("a device turned on gets the test notification and a session's permission p
     authorization: expect.stringMatching(/^vapid t=.+, k=/),
     push: { title: "Spanwire", body: "Notifications reach this device.", url: "/account", tag: "push.test" },
   });
-  await shown(page, cdp, await registration, origin, service.received[0]!.push);
+  await shown(cdp, displayed, await registration, origin, service.received[0]!.push);
   await card.getByRole("button", { name: "Turn off" }).click();
   await expect(card.getByTestId(STATE)).toHaveText("Off for this device");
   await card.getByRole("button", { name: "Turn on" }).click();
@@ -138,7 +160,7 @@ test("a device turned on gets the test notification and a session's permission p
   const prompt = service.received.find(r => r.push.body === PERMISSION)!.push;
   expect(prompt.title).toMatch(/ on push-box needs you$/);
   expect(prompt.url).toMatch(new RegExp(`^/sessions/[0-9a-f-]+/${SESSION}$`));
-  await shown(page, cdp, await registration, origin, prompt);
+  await shown(cdp, displayed, await registration, origin, prompt);
 
   // Where a tap leads: the session's page, with the prompt to answer.
   await other.goto(prompt.url);
