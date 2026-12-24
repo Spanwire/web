@@ -22,11 +22,14 @@ export const PART = "grid gap-4 border-t border-border pt-4 first:border-t-0 fir
 
 /** A part's error, when its save failed. */
 export function Failed({ error, t }: { error: string | null; t: SessionsCopy }) {
-  return error ? (
+  if (!error) {
+    return null;
+  }
+  return (
     <p role="alert" className="text-destructive">
       {t.failed} {error}
     </p>
-  ) : null;
+  );
 }
 
 /** A part's Save, off while it is sent, with what saving does beside it. */
