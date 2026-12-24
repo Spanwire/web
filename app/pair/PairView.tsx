@@ -96,7 +96,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 const MONO = "font-mono text-data";
 
 /** The folders the station's sessions may run in, one per line. */
-function Folders({ roots, none }: { roots: string[]; none: string }) {
+export function Folders({ roots, none }: { roots: string[]; none: string }) {
   if (!roots.length) {
     return none;
   }
@@ -238,7 +238,7 @@ function Ended({ tone, text, children }: { tone: keyof typeof TONE_ICONS; text: 
 }
 
 /** A link back to the field, for another code. */
-function Another({ t }: { t: PairCopy }) {
+export function Another({ t }: { t: PairCopy }) {
   return (
     <Button asChild variant="secondary">
       <Link href="/pair">{t.another}</Link>
@@ -249,7 +249,7 @@ function Another({ t }: { t: PairCopy }) {
 type End = Exclude<PairStep, { step: "enter" | "reading" | "asking" }>;
 
 /** The end the page came to: the station added (and a link to it), refused, gone, too many tries, signed out, or refused by the hub. */
-function Ending({ step, c }: { step: End; c: Copy }) {
+export function Ending({ step, c }: { step: End; c: Copy }) {
   const t = c.pair;
   if (step.step === "added") {
     return (
