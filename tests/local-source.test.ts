@@ -53,6 +53,7 @@ function follow(source: ReturnType<typeof localSession>, after: number | null) {
   const events = {
     state: (s: State) => told.states.push(s),
     message: (seq: number) => told.messages.push(seq),
+    answered: () => {},
     reload: () => (told.reloads += 1),
   };
   const stop = source.follow(after, events, s => told.live.push(s));

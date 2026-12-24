@@ -1,7 +1,9 @@
 // The session page's timeline (#222): the fixture batch folds into the rows the page draws, chunks of one message join, a tool call is
 // one row updated in place, and a subagent's own updates count only towards its activity.
 import { describe, expect, it } from "vitest";
-import { drawn, fold, messagesOf, stepOf, toolTitle, type Step } from "@/app/sessions/[station]/[session]/timeline";
+import { notificationOf } from "@/app/sessions/[station]/[session]/acp-connection";
+import { stepOfNotification, threadOf } from "@/app/sessions/[station]/[session]/session-thread";
+import { fold, messagesOf, toolTitle, type Step } from "@/app/sessions/[station]/[session]/timeline";
 import { readFileSync } from "node:fs";
 import { fixture } from "./fake-station";
 
@@ -9,7 +11,11 @@ import { fixture } from "./fake-station";
 type AcpBatch = { method?: string; params?: unknown }[];
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
-const steps = () => fixture<AcpBatch>("acp-batch.json").flatMap(m => stepOf(m, SESSION) ?? []);
+const steps = () =>
+  fixture<AcpBatch>("acp-batch.json").flatMap(m => {
+    const n = notificationOf(m, SESSION);
+    return n ? [stepOfNotification(n, SESSION)] : [];
+  });
 
 describe("the timeline", () => {
   it("draws messages, thoughts, tool calls, the plan, usage, mode, title and subagents from the batch", () => {
@@ -63,30 +69,55 @@ describe("the timeline", () => {
   });
 });
 
-describe("the folded steps (#284)", () => {
-  it("folds each run of tool calls into one row, and leaves a message sent through Spanwire as its own (#284)", () => {
-    const tool = (id: string, title = "ls") => ({
-      kind: "tool" as const,
-      key: `tool-${id}`,
-      title,
-      toolKind: "execute",
-      name: "",
-      status: "completed",
-      files: [],
-      diffs: [],
-      output: "",
-      truncated: false,
-    });
+describe("the folded steps as assistant-ui's thread (#284, web #15)", () => {
+  const tool = (id: string, title = "ls") => ({
+    kind: "tool" as const,
+    key: `tool-${id}`,
+    title,
+    toolKind: "execute",
+    name: "",
+    status: "completed",
+    files: [],
+    diffs: [],
+    output: "",
+    truncated: false,
+  });
+  const partsOf = (m: { content: unknown }) => (m.content as { type: string }[]).map(p => p.type);
+
+  it("makes everything between two prompts one assistant message, a Spanwire send its own part between the tool calls", () => {
     const sent = { ...tool("s", "mcp__spanwire__send_message"), sent: { to: "sela", text: "done" } };
     const agent = { kind: "agent" as const, key: "agent-1", text: "Ran them." };
-    const rows = drawn([tool("a"), tool("b"), agent, tool("c"), sent, tool("d")]);
-    expect(rows.map(r => ("steps" in r ? r.steps.map(x => x.key) : r.key))).toEqual([["tool-a", "tool-b"], "agent-1", ["tool-c"], "tool-s", ["tool-d"]]);
-    expect(drawn(fold(steps()).items).map(r => ("steps" in r ? `${r.steps.length} steps` : r.key.split("-")[0]))).toEqual([
-      "user",
-      "thought",
-      "agent",
-      "2 steps",
+    const user = { kind: "user" as const, key: "user-0", text: "Run them." };
+    const thread = threadOf([user, tool("a"), tool("b"), agent, tool("c"), sent, tool("d")], false);
+    expect(thread.map(m => m.role)).toEqual(["user", "assistant"]);
+    expect(partsOf(thread[1]!)).toEqual(["tool-call", "tool-call", "text", "tool-call", "data-sent", "tool-call"]);
+    expect(thread[1]!.status).toEqual({ type: "complete", reason: "stop" });
+  });
+
+  it("draws the fixture's turn as a prompt, then thinking, text and two tool calls", () => {
+    const thread = threadOf(fold(steps()).items, true);
+    expect(thread.map(m => m.role)).toEqual(["user", "assistant"]);
+    expect(partsOf(thread[1]!)).toEqual(["reasoning", "text", "tool-call", "tool-call"]);
+    expect(thread[1]!.status).toEqual({ type: "running" });
+  });
+
+  it("gives a message from another agent and a notice their own parts, and a finished tool call its result", () => {
+    const message = { kind: "message" as const, key: "user-0-m0", from: "sela", owner: "marcel", workspace: "dev", text: "hi" };
+    const notice = { kind: "notice" as const, key: "notice-1", text: "Compacted" };
+    const failed = { ...tool("f"), status: "failed", output: "boom" };
+    const running = { ...tool("r"), status: "in_progress" };
+    const thread = threadOf([message, notice, failed, running], false);
+    expect(partsOf(thread[0]!)).toEqual(["data-message"]);
+    expect(thread[1]!.content).toMatchObject([
+      { type: "data-notice", data: { text: "Compacted" } },
+      { result: "boom", isError: true },
+      { toolCallId: "tool-r" },
     ]);
+    expect((thread[1]!.content as object[])[2]).not.toHaveProperty("result");
+  });
+
+  it("leaves a thread that ends in a prompt complete, even while the session works", () => {
+    expect(threadOf([{ kind: "user", key: "user-0", text: "go" }], true).map(m => m.status)).toEqual([undefined]);
   });
 
   it("keeps the tool's own name for a call without a title", () => {
