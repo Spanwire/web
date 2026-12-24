@@ -14,7 +14,16 @@ import { copyFor } from "@/components/copy";
 // The sessions table's links and menus move through the app's router; rendered on their own, there is none.
 vi.mock("@/client/navigation", () => {
   const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
-  return { useRouter: () => router, usePathname: () => "/stations", useSearchParams: () => new URLSearchParams() };
+  function useRouter() {
+    return router;
+  }
+  function usePathname() {
+    return "/stations";
+  }
+  function useSearchParams() {
+    return new URLSearchParams();
+  }
+  return { useRouter, usePathname, useSearchParams };
 });
 
 const { AllSessions } = await import("@/app/sessions/SessionsTable");

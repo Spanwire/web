@@ -52,14 +52,17 @@ export function driveFor(drive: Drive, agent: CodingAgent | null): Drive {
   if (!agent) {
     return drive;
   }
-  const offered = !agent.modes.length || agent.modes.some(m => m.id === drive.mode);
-  return {
-    ...drive,
-    driven: agent.id === CLAUDE_CODE ? drive.driven : true,
-    mode: offered ? drive.mode : "",
-    remoteControl: agent.remoteControl ? drive.remoteControl : null,
-    selection: agent.connectors ? drive.selection : undefined,
-  };
+  const sent: Drive = { ...drive, driven: drive.driven || agent.id !== CLAUDE_CODE };
+  if (agent.modes.length && !agent.modes.some(m => m.id === drive.mode)) {
+    sent.mode = "";
+  }
+  if (!agent.remoteControl) {
+    sent.remoteControl = null;
+  }
+  if (!agent.connectors) {
+    sent.selection = undefined;
+  }
+  return sent;
 }
 
 /** The agent a start names: none for Claude Code, the default, or a background start, which only Claude Code runs. */
