@@ -11,8 +11,12 @@ import { FORMAT } from "@/components/dates";
 import { Inspector, type InspectorProps } from "@/components/grid/Inspector";
 import { MessageLog, logRows } from "@/components/grid/MessageLog";
 import { KeyFigures, logCopy } from "@/components/grid/WorkspaceParts";
+import { AgentsTable } from "@/components/grid/WorkspaceTables";
+import { MessagesTable } from "@/app/messages/MessageParts";
+import type { Found } from "@/client/types";
 
-const T = copyFor("en").grid;
+const COPY = copyFor("en");
+const T = COPY.grid;
 const AT = "2026-12-24T10:00:00.000Z";
 const message = (id: string, state: GridMessage["state"]): GridMessage => ({
   id,
@@ -68,5 +72,33 @@ describe("a message's state on the workspace page (#409)", () => {
     );
     expect(details).toContain("1 waiting");
     expect(details).toContain("2 delivered");
+  });
+
+  it("lists each agent's waiting apart from its delivered in the Agents table", () => {
+    const table = html(createElement(AgentsTable, { agents: [BETA], selected: null, onSelect: () => {}, t: T }));
+    expect(table).toMatch(/<th[^>]*>Waiting<\/th><th[^>]*>Delivered<\/th>/);
+    expect(table).toMatch(/<td[^>]*text-warning[^>]*>1<\/td><td[^>]*>2<\/td>/);
+  });
+
+  it("calls a read message read in the search results, and an unread one between agents waiting", () => {
+    const found = (id: string, read: boolean): Found => ({
+      id,
+      workspace: "Ops",
+      from: "alpha",
+      from_person: "bo",
+      to: "beta",
+      to_person: "bo",
+      text: `m ${id}`,
+      metadata: null,
+      created_at: AT,
+      read,
+    });
+    const you = { handle: "ana", email: "ana@example.com" };
+    const table = html(createElement(MessagesTable, { messages: [found("1", true), found("2", false)], you, stamp: () => "10:00", t: COPY }));
+    const states = [...table.matchAll(/data-variant="(\w+)"[^>]*>(?:<[^>]+>)*([a-z]+)</g)].map(m => [m[1], m[2]]);
+    expect(states).toEqual([
+      ["neutral", "read"],
+      ["warning", "waiting"],
+    ]);
   });
 });
