@@ -29,7 +29,9 @@ const html = (el: ReactElement) =>
   renderToStaticMarkup(
     createElement(DisplaySettings, { lang: "en", display: { timeZone: "UTC", theme: "light" }, format: FORMAT } as Parameters<typeof DisplaySettings>[0], el),
   );
-const ACTIONS = { send: async () => null, rotate: async () => null, revoke: async () => null } as unknown as InspectorProps["actions"];
+/** Actions the inspector is given and these tests never call. */
+const none = async () => null;
+const ACTIONS = { send: none, rotate: none, revoke: none } as unknown as InspectorProps["actions"];
 const BETA: GridAgent = {
   id: "b",
   name: "beta",
