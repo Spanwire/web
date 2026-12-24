@@ -1,7 +1,7 @@
 // A driven session's page (#222): from the Stations page a driven session opens its page, which shows its history and what it does live;
 // an update relayed while it reads history shows exactly once; a permission prompt and a question are answered there, a prompt is sent, the mode is switched, a turn is cancelled, a stop is shown, the stopped session is reloaded, and each reaches the fake station as the ACP message the fixtures write.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Locator, type Page } from "./fixtures";
 import { acpDefault, FakeStation, fixture, QUESTION_ID, type Command } from "../tests/fake-station";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
@@ -123,13 +123,30 @@ async function cancelAndStop(page: Page, st: FakeStation) {
   expect((await st.sendSnapshot(stopped)).status).toBe(204);
   await expect(page.getByText("Stopped (crashed) — sending a prompt resumes it.")).toBeVisible();
 
-  // Reload (#245): a stopped session is started again, reading its plugins, skills and MCP servers anew.
+  // Reload (#245): a stopped session is started again, reading its plugins, skills and MCP servers anew. Its station offers connectors and
+  // plugins, so Reload asks which (#338): unchanged, it reloads as it is; with only Gmail ticked, it sends that selection.
+  await reloadWith(page, async () => {});
+  await reloadWith(page, async dialog => {
+    await dialog.getByRole("button", { name: "None", exact: true }).click();
+    await dialog.getByRole("checkbox", { name: "claude.ai Gmail" }).check();
+  });
+  await expect
+    .poll(() => st.commands.filter(c => c.action === "reload").map(c => c.args))
+    .toEqual([fixture<Command>("command-reload.json").args, fixture<Command>("command-reload-selection.json").args]);
+}
+
+/** Reloads the session from its ⋯ menu, with the connectors and plugins `tick` leaves ticked in the dialog. */
+async function reloadWith(page: Page, tick: (dialog: Locator) => Promise<void>) {
   await moreMenu(page).click();
-  await page.getByRole("menuitem", { name: "Reload" }).click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Reloaded: it runs with its current plugins, skills and MCP servers." })).toBeVisible();
-  // Like the dialog above, the ⋯ menu hides the rest of the page (aria-hidden) until it has gone: the axe check that follows waits for it (#324).
+  await page.getByRole("menuitem", { name: "Reload…" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Reload with these connectors and plugins");
+  await tick(dialog);
+  await dialog.getByRole("button", { name: "Reload", exact: true }).click();
+  await expect(page.getByTestId("toast").filter({ hasText: "Reloaded: it runs with its current plugins, skills and MCP servers." }).last()).toBeVisible();
+  // Like the menu and the dialogs, it hides the rest of the page (aria-hidden) until it has gone: the axe check that follows waits for it (#324).
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByRole("menu")).toHaveCount(0);
-  expect(st.commands.filter(c => c.action === "reload").map(c => c.args)).toEqual([fixture<Command>("command-reload.json").args]);
 }
 
 /** Answers the permission prompt: the first answer wins (ADR 0055), and the prompt stays, saying who answered it, until the station drops it. */

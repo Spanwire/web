@@ -15,6 +15,7 @@ import { Dialog } from "../../SessionDialogs";
 import { useWorkspacesPicker, type Place } from "../../Workspaces";
 import type { WorkspacesWords } from "../../workspaces-words";
 import { selectionText } from "../../selection";
+import { useReloadAction, type ReloadChoice } from "./ReloadDialog";
 import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 
@@ -99,37 +100,12 @@ function useStop(words: StopWords) {
   return { open, setOpen, busy, confirm };
 }
 
-/** Reloading the session (#245): it restarts and reads its plugins, skills and MCP servers again; only while it is idle or stopped. */
-function useReload(session: DrivenView, t: SessionCopy) {
-  const say = useToast();
-  const source = useSessionSource();
-  const [busy, setBusy] = useState(false);
-  const ready = session.stationOnline && session.status !== "working" && session.status !== "waiting";
-  async function run() {
-    setBusy(true);
-    const r = await source.reload();
-    setBusy(false);
-    say(r.ok, r.ok ? t.reloaded : `${t.failed} ${r.error}`);
-  }
-  return { disabled: busy || !ready, run };
-}
+type MenuProps = { session: DrivenView; words: StopWords; source: string; workspaces: AgentWorkspaces; reload: ReloadChoice; t: SessionCopy };
 
 /** The session's ⋯ menu in the header: where the conversation comes from, open it on claude.ai, Reload, Workspaces… (#286), and Stop behind a confirmation (the conversation stays on the station). */
-export function SessionMenu({
-  session,
-  words,
-  source,
-  workspaces,
-  t,
-}: {
-  session: DrivenView;
-  words: StopWords;
-  source: string;
-  workspaces: AgentWorkspaces;
-  t: SessionCopy;
-}) {
+export function SessionMenu({ session, words, source, workspaces, reload, t }: MenuProps) {
   const { open, setOpen, busy, confirm } = useStop(words);
-  const reloading = useReload(session, t);
+  const reloading = useReloadAction(session, reload, t);
   const router = useRouter();
   // The page's intro names the agent's workspaces: it is drawn again once the agent joined more.
   const picker = useWorkspacesPicker({ ...workspaces, onJoined: () => router.refresh() });
@@ -145,7 +121,7 @@ export function SessionMenu({
         }
         actions={[
           Boolean(remote) && { label: t.openRemote, icon: ACTION_ICONS.external, onSelect: () => window.open(remote!, "_blank", "noreferrer") },
-          { label: t.reload, icon: ACTION_ICONS.refresh, disabled: reloading.disabled, onSelect: reloading.run },
+          { ...reloading.action, icon: ACTION_ICONS.refresh },
           picker.action,
           {
             label: words.label,
@@ -157,6 +133,7 @@ export function SessionMenu({
         ]}
       />
       <StopDialog open={open} busy={busy} words={words} onClose={() => setOpen(false)} onStop={confirm} />
+      {reloading.dialog}
       {picker.dialog}
     </>
   );

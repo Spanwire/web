@@ -7,7 +7,13 @@ import type { SessionsCopy } from "./copy";
 import { allTicked, groupsOf, noneTicked, ticked, type Offer, type Ticks } from "./selection";
 import type { Ticking } from "./use-ticks";
 
-type TicksProps = { offer: Offer; ticks: Ticks; setTicks: (t: Ticks) => void; t: SessionsCopy };
+/** The words the ticks need, from the Sessions copy: the start form and a session's Reload share them. */
+export type TickWords = Pick<
+  SessionsCopy,
+  "connectorsLegend" | "connectorsAll" | "connectorsNone" | "connectorsClaude" | "connectorsPlugins" | "connectorsLocal" | "connectorsHint"
+>;
+
+type TicksProps = { offer: Offer; ticks: Ticks; setTicks: (t: Ticks) => void; t: TickWords };
 
 /** One tick. */
 function Tick({ label, checked, disabled = false, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
@@ -67,7 +73,7 @@ function PluginGroups({ offer, ticks, setTicks, t }: TicksProps) {
   );
 }
 
-/** The station's offer as ticks, with None and All; shown only for a driven start on a station that offers something. */
+/** The station's offer as ticks, with None and All; for a driven start or reload on a station that offers something. */
 export function ConnectorTicks({ offer, ticks, setTicks, t }: TicksProps) {
   const hintId = useId();
   const { claude, local } = groupsOf(offer);

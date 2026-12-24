@@ -28,6 +28,15 @@ function introOf(read: DrivenRead, t: Copy): string {
   return fill(t.session.intro, { station: read.state.session.station, agent });
 }
 
+/** The tab while the session is read: the shell, nothing in it yet. */
+function Reading({ lang, t }: { lang: Language; t: Copy }) {
+  return (
+    <AppShell lang={lang} place={{ nav: "stations", here: t.nav.stations }}>
+      {null}
+    </AppShell>
+  );
+}
+
 /** A driven session's tab (#222, #239): the conversation with it, live, what it waits on, and the prompt; for whoever directs its station. */
 export function DrivenSessionView({ lang, station, session }: { lang: Language; station: string; session: string }) {
   const t = copyFor(lang);
@@ -36,11 +45,7 @@ export function DrivenSessionView({ lang, station, session }: { lang: Language; 
     notFound();
   }
   if (!read) {
-    return (
-      <AppShell lang={lang} place={{ nav: "stations", here: t.nav.stations }}>
-        {null}
-      </AppShell>
-    );
+    return <Reading lang={lang} t={t} />;
   }
   const at = read.state.session;
   const name = nameOf(at);
@@ -55,6 +60,7 @@ export function DrivenSessionView({ lang, station, session }: { lang: Language; 
           maxText={MAX_TEXT}
           stopWords={stopWordsOf(t.sessions, name)}
           workspaces={{ agent: read.agent, places: read.places, choices: read.choices, w: workspacesWords(t.sessions) }}
+          reload={read.offer && { offer: read.offer, w: t.sessions }}
         />
       </main>
     </AppShell>

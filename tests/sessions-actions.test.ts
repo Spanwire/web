@@ -124,8 +124,18 @@ describe("the Stations pages' reads", () => {
       agent: "fixer",
       places: [{ id: "w1", name: "ops" }],
       choices: [{ id: "w1", name: "ops", org: "Acme" }],
+      offer: null,
     });
     hub([404, { error: "no such session", code: "not_found" }]);
     expect(await readDrivenPage("box", "gone")).toBeNull();
+  });
+
+  it("read a driven session with what its station offers to load, for Reload (#338)", async () => {
+    const state = { session: { stationId: "st1", sessionId: "s1", station: "box" }, requests: [] };
+    const offer = { connectors: [{ name: "Gmail", source: "claude.ai" }], plugins: [{ id: "teamscale@tools", name: "teamscale" }] };
+    hub([200, state], [200, { stations: [{ id: "st1", host: offer }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
+    expect((await readDrivenPage("box", "s1"))?.offer).toEqual(offer);
+    hub([200, state], [200, { stations: [{ id: "st1", host: { connectors: [], plugins: [] } }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
+    expect((await readDrivenPage("box", "s1"))?.offer).toBeNull();
   });
 });
