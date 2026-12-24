@@ -1,7 +1,9 @@
-// The chat's composer (#239): the text, a workspace when the recipients share several with the person, and Send; Ctrl+Enter (⌘+Enter on
-// a Mac) sends, Enter is a new line. Sending goes through send_message as the person (actions.ts).
-import { useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+// The chat's composer (#239): the text, a workspace when the recipients share several with the person, and Send. Return sends, Shift+Return
+// and ⌘+Return (Ctrl+Return off the Mac) make a new line; on a touch device without a hardware keyboard Return is a new line and Send sends
+// (#303, components/composer-keys.ts). Sending goes through send_message as the person (actions.ts).
+import { useState, type ReactNode } from "react";
 import type { Party } from "@/client/types";
+import { useReturnKeys, useSendHint } from "@/components/composer-keys";
 import type { Copy } from "@/components/copy";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -18,15 +20,6 @@ type Props = {
   onSent: (text: string) => void;
   t: Copy["chat"];
 };
-
-/** Whether the reader is on a Mac, where ⌘ takes Ctrl's place; known only after hydration. */
-function useMac(): boolean {
-  return useSyncExternalStore(
-    () => () => {},
-    () => /Mac|iPhone|iPad/.test(navigator.platform),
-    () => false,
-  );
-}
 
 /** The workspace to send in, asked only when the recipients share more than one with the person. */
 function WorkspacePick({ workspaces, value, onChange, t }: { workspaces: Props["workspaces"]; value: string; onChange: (v: string) => void; t: Copy["chat"] }) {
@@ -66,11 +59,12 @@ function useSend({ to, workspaces, onSent }: Props) {
 }
 
 /** The composer's bottom line: what it asks besides the text, the send hint, and Send. */
-function ComposerBar({ mac, ready, pending, t, children }: { mac: boolean; ready: boolean; pending: boolean; t: Copy["chat"]; children: ReactNode }) {
+function ComposerBar({ ready, pending, t, children }: { ready: boolean; pending: boolean; t: Copy["chat"]; children: ReactNode }) {
+  const hint = useSendHint(t);
   return (
     <div className="flex flex-wrap items-center gap-3">
       {children}
-      <span className="text-[11px] text-faint max-nav:hidden">{mac ? t.sendHintMac : t.sendHint}</span>
+      {hint && <span className="text-[11px] text-faint max-nav:hidden">{hint}</span>}
       <Button type="submit" size="sm" disabled={!ready} className="ml-auto">
         <Icon icon={ACTION_ICONS.send} />
         {pending ? t.sending : t.send}
@@ -84,7 +78,7 @@ export function Composer(props: Props) {
   const { to, workspaces, label, maxText, t } = props;
   const [text, setText] = useState("");
   const s = useSend(props);
-  const mac = useMac();
+  const keys = useReturnKeys();
   const hydrated = useHydrated();
   const ready = hydrated && to.length > 0 && text.trim().length > 0 && !s.pending;
   async function send() {
@@ -92,12 +86,6 @@ export function Composer(props: Props) {
       setText("");
     }
   }
-  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      e.currentTarget.form?.requestSubmit();
-    }
-  };
   return (
     <form
       className="grid gap-1.5 border-t border-border bg-card p-3"
@@ -113,7 +101,7 @@ export function Composer(props: Props) {
         maxLength={maxText}
         rows={2}
         onChange={e => setText(e.target.value)}
-        onKeyDown={onKey}
+        {...keys}
         disabled={!hydrated}
         className="max-h-48 min-h-14 resize-none"
         data-testid="composer"
@@ -123,7 +111,7 @@ export function Composer(props: Props) {
           {s.error}
         </p>
       )}
-      <ComposerBar mac={mac} ready={ready} pending={s.pending} t={t}>
+      <ComposerBar ready={ready} pending={s.pending} t={t}>
         <WorkspacePick workspaces={workspaces} value={s.workspace} onChange={s.setWorkspace} t={t} />
       </ComposerBar>
     </form>

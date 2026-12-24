@@ -1,4 +1,4 @@
-// The composer's Return key (#303), as in the Claude app and most chats: Return sends, Shift+Return and ⌘+Return (Ctrl+Return off the Mac)
+// The Return key of the composers, a session's and the Messages chat's (#303), as in the Claude app and most chats: Return sends, Shift+Return and ⌘+Return (Ctrl+Return off the Mac)
 // make a new line. Return that ends an input method's composition (Japanese input, dictation) only ends it. On a touch device without a
 // hardware keyboard Return stays a new line and the send button sends.
 import { useSyncExternalStore, type KeyboardEvent } from "react";
@@ -65,8 +65,31 @@ export function useTouchOnly(): boolean {
   );
 }
 
+/** A composer field's key props: Return as above, and the shortcut it announces (none where Return is only a new line). */
+export function returnKeyProps(touch: boolean) {
+  return { onKeyDown: onReturn(touch), "aria-keyshortcuts": touch ? undefined : "Enter" };
+}
+
+/** returnKeyProps for this device. */
+export function useReturnKeys() {
+  return returnKeyProps(useTouchOnly());
+}
+
+/** A composer's hint for its keys, off the Mac and on it. */
+export type SendHints = { sendHint: string; sendHintMac: string };
+
+/** The hint that names the keys, where there is a hardware keyboard: with ⌘ on a Mac, Ctrl elsewhere. */
+export function useSendHint(t: SendHints): string | undefined {
+  const touch = useTouchOnly();
+  const mac = useMac();
+  if (touch) {
+    return undefined;
+  }
+  return mac ? t.sendHintMac : t.sendHint;
+}
+
 /** Whether the reader is on a Mac, where ⌘ takes Ctrl's place. */
-export function useMac(): boolean {
+function useMac(): boolean {
   return useSyncExternalStore(
     () => () => {},
     () => /Mac|iPhone|iPad/.test(navigator.platform),

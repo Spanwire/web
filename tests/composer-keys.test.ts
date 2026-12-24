@@ -2,7 +2,7 @@
 // composes doesn't send, and on a touch device without a hardware keyboard Return stays a new line.
 import type { KeyboardEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { onReturn, returnAction, type ReturnPress } from "@/app/sessions/[station]/[session]/composer-keys";
+import { onReturn, returnAction, returnKeyProps, type ReturnPress } from "@/components/composer-keys";
 
 const press = (over: Partial<Omit<ReturnPress, "nativeEvent">> & { isComposing?: boolean } = {}): ReturnPress => {
   const { isComposing = false, ...keys } = over;
@@ -103,5 +103,20 @@ describe("the composer field's new line, and the presses it leaves alone", () =>
       expect(k.requestSubmit).not.toHaveBeenCalled();
       expect(k.execCommand).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("the composer field's key props", () => {
+  it("announce Return where there is a hardware keyboard, and nothing on a touch device", () => {
+    expect(returnKeyProps(false)["aria-keyshortcuts"]).toBe("Enter");
+    expect(returnKeyProps(true)["aria-keyshortcuts"]).toBeUndefined();
+  });
+
+  it("send on Return only where there is a hardware keyboard", () => {
+    const k = keyDown({});
+    returnKeyProps(true).onKeyDown(k.e);
+    expect(k.requestSubmit).not.toHaveBeenCalled();
+    returnKeyProps(false).onKeyDown(k.e);
+    expect(k.requestSubmit).toHaveBeenCalled();
   });
 });

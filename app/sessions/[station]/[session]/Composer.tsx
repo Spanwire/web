@@ -2,8 +2,8 @@
 // (the mode and the model), the field, the microphone and the round send arrow; while the session works the field queues the prompt into
 // its running turn and a round stop button cancels the turn. Messages from other agents come in through Spanwire and show in the
 // conversation, marked. Return sends, Shift+Return and ⌘+Return (Ctrl+Return off the Mac) make a new line; on a touch device without a
-// hardware keyboard Return is a new line and the send arrow sends (#303, composer-keys.ts). While the station is offline nothing can go in,
-// and it says so.
+// hardware keyboard Return is a new line and the send arrow sends (#303, components/composer-keys.ts). While the station is offline
+// nothing can go in, and it says so.
 import { ComposerPrimitive, useAui, useAuiState } from "@assistant-ui/react";
 import { isSlashCommand } from "@/lib/slash";
 import { useCallback, useState, type FormEvent, type ReactNode } from "react";
@@ -11,10 +11,10 @@ import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { cn } from "@/lib/utils";
 import { ACTION_ICONS, Icon } from "@/components/icons";
+import { useReturnKeys, useSendHint } from "@/components/composer-keys";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { SessionCopy } from "./copy";
-import { onReturn, useMac, useTouchOnly } from "./composer-keys";
 import { useDictation } from "./dictation";
 import { isWorking } from "./use-session-thread";
 
@@ -52,7 +52,7 @@ type TextProps = { placeholder: string; off: boolean; slash: boolean; maxText: n
  * assistant-ui keeps its text; the page's own form sends it, so a prompt goes into a running turn too (the station queues it there).
  */
 function ComposerText({ placeholder, off, slash, maxText }: TextProps) {
-  const touch = useTouchOnly();
+  const keys = useReturnKeys();
   return (
     <ComposerPrimitive.Input
       id="composer-text"
@@ -62,9 +62,8 @@ function ComposerText({ placeholder, off, slash, maxText }: TextProps) {
       maxLength={maxText}
       placeholder={placeholder}
       submitMode="none"
-      onKeyDown={onReturn(touch)}
+      {...keys}
       aria-describedby={slash ? "composer-slash" : undefined}
-      aria-keyshortcuts={touch ? undefined : "Enter"}
     />
   );
 }
@@ -117,16 +116,6 @@ function Mic({ dictation, off, t }: { dictation: Dictation; off: boolean; t: Ses
 type Dictation = ReturnType<typeof useDictation>;
 
 type ButtonsProps = { text: string; working: boolean; off: boolean; refused: boolean; dictation: Dictation; onStop: () => Promise<void>; t: SessionCopy };
-
-/** The send arrow's hint: the keys, where there is a hardware keyboard. */
-function useSendHint(t: SessionCopy): string | undefined {
-  const touch = useTouchOnly();
-  const mac = useMac();
-  if (touch) {
-    return undefined;
-  }
-  return mac ? t.sendHintMac : t.sendHint;
-}
 
 /** The bar's end: the microphone while the field is empty or it listens, the round stop while it works, the round send arrow when there is something to send. */
 function BarButtons({ text, working, off, refused, dictation, onStop, t }: ButtonsProps) {
