@@ -1,11 +1,13 @@
 import type { Copy } from "./en";
 import { DE_HELD } from "./de-held";
+import { DE_SETTINGS } from "./de-settings";
 
 const ADD_STATION = "Station hinzufügen";
 
 /** The German copy of the Stations page. */
 export const DE_SESSIONS: Copy["sessions"] = {
   ...DE_HELD,
+  ...DE_SETTINGS,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",
   needYou: "{n} brauchen dich",
@@ -65,12 +67,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   keepIt: "Behalten",
   revokeConfirm: "{name} widerrufen",
   revoked: "{name} widerrufen.",
-  edit: "Bearbeiten",
-  editTitle: "{name} bearbeiten",
   editName: "Name",
-  editBody:
-    "Nur Spanwire verwendet den Namen: Auf dem Server ändert sich nichts, und ihre Sitzungen laufen weiter. Die Ordner und der Befehl gehen in ihren nächsten Installationsbefehl ein.",
-  editConfirm: "Speichern",
   edited: "{name} gespeichert.",
   renamed: "{was} in {name} umbenannt.",
   reissue: "Installationsbefehl",
@@ -82,20 +79,6 @@ export const DE_SESSIONS: Copy["sessions"] = {
   reissueConfirm: "Neuen Installationsbefehl erstellen",
   reissuedTitle: "Installationsbefehl für {name}",
   settings: "Einstellungen",
-  settingsTitle: "Einstellungen von {name}",
-  settingsAria: "Die Einstellungen von {name}",
-  settingsBody: "Wie ihre gesteuerten Sitzungen laufen. Was die Maschine in ihrer eigenen Konfiguration ausgeschaltet hat, bleibt hier aus.",
-  slashCommandsLabel: "Slash-Befehle (/plugin, /mcp …) an ihre Sitzungen senden",
-  bypassLabel: "bypassPermissions erlauben (Sitzungen handeln, ohne zu fragen)",
-  offOnMachine: "Auf der Maschine ausgeschaltet.",
-  defaultModeLabel: "Modus, in dem neue Sitzungen starten",
-  rootsLabel: "Ordner, in denen Sitzungen starten dürfen, einer pro Zeile",
-  rootsHint: "Jeder muss unter {roots} liegen.",
-  stopIdleLabel: "Gesteuerte Sitzung nach so vielen untätigen Minuten beenden",
-  stopIdleHint:
-    "0 beendet keine. Eine beendete Sitzung behält ihr Gespräch und läuft mit deinem nächsten Prompt hier weiter; in der Claude-App ist sie bis dahin weg.",
-  settingsSave: "Speichern",
-  settingsSaved: "{name} hat die Einstellungen übernommen.",
   stationDefaultMode: "Standard der Station ({mode})",
   startTitle: "Sitzung starten",
   station: "Station",
@@ -114,8 +97,15 @@ export const DE_SESSIONS: Copy["sessions"] = {
   runBackground: "Im Hintergrund (claude --bg)",
   permissionMode: "Berechtigungsmodus",
   folder: "Ordner",
-  folderPlaceholder: "Der Startordner der Station",
+  folderPlaceholder: "Der Standardordner, {folder}",
   remoteControl: "Auch auf claude.ai (Remote Control)",
+  connectorsLegend: "Konnektoren und Plugins",
+  connectorsAll: "Alle",
+  connectorsNone: "Keine",
+  connectorsClaude: "claude.ai-Konnektoren",
+  connectorsPlugins: "Plugins",
+  connectorsLocal: "Lokale Server",
+  connectorsHint: "Die Sitzung lädt, was angehakt ist. Spanwires eigener Server lädt immer, ebenso die Plugins, die die Station für jede Sitzung behält.",
   openSession: "{name} öffnen",
   started: "{name} auf {station} gestartet. Sie erscheint hier, sobald die Station sie meldet.",
   startedAs: "{name} auf {station} gestartet, sie arbeitet in Spanwire als der Agent {agent}. Sie erscheint hier, sobald die Station sie meldet.",
@@ -264,9 +254,10 @@ export const DE_SESSIONS: Copy["sessions"] = {
     "Eine Station läuft auf einem Server und meldet hier seine Claude-Code-Sitzungen. Sie verbindet sich von sich aus mit Spanwire, der Server braucht keine öffentliche Adresse.",
   stationName: "Name der Station",
   stationNamePlaceholder: "coordinator",
-  startDir: "Startordner",
+  startDir: "Standardordner",
   startDirPlaceholder: "~/work",
-  startDirHint: "Wo neue Sitzungen starten; Claude Code muss ihm vertrauen (führe dort einmal claude aus). Leer lassen für den Home-Ordner.",
+  startDirHint:
+    "Wo eine Sitzung öffnet, wenn kein Ordner angegeben ist; Claude Code muss ihm vertrauen (führe dort einmal claude aus). Leer lassen für den Home-Ordner.",
   claudeCommand: "Claude-Befehl",
   claudeCommandPlaceholder: "claude",
   claudeCommandHint: "Der Befehl, mit dem die Station Claude Code startet: ein Name im PATH oder ein Pfad. Leer lassen für den Standard, claude.",
