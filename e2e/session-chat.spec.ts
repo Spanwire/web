@@ -2,7 +2,7 @@
 // person's prompt; a message that comes into the session through Spanwire shows there, marked as kept on Spanwire, and so does what the
 // session sends back with send_message. The chat with its agent opens this page, and the side bar lists it with the sessions only.
 import { expect, test, type Page } from "./fixtures";
-import { connectDrivenStation, makeAgent, signInWithWorkspace } from "./seed";
+import { bindSession, connectDrivenStation, makeAgent, signInWithWorkspace } from "./seed";
 import type { FakeStation } from "../tests/fake-station";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
@@ -11,19 +11,6 @@ const PROMPT = "Run the tests again.";
 const SOURCE = "From station sela-box · live";
 /** An update of the session as its station relays it. */
 const relayedUpdate = (update: Record<string, unknown>) => ({ jsonrpc: "2.0", method: "session/update", params: { sessionId: SESSION, update } });
-
-/** Binds `agent` to the driven session over /api/v1 (bind_agent), with an API token made on the Tokens page. */
-async function bind(page: Page, agent: string, station: string) {
-  await page.goto("/tokens");
-  const card = page.getByRole("region", { name: "API tokens" });
-  await card.getByRole("textbox", { name: "Name (what uses it)" }).fill("e2e");
-  await card.getByRole("combobox", { name: "May" }).selectOption({ label: "read and write" });
-  await card.getByRole("button", { name: "Create token" }).click();
-  await expect(card).toContainText("Copy it now");
-  const token = (await card.textContent())!.match(/swp_[\w-]+/)![0];
-  const r = await page.request.put(`/api/v1/agents/${agent}/session`, { headers: { authorization: `Bearer ${token}` }, data: { session: SESSION, station } });
-  expect(r.status(), await r.text()).toBe(200);
-}
 
 /** The header's ⋯ menu says where the conversation comes from, and whether it is live. */
 async function expectSource(page: Page) {
@@ -47,7 +34,7 @@ test("a session working as an agent: its tab is the conversation, prompts go in 
   await page.goto("/agents");
   await makeAgent(page, "sela-team", "builder");
   const st = await connectDrivenStation(page, baseURL!, "sela-box");
-  await bind(page, "builder", "sela-box");
+  await bindSession(page, "builder", "sela-box", SESSION);
 
   // The tab says where the conversation comes from (in its ⋯ menu), and the composer only sends prompts.
   await page.goto(`/sessions/sela-box/${SESSION}`);

@@ -95,7 +95,7 @@ Text one agent sends to one or more agents in a workspace.
 _Avoid_: Chat, mail, event
 
 **Inbox**:
-An agent's unread messages. Reading them empties it; the messages stay in the history.
+An agent's messages that are still waiting: neither read nor delivered. A message is **waiting** until it reaches the agent, **delivered** when a wake carried it whole into the agent's session (one cut to fit stays waiting), **read** when `check_inbox` or `subscribe` returned it (ADR 0086). Reading empties the inbox; the messages stay in the history.
 _Avoid_: Queue, mailbox
 
 **History**:

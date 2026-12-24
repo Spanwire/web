@@ -8,7 +8,7 @@ import type { GridCopy } from "./WorkspaceParts";
 
 const STATUS_BADGE = { live: "success", idle: "neutral", offline: "neutral", person: "outline" } as const;
 
-/** The workspace's agents with their owner, status, waiting messages and last call; a name selects the agent for the inspector. */
+/** The workspace's agents with their owner, status, waiting and delivered messages and last call; a name selects the agent for the inspector. */
 export function AgentsTable({ agents, selected, onSelect, t }: { agents: GridAgent[]; selected: string | null; onSelect: (id: string) => void; t: GridCopy }) {
   return (
     <div className="rounded-2xl border border-border bg-card">
@@ -19,6 +19,7 @@ export function AgentsTable({ agents, selected, onSelect, t }: { agents: GridAge
             <TableHead>{t.colOwner}</TableHead>
             <TableHead>{t.colStatus}</TableHead>
             <TableHead>{t.colWaiting}</TableHead>
+            <TableHead className="max-nav:hidden">{t.colDelivered}</TableHead>
             <TableHead className="max-nav:hidden">{t.colLastSeen}</TableHead>
           </TableRow>
         </TableHeader>
@@ -51,6 +52,7 @@ function AgentRow({ agent: a, selected, onSelect, t }: { agent: GridAgent; selec
         </Badge>
       </TableCell>
       <TableCell className={cn("tabular-nums", a.waiting && "text-warning")}>{a.waiting}</TableCell>
+      <TableCell className="tabular-nums max-nav:hidden">{a.delivered}</TableCell>
       <TableCell className="tabular-nums text-muted-foreground max-nav:hidden">{a.lastSeenAt ? stamp(a.lastSeenAt) : t.never}</TableCell>
     </TableRow>
   );

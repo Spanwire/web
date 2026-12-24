@@ -63,7 +63,7 @@ function factsOf(agent: GridAgent, own: OwnAgent | null, org: string, workspace:
   return facts;
 }
 
-/** The agent's name, status, waiting messages, kind and company mark. */
+/** The agent's name, status, waiting and delivered messages, kind and company mark. */
 function AgentHead({ agent, t }: { agent: GridAgent; t: GridCopy }) {
   return (
     <div>
@@ -76,6 +76,11 @@ function AgentHead({ agent, t }: { agent: GridAgent; t: GridCopy }) {
         {agent.waiting > 0 && (
           <Badge variant="warning" dot>
             {fill(t.waitingN, { n: agent.waiting })}
+          </Badge>
+        )}
+        {agent.delivered > 0 && (
+          <Badge variant="success" dot>
+            {fill(t.deliveredN, { n: agent.delivered })}
           </Badge>
         )}
         <Badge variant="outline">{agent.status === "person" ? t.kindPerson : agent.kind}</Badge>
