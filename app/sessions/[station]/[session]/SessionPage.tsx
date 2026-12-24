@@ -188,7 +188,7 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
               session={s}
               name={nameOf(s)}
               maxText={maxText}
-              settings={<SessionSettings session={s} current={mode} t={t} />}
+              settings={<SessionSettings session={s} current={mode} entry={codingAgent} t={t} />}
               onSend={c.send}
               onStop={c.cancel}
               t={t}

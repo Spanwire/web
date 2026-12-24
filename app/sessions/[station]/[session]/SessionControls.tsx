@@ -176,7 +176,7 @@ export function ContextRing({ used, size, t }: { used: number; size: number; t: 
 export type AgentWorkspaces = { agent: string | null; places: Place[]; choices: WorkspaceChoices["workspaces"]; w: WorkspacesWords };
 
 /** The mode, the model and the connectors, in the composer's + menu: the mode switches at once, the model and connectors are what the session runs with (ADR 0071). */
-export function SessionSettings({ session, current, t }: { session: DrivenView; current: string; t: SessionCopy }) {
+export function SessionSettings({ session, current, entry, t }: { session: DrivenView; current: string; entry?: CodingAgent | null; t: SessionCopy }) {
   // A session over this Mac's door carries no agent of the hub's.
   const agent = session.codingAgent as DrivenView["codingAgent"] | undefined;
   return (
@@ -197,10 +197,12 @@ export function SessionSettings({ session, current, t }: { session: DrivenView; 
         <span className="text-muted-foreground">{t.model} </span>
         {session.model ?? t.defaultModel}
       </p>
-      <p className="text-sm" data-testid="session-selection">
-        <span className="text-muted-foreground">{t.connectors} </span>
-        {selectionText(session.selection, t)}
-      </p>
+      {entry?.connectors !== false && (
+        <p className="text-sm" data-testid="session-selection">
+          <span className="text-muted-foreground">{t.connectors} </span>
+          {selectionText(session.selection, t)}
+        </p>
+      )}
     </div>
   );
 }

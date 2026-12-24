@@ -240,8 +240,10 @@ describe("a session's agent and model", () => {
     } as unknown as Parameters<typeof AllSessions>[0];
     expect(renderToStaticMarkup(createElement(AllSessions, props))).toContain(`data-testid="session-agent">Qwen Code · ${MODEL}</small>`);
   });
+});
 
-  it("show in the session's settings, with what Qwen Code's Auto does without asking", () => {
+describe("a session's settings", () => {
+  it("show its agent and model, with what Qwen Code's Auto does without asking", () => {
     const session = {
       status: "idle",
       modes: QWEN.modes,
@@ -259,6 +261,15 @@ describe("a session's agent and model", () => {
     expect(auto).toContain(`${EN.session.codingAgent} </span>Qwen Code`);
     expect(auto).toContain(MODEL);
     expect(settings("default")).not.toContain(WARNING);
+    expect(auto).toContain('data-testid="session-selection"');
+    const noConnectors = renderToStaticMarkup(
+      createElement(
+        SESSION_SOURCE,
+        { value: {} as SessionSource },
+        createElement(SessionSettings, { session, current: "default", entry: QWEN, t: EN.session }),
+      ),
+    );
+    expect(noConnectors).not.toContain('data-testid="session-selection"');
     // A session over this Mac's door carries no agent of the hub's.
     expect(settings("default", { ...session, codingAgent: undefined } as unknown as DrivenView)).not.toContain('data-testid="session-agent"');
   });
