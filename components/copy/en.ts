@@ -2,6 +2,7 @@ import { EN_CHAT } from "./en-chat";
 import { EN_GRID } from "./en-grid";
 import { EN_MESSAGES_PAGE, EN_DASH, EN_AGENTS_PAGE, EN_WORKSPACES_PAGE, EN_ORGS_PAGE } from "./en-pages";
 import { EN_NOTIFICATIONS } from "./en-notifications";
+import { EN_PAIR } from "./en-pair";
 import { EN_SESSION } from "./en-session";
 import { EN_SESSIONS } from "./en-sessions";
 
@@ -138,6 +139,7 @@ export const EN = {
   sessions: EN_SESSIONS,
   session: EN_SESSION,
   notifications: EN_NOTIFICATIONS,
+  pair: EN_PAIR,
 };
 
 /** The shape every language's strings have: the English ones'. */

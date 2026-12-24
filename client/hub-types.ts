@@ -1008,6 +1008,117 @@ export type AddStationBody = {
    */
   claudeConfigDir?: string;
 };
+/** What a station waiting to be paired with this code reports (not with an API token) */
+export type ReadPairingOk = {
+  /**
+   * The code, as the station printed it
+   */
+  userCode: string;
+  /**
+   * When the code runs out
+   */
+  expiresAt: string;
+  /**
+   * The station's local name, its --name
+   */
+  name: string;
+  hostname: string;
+  os: string;
+  /**
+   * The station's version
+   */
+  version: string;
+  /**
+   * The folders its sessions may run in
+   */
+  roots: string[];
+  /**
+   * The folder new sessions start in
+   */
+  startDir: string;
+  /**
+   * connected, or presence: it keeps its sessions on its machine
+   */
+  boundary: "connected" | "presence";
+};
+/** Approve a waiting station: it is added as Add station adds one, and gets its token on its next poll (not with an API token) */
+export type ApprovePairingOk = {
+  station: {
+    id: string;
+    name: string;
+    owner: {
+      kind: "person" | "org";
+      id: string;
+      name: string;
+    };
+    boundary: "connected" | "presence";
+    online: boolean;
+    outdatedProtocol: number | null;
+    removes: boolean;
+    connectsAgents: boolean;
+    drives: boolean;
+    takesOver: boolean;
+    lastSeenAt: string | null;
+    snapshotAt: string | null;
+    tokenPrefix: string;
+    install: {
+      startDir: string | null;
+      claudeCommand: string | null;
+      claudeConfigDir: string | null;
+    };
+    host: {
+      hostname: string;
+      os: string;
+      version: string;
+      startDir: string;
+      doneAfterMinutes: number;
+      allowBypass: boolean;
+      allowSlashCommands: boolean;
+      defaultMode: string;
+      limits: {
+        allowSlashCommands: boolean;
+        allowBypass: boolean;
+        /**
+         * @maxItems 100
+         */
+        roots: string[];
+      };
+      runner: ("acp" | "stream-json" | "installing") | null;
+      runnerReason: string;
+      /**
+       * @maxItems 100
+       */
+      roots: string[];
+      stopIdleAfterMinutes?: number;
+    } | null;
+    sessions: number;
+    needsYou: number;
+    leftovers: {
+      name: string;
+      created: string | null;
+      panes: number;
+    }[];
+    failingSources: {
+      name: string;
+      error: string;
+    }[];
+  };
+};
+/** What approvePairing takes in its body. */
+export type ApprovePairingBody = {
+  /**
+   * The station's name in Spanwire; left out, the name the station gave itself.
+   */
+  name?: string;
+  /**
+   * An organization's id.
+   */
+  orgId?: string;
+};
+/** Refuse a waiting station: it hears so on its next poll, and nothing is added (not with an API token) */
+export type RefusePairingOk = {
+  refused: true;
+};
 /** Rename a station */
 export type RenameStationOk = {
   id: string;
@@ -2307,6 +2418,9 @@ export type Operations = {
   readConversation: { method: "POST"; path: "/conversations/read"; params: never; query: never; body: ReadConversationBody; ok: ReadConversationOk };
   listStations: { method: "GET"; path: "/stations"; params: never; query: never; body: never; ok: ListStationsOk };
   addStation: { method: "POST"; path: "/stations"; params: never; query: never; body: AddStationBody; ok: AddStationOk };
+  readPairing: { method: "GET"; path: "/pairings/{code}"; params: "code"; query: never; body: never; ok: ReadPairingOk };
+  approvePairing: { method: "POST"; path: "/pairings/{code}/approve"; params: "code"; query: never; body: ApprovePairingBody; ok: ApprovePairingOk };
+  refusePairing: { method: "POST"; path: "/pairings/{code}/refuse"; params: "code"; query: never; body: never; ok: RefusePairingOk };
   renameStation: { method: "PATCH"; path: "/stations/{station}"; params: "station"; query: never; body: RenameStationBody; ok: RenameStationOk };
   revokeStation: { method: "DELETE"; path: "/stations/{station}"; params: "station"; query: never; body: never; ok: RevokeStationOk };
   editStation: { method: "PATCH"; path: "/stations/{station}/install"; params: "station"; query: never; body: EditStationBody; ok: EditStationOk };
@@ -2410,6 +2524,9 @@ export const OPERATIONS = {
   readConversation: { method: "POST", path: "/conversations/read" },
   listStations: { method: "GET", path: "/stations" },
   addStation: { method: "POST", path: "/stations" },
+  readPairing: { method: "GET", path: "/pairings/{code}" },
+  approvePairing: { method: "POST", path: "/pairings/{code}/approve" },
+  refusePairing: { method: "POST", path: "/pairings/{code}/refuse" },
   renameStation: { method: "PATCH", path: "/stations/{station}" },
   revokeStation: { method: "DELETE", path: "/stations/{station}" },
   editStation: { method: "PATCH", path: "/stations/{station}/install" },

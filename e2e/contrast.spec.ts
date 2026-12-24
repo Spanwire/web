@@ -5,7 +5,7 @@ import { expect, test, type BrowserContext, type Page } from "./fixtures";
 import { CONTRAST_SCRIPT } from "./contrast-measure";
 import { seedMessage } from "./seed";
 
-const PAGES = ["/sign-in", "/", "/agents", "/messages", "/sessions", "/workspaces", "/organizations", "/account", "/tokens", "/notifications"];
+const PAGES = ["/sign-in", "/", "/agents", "/messages", "/sessions", "/workspaces", "/organizations", "/account", "/tokens", "/notifications", "/pair"];
 
 /**
  * What falls under AA on the page as it is now, one line per element with its ratio and the ratio it needs: what axe finds, and what axe

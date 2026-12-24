@@ -13,6 +13,7 @@ import { MessagesView } from "./messages/MessagesView";
 import { NotificationsView } from "./notifications/NotificationsView";
 import { OrganizationsView } from "./organizations/OrganizationsView";
 import { OverviewView } from "./OverviewView";
+import { PairView } from "./pair/PairView";
 import { NotFound, Root } from "./Root";
 import { SessionsPageView } from "./sessions/SessionsPageView";
 import { TokensView } from "./tokens/TokensView";
@@ -94,6 +95,8 @@ const TREE = ROOT.addChildren([
   page("/tokens", TokensView),
   page("/workspaces", WorkspacesView),
   page("/sessions", SessionsPageView),
+  // Where a station installed without a token is approved by the code it printed (#398, Spanwire ADR 0080); its link is /pair?code=….
+  page("/pair", PairView),
   // The app's build (`vite build --mode native`, Spanwire/native) signs in through the app, in the browser, and has no consent page: the
   // hub's own sign-in and consent pages are the browser's there, and never shown in the app's web view.
   ...(NATIVE
