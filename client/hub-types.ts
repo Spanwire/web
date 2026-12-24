@@ -1086,6 +1086,21 @@ export type ApprovePairingOk = {
        */
       roots: string[];
       stopIdleAfterMinutes: number;
+      /**
+       * @maxItems 500
+       */
+      connectors: {
+        name: string;
+        source: "claude.ai" | "plugin" | "local";
+        plugin?: string;
+      }[];
+      /**
+       * @maxItems 500
+       */
+      plugins: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     sessions: number;
     needsYou: number;
@@ -1471,6 +1486,7 @@ export type ListSessionsOk = {
             }
         )
       | null;
+    label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -1710,6 +1726,7 @@ export type ReadSessionOk = {
             }
         )
       | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -1847,6 +1864,7 @@ export type GetSessionStateOk = {
             }
         )
       | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;
@@ -2085,6 +2103,7 @@ export type ListNotificationsOk = {
     session: {
       id: string;
       name: string;
+      label: string;
     } | null;
     agent: {
       id: string | null;
@@ -2714,6 +2733,7 @@ export type LiveSessionsSessions = {
             }
         )
       | null;
+    label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
     reportedState: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown";
@@ -2768,6 +2788,7 @@ export type LiveNotificationsNotifications = {
     session: {
       id: string;
       name: string;
+      label: string;
     } | null;
     agent: {
       id: string | null;
@@ -2991,6 +3012,7 @@ export type LiveSessionSession = {
             }
         )
       | null;
+    label: string;
     station: string;
     stationId: string;
     stationOnline: boolean;

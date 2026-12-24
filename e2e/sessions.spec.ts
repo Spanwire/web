@@ -239,7 +239,7 @@ test("a session waiting on you is dismissed from Needs you and brought back (#24
     .getByRole("complementary", { name: "Side bar" })
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Needs you" }) });
-  await expect(needsYou.getByRole("link", { name: /devbox-5e/ })).toBeVisible();
+  await expect(needsYou.getByRole("link", { name: /Fix the login of the web app/ })).toBeVisible();
   await pickAction(row, "Dismiss");
   await expect(page.getByTestId("toast").filter({ hasText: "Dismissed devbox-5e" })).toBeVisible();
   await expect(row).toHaveAttribute(STATE, "done");
@@ -247,7 +247,7 @@ test("a session waiting on you is dismissed from Needs you and brought back (#24
   await expect(needsYou).toHaveCount(0);
   await pickAction(row, "Bring back");
   await expect(row).toHaveAttribute(STATE, "needs_you");
-  await expect(needsYou.getByRole("link", { name: /devbox-5e/ })).toBeVisible();
+  await expect(needsYou.getByRole("link", { name: /Fix the login of the web app/ })).toBeVisible();
   await station.disconnect();
 });
 

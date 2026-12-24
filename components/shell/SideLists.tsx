@@ -4,7 +4,7 @@ import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon, ITEM_ICONS } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { togglePin, usePins } from "./pins";
-import { SIDE_CURRENT, SIDE_ROW, SIDE_SECTION } from "./side";
+import { SIDE_CURRENT, SIDE_LIST, SIDE_ROW, SIDE_SECTION } from "./side";
 
 /**
  * A row of the side bar's lists: a session (with its state) or a chat with an agent (unread or not). `mark` is what it shows at the end:
@@ -52,7 +52,7 @@ function Mark({ item, words }: { item: SideItem; words: RecentWords }) {
   if (item.mark === "waits" || item.mark === "unsaved") {
     const tone = item.mark === "waits" ? "bg-warning-soft text-warning" : "bg-destructive-soft text-destructive";
     return (
-      <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 text-[12px] whitespace-nowrap", tone)}>
+      <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 text-[12px] whitespace-nowrap", tone)}>
         <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
         {words[item.mark]}
       </span>
@@ -125,8 +125,7 @@ function Group({ label, list, row, folded, words }: GroupProps) {
       ) : (
         <h2 className={SIDE_SECTION}>{label}</h2>
       )}
-      {/* One column no wider than the side bar: a grid's own column grows to its longest row, which a name cut short then isn't. */}
-      {!closed && <ul className="grid grid-cols-[minmax(0,1fr)] gap-px px-2">{shown.map(row)}</ul>}
+      {!closed && <ul className={SIDE_LIST}>{shown.map(row)}</ul>}
       {!closed && list.length > FIRST && (
         <div className="px-2">
           <button type="button" onClick={() => setAll(!all)} className={cn(SIDE_ROW, "text-muted-foreground")}>
