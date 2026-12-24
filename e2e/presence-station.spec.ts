@@ -20,7 +20,7 @@ test("a presence-only station shows its badge and its needs-you count, and no se
   await expect(row).toHaveCount(1);
   await expect(row.getByRole("link", { name: "Start session" })).toHaveCount(0);
   await row.getByRole("button", { name: /More for apple-box/ }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Install command", "Revoke"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Settings", "Install command", "Revoke"]);
   await page.keyboard.press("Escape");
 
   await row.getByRole("link", { name: "apple-box" }).click();

@@ -1,12 +1,10 @@
-// The Sessions page's dialogs: stopping sessions, editing or revoking a station and closing a tmux leftover.
-import { useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from "react";
+// The Sessions page's dialogs: stopping sessions, revoking a station and closing a tmux leftover.
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { SessionView, SessionsList, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogTitle, Dialog as UiDialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { closeTmux, edit, revoke } from "./actions";
-import { InstallFields } from "./AddStation";
+import { closeTmux, revoke } from "./actions";
 import type { SessionsCopy } from "./copy";
 import { sessionKey, stakeOf } from "./session-text";
 
@@ -17,10 +15,23 @@ export type Closing = { station: StationView; name: string };
 type Busy = { busy: boolean; setBusy: (busy: boolean) => void };
 
 /** A modal dialog (shadcn/ui, Radix: focus kept inside, Esc closes, focus returns) that opens while `open` is true. */
-export function Dialog({ open, onClose, labelledBy, children }: { open: boolean; onClose: () => void; labelledBy: string; children: ReactNode }) {
+export function Dialog({
+  open,
+  onClose,
+  labelledBy,
+  wide = false,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  labelledBy: string;
+  /** Wider: for a dialog of several parts. */
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
     <UiDialog open={open} onOpenChange={o => !o && onClose()}>
-      <DialogContent aria-labelledby={labelledBy} aria-describedby={undefined} className="sm:max-w-[520px]">
+      <DialogContent aria-labelledby={labelledBy} aria-describedby={undefined} className={wide ? "sm:max-w-[640px]" : "sm:max-w-[520px]"}>
         {open && children}
       </DialogContent>
     </UiDialog>
@@ -126,16 +137,6 @@ export function RevokeDialog({ revoking, setRevoking, setData, say, t }: RevokeP
   );
 }
 
-type EditProps = {
-  editing: StationView | null;
-  setEditing: (s: StationView | null) => void;
-  setData: Dispatch<SetStateAction<SessionsList>>;
-  say: Say;
-  t: SessionsCopy;
-};
-
-type EditFormProps = Omit<EditProps, "editing"> & { station: StationView };
-
 /** The buttons under a form: cancel, and submit (off while the form is sent). */
 export function FormButtons({ cancel, onCancel, submit, pending }: { cancel: string; onCancel: () => void; submit: string; pending: boolean }) {
   return (
@@ -147,72 +148,6 @@ export function FormButtons({ cancel, onCancel, submit, pending }: { cancel: str
         {submit}
       </Button>
     </div>
-  );
-}
-
-/** Saves the edit form: the page shows the new name and install fields at once and says so, or the error comes back. */
-async function saveEdit({ station, setEditing, setData, say, t }: EditFormProps, form: FormData): Promise<string | null> {
-  const text = (key: string) => String(form.get(key) ?? "");
-  const r = await edit({
-    stationId: station.id,
-    name: text("name"),
-    startDir: text("startDir"),
-    claudeCommand: text("claudeCommand"),
-    claudeConfigDir: text("claudeConfigDir"),
-  });
-  if (!r.ok) {
-    return r.error;
-  }
-  const { name, install } = r.value;
-  setData(d => ({
-    stations: d.stations.map(s => (s.id === station.id ? { ...s, name, install } : s)),
-    sessions: d.sessions.map(x => (x.stationId === station.id ? { ...x, station: name } : x)),
-  }));
-  setEditing(null);
-  say(true, name === station.name ? fill(t.edited, { name }) : fill(t.renamed, { was: station.name, name }));
-  return null;
-}
-
-/** The form that edits one station: its name and its install fields; the dialog closes once it is saved, and the page says so. */
-function EditForm(p: EditFormProps) {
-  const { station, setEditing, t } = p;
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setPending(true);
-    setError(await saveEdit(p, new FormData(e.currentTarget)));
-    setPending(false);
-  }
-  return (
-    <form className="grid gap-4" onSubmit={submit}>
-      <p className="text-sm text-muted-foreground">{t.editBody}</p>
-      <label className="grid gap-1.5">
-        <span className="text-[0.8125rem] font-medium">{t.editName}</span>
-        <Input name="name" required maxLength={64} defaultValue={station.name} autoFocus />
-      </label>
-      <InstallFields t={t} install={station.install} />
-      {error && (
-        <p role="alert" className="text-destructive">
-          {t.failed} {error}
-        </p>
-      )}
-      <FormButtons cancel={t.cancel} onCancel={() => setEditing(null)} submit={t.editConfirm} pending={pending} />
-    </form>
-  );
-}
-
-/** The dialog that edits a station while `editing` names one. */
-export function EditDialog({ editing, ...rest }: EditProps) {
-  return (
-    <Dialog open={editing !== null} onClose={() => rest.setEditing(null)} labelledBy="edit-h">
-      {editing && (
-        <>
-          <DialogTitle id="edit-h">{fill(rest.t.editTitle, { name: editing.name })}</DialogTitle>
-          <EditForm key={editing.id} station={editing} {...rest} />
-        </>
-      )}
-    </Dialog>
   );
 }
 

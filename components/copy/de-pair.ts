@@ -20,7 +20,7 @@ export const DE_PAIR: typeof EN_PAIR = {
   version: "Version der Station",
   roots: "Ordner",
   noRoots: "Keine",
-  startDir: "Startordner",
+  startDir: "Standardordner",
   homeFolder: "Der Home-Ordner",
   boundary: "Grenze",
   boundaryConnected: "Mit Spanwire verbunden",

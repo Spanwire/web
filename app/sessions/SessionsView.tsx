@@ -18,7 +18,7 @@ import type { SessionsCopy } from "./copy";
 import { RemoveDialog, RemoveManyDialog, WakeDialog, type Removing } from "./SessionActions";
 import { SettingsDialog } from "./StationSettings";
 import { ReissueDialog } from "./Reissue";
-import { CloseTmuxDialog, Dialog, EditDialog, RevokeDialog, StopDialog, type Closing, type Say } from "./SessionDialogs";
+import { CloseTmuxDialog, Dialog, RevokeDialog, StopDialog, type Closing, type Say } from "./SessionDialogs";
 import { type SessionsFilter } from "./SessionsTable";
 import { CARD, countsOf, removableOf, shownOf } from "./session-text";
 import { StartForm, type StartAgent } from "./StartForm";
@@ -119,13 +119,12 @@ function useSessionDialogs() {
   return { toStop, setToStop, toRemove, setToRemove, waking, setWaking, removing, setRemoving };
 }
 
-/** The dialogs' state: the sessions' ones, which station is edited, given a new install command, revoked or has a leftover closed, and whether one works. */
+/** The dialogs' state: the sessions' ones, which station's settings are open, which is given a new install command, revoked or has a leftover closed, and whether one works. */
 function useDialogs(add: boolean, start: boolean) {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(add);
   // Start session's dialog: null while closed, else the station chosen as it opens ("" for the first that can start).
   const [starting, setStarting] = useState<string | null>(start ? "" : null);
-  const [editing, setEditing] = useState<StationView | null>(null);
   const [reissuing, setReissuing] = useState<StationView | null>(null);
   const [revoking, setRevoking] = useState<StationView | null>(null);
   const [closing, setClosing] = useState<Closing | null>(null);
@@ -135,7 +134,7 @@ function useDialogs(add: boolean, start: boolean) {
   }
   return {
     ...useSessionDialogs(),
-    ...{ busy, setBusy, adding, setAdding, editing, setEditing, reissuing, setReissuing, revoking, setRevoking },
+    ...{ busy, setBusy, adding, setAdding, reissuing, setReissuing, revoking, setRevoking },
     ...{ closing, setClosing, configuring, setConfiguring, starting, setStarting },
     addStation,
   };
@@ -197,11 +196,10 @@ function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, ma
       <WakeDialog waking={d.waking} setWaking={d.setWaking} say={say} maxText={maxText} t={t} />
       <RemoveDialog removing={d.removing} setRemoving={d.setRemoving} say={say} t={t} />
       <RemoveManyDialog toRemove={d.toRemove} setToRemove={d.setToRemove} onDone={clearSelection} say={say} t={t} />
-      <EditDialog editing={d.editing} setEditing={d.setEditing} setData={setData} say={say} t={t} />
       <ReissueDialog reissuing={d.reissuing} setReissuing={d.setReissuing} t={t} />
       <RevokeDialog revoking={d.revoking} setRevoking={d.setRevoking} setData={setData} say={say} t={t} />
       <CloseTmuxDialog closing={d.closing} setClosing={d.setClosing} busy={d.busy} setBusy={d.setBusy} say={say} t={t} />
-      <SettingsDialog configuring={d.configuring} setConfiguring={d.setConfiguring} say={say} t={t} />
+      <SettingsDialog configuring={d.configuring} setConfiguring={d.setConfiguring} setData={setData} onReissue={d.setReissuing} say={say} t={t} />
       <AddStation open={d.adding} onClose={() => d.setAdding(false)} t={t} orgs={orgs} />
     </>
   );
