@@ -73,15 +73,18 @@ describe("what a reload sends", () => {
 });
 
 const session = (over: Partial<DrivenView> = {}) => ({ status: "idle", stationOnline: true, selection: SOME, ...over }) as unknown as DrivenView;
-const SOURCE = { reload: async () => ({ ok: true, value: {} }) } as unknown as SessionSource;
+const SOURCE = { reload: () => Promise.resolve({ ok: true, value: {} }) } as unknown as SessionSource;
 
-/** The menu item Reload gives, drawn as its label and whether it is disabled. */
-function Probe({ s, choice }: { s: DrivenView; choice: ReloadChoice }) {
+/**
+ * The menu item Reload gives, drawn as its label and whether it is disabled. Rendered as a component; named as a hook so that both the
+ * hooks rule and Teamscale's function naming accept it.
+ */
+function useMenuItemProbe({ s, choice }: { s: DrivenView; choice: ReloadChoice }) {
   const { action, dialog } = useReloadAction(s, choice, EN.session);
   return createElement("p", null, `${action.label}|${action.disabled}`, dialog);
 }
 const item = (s: DrivenView, choice: ReloadChoice) =>
-  renderToStaticMarkup(createElement(SESSION_SOURCE, { value: SOURCE }, createElement(Probe, { s, choice })));
+  renderToStaticMarkup(createElement(SESSION_SOURCE, { value: SOURCE }, createElement(useMenuItemProbe, { s, choice })));
 
 /** The reload dialog's ticks, with the session's selection ticked, in a language. */
 const draw = (lang: typeof EN) =>

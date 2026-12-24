@@ -75,7 +75,13 @@ export function useReloadAction(session: DrivenView, choice: ReloadChoice, t: Se
     }
     close();
   }
-  const open = () => (offer ? setTicks(ticksOf(offer, session.selection)) : void reloading.run());
+  function open() {
+    if (offer) {
+      setTicks(ticksOf(offer, session.selection));
+    } else {
+      reloading.run();
+    }
+  }
   const action = { label: offer ? t.reloadChoose : t.reload, disabled: reloading.disabled, onSelect: open };
   const dialog = choice && (
     <Dialog open={ticks !== null} onClose={close} labelledBy="reload-session-h">
