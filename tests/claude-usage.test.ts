@@ -23,7 +23,7 @@ describe("a station's Claude usage (#425)", () => {
   it("says both numbers, rounded, and when each resets", () => {
     expect(usageOf(station(USAGE), NOW, EN)).toEqual({
       text: "Claude 5h 81 % · 7d 34 %",
-      title: "Its Claude login's use: the 5-hour limit resets in 2 h 30 min, the 7-day limit in 25 h 00 min; read 10 min ago.",
+      title: "Its Claude login's use: the 5-hour limit resets in 2 h 30 min, the 7-day limit resets in 25 h 00 min; read 10 min ago.",
       high: false,
     });
     expect(usageOf(station(USAGE), NOW, DE)?.text).toBe("Claude 5h 81 % · 7d 34 %");
@@ -34,6 +34,15 @@ describe("a station's Claude usage (#425)", () => {
     const html = renderToStaticMarkup(createElement(UsageBadge, { s: station({ ...USAGE, fiveHour: { utilization: 95, resetsAt: null } }), now: NOW, t: EN }));
     expect(html).toContain('data-variant="warning"');
     expect(html).toContain("Claude 5h 95 %");
+  });
+
+  it("says a limit has reset when its time lies past, never a negative time", () => {
+    const old = { ...USAGE, fiveHour: { utilization: 97, resetsAt: "2026-12-05T09:25:00.000Z" } };
+    expect(usageOf(station(old), NOW, EN)?.title).toBe(
+      "Its Claude login's use: the 5-hour limit has reset since, the 7-day limit resets in 25 h 00 min; read 10 min ago.",
+    );
+    expect(usageOf(station(old), NOW, DE)?.title).toContain("Das 5-Stunden-Limit ist seitdem zurückgesetzt, das 7-Tage-Limit setzt sich in");
+    expect(usageOf(station(old), NOW, EN)?.title).not.toMatch(/-\d/);
   });
 
   it("shows a dash for a window Anthropic gave none of", () => {

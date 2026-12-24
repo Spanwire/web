@@ -132,10 +132,13 @@ type UsageWindow = { utilization: number; resetsAt: string | null } | null;
 
 /** One window's use in percent, rounded; a dash when Anthropic gave none. */
 const percent = (w: UsageWindow, t: SessionsCopy) => (w ? fill(t.claudeUsagePercent, { n: Math.round(w.utilization) }) : "—");
-/** How long until a window resets; a dash when it gave no time. */
+/** How long until a window resets; that it has reset when the time lies past (a reading is up to 30 minutes old); a dash when it gave none. */
 const until = (w: UsageWindow, now: number, t: SessionsCopy) => {
   const at = ms(w?.resetsAt);
-  return Number.isNaN(at) ? "—" : duration(at - now, t);
+  if (Number.isNaN(at)) {
+    return "—";
+  }
+  return at <= now ? t.claudeUsageHasReset : fill(t.claudeUsageResetsIn, { d: duration(at - now, t) });
 };
 
 /** How much of its Claude login's 5-hour and 7-day limits a station has used (#425); null when it reports none. */
