@@ -87,6 +87,7 @@ function figuresOf(grid: WorkspaceGrid, liveCount: number, agentCount: number, s
     { key: "live", label: t.figLive, value: liveCount, of: agentCount },
     { key: "rate", label: t.figRate, value: grid.lastMinute },
     { key: "waiting", label: t.figWaiting, value: grid.waiting, tone: waitingTone },
+    { key: "delivered", label: t.figDelivered, value: grid.delivered },
     ...rejectedFigure(grid.rejectedLastDay, t),
     { key: "stations", label: t.figStations, value: stations.online, of: stations.total },
   ];
@@ -94,12 +95,12 @@ function figuresOf(grid: WorkspaceGrid, liveCount: number, agentCount: number, s
 
 type FiguresProps = { grid: WorkspaceGrid; liveCount: number; agentCount: number; stations: Stations; t: GridCopy };
 
-/** The key figures: live agents, messages in the last minute, waiting, refused in the last day (for admins), stations online. */
+/** The key figures: live agents, messages in the last minute, waiting (not delivered yet), delivered and not read, refused in the last day (for admins), stations online. */
 export function KeyFigures({ grid, liveCount, agentCount, stations, t }: FiguresProps) {
   return (
     <dl
       aria-label={t.figures}
-      className="mx-5 mt-3.5 grid grid-cols-5 rounded-2xl border border-border bg-card max-wide:grid-cols-3 max-nav:mx-3 max-wide:[&>div:nth-child(n+4)]:hidden"
+      className="mx-5 mt-3.5 grid auto-cols-fr grid-flow-col rounded-2xl border border-border bg-card max-wide:grid-flow-row max-wide:grid-cols-3 max-nav:mx-3 max-wide:[&>div:nth-child(n+4)]:hidden"
     >
       {figuresOf(grid, liveCount, agentCount, stations, t).map(f => (
         <div key={f.key} className="flex flex-col-reverse border-l border-border px-3.5 py-2.5 first:border-l-0">
@@ -152,8 +153,8 @@ export function graphCopy(t: GridCopy): GraphCopy {
 
 /** The log's strings. */
 export function logCopy(t: GridCopy): LogCopy {
-  const { logLabel, routeTo, delivered, waiting, rejected, rejectedReason, noMessages, colTime, colRoute, colText, colState } = t;
-  return { logLabel, routeTo, delivered, waiting, rejected, rejectedReason, noMessages, colTime, colRoute, colText, colState };
+  const { logLabel, routeTo, delivered, read, waiting, rejected, rejectedReason, noMessages, colTime, colRoute, colText, colState } = t;
+  return { logLabel, routeTo, delivered, read, waiting, rejected, rejectedReason, noMessages, colTime, colRoute, colText, colState };
 }
 
 type LogPanelProps = {

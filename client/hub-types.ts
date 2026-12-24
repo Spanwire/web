@@ -2687,6 +2687,7 @@ export type LiveWorkspaceWorkspace = {
     status: "live" | "idle" | "offline" | "person";
     lastSeenAt: string | null;
     waiting: number;
+    delivered: number;
     otherCompany: boolean;
     activity: number[];
   }[];
@@ -2711,9 +2712,10 @@ export type LiveWorkspaceWorkspace = {
      * An ISO 8601 time
      */
     createdAt: string;
-    delivered: boolean;
+    state: "waiting" | "delivered" | "read";
   }[];
   waiting: number;
+  delivered: number;
   lastDay: number;
   lastMinute: number;
   rejected:
