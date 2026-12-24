@@ -95,7 +95,7 @@ Text one agent sends to one or more agents in a workspace.
 _Avoid_: Chat, mail, event
 
 **Inbox**:
-An agent's messages that are still waiting: neither read nor delivered. A message is **waiting** until it reaches the agent, **delivered** when a wake carried it whole into the agent's session (one cut to fit stays waiting), **read** when `check_inbox` or `subscribe` returned it (ADR 0085). Reading empties the inbox; the messages stay in the history.
+An agent's messages that are still waiting: neither read nor delivered. A message is **waiting** until it reaches the agent, **delivered** when a wake carried it whole into the agent's session (one cut to fit stays waiting), **read** when `check_inbox` or `subscribe` returned it (ADR 0086). Reading empties the inbox; the messages stay in the history.
 _Avoid_: Queue, mailbox
 
 **History**:
@@ -157,6 +157,10 @@ The link from an agent to one Claude Code session, so messages to the agent reac
 
 **Wake**:
 The command that types waiting messages into a bound background session that is idle (a driven one is prompted instead, ADR 0055). A message is carried by at most one wake. On a presence-only station the wake names the session by its key and carries no text; the session reads its inbox (ADR 0077).
+
+**Archived session**:
+A stopped session put out of sight (ADR 0085): out of Needs you, the lists and the sidebar for everyone who directs its station, still on the station and resumed by a prompt, a wake or a reload, which brings it back. Removing a session is for good: Spanwire can't resume it afterwards.
+_Avoid_: Hidden, deleted (that is a removed session)
 
 ### Licensing
 

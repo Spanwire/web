@@ -895,6 +895,17 @@ export type ListStationsOk = {
         id: string;
         name: string;
       }[];
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -969,6 +980,17 @@ export type AddStationOk = {
         id: string;
         name: string;
       }[];
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1101,6 +1123,17 @@ export type ApprovePairingOk = {
         id: string;
         name: string;
       }[];
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1238,6 +1271,17 @@ export type ReissueStationOk = {
         id: string;
         name: string;
       }[];
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1390,6 +1434,17 @@ export type ListSessionsOk = {
         id: string;
         name: string;
       }[];
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -1500,6 +1555,7 @@ export type ListSessionsOk = {
       name: string;
     }[];
     dismissed: boolean;
+    archived: boolean;
   }[];
 };
 /** What listSessions takes in its query. */
@@ -1989,7 +2045,7 @@ export type SetSessionModeBody = {
    */
   station?: string;
 };
-/** Remove a stopped session and its worktree (its conversation is kept); refused with what would be lost while work isn't pushed */
+/** Remove a stopped session for good, and its worktree; Spanwire can't resume it afterwards. Refused with what would be lost while work isn't pushed */
 export type RemoveSessionOk =
   | {
       removed: true;
@@ -2016,6 +2072,32 @@ export type RemoveSessionBody = {
    * Only after the person agreed to lose them: discards the worktree's unpushed commits and uncommitted changes. Pass exactly the discardUnpushed value remove_session reported (<commit>@<worktree-id>); it works only while the worktree is still at that commit.
    */
   discardUnpushed?: string;
+};
+/** Archive a stopped session: out of the lists, kept on its station and resumable */
+export type ArchiveSessionOk = {
+  session: string;
+  station: string;
+  archived: boolean;
+};
+/** What archiveSession takes in its body. */
+export type ArchiveSessionBody = {
+  /**
+   * A station's name or id from list_stations.
+   */
+  station?: string;
+};
+/** Bring an archived session back into the lists, stopped */
+export type UnarchiveSessionOk = {
+  session: string;
+  station: string;
+  archived: boolean;
+};
+/** What unarchiveSession takes in its query. */
+export type UnarchiveSessionQuery = {
+  /**
+   * A station's name or id from list_stations.
+   */
+  station?: string;
 };
 /** Take a session out of Needs you until something new happens in it */
 export type DismissSessionOk = {
@@ -2464,6 +2546,15 @@ export type Operations = {
   answerSession: { method: "POST"; path: "/sessions/{session}/answer"; params: "session"; query: never; body: AnswerSessionBody; ok: AnswerSessionOk };
   setSessionMode: { method: "POST"; path: "/sessions/{session}/mode"; params: "session"; query: never; body: SetSessionModeBody; ok: SetSessionModeOk };
   removeSession: { method: "POST"; path: "/sessions/{session}/remove"; params: "session"; query: never; body: RemoveSessionBody; ok: RemoveSessionOk };
+  archiveSession: { method: "PUT"; path: "/sessions/{session}/archive"; params: "session"; query: never; body: ArchiveSessionBody; ok: ArchiveSessionOk };
+  unarchiveSession: {
+    method: "DELETE";
+    path: "/sessions/{session}/archive";
+    params: "session";
+    query: UnarchiveSessionQuery;
+    body: never;
+    ok: UnarchiveSessionOk;
+  };
   dismissSession: { method: "PUT"; path: "/sessions/{session}/dismissal"; params: "session"; query: never; body: DismissSessionBody; ok: DismissSessionOk };
   undismissSession: {
     method: "DELETE";
@@ -2563,6 +2654,8 @@ export const OPERATIONS = {
   answerSession: { method: "POST", path: "/sessions/{session}/answer" },
   setSessionMode: { method: "POST", path: "/sessions/{session}/mode" },
   removeSession: { method: "POST", path: "/sessions/{session}/remove" },
+  archiveSession: { method: "PUT", path: "/sessions/{session}/archive" },
+  unarchiveSession: { method: "DELETE", path: "/sessions/{session}/archive" },
   dismissSession: { method: "PUT", path: "/sessions/{session}/dismissal" },
   undismissSession: { method: "DELETE", path: "/sessions/{session}/dismissal" },
   bindAgent: { method: "PUT", path: "/agents/{agentId}/session" },
@@ -2637,6 +2730,17 @@ export type LiveSessionsSessions = {
         id: string;
         name: string;
       }[];
+      claudeUsage: {
+        fiveHour: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        sevenDay: {
+          utilization: number;
+          resetsAt: string | null;
+        } | null;
+        at: string;
+      } | null;
     } | null;
     sessions: number;
     needsYou: number;
@@ -2747,6 +2851,7 @@ export type LiveSessionsSessions = {
       name: string;
     }[];
     dismissed: boolean;
+    archived: boolean;
   }[];
 };
 /** The notifications event of /api/live/notifications. */
