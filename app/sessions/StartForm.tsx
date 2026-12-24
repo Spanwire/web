@@ -2,7 +2,7 @@
 // In Spanwire's app this machine's stations are in its list too (#364): one whose sessions don't go to the hub starts over its door, without
 // an agent or workspaces, which only the hub gives a session (#320, ADR 0065).
 import { useState, type FormEvent } from "react";
-import type { StationView, WorkspaceChoices } from "@/client/types";
+import type { CodingAgent, StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ import { workspacesWords } from "./workspaces-words";
 import { OfferTicks } from "./ConnectorTicks";
 import { sentSelection } from "./selection";
 import { useTicks, type Ticking } from "./use-ticks";
+import { AgentChoice, useCodingAgent } from "./AgentChoice";
+import { codingAgentArg, driveFor } from "./coding-agents";
 
 /** One of the person's agents, with the ids of the workspaces it is in. */
 export type StartAgent = { id: string; name: string; workspaces: string[] };
@@ -116,8 +118,8 @@ type StartProps = {
   plain?: boolean;
 };
 
-/** What the form asks a session to start with. */
-type StartChoices = { chosen: string; prompt: string; agent: string; workspaces: string[]; drive: Drive | null };
+/** What the form asks a session to start with; `codingAgent` is the agent that runs it (#443), `agent` the Spanwire agent it works as. */
+type StartChoices = { chosen: string; prompt: string; agent: string; workspaces: string[]; drive: Drive | null; codingAgent: CodingAgent | null };
 
 /** The choices as sent: workspaces only where the agent can join them, the drive only on a station that drives sessions. */
 function requestOf(choices: StartChoices, joining: boolean, drives: boolean): StartChoices {
@@ -132,8 +134,9 @@ function requestOf(choices: StartChoices, joining: boolean, drives: boolean): St
 }
 
 /** Starts a session from the form's choices; says how that went, and empties the first request once it started. */
-async function startFrom({ chosen, prompt, agent, workspaces, drive }: StartChoices, setPrompt: (p: string) => void, onDone: Say, t: SessionsCopy) {
-  const r = await actStart({ station: chosen, prompt, bindAgent: agent, workspaces, ...drivenArgs(drive) });
+async function startFrom(choices: StartChoices, setPrompt: (p: string) => void, onDone: Say, t: SessionsCopy) {
+  const { chosen, prompt, agent, workspaces, drive, codingAgent } = choices;
+  const r = await actStart({ station: chosen, prompt, bindAgent: agent, workspaces, ...drivenArgs(drive), ...codingAgentArg(drive, codingAgent) });
   if (!r.ok) {
     return () => onDone(false, `${t.failed} ${r.error}`);
   }
@@ -168,7 +171,7 @@ function useWorkspaces(agents: Agent[], choices: WorkspaceChoices) {
 
 /** What a start through the hub asks and one over a door doesn't: the agent, the workspaces it joins, and how a driving station runs it. */
 function HubFields({ form, agents, choices, t }: { form: StartFormState; agents: Agent[]; choices: WorkspaceChoices; t: SessionsCopy }) {
-  const { target, places, joining, ticking, drive, setDrive } = form;
+  const { target, places, joining, ticking, drive, setDrive, coding } = form;
   const drives = target?.boundary === "connected";
   return (
     <>
@@ -184,8 +187,9 @@ function HubFields({ form, agents, choices, t }: { form: StartFormState; agents:
           w={workspacesWords(t)}
         />
       </div>
-      {drives && <DrivenFields drive={drive} setDrive={setDrive} host={target.host} t={t} />}
-      {drives && drive.driven && <OfferTicks ticking={ticking} t={t} />}
+      {drives && <AgentChoice agents={coding.agents} chosen={coding.chosen} onChoose={coding.choose} t={t} />}
+      {drives && <DrivenFields drive={drive} setDrive={setDrive} host={target.host} agent={coding.chosen} t={t} />}
+      {drives && drive.driven && coding.chosen?.connectors !== false && <OfferTicks ticking={ticking} t={t} />}
     </>
   );
 }
@@ -215,6 +219,7 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
   const startOverDoor = useDoorStart(t, onDone);
   const target = place?.hub ?? null;
   const ticking = useTicks(target);
+  const coding = useCodingAgent(target, drive, setDrive);
   // A station too old for agents starts a new session with none: only an agent picked can join anything.
   const joining = target?.boundary === "connected" || !!places.agent;
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -227,13 +232,31 @@ function useStartForm({ t, stations, doors = null, first = "", single = false, a
     if (place.door) {
       after = await startOverDoor(place.door, prompt, localDrive, setPrompt);
     } else {
-      const request = { chosen: place.value, prompt, agent: places.agent, workspaces: places.toJoin, drive: withSelection(drive, ticking) };
+      const sent = driveFor(withSelection(drive, ticking), coding.chosen);
+      const request = { chosen: place.value, prompt, agent: places.agent, workspaces: places.toJoin, drive: sent, codingAgent: coding.chosen };
       after = await startFrom(requestOf(request, joining, target?.boundary === "connected"), setPrompt, onDone, t);
     }
     setPending(false);
     after();
   }
-  return { options, setStation, prompt, setPrompt, places, pending, drive, setDrive, localDrive, setLocalDrive, place, target, joining, ticking, submit };
+  return {
+    options,
+    setStation,
+    prompt,
+    setPrompt,
+    places,
+    pending,
+    drive,
+    setDrive,
+    localDrive,
+    setLocalDrive,
+    place,
+    target,
+    joining,
+    ticking,
+    coding,
+    submit,
+  };
 }
 
 /** What the start form's hook gives its parts. */

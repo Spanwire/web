@@ -25,6 +25,8 @@ import { copyFor } from "@/components/copy";
 import { hub } from "./fake-hub";
 
 const AT = { stationId: "box", sessionId: "s1" };
+const CLAUDE = { id: "claude-code", name: "Claude Code", model: null, modes: [], defaultMode: "auto", remoteControl: true, connectors: true };
+const QWEN = { id: "qwen-code", name: "Qwen Code", model: "qwen4-35b-a3b", modes: [], defaultMode: "default", remoteControl: false, connectors: false };
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -142,7 +144,7 @@ describe("the Stations pages' reads", () => {
   });
 
   it("read a driven session with the agent it works as, its workspaces and whether it is archived", async () => {
-    const state = { session: { stationId: "st1", sessionId: "s1", station: "box" }, requests: [] };
+    const state = { session: { stationId: "st1", sessionId: "s1", station: "box", codingAgent: { id: CLAUDE.id, name: CLAUDE.name } }, requests: [] };
     hub(
       [200, state],
       [200, { stations: [], sessions: [{ sessionId: "s1", agent: "fixer", agentWorkspaces: [{ id: "w1", name: "ops" }], archived: true }] }],
@@ -154,6 +156,7 @@ describe("the Stations pages' reads", () => {
       places: [{ id: "w1", name: "ops" }],
       choices: [{ id: "w1", name: "ops", org: "Acme" }],
       offer: null,
+      codingAgent: null,
       archived: true,
     });
     hub([404, { error: "no such session", code: "not_found" }]);
@@ -161,11 +164,30 @@ describe("the Stations pages' reads", () => {
   });
 
   it("read a driven session with what its station offers to load, for Reload (#338)", async () => {
-    const state = { session: { stationId: "st1", sessionId: "s1", station: "box" }, requests: [] };
+    const state = { session: { stationId: "st1", sessionId: "s1", station: "box", codingAgent: { id: CLAUDE.id, name: CLAUDE.name } }, requests: [] };
     const offer = { connectors: [{ name: "Gmail", source: "claude.ai" }], plugins: [{ id: "teamscale@tools", name: "teamscale" }] };
-    hub([200, state], [200, { stations: [{ id: "st1", host: offer }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
+    hub([200, state], [200, { stations: [{ id: "st1", host: { ...offer, agents: [CLAUDE] } }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
     expect((await readDrivenPage("box", "s1"))?.offer).toEqual(offer);
-    hub([200, state], [200, { stations: [{ id: "st1", host: { connectors: [], plugins: [] } }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
+    hub(
+      [200, state],
+      [200, { stations: [{ id: "st1", host: { connectors: [], plugins: [], agents: [CLAUDE] } }], sessions: [] }],
+      [200, { workspaces: [], defaults: [] }],
+    );
     expect((await readDrivenPage("box", "s1"))?.offer).toBeNull();
+  });
+
+  it("read a Qwen Code session with its station's entry, and no connectors to reload with where the agent takes none (#443)", async () => {
+    const state = { session: { stationId: "st1", sessionId: "s1", station: "box", codingAgent: { id: QWEN.id, name: QWEN.name } }, requests: [] };
+    const host = { connectors: [{ name: "Gmail", source: "claude.ai" }], plugins: [], agents: [CLAUDE, QWEN] };
+    hub([200, state], [200, { stations: [{ id: "st1", host }], sessions: [] }], [200, { workspaces: [], defaults: [] }]);
+    const read = await readDrivenPage("box", "s1");
+    expect(read?.codingAgent).toEqual(QWEN);
+    expect(read?.offer).toBeNull();
+  });
+
+  it("start a session with the agent that runs it (#443)", async () => {
+    const asked = hub();
+    await start({ station: "box", prompt: "", bindAgent: "", driven: true, codingAgent: "qwen-code" });
+    expect(asked).toEqual([["POST", "/api/v1/sessions", { station: "box", driven: true, codingAgent: "qwen-code" }]]);
   });
 });

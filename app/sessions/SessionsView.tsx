@@ -297,7 +297,7 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const doors = useLocalStations();
   const clearSelection = () => setSelected(new Set());
   const stopNow = () => stopSessions(d, t, clearSelection, say);
-  const table = { ...filtered, sessions, now, t, choices: choices.workspaces, selected, setSelected };
+  const table = { ...filtered, sessions, now, t, choices: choices.workspaces, stations: data.stations, selected, setSelected };
   const stationActs = stationActsOf(d, say, t);
   const removeMany = (xs: SessionView[]) => d.setToRemove(removableOf(xs));
   const onArchiveMany = (xs: SessionView[]) => archiveMany(removableOf(xs), t, clearSelection, say);

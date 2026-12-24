@@ -3,7 +3,7 @@
 // The plan and subagents stay beside the conversation, in SessionPanels.
 import { useRouter } from "@/client/navigation";
 import { useState } from "react";
-import type { DrivenView, WorkspaceChoices } from "@/client/types";
+import type { CodingAgent, DrivenView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
@@ -19,6 +19,7 @@ import { useReloadAction, type ReloadChoice } from "./ReloadDialog";
 import { useSessionSource } from "./session-source";
 import type { SessionCopy } from "./copy";
 import { useRemoteControl } from "../../useRemoteControl";
+import { modeName, runsUnasked } from "../../coding-agents";
 
 const BYPASS = "bypassPermissions";
 const number = (n: number) => n.toLocaleString();
@@ -53,7 +54,7 @@ function ModeField({ session, current, t }: { session: DrivenView; current: stri
       >
         {modes.map(m => (
           <NativeSelectOption key={m.id} value={m.id}>
-            {m.name || m.id}
+            {modeName((session.codingAgent as DrivenView["codingAgent"] | undefined)?.id, m, t)}
           </NativeSelectOption>
         ))}
       </NativeSelect>
@@ -101,13 +102,23 @@ function useStop(words: StopWords) {
   return { open, setOpen, busy, confirm };
 }
 
-type MenuProps = { session: DrivenView; words: StopWords; source: string; workspaces: AgentWorkspaces; reload: ReloadChoice; t: SessionCopy };
+type MenuProps = {
+  session: DrivenView;
+  words: StopWords;
+  source: string;
+  workspaces: AgentWorkspaces;
+  reload: ReloadChoice;
+  /** The agent running it as its station offers it (#443); Remote Control only where it takes it. */
+  codingAgent?: CodingAgent | null;
+  t: SessionCopy;
+};
 
 /** The session's ⋯ menu in the header: where the conversation comes from, open it on claude.ai, Reload, On claude.ai (#293), Workspaces… (#286), and Stop behind a confirmation (the conversation stays on the station). */
-export function SessionMenu({ session, words, source, workspaces, reload, t }: MenuProps) {
+export function SessionMenu({ session, words, source, workspaces, reload, codingAgent, t }: MenuProps) {
   const { open, setOpen, busy, confirm } = useStop(words);
   const reloading = useReloadAction(session, reload, t);
-  const remoteControl = useRemoteControl(session, t, useSessionSource().remoteControl);
+  const via = useSessionSource().remoteControl;
+  const remoteControl = useRemoteControl(session, t, codingAgent?.remoteControl === false ? null : via);
   const router = useRouter();
   // The page's intro names the agent's workspaces: it is drawn again once the agent joined more.
   const picker = useWorkspacesPicker({ ...workspaces, onJoined: () => router.refresh() });
@@ -165,18 +176,33 @@ export function ContextRing({ used, size, t }: { used: number; size: number; t: 
 export type AgentWorkspaces = { agent: string | null; places: Place[]; choices: WorkspaceChoices["workspaces"]; w: WorkspacesWords };
 
 /** The mode, the model and the connectors, in the composer's + menu: the mode switches at once, the model and connectors are what the session runs with (ADR 0071). */
-export function SessionSettings({ session, current, t }: { session: DrivenView; current: string; t: SessionCopy }) {
+export function SessionSettings({ session, current, entry, t }: { session: DrivenView; current: string; entry?: CodingAgent | null; t: SessionCopy }) {
+  // A session over this Mac's door carries no agent of the hub's.
+  const agent = session.codingAgent as DrivenView["codingAgent"] | undefined;
   return (
     <div className="grid gap-2" data-testid="session-settings">
       <ModeField session={session} current={current} t={t} />
+      {runsUnasked(agent?.id, current) && (
+        <p className="rounded-md border border-warning bg-warning-soft px-2 py-1.5 text-[12px]" data-testid="unasked-warning">
+          {t.unaskedWarning}
+        </p>
+      )}
+      {agent && (
+        <p className="text-sm" data-testid="session-agent">
+          <span className="text-muted-foreground">{t.codingAgent} </span>
+          {agent.name}
+        </p>
+      )}
       <p className="text-sm">
         <span className="text-muted-foreground">{t.model} </span>
         {session.model ?? t.defaultModel}
       </p>
-      <p className="text-sm" data-testid="session-selection">
-        <span className="text-muted-foreground">{t.connectors} </span>
-        {selectionText(session.selection, t)}
-      </p>
+      {entry?.connectors !== false && (
+        <p className="text-sm" data-testid="session-selection">
+          <span className="text-muted-foreground">{t.connectors} </span>
+          {selectionText(session.selection, t)}
+        </p>
+      )}
     </div>
   );
 }

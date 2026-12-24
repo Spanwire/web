@@ -1,7 +1,7 @@
 // The Sessions page's table of all sessions: search, the state filter, selecting, stopping, archiving and removing, and one row per session
 // with what it offers: Stop while a process runs, Wake while it isn't working, Archive and Remove once it is stopped (#337).
 import Link from "@/components/Link";
-import type { SessionView, WorkspaceChoices } from "@/client/types";
+import type { SessionView, StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon, ITEM_ICONS } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
@@ -20,6 +20,7 @@ import { useDismiss } from "./useDismiss";
 import { useRemoteControl } from "./useRemoteControl";
 import { useTakeOver } from "./TakeOver";
 import { AgentLine, useRowWorkspaces, type Picker } from "./Workspaces";
+import { agentText, entryOf } from "./coding-agents";
 
 /** The selected sessions, by key, with their setter. */
 type Selection = { selected: Set<string>; setSelected: (s: Set<string>) => void };
@@ -34,6 +35,8 @@ type TableProps = {
   view: SessionsFilter;
   /** The workspaces the person reaches, for the Workspaces… picker (#286). */
   choices: WorkspaceChoices["workspaces"];
+  /** The sessions' stations, for what each one's agent takes (#443): no Remote Control where its entry says so. */
+  stations: StationView[];
 } & RowActions &
   Selection;
 
@@ -151,12 +154,20 @@ function OpenLink({ x, t }: { x: SessionView; t: SessionsCopy }) {
 }
 
 /** The row's actions: open the session's remote view, and in its ⋯ menu wake, stop or remove it, as far as its state allows. */
-function ActionsCell({ x, t, picker, onStop, onWake, onRemove }: { x: SessionView; t: SessionsCopy; picker: Picker } & RowActions) {
+function ActionsCell({
+  x,
+  t,
+  picker,
+  stations,
+  onStop,
+  onWake,
+  onRemove,
+}: { x: SessionView; t: SessionsCopy; picker: Picker; stations: StationView[] } & RowActions) {
   const can = actionsOf(x);
   const off = !x.stationOnline;
   const dismissAction = useDismiss(x, t);
   const archiveAction = useArchive(x, t);
-  const remoteControl = useRemoteControl(x, t);
+  const remoteControl = useRemoteControl(x, t, entryOf(stations, x.stationId, x.codingAgent.id)?.remoteControl === false ? null : undefined);
   const takeOver = useTakeOver(x, t);
   return (
     <TableCell className="text-right max-nav:order-5 max-nav:ml-auto">
@@ -207,7 +218,7 @@ function SessionName({ x, t }: { x: SessionView; t: SessionsCopy }) {
 }
 
 /** One session's row: selection, state, name and station, its work, its timer and its buttons. */
-function SessionRow({ x, now, t, choices, onStop, onWake, onRemove, ...selection }: { x: SessionView } & Omit<TableProps, "shown" | "view">) {
+function SessionRow({ x, now, t, choices, stations, onStop, onWake, onRemove, ...selection }: { x: SessionView } & Omit<TableProps, "shown" | "view">) {
   const { places, picker } = useRowWorkspaces(x, choices, t);
   return (
     <TableRow id={`session-${x.sessionId}`} data-short={x.shortId ?? undefined} data-state={x.state} data-testid="session" className={LINKED}>
@@ -226,10 +237,13 @@ function SessionRow({ x, now, t, choices, onStop, onWake, onRemove, ...selection
           {x.station}
           {x.agent && <AgentLine agent={x.agent} places={places} t={t} />}
         </small>
+        <small className="block truncate text-label text-muted-foreground" title={agentText(x.codingAgent, x.model, t)} data-testid="session-agent">
+          {agentText(x.codingAgent, x.model, t)}
+        </small>
       </TableCell>
       <WorkCell x={x} t={t} />
       <TableCell className="text-muted-foreground max-nav:order-4 max-nav:basis-full max-nav:text-label">{timerOf(x, now, t)}</TableCell>
-      <ActionsCell x={x} t={t} picker={picker} onStop={onStop} onWake={onWake} onRemove={onRemove} />
+      <ActionsCell x={x} t={t} picker={picker} stations={stations} onStop={onStop} onWake={onWake} onRemove={onRemove} />
     </TableRow>
   );
 }

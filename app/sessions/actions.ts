@@ -21,6 +21,8 @@ export async function start(input: {
   remoteControl?: boolean;
   /** The connectors and plugins of a driven start (ADR 0071); left out, everything the station offers. */
   selection?: Selection;
+  /** The agent that runs a driven start, one the station offers (#443); left out, Claude Code. */
+  codingAgent?: string;
 }) {
   return done(call("startSession", { body: { ...given(input), station: input.station } }));
 }

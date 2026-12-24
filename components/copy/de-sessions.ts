@@ -101,6 +101,13 @@ export const DE_SESSIONS: Copy["sessions"] = {
   runDriven: "Von Spanwire gesteuert",
   runBackground: "Im Hintergrund (claude --bg)",
   permissionMode: "Berechtigungsmodus",
+  codingAgent: "Arbeitet mit",
+  codingAgentHint: "Das Programm auf der Station, das die Arbeit macht. Jedes hat seine eigenen Modi und sein eigenes Modell.",
+  modelLabel: "Modell",
+  modelOnStation: "Auf der Station eingestellt; hier lässt es sich nicht ändern.",
+  unaskedWarning:
+    "Im Modus Auto ändert Qwen Code Dateien und führt Befehle aus, ohne dich vorher zu fragen. Das schließt das Löschen von Dateien und Zugriffe aufs Netzwerk ein.",
+  agentModel: "{agent} · {model}",
   folder: "Ordner",
   folderPlaceholder: "Der Standardordner, {folder}",
   remoteControl: "Auch auf claude.ai (Remote Control)",

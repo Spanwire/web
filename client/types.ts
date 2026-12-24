@@ -48,6 +48,8 @@ export type Removal = RemoveSessionOk;
 export type Connector = Of<NonNullable<StationView["host"]>["connectors"]>;
 /** A plugin a station offers its driven sessions (ADR 0071). */
 export type Plugin = Of<NonNullable<StationView["host"]>["plugins"]>;
+/** An agent a station offers its driven sessions (#443): its modes, its model where the station sets one, and what of Spanwire's it takes. */
+export type CodingAgent = Of<NonNullable<StationView["host"]>["agents"]>;
 /** A tmux session a station found without a Claude session. */
 export type Leftover = Of<StationView["leftovers"]>;
 
