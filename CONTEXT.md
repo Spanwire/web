@@ -120,24 +120,16 @@ _Avoid_: Alert, banner, activity (that is a workspace's)
 A small binary on one server that reports that server's Claude Code sessions to Spanwire and carries out its commands (start, wake, stop, clean up, kill tmux, refresh). It connects out over the wire with a `sta_` token, shown once; it belongs to a person or an organization, and only its owner or the organization's admins direct it.
 _Avoid_: Agent host, runner, daemon
 
-**Pairing**:
-How a station installed without a token gets one (ADR 0080): it asks the hub, prints a **pairing code** (the user code, like `WXZB-HJKT`) and a link, and waits; its person opens the link signed in, sees what asks and approves (the station is added as Add station adds one) or refuses. The token reaches only the station, in its next poll.
-_Avoid_: registration, enrolment, sign-up (a station never adds itself)
-
 **Wire**:
-The station's protocol at `/station/v1`: a stream (Server-Sent Events) of control commands and of the ACP messages for driven sessions, snapshots and ACP messages posted in, results posted back (ADR 0082). Versioned by the `Station-Protocol` header; the fixtures in `wire/fixtures` are what both sides test against.
+The station's protocol at `/station/v1`: a command stream (Server-Sent Events), snapshots posted in, results posted back. Versioned by the `Station-Protocol` header; the fixtures in `wire/fixtures` are what both sides test against.
 
 **Claude Code session** (station session):
 One Claude Code background session on a station's server, with its state (needs you, working, unsaved work, PR open, done, unknown) as the latest snapshot reports it. On the pages simply "session"; in this glossary the full name, since **Session** is a sign-in.
 _Avoid_: Run, job
 
 **Driven session**:
-A Claude Code session its station runs behind ACP (ADR 0055, ADR 0082): Spanwire shows what it does live, answers its requests and prompts it, and keeps none of it. Its opposite is a background session (`claude --bg`), which can only be woken.
+A Claude Code session its station runs behind ACP (protocol 4, ADR 0055): Spanwire shows what it does live, answers its requests and prompts it, and keeps none of it. Its opposite is a background session (`claude --bg`), which can only be woken.
 _Avoid_: Interactive session, remote session
-
-**Selection**:
-Which connectors and plugins a driven session loads, chosen when it starts or reloads (ADR 0071): all (the default), none, or the names ticked from its station's **offer**, the connectors and plugins its Claude configuration has. The station enforces it; Spanwire's own MCP server is always on.
-_Avoid_: Profile, toolset
 
 **Relay**:
 How a driven session's messages reach Spanwire: the station posts them in numbered batches, Spanwire hands each to the pages watching the session and stores none (ADR 0055).
@@ -156,11 +148,7 @@ A station whose command stream is open now. Offline stations fail commands at on
 The link from an agent to one Claude Code session, so messages to the agent reach that session (ADR 0045). Made by starting a session as the agent, or with `bind_agent`.
 
 **Wake**:
-The command that types waiting messages into a bound background session that is idle (a driven one is prompted instead, ADR 0055). A message is carried by at most one wake. On a presence-only station the wake names the session by its key and carries no text; the session reads its inbox (ADR 0077).
-
-**Archived session**:
-A stopped session put out of sight (ADR 0085): out of Needs you, the lists and the sidebar for everyone who directs its station, still on the station and resumed by a prompt, a wake or a reload, which brings it back. Removing a session is for good: Spanwire can't resume it afterwards.
-_Avoid_: Hidden, deleted (that is a removed session)
+The command that types waiting messages into a bound background session that is idle (a driven one is prompted instead, ADR 0055). A message is carried by at most one wake.
 
 ### Licensing
 
