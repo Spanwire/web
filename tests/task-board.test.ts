@@ -100,16 +100,31 @@ describe("why an open task waits", () => {
   });
 
   it("names the stations it is about", () => {
-    const busy = waits({ reason: "busy", stations: [{ id: "a", name: "Mac", running: 1, atOnce: 1 }] });
+    const busy = waits({ reason: "busy", stations: [{ id: "a", name: "Mac", running: 1, atOnce: 1, why: null }] });
     expect(waitingText(busy, EN)).toBe("Every fitting station is busy (Mac runs 1 of 1). It starts when one is free.");
-    expect(waitingText(waits({ reason: "offline", stations: [{ id: "a", name: "Mac", running: 0, atOnce: 1 }] }), EN)).toBe("Mac, which it needs, is offline.");
-    expect(waitingText(waits({ reason: "refused", stations: [{ id: "a", name: "Mac", running: 0, atOnce: 1 }], detail: "the folder is gone" }), DE)).toBe(
-      "Mac hat sie nicht gestartet: the folder is gone",
+    expect(waitingText(waits({ reason: "offline", stations: [{ id: "a", name: "Mac", running: 0, atOnce: 1, why: null }] }), EN)).toBe(
+      "Mac, which it needs, is offline.",
+    );
+    expect(
+      waitingText(waits({ reason: "refused", stations: [{ id: "a", name: "Mac", running: 0, atOnce: 1, why: null }], detail: "the folder is gone" }), DE),
+    ).toBe("Mac hat sie nicht gestartet: the folder is gone");
+  });
+
+  it("words a busy station by its number at once, or by why it is slow when it runs automatic", () => {
+    const busy = (station: TaskWaiting["stations"][number]) => waitingText(waits({ reason: "busy", stations: [station] }), EN);
+    expect(busy({ id: "a", name: "Mac", running: 1, atOnce: 2, why: "tasks" })).toBe(
+      "Every fitting station is busy (Mac runs 1 of 2). It starts when one is free.",
+    );
+    expect(busy({ id: "a", name: "Mac", running: 1, atOnce: null, why: "tasks" })).toBe(
+      "Every fitting station is busy (Mac runs 1). It starts when one is free.",
+    );
+    expect(busy({ id: "a", name: "Mac", running: 1, atOnce: null, why: "cpu" })).toBe(
+      "Every fitting station is busy (Mac's processor is busy). It starts when one is free.",
     );
   });
 
   it("links to the settings of the stations whose tasks are off, or to Stations when none is named", () => {
-    const off = waits({ reason: "tasks_off", stations: [{ id: "a b", name: "Mac", running: 0, atOnce: 1 }] });
+    const off = waits({ reason: "tasks_off", stations: [{ id: "a b", name: "Mac", running: 0, atOnce: 1, why: null }] });
     expect(waitingLinks(off, EN)).toEqual([{ href: "/sessions/a%20b?settings=tasks", label: "Settings of Mac" }]);
     expect(waitingLinks(waits({ reason: "tasks_off" }), EN)).toEqual([{ href: "/sessions", label: "Stations" }]);
     expect(waitingLinks(waits({ reason: "busy" }), EN)).toEqual([]);

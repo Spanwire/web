@@ -52,7 +52,7 @@ describe("a task on the board", () => {
   });
 
   it("says why an open task waits, and links to the setting when no station takes tasks", () => {
-    const waiting = { reason: "tasks_off" as const, stations: [{ id: "st1", name: "Mac", running: 0, atOnce: 1 }], detail: null };
+    const waiting = { reason: "tasks_off" as const, stations: [{ id: "st1", name: "Mac", running: 0, atOnce: 1, why: null }], detail: null };
     const html = card(task({ waiting }));
     expect(html).toContain("None of your stations takes tasks yet.");
     expect(html).toContain('href="/sessions/st1?settings=tasks"');
@@ -99,6 +99,14 @@ describe("a station's setting for tasks", () => {
     const html = part(station({ tasks: "last", tasksAtOnce: 3 }));
     expect(input(html, 'value="last"')).toContain('checked=""');
     expect(html).toContain('value="3"');
+  });
+
+  it("leaves the number empty with the Automatic placeholder when the station runs automatic", () => {
+    const html = part(station({ tasks: "on", tasksAtOnce: null }));
+    const field = input(html, 'name="tasksAtOnce"');
+    expect(field).toContain('value=""');
+    expect(field).toContain('placeholder="Automatic"');
+    expect(field).not.toContain("required");
   });
 });
 

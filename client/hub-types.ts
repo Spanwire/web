@@ -907,6 +907,11 @@ export type ListStationsOk = {
         } | null;
         at: string;
       } | null;
+      load: {
+        cpu: number;
+        memoryFree: number;
+        at: string;
+      } | null;
       /**
        * @minItems 1
        */
@@ -925,6 +930,10 @@ export type ListStationsOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -940,6 +949,10 @@ export type ListStationsOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         }[],
       ];
     } | null;
@@ -955,7 +968,7 @@ export type ListStationsOk = {
       error: string;
     }[];
     tasks: "on" | "last" | "off";
-    tasksAtOnce: number;
+    tasksAtOnce: number | null;
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1030,6 +1043,11 @@ export type AddStationOk = {
         } | null;
         at: string;
       } | null;
+      load: {
+        cpu: number;
+        memoryFree: number;
+        at: string;
+      } | null;
       /**
        * @minItems 1
        */
@@ -1048,6 +1066,10 @@ export type AddStationOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1063,6 +1085,10 @@ export type AddStationOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         }[],
       ];
     } | null;
@@ -1078,7 +1104,7 @@ export type AddStationOk = {
       error: string;
     }[];
     tasks: "on" | "last" | "off";
-    tasksAtOnce: number;
+    tasksAtOnce: number | null;
   };
   token: string;
   install: string;
@@ -1211,6 +1237,11 @@ export type ApprovePairingOk = {
         } | null;
         at: string;
       } | null;
+      load: {
+        cpu: number;
+        memoryFree: number;
+        at: string;
+      } | null;
       /**
        * @minItems 1
        */
@@ -1229,6 +1260,10 @@ export type ApprovePairingOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1244,6 +1279,10 @@ export type ApprovePairingOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         }[],
       ];
     } | null;
@@ -1259,7 +1298,7 @@ export type ApprovePairingOk = {
       error: string;
     }[];
     tasks: "on" | "last" | "off";
-    tasksAtOnce: number;
+    tasksAtOnce: number | null;
   };
 };
 /** What approvePairing takes in its body. */
@@ -1306,7 +1345,7 @@ export type EditStationOk = {
     claudeConfigDir: string | null;
   };
   tasks: "on" | "last" | "off";
-  tasksAtOnce: number;
+  tasksAtOnce: number | null;
 };
 /** What editStation takes in its body. */
 export type EditStationBody = {
@@ -1331,9 +1370,9 @@ export type EditStationBody = {
    */
   tasks?: "on" | "last" | "off";
   /**
-   * How many tasks Spanwire runs on this station at once (1-20, default 1).
+   * How many tasks Spanwire runs on this station at once (1-20); null: automatic (the default), as many as its machine, its model server and its Claude login have room for.
    */
-  tasksAtOnce?: number;
+  tasksAtOnce?: number | null;
 };
 /** Give a station a new token; its install command is in the answer once, and the old token stops */
 export type ReissueStationOk = {
@@ -1407,6 +1446,11 @@ export type ReissueStationOk = {
         } | null;
         at: string;
       } | null;
+      load: {
+        cpu: number;
+        memoryFree: number;
+        at: string;
+      } | null;
       /**
        * @minItems 1
        */
@@ -1425,6 +1469,10 @@ export type ReissueStationOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1440,6 +1488,10 @@ export type ReissueStationOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         }[],
       ];
     } | null;
@@ -1455,7 +1507,7 @@ export type ReissueStationOk = {
       error: string;
     }[];
     tasks: "on" | "last" | "off";
-    tasksAtOnce: number;
+    tasksAtOnce: number | null;
   };
   token: string;
   install: string;
@@ -1613,6 +1665,11 @@ export type ListSessionsOk = {
         } | null;
         at: string;
       } | null;
+      load: {
+        cpu: number;
+        memoryFree: number;
+        at: string;
+      } | null;
       /**
        * @minItems 1
        */
@@ -1631,6 +1688,10 @@ export type ListSessionsOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1646,6 +1707,10 @@ export type ListSessionsOk = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         }[],
       ];
     } | null;
@@ -1661,7 +1726,7 @@ export type ListSessionsOk = {
       error: string;
     }[];
     tasks: "on" | "last" | "off";
-    tasksAtOnce: number;
+    tasksAtOnce: number | null;
   }[];
   sessions: {
     sessionId: string;
@@ -2703,7 +2768,8 @@ export type ListTasksOk = {
         id: string;
         name: string;
         running: number;
-        atOnce: number;
+        atOnce: number | null;
+        why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
       }[];
       detail: string | null;
     } | null;
@@ -2791,7 +2857,8 @@ export type PostTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -2817,7 +2884,7 @@ export type PostTaskBody = {
    */
   workspace?: string;
   /**
-   * The coding agent the task needs, as stations offer them (claude-code, qwen-code); left out: any.
+   * The coding agent the task needs, as stations offer them (claude-code, qwen-code, opencode); left out: a local agent first (OpenCode, then Qwen Code), and the task waits for one rather than fall back to Claude Code.
    */
   coding_agent?: string;
   /**
@@ -2874,7 +2941,8 @@ export type GetTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -2934,7 +3002,8 @@ export type ClaimTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -2994,7 +3063,8 @@ export type CompleteTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -3065,7 +3135,8 @@ export type FailTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -3136,7 +3207,8 @@ export type ReleaseTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -3203,7 +3275,8 @@ export type CancelTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -3263,7 +3336,8 @@ export type FinishTaskOk = {
       id: string;
       name: string;
       running: number;
-      atOnce: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
     }[];
     detail: string | null;
   } | null;
@@ -3764,6 +3838,11 @@ export type LiveSessionsSessions = {
         } | null;
         at: string;
       } | null;
+      load: {
+        cpu: number;
+        memoryFree: number;
+        at: string;
+      } | null;
       /**
        * @minItems 1
        */
@@ -3782,6 +3861,10 @@ export type LiveSessionsSessions = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -3797,6 +3880,10 @@ export type LiveSessionsSessions = {
           defaultMode: string | null;
           remoteControl: boolean;
           connectors: boolean;
+          wait: {
+            ms: number | null;
+            at: string;
+          } | null;
         }[],
       ];
     } | null;
@@ -3812,7 +3899,7 @@ export type LiveSessionsSessions = {
       error: string;
     }[];
     tasks: "on" | "last" | "off";
-    tasksAtOnce: number;
+    tasksAtOnce: number | null;
   }[];
   sessions: {
     sessionId: string;
@@ -4150,7 +4237,8 @@ export type LiveTasksTasks = {
         id: string;
         name: string;
         running: number;
-        atOnce: number;
+        atOnce: number | null;
+        why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
       }[];
       detail: string | null;
     } | null;
