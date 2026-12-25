@@ -172,18 +172,18 @@ export const cancelAsk = (t: TasksCopy, run: Ask["run"]): Ask => ({
   run,
 });
 
-type ActionProps = { task: TaskWhole; stalled: boolean; cancel: Ask["run"]; handBack: Ask["run"]; finish: Finish; t: TasksCopy };
+type ActionProps = { task: TaskWhole; stalled: boolean; cancel: Ask["run"]; handBack: Ask["run"]; finish?: Finish; t: TasksCopy };
 
 /**
  * Cancel and Hand back while the task is open or claimed, each asking first what it puts at stake; on a task in progress, Mark as done and
- * It didn't work too (#466): first when its session stopped without a result, last while it works.
+ * Mark as failed too, for whoever may finish it (#466): first when its session stopped without a result, last while it works.
  */
 export function Actions({ task, stalled, cancel, handBack, finish, t }: ActionProps) {
   const [asking, setAsking] = useState<Ask | null>(null);
   if (task.state !== "open" && task.state !== "claimed") {
     return null;
   }
-  const finishing = task.state === "claimed" && <FinishButtons finish={finish} t={t} />;
+  const finishing = task.state === "claimed" && finish && <FinishButtons finish={finish} t={t} />;
   return (
     <div className="flex flex-wrap gap-2" data-testid="task-actions">
       {stalled && finishing}
@@ -232,7 +232,7 @@ export function Stalled({ session, t }: { session: HolderSession | null; t: Task
   );
 }
 
-type MainProps = { task: TaskWhole; session: HolderSession | null; cancel: Ask["run"]; handBack: Ask["run"]; finish: Finish; t: TasksCopy };
+type MainProps = { task: TaskWhole; session: HolderSession | null; cancel: Ask["run"]; handBack: Ask["run"]; finish?: Finish; t: TasksCopy };
 
 /** The state, the actions, why it waits or that it stopped, the whole text and the result. */
 function Main({ task, session, cancel, handBack, finish, t }: MainProps) {

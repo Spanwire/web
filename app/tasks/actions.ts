@@ -21,7 +21,7 @@ export async function handBack(id: string, claim: number) {
   return done(call("releaseTask", { params: { task: id }, body: { claim } }));
 }
 
-/** How a person ends a task in progress: the work is done, or it didn't work. */
+/** How a person ends a task in progress: done, or failed. */
 export type Outcome = "done" | "failed";
 
 /**

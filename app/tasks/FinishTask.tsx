@@ -1,4 +1,4 @@
-// A person finishes a task its session never reported (#466, Spanwire ADR 0093): "Mark as done" or "It didn't work", each asking first,
+// A person finishes a task its session never reported (#466, Spanwire ADR 0093): "Mark as done" or "Mark as failed", each asking first,
 // with an optional line (where the result is, or why it didn't work). The task's page and a stalled card on the board share it.
 import { useId, useState } from "react";
 import { useToast } from "@/components/shell/Toasts";
@@ -65,7 +65,7 @@ function FinishAsk({ outcome, finish, onClose, t }: AskProps) {
   );
 }
 
-/** "Mark as done" first, then "It didn't work", and the question either opens. */
+/** "Mark as done" first, then "Mark as failed", and the question either opens. */
 export function FinishButtons({ finish, small = false, t }: { finish: Finish; small?: boolean; t: TasksCopy }) {
   const size = small ? "sm" : "default";
   const [asking, setAsking] = useState<Outcome | null>(null);

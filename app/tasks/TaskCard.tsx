@@ -101,7 +101,7 @@ function Finished({ task, t }: { task: Task; t: TasksCopy }) {
   );
 }
 
-/** Mark as done and It didn't work on a stalled card, above the link that covers it. */
+/** Mark as done and Mark as failed on a stalled card, above the link that covers it. */
 function CardFinish({ finish, t }: { finish: Finish; t: TasksCopy }) {
   return (
     <div className="relative z-10 flex flex-wrap gap-2" data-testid="task-finish">
@@ -114,7 +114,7 @@ type CardProps = { task: Task; sessions: SessionView[]; finish?: (task: Task) =>
 
 /**
  * One task as a card; the whole card opens the task, "Needs you" and "Stopped without a result" open its session, and a stalled task offers
- * Mark as done and It didn't work right there (#466).
+ * Mark as done and Mark as failed right there (#466).
  */
 export function TaskCard({ task, sessions, finish, t, when }: CardProps) {
   const session = task.state === "claimed" ? holderSession(task, sessions) : null;

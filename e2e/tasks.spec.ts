@@ -127,12 +127,14 @@ async function markDone(page: Page) {
   await expect(page.getByTestId("group-finished").getByTestId("task").filter({ hasText: FIRST })).toContainText("marked as done by");
 }
 
-test("a person marks a task in progress as done from its page, with where the result is", async ({ page, baseURL }) => {
+test("a person marks a task in progress as done from its page at a phone's width, with where the result is", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "tasks-done@example.com", "Home");
   const st = await connectStation(page, baseURL!);
   const card = await addTask(page);
   test.skip(!(await hubFinishes(page)), "the hub doesn't let a person finish a task yet");
   await turnOnTasks(page, card, st);
+  // At a phone's width, where Marcel uses it.
+  await page.setViewportSize({ width: 390, height: 844 });
   await markDone(page);
   await st.disconnect();
 });
