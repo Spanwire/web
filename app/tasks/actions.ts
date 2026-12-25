@@ -55,8 +55,9 @@ export async function historyOf(workspaceId: string, taskId: string): Promise<Ev
 }
 
 /** Whether a task's end was a person's (finishTask), not its holder's own report: someone other than the holder ended it. */
-const personFinished = (e: Pick<Event, "type" | "data">) =>
-  (e.type === "task.done" || e.type === "task.failed") && typeof e.data.by === "string" && e.data.by !== e.data.holder;
+function personFinished(e: Pick<Event, "type" | "data">): boolean {
+  return (e.type === "task.done" || e.type === "task.failed") && typeof e.data.by === "string" && e.data.by !== e.data.holder;
+}
 
 /** One entry of a task's activity in words: who did what; a kind this page doesn't know yet by its name. */
 export function eventText(e: Pick<Event, "type" | "data">, t: TasksCopy): string {
