@@ -39,7 +39,7 @@ function useLiveTasks(workspace: string | undefined, on: boolean) {
   const [got, setGot] = useState<{ workspace: string; board: TaskBoard } | null>(null);
   const [live, setLive] = useState<StreamState>("connecting");
   useEffect(
-    () => (workspace && on ? follow("/api/live/tasks", { tasks: b => setGot({ workspace, board: b as TaskBoard }) }, { workspace }, setLive) : undefined),
+    () => (workspace && on ? follow("/api/live/tasks", { tasks: b => setGot({ workspace, board: b }) }, { workspace }, setLive) : undefined),
     [workspace, on],
   );
   return { board: got && got.workspace === workspace ? got.board : null, live };

@@ -24,7 +24,7 @@ export async function handBack(id: string, claim: number) {
 /** A task whole; null when there is none the person may see. */
 export async function readTask(id: string): Promise<TaskWhole | null> {
   const r = await call("getTask", { params: { task: id } });
-  return r.ok ? (r.value as TaskWhole) : null;
+  return r.ok ? r.value : null;
 }
 
 /** What happened to a task: its workspace's task activity, the newest 200 entries, this task's oldest first. */

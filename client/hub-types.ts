@@ -954,6 +954,8 @@ export type ListStationsOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1075,6 +1077,8 @@ export type AddStationOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   };
   token: string;
   install: string;
@@ -1254,6 +1258,8 @@ export type ApprovePairingOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   };
 };
 /** What approvePairing takes in its body. */
@@ -1448,6 +1454,8 @@ export type ReissueStationOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   };
   token: string;
   install: string;
@@ -1652,6 +1660,8 @@ export type ListSessionsOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   }[];
   sessions: {
     sessionId: string;
@@ -2409,7 +2419,8 @@ export type ListNotificationsOk = {
       | "api_token.revoke"
       | "task.done"
       | "task.failed"
-      | "task.stuck";
+      | "task.stuck"
+      | "task.stalled";
     tone: "done" | "failed" | "attention" | "info";
     text: string;
     station: {
@@ -2481,7 +2492,8 @@ export type ListNotificationsQuery = {
     | "api_token.revoke"
     | "task.done"
     | "task.failed"
-    | "task.stuck";
+    | "task.stuck"
+    | "task.stalled";
   /**
    * Words a notification's station, session, agent, kind or detail contains.
    */
@@ -2560,6 +2572,7 @@ export type ListNotificationFiltersOk = {
     | "task.done"
     | "task.failed"
     | "task.stuck"
+    | "task.stalled"
   )[];
 };
 /** Remember how your agents are ordered */
@@ -2656,12 +2669,27 @@ export type ListTasksOk = {
     holder: {
       name: string;
       person: string;
+      station: {
+        id: string;
+        name: string;
+      } | null;
+      session: string | null;
     } | null;
     claim: number;
     lost_claims: number;
     result: string | null;
     result_cut: boolean;
-    waiting: string | null;
+    waiting: {
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      stations: {
+        id: string;
+        name: string;
+        running: number;
+        atOnce: number;
+      }[];
+      detail: string | null;
+    } | null;
+    tries: number;
     /**
      * An ISO 8601 time
      */
@@ -2724,12 +2752,27 @@ export type PostTaskOk = {
   holder: {
     name: string;
     person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
   } | null;
   claim: number;
   lost_claims: number;
   result: string | null;
   result_cut: boolean;
-  waiting: string | null;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
   /**
    * An ISO 8601 time
    */
@@ -2787,12 +2830,27 @@ export type GetTaskOk = {
   holder: {
     name: string;
     person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
   } | null;
   claim: number;
   lost_claims: number;
   result: string | null;
   result_cut: boolean;
-  waiting: string | null;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
   /**
    * An ISO 8601 time
    */
@@ -2827,12 +2885,27 @@ export type ClaimTaskOk = {
   holder: {
     name: string;
     person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
   } | null;
   claim: number;
   lost_claims: number;
   result: string | null;
   result_cut: boolean;
-  waiting: string | null;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
   /**
    * An ISO 8601 time
    */
@@ -2867,12 +2940,27 @@ export type CompleteTaskOk = {
   holder: {
     name: string;
     person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
   } | null;
   claim: number;
   lost_claims: number;
   result: string | null;
   result_cut: boolean;
-  waiting: string | null;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
   /**
    * An ISO 8601 time
    */
@@ -2918,12 +3006,27 @@ export type FailTaskOk = {
   holder: {
     name: string;
     person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
   } | null;
   claim: number;
   lost_claims: number;
   result: string | null;
   result_cut: boolean;
-  waiting: string | null;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
   /**
    * An ISO 8601 time
    */
@@ -2944,7 +3047,7 @@ export type FailTaskBody = {
    */
   reason: string;
 };
-/** Give a task you hold back */
+/** Give a task back, or take it back from its holder */
 export type ReleaseTaskOk = {
   id: string;
   workspace: {
@@ -2969,12 +3072,27 @@ export type ReleaseTaskOk = {
   holder: {
     name: string;
     person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
   } | null;
   claim: number;
   lost_claims: number;
   result: string | null;
   result_cut: boolean;
-  waiting: string | null;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
   /**
    * An ISO 8601 time
    */
@@ -3016,12 +3134,27 @@ export type CancelTaskOk = {
   holder: {
     name: string;
     person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
   } | null;
   claim: number;
   lost_claims: number;
   result: string | null;
   result_cut: boolean;
-  waiting: string | null;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
   /**
    * An ISO 8601 time
    */
@@ -3455,6 +3588,8 @@ export type LiveSessionsSessions = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   }[];
   sessions: {
     sessionId: string;
@@ -3593,7 +3728,8 @@ export type LiveNotificationsNotifications = {
       | "api_token.revoke"
       | "task.done"
       | "task.failed"
-      | "task.stuck";
+      | "task.stuck"
+      | "task.stalled";
     tone: "done" | "failed" | "attention" | "info";
     text: string;
     station: {
@@ -3769,12 +3905,27 @@ export type LiveTasksTasks = {
     holder: {
       name: string;
       person: string;
+      station: {
+        id: string;
+        name: string;
+      } | null;
+      session: string | null;
     } | null;
     claim: number;
     lost_claims: number;
     result: string | null;
     result_cut: boolean;
-    waiting: string | null;
+    waiting: {
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      stations: {
+        id: string;
+        name: string;
+        running: number;
+        atOnce: number;
+      }[];
+      detail: string | null;
+    } | null;
+    tries: number;
     /**
      * An ISO 8601 time
      */

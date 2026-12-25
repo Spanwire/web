@@ -1281,11 +1281,42 @@
                                   },
                                   "person": {
                                     "type": "string"
+                                  },
+                                  "station": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "session": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "name",
-                                  "person"
+                                  "person",
+                                  "station",
+                                  "session"
                                 ],
                                 "additionalProperties": false
                               },
@@ -1314,10 +1345,76 @@
                             "type": "boolean"
                           },
                           "waiting": {
-                            "type": [
-                              "string",
-                              "null"
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "reason": {
+                                    "type": "string",
+                                    "enum": [
+                                      "not_yours",
+                                      "offline",
+                                      "tasks_off",
+                                      "no_fit",
+                                      "busy",
+                                      "refused",
+                                      "stopped"
+                                    ]
+                                  },
+                                  "stations": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "running": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "atOnce": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name",
+                                        "running",
+                                        "atOnce"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "detail": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "reason",
+                                  "stations",
+                                  "detail"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
                             ]
+                          },
+                          "tries": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "created_at": {
                             "type": "string",
@@ -1366,6 +1463,7 @@
                           "result",
                           "result_cut",
                           "waiting",
+                          "tries",
                           "created_at",
                           "claimed_at",
                           "finished_at",
@@ -1675,11 +1773,42 @@
                             },
                             "person": {
                               "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name",
-                            "person"
+                            "person",
+                            "station",
+                            "session"
                           ],
                           "additionalProperties": false
                         },
@@ -1708,10 +1837,76 @@
                       "type": "boolean"
                     },
                     "waiting": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "created_at": {
                       "type": "string",
@@ -1760,6 +1955,7 @@
                     "result",
                     "result_cut",
                     "waiting",
+                    "tries",
                     "created_at",
                     "claimed_at",
                     "finished_at",
@@ -1995,11 +2191,42 @@
                             },
                             "person": {
                               "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name",
-                            "person"
+                            "person",
+                            "station",
+                            "session"
                           ],
                           "additionalProperties": false
                         },
@@ -2028,10 +2255,76 @@
                       "type": "boolean"
                     },
                     "waiting": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "created_at": {
                       "type": "string",
@@ -2080,6 +2373,7 @@
                     "result",
                     "result_cut",
                     "waiting",
+                    "tries",
                     "created_at",
                     "claimed_at",
                     "finished_at",
@@ -2305,11 +2599,42 @@
                             },
                             "person": {
                               "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name",
-                            "person"
+                            "person",
+                            "station",
+                            "session"
                           ],
                           "additionalProperties": false
                         },
@@ -2338,10 +2663,76 @@
                       "type": "boolean"
                     },
                     "waiting": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "created_at": {
                       "type": "string",
@@ -2390,6 +2781,7 @@
                     "result",
                     "result_cut",
                     "waiting",
+                    "tries",
                     "created_at",
                     "claimed_at",
                     "finished_at",
@@ -2643,11 +3035,42 @@
                             },
                             "person": {
                               "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name",
-                            "person"
+                            "person",
+                            "station",
+                            "session"
                           ],
                           "additionalProperties": false
                         },
@@ -2676,10 +3099,76 @@
                       "type": "boolean"
                     },
                     "waiting": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "created_at": {
                       "type": "string",
@@ -2728,6 +3217,7 @@
                     "result",
                     "result_cut",
                     "waiting",
+                    "tries",
                     "created_at",
                     "claimed_at",
                     "finished_at",
@@ -2991,11 +3481,42 @@
                             },
                             "person": {
                               "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name",
-                            "person"
+                            "person",
+                            "station",
+                            "session"
                           ],
                           "additionalProperties": false
                         },
@@ -3024,10 +3545,76 @@
                       "type": "boolean"
                     },
                     "waiting": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "created_at": {
                       "type": "string",
@@ -3076,6 +3663,7 @@
                     "result",
                     "result_cut",
                     "waiting",
+                    "tries",
                     "created_at",
                     "claimed_at",
                     "finished_at",
@@ -3153,7 +3741,7 @@
     "/tasks/{task}/release": {
       "post": {
         "operationId": "releaseTask",
-        "summary": "Give a task you hold back",
+        "summary": "Give a task back, or take it back from its holder",
         "description": "The REST counterpart of the MCP tool `release_task`.",
         "tags": [
           "Tasks"
@@ -3332,11 +3920,42 @@
                             },
                             "person": {
                               "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name",
-                            "person"
+                            "person",
+                            "station",
+                            "session"
                           ],
                           "additionalProperties": false
                         },
@@ -3365,10 +3984,76 @@
                       "type": "boolean"
                     },
                     "waiting": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "created_at": {
                       "type": "string",
@@ -3417,6 +4102,7 @@
                     "result",
                     "result_cut",
                     "waiting",
+                    "tries",
                     "created_at",
                     "claimed_at",
                     "finished_at",
@@ -3652,11 +4338,42 @@
                             },
                             "person": {
                               "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name",
-                            "person"
+                            "person",
+                            "station",
+                            "session"
                           ],
                           "additionalProperties": false
                         },
@@ -3685,10 +4402,76 @@
                       "type": "boolean"
                     },
                     "waiting": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "created_at": {
                       "type": "string",
@@ -3737,6 +4520,7 @@
                     "result",
                     "result_cut",
                     "waiting",
+                    "tries",
                     "created_at",
                     "claimed_at",
                     "finished_at",

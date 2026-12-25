@@ -44,7 +44,7 @@ export const EN_TASKS = {
     busy: "Every fitting station is busy ({stations}). It starts when one is free.",
     busyOne: "{name} runs {running} of {atOnce}",
     refused: "{stations} didn't start it: {detail}",
-    stopped: "Spanwire stopped starting it: its session was lost 3 times. Hand it to a station again, or cancel it.",
+    stopped: "Spanwire stopped starting it: three starts ended without a result. Cancel it and add it again, worded more clearly.",
   },
   turnOnTasks: "Settings of {station}",
   stations: "Stations",

@@ -35,11 +35,7 @@ export type Account = ReadMyAccountOk;
 /** Their stations and sessions. */
 export type SessionsList = LiveSessionsSessions;
 /** A station as its owner sees it. */
-export type StationView = Of<SessionsList["stations"]> & {
-  // TODO(#456): its setting for tasks comes with Spanwire/spanwire#456's revision.
-  tasks?: "on" | "last" | "off";
-  tasksAtOnce?: number;
-};
+export type StationView = Of<SessionsList["stations"]>;
 /** A session as the Sessions page shows it. */
 export type SessionView = Of<SessionsList["sessions"]>;
 /** The state a session is in now. */
@@ -125,21 +121,12 @@ export type OrgMember = Of<ListOrganizationMembersOk["members"]>;
 export type Invite = Of<ListInvitesOk["invites"]>;
 
 /** A workspace's tasks as the board shows them (#453, Spanwire ADR 0090): previews, the counts per state, and whether there are more. */
-export type TaskBoard = Omit<LiveTasksTasks, "tasks"> & { tasks: Task[] };
-// TODO(#456): the holder's station and session and `waiting` as data come with Spanwire/spanwire#456's revision; until its openapi.json is
-// copied here, they are added by hand.
-type TaskBase = Of<LiveTasksTasks["tasks"]>;
-/** Why Spanwire hasn't started a person's open task: the reason, the stations it is about, and a refusing station's own words. */
-export type TaskWaiting = {
-  reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
-  stations: { id: string; name: string; running: number; atOnce: number }[];
-  detail: string | null;
-};
-/** Who holds a task: their name and person, and the station and session it runs in where the viewer directs that station. */
-export type TaskHolder = NonNullable<TaskBase["holder"]> & { station: { id: string; name: string } | null; session: string | null };
+export type TaskBoard = LiveTasksTasks;
 /** A task as the board shows it: its text and result as previews. */
-export type Task = Omit<TaskBase, "holder" | "waiting"> & { holder: TaskHolder | null; waiting: TaskWaiting | null };
+export type Task = Of<LiveTasksTasks["tasks"]>;
 /** A task whole, as its page shows it. */
-export type TaskWhole = Omit<GetTaskOk, "holder" | "waiting"> & { holder: TaskHolder | null; waiting: TaskWaiting | null };
+export type TaskWhole = GetTaskOk;
+/** Why Spanwire hasn't started a person's open task: the reason, the stations it is about, and a refusing station's own words. */
+export type TaskWaiting = NonNullable<Task["waiting"]>;
 /** A task's state. */
 export type TaskState = Task["state"];

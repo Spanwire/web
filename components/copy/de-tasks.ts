@@ -44,7 +44,7 @@ export const DE_TASKS: typeof EN_TASKS = {
     busy: "Jede passende Station ist belegt ({stations}). Sie startet, sobald eine frei ist.",
     busyOne: "{name} führt {running} von {atOnce} aus",
     refused: "{stations} hat sie nicht gestartet: {detail}",
-    stopped: "Spanwire startet sie nicht mehr: Ihre Sitzung ging dreimal verloren. Gib sie zurück an eine Station oder brich sie ab.",
+    stopped: "Spanwire startet sie nicht mehr: Drei Starts endeten ohne Ergebnis. Brich sie ab und füge sie klarer formuliert neu hinzu.",
   },
   turnOnTasks: "Einstellungen von {station}",
   stations: "Stationen",

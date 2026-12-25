@@ -17,6 +17,7 @@ export function task(more: Partial<Task> = {}): Task {
     holder: null,
     claim: 0,
     lost_claims: 0,
+    tries: 0,
     result: null,
     result_cut: false,
     waiting: null,

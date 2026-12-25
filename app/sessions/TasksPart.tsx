@@ -11,8 +11,6 @@ import type { Say } from "./SessionDialogs";
 
 type Mode = "on" | "last" | "off";
 const MODES: Mode[] = ["on", "last", "off"];
-/** What a station without the setting yet is taken to have: the hub's default. */
-const DEFAULT: { tasks: Mode; tasksAtOnce: number } = { tasks: "off", tasksAtOnce: 1 };
 
 type Props = {
   station: StationView;
@@ -23,10 +21,8 @@ type Props = {
   focus?: boolean;
 };
 
-/** The setting as a station has it; the hub's default where it doesn't say. */
-export function taskSettingOf(station: StationView): Setting {
-  return { tasks: station.tasks ?? DEFAULT.tasks, tasksAtOnce: station.tasksAtOnce ?? DEFAULT.tasksAtOnce };
-}
+/** The setting as the station has it. */
+export const taskSettingOf = (station: StationView): Setting => ({ tasks: station.tasks, tasksAtOnce: station.tasksAtOnce });
 
 type Setting = { tasks: Mode; tasksAtOnce: number };
 type FieldsProps = { s: Setting; set: (s: Setting) => void; w: SessionsCopy["taskSetting"]; focus: boolean };

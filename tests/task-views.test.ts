@@ -60,10 +60,10 @@ describe("a task on the board", () => {
 const input = (html: string, attribute: string) => html.match(/<input[^>]*>/g)?.find(x => x.includes(attribute)) ?? "";
 
 describe("a station's setting for tasks", () => {
-  const station = (more: Partial<StationView> = {}) => ({ id: "st1", name: "Mac", ...more }) as StationView;
+  const station = (more: Partial<StationView> = {}) => ({ id: "st1", name: "Mac", tasks: "off", tasksAtOnce: 1, ...more }) as StationView;
   const part = (s: StationView) => renderToStaticMarkup(createElement(TasksPart, { station: s, setData: () => {}, say: () => {}, t: EN.sessions }));
 
-  it("offers On, Only when no other station is available, and Off, off by default with the number at once off too", () => {
+  it("offers On, Only when no other station is available, and Off, off with the number at once off too", () => {
     const html = part(station());
     expect(html).toContain("Only when no other station is available");
     expect(input(html, 'value="off"')).toContain('checked=""');
@@ -98,7 +98,7 @@ describe("the side bar", () => {
 });
 
 describe("the notifications about tasks", () => {
-  const n = (kind: "task.done" | "task.failed" | "task.stuck", tone: "done" | "failed" | "attention") => ({
+  const n = (kind: "task.done" | "task.failed" | "task.stuck" | "task.stalled", tone: "done" | "failed" | "attention") => ({
     kind,
     tone,
     station: null,
@@ -110,6 +110,11 @@ describe("the notifications about tasks", () => {
   it("say what happened to the task, in English and German", () => {
     expect(headline(EN.notifications, n("task.done", "done"))).toBe("mac-claude-1 did the task “Fix the link”");
     expect(headline(copyFor("de").notifications, n("task.failed", "failed"))).toBe("mac-claude-1 konnte die Aufgabe „Fix the link“ nicht erledigen");
-    expect(headline(EN.notifications, n("task.stuck", "attention"))).toBe("Spanwire stopped starting the task “Fix the link”: its session was lost 3 times");
+    expect(headline(EN.notifications, n("task.stuck", "attention"))).toBe(
+      "Spanwire stopped starting the task “Fix the link”: three starts ended without a result",
+    );
+    expect(headline(copyFor("de").notifications, n("task.stalled", "attention"))).toBe(
+      "mac-claude-1 hat an der Aufgabe „Fix the link“ aufgehört, ohne sie zu erledigen; sie braucht einen Blick",
+    );
   });
 });

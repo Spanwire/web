@@ -558,6 +558,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "tasks": {
+                  "type": "string",
+                  "enum": [
+                    "on",
+                    "last",
+                    "off"
+                  ]
+                },
+                "tasksAtOnce": {
+                  "type": "number"
                 }
               },
               "required": [
@@ -575,7 +586,9 @@
                 "sessions",
                 "needsYou",
                 "leftovers",
-                "failingSources"
+                "failingSources",
+                "tasks",
+                "tasksAtOnce"
               ],
               "additionalProperties": false
             }
@@ -1258,7 +1271,8 @@
                     "api_token.revoke",
                     "task.done",
                     "task.failed",
-                    "task.stuck"
+                    "task.stuck",
+                    "task.stalled"
                   ]
                 },
                 "tone": {
@@ -2076,11 +2090,42 @@
                         },
                         "person": {
                           "type": "string"
+                        },
+                        "station": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "session": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "name",
-                        "person"
+                        "person",
+                        "station",
+                        "session"
                       ],
                       "additionalProperties": false
                     },
@@ -2109,10 +2154,76 @@
                   "type": "boolean"
                 },
                 "waiting": {
-                  "type": [
-                    "string",
-                    "null"
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "not_yours",
+                            "offline",
+                            "tasks_off",
+                            "no_fit",
+                            "busy",
+                            "refused",
+                            "stopped"
+                          ]
+                        },
+                        "stations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "running": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "atOnce": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "running",
+                              "atOnce"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "detail": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reason",
+                        "stations",
+                        "detail"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
+                },
+                "tries": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 },
                 "created_at": {
                   "type": "string",
@@ -2158,6 +2269,7 @@
                 "result",
                 "result_cut",
                 "waiting",
+                "tries",
                 "created_at",
                 "claimed_at",
                 "finished_at",
