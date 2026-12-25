@@ -38,8 +38,9 @@ describe("a group tapped", () => {
     expect(selectionOf(OFFER, ticks)).toEqual({ connectors: [SERVER, LOCAL], plugins: [TEAMSCALE] });
   });
 
-  it("says what it names that the station doesn't offer", () => {
-    expect(notOffered(OFFER, DEV)).toEqual(["GitHub", LINT]);
+  it("says what it names that the station doesn't offer, in the names the page shows", () => {
+    expect(notOffered(OFFER, DEV)).toEqual(["GitHub", "lint"]);
+    expect(notOffered(OFFER, { connectors: ["claude.ai Notion"], plugins: [] })).toEqual(["Notion"]);
     expect(notOffered(OFFER, BUSINESS)).toEqual([]);
   });
 
@@ -117,7 +118,7 @@ describe("the ticks with the person's groups", () => {
   });
 
   it("say in one line what the pressed group names and the station doesn't offer", () => {
-    expect(draw(groupTicks(OFFER, DEV))).toContain(`Not on this station: GitHub, ${LINT}`);
+    expect(draw(groupTicks(OFFER, DEV))).toContain("Not on this station: GitHub, lint");
     expect(draw(groupTicks(OFFER, BUSINESS))).not.toContain("Not on this station");
   });
 });

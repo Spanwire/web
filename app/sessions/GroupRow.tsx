@@ -34,7 +34,7 @@ export function GroupRow({ offer, ticks, setTicks, groups, onPick = () => {}, me
   const missing = pressed ? notOffered(offer, pressed) : [];
   return (
     <div className="grid gap-1.5">
-      <fieldset className="flex flex-wrap gap-1.5">
+      <fieldset className="flex flex-wrap items-center gap-1.5">
         <legend className="sr-only">{t.connectorsGroups}</legend>
         <Choice label={t.connectorsAll} pressed={selection === "all"} onClick={() => setTicks(allTicked(offer))} />
         <Choice label={t.connectorsNone} pressed={selection === "none"} onClick={() => setTicks(noneTicked())} />

@@ -3,11 +3,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { renameGroup, saveAsGroup, updateGroup, type ConnectorGroup, type GroupActions } from "@/app/sessions/groups";
+import { namesAny, renameGroup, saveAsGroup, savedLists, updateGroup, type ConnectorGroup, type GroupActions } from "@/app/sessions/groups";
 import { allTicked, noneTicked, ticked, type Offer } from "@/app/sessions/selection";
 import { copyFor } from "@/components/copy";
 
-const { Asked, GroupMenu, GroupTools } = await import("@/app/sessions/GroupTools");
+const { Asked, editKey, GroupMenu, GroupTools, nameKeys } = await import("@/app/sessions/GroupTools");
+const { keepsEscape } = await import("@/app/sessions/SessionDialogs");
 const { GroupRow } = await import("@/app/sessions/GroupRow");
 
 const EN = copyFor("en").sessions;
@@ -96,5 +97,59 @@ describe("the tools of the row", () => {
     expect(out).not.toContain("Home: more");
     expect(out.indexOf(">Business<")).toBeLessThan(out.indexOf("Business: more"));
     expect(out.indexOf("Business: more")).toBeLessThan(out.indexOf(">Home<"));
+  });
+});
+
+describe("what review asked of the tools (#461)", () => {
+  it("save the group on Enter, never letting the form around start a session, and give up naming on Escape", () => {
+    const save = vi.fn();
+    const cancel = vi.fn();
+    const enter = { key: "Enter", preventDefault: vi.fn() };
+    nameKeys(save, cancel)(enter);
+    nameKeys(save, cancel)({ key: "Escape", preventDefault: vi.fn() });
+    nameKeys(save, cancel)({ key: "a", preventDefault: vi.fn() });
+    expect(enter.preventDefault).toHaveBeenCalled();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("keep the dialog open on an Escape inside a part that handles it", () => {
+    const inside = { closest: () => ({}) };
+    const event = (target: unknown) => ({ target, preventDefault: vi.fn() }) as unknown as KeyboardEvent;
+    vi.stubGlobal("Element", Object);
+    const e = event(Object.assign(Object.create(Object.prototype), inside));
+    keepsEscape(e);
+    expect(e.preventDefault).toHaveBeenCalled();
+    const outside = event(Object.assign(Object.create(Object.prototype), { closest: () => null }));
+    keepsEscape(outside);
+    expect(outside.preventDefault).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("what review asked of the forms (#461)", () => {
+  const kept = { offer: OFFER, actions: recording().actions, t: EN, setEditing: () => {} };
+
+  it("take names of at most 60 characters, as the hub does", () => {
+    const out = renderToStaticMarkup(createElement(Asked, { ...kept, ticks: allTicked(OFFER), editing: { kind: "new" } }));
+    expect(out).toMatch(/maxlength="60"/i);
+  });
+
+  it("can't save nothing: Save as group is off with nothing ticked", () => {
+    const tools = (ticks: ReturnType<typeof noneTicked>) =>
+      renderToStaticMarkup(createElement(GroupTools, { ...kept, ticks, editing: null })).match(/<button[^>]*>[^]*?Save as group/)![0];
+    expect(tools(noneTicked())).toContain('disabled=""');
+    expect(tools(allTicked(OFFER))).not.toContain('disabled=""');
+  });
+
+  it("know whether lists name anything, a group's names this station lacks included", () => {
+    expect(namesAny(savedLists(OFFER, noneTicked()))).toBe(false);
+    expect(namesAny(savedLists(OFFER, noneTicked(), BUSINESS))).toBe(true);
+  });
+
+  it("start afresh when another group is asked about", () => {
+    expect(editKey({ kind: "rename", group: BUSINESS })).not.toBe(editKey({ kind: "rename", group: HOME }));
+    expect(editKey({ kind: "new" })).toBe("new:");
+    expect(editKey(null)).toBe("none");
   });
 });

@@ -9,7 +9,7 @@ import type { EN_CONNECTORS } from "@/components/copy/en-connectors";
 import { useConnectorGroups } from "./connector-groups";
 import { Groups } from "./GroupRow";
 import { loadCount, type ConnectorGroup, type GroupActions } from "./groups";
-import { groupsOf, ticked, type Offer, type Ticks } from "./selection";
+import { groupsOf, shortConnector, ticked, type Offer, type Ticks } from "./selection";
 import type { Ticking } from "./use-ticks";
 
 /** The words the ticks need, from the Sessions copy: the start form and a session's Reload share them. */
@@ -19,12 +19,6 @@ type TicksProps = { offer: Offer; ticks: Ticks; setTicks: (t: Ticks) => void; t:
 
 /** A group's ticks in even columns, one on a phone, two from sm, three from lg; a long name wraps inside its column (#460). */
 const COLUMNS = "grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3";
-
-/**
- * What a tick shows for a connector: its name without the "claude.ai " prefix, which its group's heading already says (#460). What is ticked
- * and sent to the station stays the whole name.
- */
-const shown = (name: string) => name.replace(/^claude\.ai /, "");
 
 /** One tick. */
 function Tick({ label, checked, disabled = false, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
@@ -46,7 +40,12 @@ function ConnectorGroup({ title, list, ticks, setTicks }: { title: string; list:
       <span className="text-label text-muted-foreground">{title}</span>
       <div className={COLUMNS}>
         {list.map(c => (
-          <Tick key={c.name} label={shown(c.name)} checked={ticks.connectors.has(c.name)} onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))} />
+          <Tick
+            key={c.name}
+            label={shortConnector(c.name)}
+            checked={ticks.connectors.has(c.name)}
+            onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))}
+          />
         ))}
       </div>
     </div>
@@ -70,7 +69,7 @@ function PluginGroups({ offer, ticks, setTicks, t }: TicksProps) {
               {servers.map(c => (
                 <Tick
                   key={c.name}
-                  label={shown(c.name)}
+                  label={shortConnector(c.name)}
                   checked={ticks.plugins.has(plugin.id) && ticks.connectors.has(c.name)}
                   disabled={!ticks.plugins.has(plugin.id)}
                   onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))}

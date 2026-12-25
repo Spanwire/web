@@ -14,6 +14,13 @@ export type Say = (ok: boolean, text: string) => void;
 export type Closing = { station: StationView; name: string };
 type Busy = { busy: boolean; setBusy: (busy: boolean) => void };
 
+/** Escape inside a part that handles it itself (data-keeps-escape, such as naming a group) leaves the dialog open. */
+export function keepsEscape(e: KeyboardEvent) {
+  if (e.target instanceof Element && e.target.closest("[data-keeps-escape]")) {
+    e.preventDefault();
+  }
+}
+
 /** A modal dialog (shadcn/ui, Radix: focus kept inside, Esc closes, focus returns) that opens while `open` is true. */
 export function Dialog({
   open,
@@ -31,7 +38,12 @@ export function Dialog({
 }) {
   return (
     <UiDialog open={open} onOpenChange={o => !o && onClose()}>
-      <DialogContent aria-labelledby={labelledBy} aria-describedby={undefined} className={wide ? "sm:max-w-[640px]" : "sm:max-w-[520px]"}>
+      <DialogContent
+        aria-labelledby={labelledBy}
+        aria-describedby={undefined}
+        onEscapeKeyDown={keepsEscape}
+        className={wide ? "sm:max-w-[640px]" : "sm:max-w-[520px]"}
+      >
         {open && children}
       </DialogContent>
     </UiDialog>

@@ -2,7 +2,7 @@
 // station. A group is a wish; the station's offer decides what loads. Here, what a group ticks on a station, what it names that the station
 // lacks, which group the ticks make, how many load, and what "Save" keeps.
 import type { Done } from "./run-as";
-import { loads, selectionOf, type Offer, type Ticks } from "./selection";
+import { loads, selectionOf, shortConnector, shortPlugin, type Offer, type Ticks } from "./selection";
 
 /** A group as the hub keeps it: connector names and plugin ids, under the person's name for it. */
 export type ConnectorGroup = { id: string; name: string; connectors: string[]; plugins: string[]; updatedAt?: string };
@@ -26,12 +26,15 @@ export function groupTicks(offer: Offer, group: GroupLists): Ticks {
   };
 }
 
-/** What a group names that the station doesn't offer: connector names, then plugin ids. */
+/** What a group names that the station doesn't offer, as the page shows names: connectors short, plugins without their marketplace. */
 export function notOffered(offer: Offer, group: GroupLists): string[] {
   const connectors = new Set(offer.connectors.map(c => c.name));
   const plugins = new Set(offer.plugins.map(p => p.id));
-  return [...group.connectors.filter(n => !connectors.has(n)), ...group.plugins.filter(id => !plugins.has(id))];
+  return [...group.connectors.filter(n => !connectors.has(n)).map(shortConnector), ...group.plugins.filter(id => !plugins.has(id)).map(shortPlugin)];
 }
+
+/** Whether lists name anything: the hub refuses an empty group (400). */
+export const namesAny = (lists: GroupLists): boolean => lists.connectors.length > 0 || lists.plugins.length > 0;
 
 /** Whether the station offers nothing of a group: its button can't start anything there. */
 export const offersNothing = (offer: Offer, group: GroupLists): boolean => selectionOf(offer, groupTicks(offer, group)) === "none";
