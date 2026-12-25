@@ -848,6 +848,19 @@ export type ListStationsOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
+    /**
+     * The newer release the station is behind (#476); null when it is up to date or the hub knows no latest
+     */
+    update: {
+      /**
+       * The latest station release Spanwire knows, as three numbers
+       */
+      latest: string;
+      /**
+       * What updates the station on the system it runs
+       */
+      command: string;
+    } | null;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -971,6 +984,19 @@ export type AddStationOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
+    /**
+     * The newer release the station is behind (#476); null when it is up to date or the hub knows no latest
+     */
+    update: {
+      /**
+       * The latest station release Spanwire knows, as three numbers
+       */
+      latest: string;
+      /**
+       * What updates the station on the system it runs
+       */
+      command: string;
+    } | null;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1152,6 +1178,19 @@ export type ApprovePairingOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
+    /**
+     * The newer release the station is behind (#476); null when it is up to date or the hub knows no latest
+     */
+    update: {
+      /**
+       * The latest station release Spanwire knows, as three numbers
+       */
+      latest: string;
+      /**
+       * What updates the station on the system it runs
+       */
+      command: string;
+    } | null;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1348,6 +1387,19 @@ export type ReissueStationOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
+    /**
+     * The newer release the station is behind (#476); null when it is up to date or the hub knows no latest
+     */
+    update: {
+      /**
+       * The latest station release Spanwire knows, as three numbers
+       */
+      latest: string;
+      /**
+       * What updates the station on the system it runs
+       */
+      command: string;
+    } | null;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -1554,6 +1606,19 @@ export type ListSessionsOk = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
+    /**
+     * The newer release the station is behind (#476); null when it is up to date or the hub knows no latest
+     */
+    update: {
+      /**
+       * The latest station release Spanwire knows, as three numbers
+       */
+      latest: string;
+      /**
+       * What updates the station on the system it runs
+       */
+      command: string;
+    } | null;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
@@ -2817,7 +2882,7 @@ export type PostTaskBody = {
    */
   workspace?: string;
   /**
-   * The coding agent the task needs, as stations offer them (claude-code, qwen-code); left out: any.
+   * The coding agent the task needs, as stations offer them (claude-code, qwen-code, opencode); left out: a local agent first (OpenCode, then Qwen Code), and the task waits for one rather than fall back to Claude Code.
    */
   coding_agent?: string;
   /**
@@ -3705,6 +3770,19 @@ export type LiveSessionsSessions = {
     boundary: "connected" | "presence";
     online: boolean;
     outdatedProtocol: number | null;
+    /**
+     * The newer release the station is behind (#476); null when it is up to date or the hub knows no latest
+     */
+    update: {
+      /**
+       * The latest station release Spanwire knows, as three numbers
+       */
+      latest: string;
+      /**
+       * What updates the station on the system it runs
+       */
+      command: string;
+    } | null;
     lastSeenAt: string | null;
     snapshotAt: string | null;
     tokenPrefix: string;
