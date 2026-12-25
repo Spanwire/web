@@ -30,7 +30,10 @@ async function saveMail(page: Page, ticks: Locator, st: FakeStation) {
 
 test("a group saved from the ticks is picked with one tap and starts with its connectors", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "groups-phone@example.com", "Groups");
-  test.skip(!(await page.request.get("/api/v1/connector-groups")).ok(), "the hub keeps no connector groups yet");
+  // The page's calls carry its header (client/hub.ts); without it the hub refuses.
+  const groups = await page.request.get("/api/v1/connector-groups", { headers: { "x-spanwire-page": "1" } });
+  test.skip(groups.status() === 404, "the hub keeps no connector groups yet");
+  expect(groups.status()).toBe(200);
   const st = await connectDrivenStation(page, baseURL!, "group-box");
   const ticks = (await openStart(page, "group-box")).getByRole("form", { name: START }).getByTestId("connector-ticks");
   await saveMail(page, ticks, st);
