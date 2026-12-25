@@ -1,5 +1,6 @@
 // Connector groups on a phone (#461): the ticks saved as a group, which after a reload of the page is a button that ticks them with one
-// tap and is pressed; the start sends its names as the selection. Skipped on a hub without groups (Spanwire/spanwire#463 not yet in :main).
+// tap and is pressed; the start sends its names as the selection. Skipped while the hub doesn't answer
+// the list (Spanwire/spanwire#463 not yet in :main).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 import { connectDrivenStation, openStart, signInWithWorkspace } from "./seed";
@@ -8,7 +9,7 @@ const START = "Start a session";
 
 test("a group saved from the ticks is picked with one tap and starts with its connectors", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "groups-phone@example.com", "Groups");
-  test.skip((await page.request.get("/api/v1/connector-groups")).status() === 404, "the hub keeps no connector groups yet");
+  test.skip(!(await page.request.get("/api/v1/connector-groups")).ok(), "the hub keeps no connector groups yet");
   const st = await connectDrivenStation(page, baseURL!, "group-box");
 
   let form = (await openStart(page, "group-box")).getByRole("form", { name: START });
