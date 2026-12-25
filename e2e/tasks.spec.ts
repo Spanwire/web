@@ -6,9 +6,6 @@ import { expect, test, type Locator, type Page } from "./fixtures";
 import { FakeStation, fixture } from "../tests/fake-station";
 import { signInWithWorkspace } from "./seed";
 
-// The hub image the e2e runs against (spanwire:main) has no tasks until Spanwire/spanwire#455 and #456 are merged; delete this line then.
-test.skip(true, "the hub image has no tasks yet (Spanwire/spanwire#455, #456)");
-
 const FIRST = "fix the broken link";
 const TEXT = `In the website repository, ${FIRST} on the pricing page.\nThen open a pull request.`;
 
