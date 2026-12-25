@@ -6,7 +6,7 @@ import { fill } from "@/components/fill";
 import { Icon, TONE_ICONS } from "@/components/icons";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { firstLines, holderSession, sinceOf, waitingLinks, waitingText, type HolderSession, type TasksCopy } from "./board";
+import { firstLines, holderLook, holderSession, sinceOf, waitingLinks, waitingText, type HolderLook, type HolderSession, type TasksCopy } from "./board";
 
 const STATE_LOOK = { done: "success", failed: "destructive", cancelled: "neutral" } as const;
 
@@ -28,31 +28,42 @@ export function Waiting({ task, t }: { task: Pick<Task, "waiting">; t: TasksCopy
   );
 }
 
-/** "Needs you", linking to the holder's session, or "Working" while it doesn't need the person. */
-export function SessionState({ session, holder, t }: { session: HolderSession; holder: string; t: TasksCopy }) {
-  if (!session.needsYou) {
+/** A badge that opens the holder's session, named for a screen reader by what it says and where it leads. */
+function SessionBadge({ href, label, word, variant }: { href: string; label: string; word: string; variant: "warning" | "neutral" }) {
+  return (
+    <Link href={href} aria-label={label} className={cn(badgeVariants({ variant }), "relative z-10 hover:underline")}>
+      <span aria-hidden="true" className="icon-middle size-1.5 shrink-0 rounded-full bg-current" />
+      {word}
+    </Link>
+  );
+}
+
+type StateProps = { look: HolderLook; session: HolderSession | null; holder: string; t: TasksCopy };
+
+/** How the holder is doing: "Needs you" and "Stopped without a result" open its session; "Working" only while it works; else nothing. */
+export function HolderState({ look, session, holder, t }: StateProps) {
+  if (look === "working") {
     return (
       <Badge variant="success" dot>
         {t.working}
       </Badge>
     );
   }
-  return (
-    <Link
-      href={session.href}
-      aria-label={fill(t.needsYouOpen, { agent: holder })}
-      className={cn(badgeVariants({ variant: "warning" }), "relative z-10 hover:underline")}
-    >
-      <span aria-hidden="true" className="icon-middle size-1.5 shrink-0 rounded-full bg-current" />
-      {t.needsYou}
-    </Link>
-  );
+  if (look === null) {
+    return null;
+  }
+  const word = look === "needs_you" ? t.needsYou : t.stalled;
+  if (!session) {
+    return <Badge variant="neutral">{word}</Badge>;
+  }
+  const label = fill(look === "needs_you" ? t.needsYouOpen : t.stalledOpen, { agent: holder });
+  return <SessionBadge href={session.href} label={label} word={word} variant={look === "needs_you" ? "warning" : "neutral"} />;
 }
 
 /** Who has the task, or who posted it while nobody has it. */
 function whoOf(task: Task, t: TasksCopy): string | null {
   if (task.holder) {
-    return fill(t.heldBy, { name: task.holder.name });
+    return fill(task.state === "claimed" ? t.heldBy : t.doneBy, { name: task.holder.name });
   }
   return task.poster && fill(t.postedBy, { name: task.poster.name });
 }
@@ -88,9 +99,10 @@ function Finished({ task, t }: { task: Task; t: TasksCopy }) {
 
 type CardProps = { task: Task; sessions: SessionView[]; t: TasksCopy; when: (at: string) => string };
 
-/** One task as a card; the whole card opens the task, "Needs you" opens its session. */
+/** One task as a card; the whole card opens the task, "Needs you" and "Stopped without a result" open its session. */
 export function TaskCard({ task, sessions, t, when }: CardProps) {
   const session = task.state === "claimed" ? holderSession(task, sessions) : null;
+  const look = holderLook(task, session);
   return (
     <li
       data-testid="task"
@@ -101,9 +113,9 @@ export function TaskCard({ task, sessions, t, when }: CardProps) {
         {firstLines(task.text)}
       </Link>
       <Facts task={task} session={session} t={t} when={when} />
-      {(session || task.state !== "open") && (
-        <div className="flex flex-wrap gap-2">
-          {session && <SessionState session={session} holder={task.holder?.name ?? ""} t={t} />}
+      {(look || task.state !== "open") && (
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          <HolderState look={look} session={session} holder={task.holder?.name ?? ""} t={t} />
           <Finished task={task} t={t} />
         </div>
       )}

@@ -100,7 +100,7 @@ function Hint({ id, error, t }: { id: string; error: string | null; t: TasksCopy
 function TextField({ id, f, t }: { id: string; f: Form; t: TasksCopy }) {
   const keys = (e: KeyboardEvent) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-      void f.submit();
+      f.submit();
     }
   };
   return (
@@ -128,7 +128,7 @@ export function NewTask({ t, add, stations, agents, disabled }: Props) {
   const id = useId();
   const f = useNewTask(add, t);
   return (
-    <form onSubmit={e => void f.submit(e)} className="grid gap-3 rounded-2xl border border-border bg-card p-4" aria-labelledby={`${id}-label`}>
+    <form onSubmit={f.submit} className="grid gap-3 rounded-2xl border border-border bg-card p-4" aria-labelledby={`${id}-label`}>
       <Label id={`${id}-label`} htmlFor={`${id}-text`} className="text-[0.9375rem] font-semibold">
         {t.newLabel}
       </Label>

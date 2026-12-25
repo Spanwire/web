@@ -51,8 +51,25 @@ describe("a task on the board", () => {
     expect(html).toContain("Posted by marcel");
   });
 
-  it("shows a finished task's state as a word", () => {
-    expect(card(task({ state: "failed", holder: HOLDER, finished_at: EIGHT }))).toContain(">Failed<");
+  it("shows a finished task's state as a word, and who did it", () => {
+    const html = card(task({ state: "failed", holder: HOLDER, finished_at: EIGHT }));
+    expect(html).toContain(">Failed<");
+    expect(html).toContain("by mac-claude-1");
+    expect(html).not.toContain("has it");
+  });
+});
+
+describe("how a held task's session is doing", () => {
+  it("says Working only while the holder's session works", () => {
+    expect(card(task({ state: "claimed", holder: HOLDER }), live("needs_you"))).not.toContain("Working");
+    expect(card(task({ state: "claimed", holder: HOLDER }), [])).not.toContain("Working");
+  });
+
+  it("says a task stopped without a result, and leads to its session", () => {
+    const html = card(task({ state: "claimed", holder: HOLDER, stalled_at: EIGHT }), []);
+    expect(html).toContain('aria-label="mac-claude-1 stopped without a result: open its session"');
+    expect(html).toContain('href="/sessions/st1/s1"');
+    expect(card(task({ state: "claimed", holder: HOLDER, stalled_at: EIGHT }), live("working"))).not.toContain("Stopped without a result");
   });
 });
 

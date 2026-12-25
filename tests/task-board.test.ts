@@ -2,7 +2,7 @@
 // not from the task), since when, and why an open task waits, in either language, with the stations whose settings help.
 import { describe, expect, it } from "vitest";
 import type { SessionView, TaskWaiting } from "@/client/types";
-import { firstLines, grouped, holderSession, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
+import { firstLines, grouped, holderLook, holderSession, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
 import { copyFor } from "@/components/copy";
 import { EIGHT, task } from "./task-fixture";
 
@@ -42,24 +42,51 @@ describe("the board's groups", () => {
 });
 
 describe("the holder's session", () => {
-  it("is found live by its station and session, and says whether it needs you", () => {
+  it("is found live by its station and session, with its live state", () => {
     const t = task({ state: "claimed", holder: HOLDER });
     expect(holderSession(t, [session({ sessionId: "s2" }), session({ state: "needs_you" })])).toEqual({
       href: "/sessions/st1/s1",
-      needsYou: true,
+      state: "needs_you",
       station: "Mac",
     });
-    expect(holderSession(t, [session({})])?.needsYou).toBe(false);
+    expect(holderSession(t, [session({})])?.state).toBe("working");
   });
 
   it("still links to the session when the live list doesn't have it, and is null without one", () => {
-    expect(holderSession(task({ state: "claimed", holder: HOLDER }), [])).toEqual({ href: "/sessions/st1/s1", needsYou: false, station: "Mac" });
+    expect(holderSession(task({ state: "claimed", holder: HOLDER }), [])).toEqual({ href: "/sessions/st1/s1", state: null, station: "Mac" });
     expect(holderSession(task({ state: "claimed", holder: { ...HOLDER, session: null, station: null } }), [])).toBeNull();
     expect(holderSession(task(), [session({})])).toBeNull();
   });
 
   it("escapes the ids in the link", () => {
     expect(sessionHref("a/b", "c d")).toBe("/sessions/a%2Fb/c%20d");
+  });
+});
+
+describe("how the holder is doing", () => {
+  const claimed = (stalledAt: string | null = null) => task({ state: "claimed", holder: HOLDER, stalled_at: stalledAt });
+  const look = (stalled: string | null, state: SessionView["state"] | null) =>
+    holderLook(claimed(stalled), state ? holderSession(claimed(stalled), [session({ state })]) : holderSession(claimed(stalled), []));
+
+  it("says Working only while the session's live state is working", () => {
+    expect(look(null, "working")).toBe("working");
+    expect(look(null, "done")).toBeNull();
+    expect(look(null, null)).toBeNull();
+  });
+
+  it("says Needs you from the live session, before anything the task says", () => {
+    expect(look(NINE, "needs_you")).toBe("needs_you");
+  });
+
+  it("says it stopped without a result only while the session is neither working nor needs you", () => {
+    expect(look(NINE, null)).toBe("stalled");
+    expect(look(NINE, "done")).toBe("stalled");
+    expect(look(NINE, "working")).toBe("working");
+  });
+
+  it("says nothing for a task nobody holds", () => {
+    expect(holderLook(task({ stalled_at: NINE }), null)).toBeNull();
+    expect(holderLook(task({ state: "done", holder: HOLDER, stalled_at: NINE }), null)).toBeNull();
   });
 });
 

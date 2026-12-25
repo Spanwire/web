@@ -1,5 +1,6 @@
 import { useDates } from "next-app-kit-ui";
 import { useRouter } from "@/client/navigation";
+import Link from "@/components/Link";
 import type { Language } from "@/client/language";
 import type { SessionView, Task, Workspace } from "@/client/types";
 import { copyFor } from "@/components/copy";
@@ -78,11 +79,42 @@ function Board({ tasks, more, sessions, t }: { tasks: Task[]; more: boolean; ses
   );
 }
 
+/** A short message in place of the board, for a state the person can't act on here. */
+function Note({ children }: { children: React.ReactNode }) {
+  return <p className="text-sm text-muted-foreground">{children}</p>;
+}
+
+/** Why there is no board yet: tasks unknown or unreachable, no workspace, or still connecting; null once it can be shown. */
+function NoBoard({ s, t }: { s: ReturnType<typeof useTasks>; t: TasksCopy }) {
+  if (s.available === false) {
+    return <Note>{t.unavailable}</Note>;
+  }
+  if (s.available === null || s.workspaces === null) {
+    return (
+      <p role="alert" className="text-sm text-muted-foreground">
+        {t.unreachable}
+      </p>
+    );
+  }
+  if (s.workspaces?.length === 0) {
+    return (
+      <Note>
+        {t.noWorkspace}{" "}
+        <Link href="/workspaces" className="font-medium text-primary underline-offset-4 hover:underline">
+          {t.makeWorkspace}
+        </Link>
+      </Note>
+    );
+  }
+  return null;
+}
+
 /** The page under the shell, where the toasts are. */
 function TasksBody({ t }: { t: TasksCopy }) {
   const s = useTasks();
-  if (s.available === false) {
-    return <p className="text-sm text-muted-foreground">{t.unavailable}</p>;
+  const none = NoBoard({ s, t });
+  if (none) {
+    return none;
   }
   return (
     <>
@@ -90,6 +122,11 @@ function TasksBody({ t }: { t: TasksCopy }) {
         <WorkspacePicker workspaces={s.workspaces ?? []} shown={s.workspace} t={t} />
       </div>
       <NewTask t={t} add={s.add} stations={s.stations} agents={s.agents} disabled={!s.workspace} />
+      {s.lost && (
+        <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-sm">
+          {t.lost}
+        </p>
+      )}
       {s.board ? (
         <Board tasks={s.board.tasks} more={s.board.more} sessions={s.sessions} t={t} />
       ) : (

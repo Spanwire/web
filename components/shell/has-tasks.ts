@@ -1,22 +1,24 @@
 // Whether the hub has tasks (#453): a hub from before Spanwire ADR 0090 answers 404 on /api/v1/tasks, and then the side bar shows no Tasks
-// and nothing else changes. Asked once per page load; a failure that says nothing (offline, signed out) is asked again on the next page.
+// and nothing else changes. Only a 404 says no; any other failure (offline, a 500, signed out) says nothing, and is asked again.
 import { useEffect, useState } from "react";
 import { call } from "@/client/hub";
 
 let known: boolean | undefined;
-let asking: Promise<boolean> | undefined;
+let asking: Promise<boolean | null> | undefined;
 
-/** Asks the hub once whether it has tasks. */
-export function hasTasks(): Promise<boolean> {
+/** Asks the hub whether it has tasks: true, false (it answered 404), or null when the answer said nothing; a yes or no is kept. */
+export function hasTasks(): Promise<boolean | null> {
   if (known !== undefined) {
     return Promise.resolve(known);
   }
   asking ??= call("listTasks", { query: { limit: 1 } }).then(r => {
     asking = undefined;
-    if (r.ok || r.status === 404) {
-      known = r.ok;
+    if (r.ok) {
+      known = true;
+    } else if (r.status === 404) {
+      known = false;
     }
-    return r.ok;
+    return known ?? null;
   });
   return asking;
 }
@@ -27,15 +29,34 @@ export function forgetTasks() {
   asking = undefined;
 }
 
-/** Whether the hub has tasks; false until it said so. */
-export function useHasTasks(): boolean {
-  const [has, setHas] = useState(known ?? false);
+/** How often a page asks again after an answer that said nothing. */
+export const ASK_AGAIN_MS = 10_000;
+
+/** Whether the hub has tasks: undefined while asked, null after an answer that said nothing (asked again every 10 seconds). */
+export function useTasksKnown(): boolean | null | undefined {
+  const [has, setHas] = useState<boolean | null | undefined>(known);
   useEffect(() => {
     let live = true;
-    void hasTasks().then(x => live && setHas(x));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ask = () => {
+      hasTasks().then(x => {
+        if (!live) {
+          return;
+        }
+        setHas(x);
+        if (x === null) {
+          timer = setTimeout(ask, ASK_AGAIN_MS);
+        }
+      });
+    };
+    ask();
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, []);
   return has;
 }
+
+/** Whether the side bar shows Tasks: only once the hub said it has them. */
+export const useHasTasks = (): boolean => useTasksKnown() === true;

@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { useDates } from "next-app-kit-ui";
 import { useState, type ReactNode } from "react";
 import type { Language } from "@/client/language";
-import type { Event, SessionView, TaskWhole } from "@/client/types";
+import type { Event, TaskWhole } from "@/client/types";
 import { copyFor } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon, NAV_ICONS } from "@/components/icons";
@@ -16,13 +16,13 @@ import { DialogTitle } from "@/components/ui/dialog";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
 import type { Done } from "../sessions/run-as";
 import { eventText } from "./actions";
-import { holderSession, type TasksCopy } from "./board";
-import { SessionState, Waiting } from "./TaskCard";
+import { holderLook, holderSession, type HolderSession, type TasksCopy } from "./board";
+import { HolderState, Waiting } from "./TaskCard";
 import { useTask } from "./task";
 
 const CARD = "grid gap-2 rounded-2xl border border-border bg-card p-4";
 const H2 = "text-[0.9375rem] font-semibold";
-const STATE_LOOK = { open: "neutral", claimed: "warning", done: "success", failed: "destructive", cancelled: "neutral" } as const;
+const STATE_LOOK = { open: "neutral", claimed: "success", done: "success", failed: "destructive", cancelled: "neutral" } as const;
 
 /** One fact about the task: its name and its value. */
 function Fact({ name, children }: { name: string; children: ReactNode }) {
@@ -34,9 +34,8 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-/** The holder's session: its link, and whether it needs the person now. */
-function SessionFact({ task, sessions, t }: { task: TaskWhole; sessions: SessionView[]; t: TasksCopy }) {
-  const session = holderSession(task, sessions);
+/** The holder's session: its link, and whether it is working, needs the person or stopped without a result. */
+function SessionFact({ task, session, t }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy }) {
   if (!session) {
     return <>{t.noSession}</>;
   }
@@ -45,13 +44,14 @@ function SessionFact({ task, sessions, t }: { task: TaskWhole; sessions: Session
       <Link href={session.href} className="text-primary underline underline-offset-2">
         {t.openSession}
       </Link>
-      {task.state === "claimed" && <SessionState session={session} holder={task.holder?.name ?? ""} t={t} />}
+      <HolderState look={holderLook(task, session)} session={session} holder={task.holder?.name ?? ""} t={t} />
     </span>
   );
 }
 
 /** Who posted it and when, who has it and where, what it needs, and its session. */
-function Facts({ task, sessions, t, when }: { task: TaskWhole; sessions: SessionView[]; t: TasksCopy; when: (at: string) => string }) {
+function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
+  const finished = task.state !== "open" && task.state !== "claimed";
   const needs = [task.needs.station?.name, task.needs.coding_agent, task.needs.os].filter(Boolean).join(" · ");
   return (
     <section aria-labelledby="task-details" className={CARD}>
@@ -71,15 +71,17 @@ function Facts({ task, sessions, t, when }: { task: TaskWhole; sessions: Session
           </Fact>
         )}
         <Fact name={t.needs}>{needs || t.needsAny}</Fact>
-        <Fact name={t.session}>
-          <SessionFact task={task} sessions={sessions} t={t} />
-        </Fact>
+        {(session || !finished) && (
+          <Fact name={t.session}>
+            <SessionFact task={task} session={session} t={t} />
+          </Fact>
+        )}
       </dl>
     </section>
   );
 }
 
-/** What happened to the task, oldest first. */
+/** What happened to the task, oldest first; none found means it is older than the workspace's newest activity. */
 function History({ events, t, when }: { events: Event[]; t: TasksCopy; when: (at: string) => string }) {
   return (
     <section aria-labelledby="task-history" className={CARD}>
@@ -98,7 +100,7 @@ function History({ events, t, when }: { events: Event[]; t: TasksCopy; when: (at
           ))}
         </ol>
       ) : (
-        <p className="text-sm text-muted-foreground">{t.noHistory}</p>
+        <p className="text-sm text-muted-foreground">{t.historyGone}</p>
       )}
     </section>
   );
@@ -123,7 +125,15 @@ function AskDialog({ asking, setAsking }: { asking: Ask | null; setAsking: (a: A
         <>
           <DialogTitle id="task-ask">{asking.title}</DialogTitle>
           <p className="text-sm">{asking.body}</p>
-          <Confirm keep={asking.keep} onKeep={() => setAsking(null)} confirm={asking.confirm} onConfirm={() => void go(asking)} busy={busy} />
+          <Confirm
+            keep={asking.keep}
+            onKeep={() => setAsking(null)}
+            confirm={asking.confirm}
+            onConfirm={() => {
+              go(asking);
+            }}
+            busy={busy}
+          />
         </>
       )}
     </Dialog>
@@ -185,8 +195,27 @@ function Result({ task, t }: { task: TaskWhole; t: TasksCopy }) {
   );
 }
 
-/** The state, the actions, why it waits, the whole text and the result. */
-function Main({ task, cancel, handBack, t }: { task: TaskWhole; cancel: Ask["run"]; handBack: Ask["run"]; t: TasksCopy }) {
+/** The session went quiet without a result: what that means, and the ways out (its session, or Hand back above). */
+function Stalled({ session, t }: { session: HolderSession | null; t: TasksCopy }) {
+  return (
+    <section aria-labelledby="task-stalled" className={CARD} data-testid="task-stalled">
+      <h2 id="task-stalled" className={H2}>
+        {t.stalled}
+      </h2>
+      <p className="text-sm">{t.stalledHelp}</p>
+      {session && (
+        <Link href={session.href} className="w-fit text-sm text-primary underline underline-offset-2">
+          {t.openSession}
+        </Link>
+      )}
+    </section>
+  );
+}
+
+type MainProps = { task: TaskWhole; session: HolderSession | null; cancel: Ask["run"]; handBack: Ask["run"]; t: TasksCopy };
+
+/** The state, the actions, why it waits or that it stopped, the whole text and the result. */
+function Main({ task, session, cancel, handBack, t }: MainProps) {
   return (
     <div className="grid min-w-0 gap-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -196,6 +225,7 @@ function Main({ task, cancel, handBack, t }: { task: TaskWhole; cancel: Ask["run
         <Actions task={task} cancel={cancel} handBack={handBack} t={t} />
       </div>
       {task.state === "open" && <Waiting task={task} t={t} />}
+      {holderLook(task, session) === "stalled" && <Stalled session={session} t={t} />}
       <section aria-labelledby="task-text" className={CARD}>
         <h2 id="task-text" className={H2}>
           {t.text}
@@ -211,6 +241,7 @@ function Main({ task, cancel, handBack, t }: { task: TaskWhole; cancel: Ask["run
 function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
   const { task, history, sessions, cancel, handBack } = useTask(id);
   const when = useDates("short");
+  const session = task ? holderSession(task, sessions) : null;
   if (task === undefined) {
     return null;
   }
@@ -219,9 +250,9 @@ function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
   }
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <Main task={task} cancel={cancel} handBack={handBack} t={t} />
+      <Main task={task} session={session} cancel={cancel} handBack={handBack} t={t} />
       <div className="grid min-w-0 gap-4">
-        <Facts task={task} sessions={sessions} t={t} when={when} />
+        <Facts task={task} session={session} t={t} when={when} />
         <History events={history} t={t} when={when} />
       </div>
     </div>

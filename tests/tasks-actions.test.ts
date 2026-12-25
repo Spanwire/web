@@ -86,9 +86,12 @@ describe("whether the hub has tasks", () => {
     expect(asked).toEqual([["GET", "/api/v1/tasks?limit=1", undefined]]);
   });
 
-  it("is yes when the hub lists them, and asked again after a failure that says nothing", async () => {
-    hub([500, {}], [200, { tasks: [], counts: {}, more: false }]);
-    expect(await hasTasks()).toBe(false);
+  it("is unknown after any other failure, asked again, and yes once the hub lists them", async () => {
+    const asked = hub([500, {}], [503, {}], [200, { tasks: [], counts: {}, more: false }]);
+    expect(await hasTasks()).toBeNull();
+    expect(await hasTasks()).toBeNull();
     expect(await hasTasks()).toBe(true);
+    expect(await hasTasks()).toBe(true);
+    expect(asked).toHaveLength(3);
   });
 });

@@ -1,7 +1,7 @@
 // The task board's logic (#453, Spanwire ADR 0090), apart from its markup: the three groups, a task's first lines, its holder's session
 // (whether that needs the person is read live from the session, never from the task), since when it is where it is, and why an open task
 // waits, with the way to the setting that would start it.
-import type { SessionView, Task, TaskState, TaskWaiting } from "@/client/types";
+import type { SessionState, SessionView, Task, TaskState, TaskWaiting } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 
@@ -49,8 +49,8 @@ export const firstLines = (text: string, n = 3): string =>
 /** A session's page. */
 export const sessionHref = (stationId: string, sessionId: string) => `/sessions/${encodeURIComponent(stationId)}/${encodeURIComponent(sessionId)}`;
 
-/** The session a task's holder works in, where the viewer may see it: its page, its station, and whether it needs the person now. */
-export type HolderSession = { href: string; needsYou: boolean; station: string };
+/** The session a task's holder works in, where the viewer may see it: its page, its station, and its live state (null when not listed live). */
+export type HolderSession = { href: string; state: SessionState | null; station: string };
 
 /** The holder's session, from the task's holder and the live sessions; null when the task names none the viewer may open. */
 export function holderSession(t: Pick<Task, "holder">, sessions: SessionView[]): HolderSession | null {
@@ -60,7 +60,21 @@ export function holderSession(t: Pick<Task, "holder">, sessions: SessionView[]):
     return null;
   }
   const live = sessions.find(x => x.stationId === station.id && x.sessionId === id);
-  return { href: sessionHref(station.id, id), needsYou: live?.state === "needs_you", station: live?.station ?? station.name };
+  return { href: sessionHref(station.id, id), state: live?.state ?? null, station: live?.station ?? station.name };
+}
+
+/** How a claimed task's holder is doing: needs you or working (read live), else stopped without a result (the hub's stalled_at), else unsaid. */
+export type HolderLook = "needs_you" | "working" | "stalled" | null;
+
+/** How a claimed task's holder is doing; a session woken since it stalled counts as it is now. */
+export function holderLook(t: Pick<Task, "state" | "stalled_at">, session: HolderSession | null): HolderLook {
+  if (t.state !== "claimed") {
+    return null;
+  }
+  if (session?.state === "needs_you" || session?.state === "working") {
+    return session.state;
+  }
+  return t.stalled_at ? "stalled" : null;
 }
 
 /** The stations a waiting reason names, as words. */

@@ -2,7 +2,7 @@
 // or the person cancelled it or handed it back here; its holder's session live from /api/live/sessions.
 import { useCallback, useEffect, useState } from "react";
 import { follow } from "@/client/hub";
-import type { Event, SessionView, TaskWhole } from "@/client/types";
+import type { Event, SessionsList, SessionView, TaskWhole } from "@/client/types";
 import { cancelTask, handBack, historyOf, readTask } from "./actions";
 
 /** A task's page as read: the task (null when there is none the person may see) and what happened to it. */
@@ -14,23 +14,43 @@ async function load(id: string): Promise<Read> {
   return { id, task, history: task ? await historyOf(task.workspace.id, task.id) : [] };
 }
 
+/** The person's sessions, live. */
+function useSessions() {
+  const [sessions, setSessions] = useState<SessionView[]>([]);
+  useEffect(() => {
+    const show = (list: SessionsList) => {
+      setSessions(list.sessions);
+    };
+    return follow("/api/live/sessions", { sessions: show });
+  }, []);
+  return sessions;
+}
+
 /** The task, undefined while it is read, null when there is none the person may see. */
 export function useTask(id: string) {
   const [read, setRead] = useState<Read | null>(null);
   const [tick, setTick] = useState(0);
-  const [sessions, setSessions] = useState<SessionView[]>([]);
+  const sessions = useSessions();
   const again = useCallback(() => setTick(n => n + 1), []);
   useEffect(() => {
     let live = true;
-    void load(id).then(r => live && setRead(r));
+    load(id).then(r => {
+      if (live) {
+        setRead(r);
+      }
+    });
     return () => {
       live = false;
     };
   }, [id, tick]);
   const task = read?.id === id ? read.task : undefined;
   const workspace = task?.workspace.id;
-  useEffect(() => (workspace ? follow("/api/live/tasks", { tasks: again }, { workspace }) : undefined), [workspace, again]);
-  useEffect(() => follow("/api/live/sessions", { sessions: list => setSessions(list.sessions) }), []);
+  useEffect(() => {
+    if (!workspace) {
+      return undefined;
+    }
+    return follow("/api/live/tasks", { tasks: again }, { workspace });
+  }, [workspace, again]);
   const claim = task?.claim ?? 0;
   const cancel = useCallback(() => cancelTask(id).finally(again), [id, again]);
   const back = useCallback(() => handBack(id, claim).finally(again), [id, claim, again]);
