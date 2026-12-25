@@ -1,0 +1,84 @@
+// The task board (#453, Spanwire ADR 0090 and 0091): someone who never opens a terminal writes what should be done; with no station taking
+// tasks the board says so in plain words and leads to the setting; turned on there, Spanwire starts the task on the station and the board
+// shows who has it and where; its page has the whole text and asks before cancelling it, saying that the agent stops.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "./fixtures";
+import { FakeStation, fixture } from "../tests/fake-station";
+import { signInWithWorkspace } from "./seed";
+
+// The hub image the e2e runs against (spanwire:main) has no tasks until Spanwire/spanwire#455 and #456 are merged; delete this line then.
+test.skip(true, "the hub image has no tasks yet (Spanwire/spanwire#455, #456)");
+
+const FIRST = "fix the broken link";
+const TEXT = `In the website repository, ${FIRST} on the pricing page.\nThen open a pull request.`;
+
+/** Adds a station on the Stations page and connects a fake one with it, offering Claude Code; answers the station. */
+async function connectStation(page: Page, baseURL: string): Promise<FakeStation> {
+  await page.goto("/sessions");
+  await page.getByRole("button", { name: "Add station" }).first().click();
+  await page.getByLabel("Station name").fill("task-box");
+  await page.getByRole("dialog").getByRole("button", { name: "Add station" }).click();
+  const install = (await page.getByTestId("install-command").textContent())!;
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  const st = new FakeStation(req => fetch(req), baseURL, install.match(/STATION_TOKEN=(\S+)/)![1]!);
+  expect((await st.connect()).status).toBe(200);
+  expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);
+  return st;
+}
+
+/** No accessibility violations on the page as it is. */
+async function accessible(page: Page) {
+  const a11y = await new AxeBuilder({ page }).analyze();
+  expect(a11y.violations.map(v => v.id)).toEqual([]);
+}
+
+/** Writes the task in the one field and adds it; with no station taking tasks, it waits and says why. */
+async function addTask(page: Page) {
+  await page.getByRole("navigation").getByRole("link", { name: "Tasks" }).click();
+  await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible();
+  // One field first; which station and which agent are folded away.
+  await expect(page.getByLabel("Station")).toBeHidden();
+  await page.getByLabel("What should be done?").fill(TEXT);
+  await page.getByRole("button", { name: "Add task" }).click();
+  const card = page.getByTestId("group-waiting").getByTestId("task").filter({ hasText: FIRST });
+  await expect(card).toContainText("None of your stations takes tasks yet.");
+  await accessible(page);
+  return card;
+}
+
+/** Turns tasks on in the station's settings, reached from the waiting task; Spanwire starts it there. */
+async function turnOnTasks(page: Page, card: Locator, st: FakeStation) {
+  await card.getByRole("link", { name: "Settings of task-box" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: "On" }).check();
+  await dialog.getByRole("button", { name: "Save tasks setting" }).click();
+  await expect(page.getByText("task-box takes tasks as set.")).toBeVisible();
+  expect(JSON.stringify(await st.acpIn(1, 15_000))).toContain(FIRST);
+}
+
+/** The task's page: the whole text and its session; Cancel asks first, saying that the agent stops. */
+async function cancelFromItsPage(page: Page) {
+  await page.goto("/tasks");
+  const working = page.getByTestId("group-working").getByTestId("task").filter({ hasText: FIRST });
+  await expect(working).toContainText("on task-box");
+  await working.getByRole("link", { name: new RegExp(FIRST) }).click();
+  await expect(page.getByText("Then open a pull request.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the session" })).toBeVisible();
+  await accessible(page);
+  await page.getByRole("button", { name: "Cancel task" }).click();
+  await expect(page.getByRole("dialog")).toContainText("the agent stops working on it");
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel task" }).click();
+  await expect(page.getByTestId("task-state")).toHaveText("Cancelled");
+  await expect(page.getByText("posted it")).toBeVisible();
+}
+
+test("a task is written in one field, waits for a station in plain words, starts once tasks are on, and is cancelled from its page", async ({
+  page,
+  baseURL,
+}) => {
+  await signInWithWorkspace(page, "tasks@example.com", "Home");
+  const st = await connectStation(page, baseURL!);
+  await turnOnTasks(page, await addTask(page), st);
+  await cancelFromItsPage(page);
+  await st.disconnect();
+});
