@@ -98,8 +98,9 @@ test("a task is written in one field, waits for a station in plain words, starts
 
 /** Whether the hub says who finished a task (#466, Spanwire ADR 0093): a hub before it has no finished_by on its tasks. */
 async function hubFinishes(page: Page) {
-  const r = await page.request.get("/api/v1/tasks");
-  const tasks = r.ok() ? ((await r.json()) as { tasks: object[] }).tasks : [];
+  const r = await page.request.get("/api/v1/tasks", { headers: { "x-spanwire-page": "1" } });
+  expect(r.status()).toBe(200);
+  const { tasks } = (await r.json()) as { tasks: object[] };
   return tasks.length > 0 && "finished_by" in tasks[0]!;
 }
 
