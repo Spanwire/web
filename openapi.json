@@ -7031,6 +7031,38 @@
                                       }
                                     ]
                                   },
+                                  "load": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "cpu": {
+                                            "type": "number",
+                                            "minimum": 0
+                                          },
+                                          "memoryFree": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "at": {
+                                            "type": "string",
+                                            "maxLength": 40
+                                          }
+                                        },
+                                        "required": [
+                                          "cpu",
+                                          "memoryFree",
+                                          "at"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
                                   "agents": {
                                     "minItems": 1,
                                     "type": "array",
@@ -7103,6 +7135,39 @@
                                         "connectors": {
                                           "default": false,
                                           "type": "boolean"
+                                        },
+                                        "wait": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "ms": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number",
+                                                      "minimum": 0
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "ms",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -7112,7 +7177,8 @@
                                         "modes",
                                         "defaultMode",
                                         "remoteControl",
-                                        "connectors"
+                                        "connectors",
+                                        "wait"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -7136,6 +7202,7 @@
                                   "connectors",
                                   "plugins",
                                   "claudeUsage",
+                                  "load",
                                   "agents"
                                 ],
                                 "additionalProperties": false
@@ -7220,7 +7287,10 @@
                             ]
                           },
                           "tasksAtOnce": {
-                            "type": "number"
+                            "type": [
+                              "number",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -7766,6 +7836,38 @@
                                     }
                                   ]
                                 },
+                                "load": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "cpu": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "memoryFree": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "at": {
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "cpu",
+                                        "memoryFree",
+                                        "at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "agents": {
                                   "minItems": 1,
                                   "type": "array",
@@ -7838,6 +7940,39 @@
                                       "connectors": {
                                         "default": false,
                                         "type": "boolean"
+                                      },
+                                      "wait": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ms": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "number",
+                                                    "minimum": 0
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "ms",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -7847,7 +7982,8 @@
                                       "modes",
                                       "defaultMode",
                                       "remoteControl",
-                                      "connectors"
+                                      "connectors",
+                                      "wait"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -7871,6 +8007,7 @@
                                 "connectors",
                                 "plugins",
                                 "claudeUsage",
+                                "load",
                                 "agents"
                               ],
                               "additionalProperties": false
@@ -7955,7 +8092,10 @@
                           ]
                         },
                         "tasksAtOnce": {
-                          "type": "number"
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -8653,6 +8793,38 @@
                                     }
                                   ]
                                 },
+                                "load": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "cpu": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "memoryFree": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "at": {
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "cpu",
+                                        "memoryFree",
+                                        "at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "agents": {
                                   "minItems": 1,
                                   "type": "array",
@@ -8725,6 +8897,39 @@
                                       "connectors": {
                                         "default": false,
                                         "type": "boolean"
+                                      },
+                                      "wait": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ms": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "number",
+                                                    "minimum": 0
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "ms",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -8734,7 +8939,8 @@
                                       "modes",
                                       "defaultMode",
                                       "remoteControl",
-                                      "connectors"
+                                      "connectors",
+                                      "wait"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -8758,6 +8964,7 @@
                                 "connectors",
                                 "plugins",
                                 "claudeUsage",
+                                "load",
                                 "agents"
                               ],
                               "additionalProperties": false
@@ -8842,7 +9049,10 @@
                           ]
                         },
                         "tasksAtOnce": {
-                          "type": "number"
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -9358,10 +9568,17 @@
                     "description": "Whether Spanwire starts people's tasks on this station (#452): \"on\", \"last\" (only when no other fitting station is online) or \"off\"."
                   },
                   "tasksAtOnce": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 20,
-                    "description": "How many tasks Spanwire runs on this station at once (1-20, default 1)."
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "How many tasks Spanwire runs on this station at once (1-20); null: automatic (the default), as many as its machine, its model server and its Claude login have room for."
                   }
                 }
               }
@@ -9423,7 +9640,10 @@
                       ]
                     },
                     "tasksAtOnce": {
-                      "type": "number"
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -9930,6 +10150,38 @@
                                     }
                                   ]
                                 },
+                                "load": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "cpu": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "memoryFree": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "at": {
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "cpu",
+                                        "memoryFree",
+                                        "at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "agents": {
                                   "minItems": 1,
                                   "type": "array",
@@ -10002,6 +10254,39 @@
                                       "connectors": {
                                         "default": false,
                                         "type": "boolean"
+                                      },
+                                      "wait": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ms": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "number",
+                                                    "minimum": 0
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "ms",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -10011,7 +10296,8 @@
                                       "modes",
                                       "defaultMode",
                                       "remoteControl",
-                                      "connectors"
+                                      "connectors",
+                                      "wait"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -10035,6 +10321,7 @@
                                 "connectors",
                                 "plugins",
                                 "claudeUsage",
+                                "load",
                                 "agents"
                               ],
                               "additionalProperties": false
@@ -10119,7 +10406,10 @@
                           ]
                         },
                         "tasksAtOnce": {
-                          "type": "number"
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -11254,6 +11544,38 @@
                                       }
                                     ]
                                   },
+                                  "load": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "cpu": {
+                                            "type": "number",
+                                            "minimum": 0
+                                          },
+                                          "memoryFree": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "at": {
+                                            "type": "string",
+                                            "maxLength": 40
+                                          }
+                                        },
+                                        "required": [
+                                          "cpu",
+                                          "memoryFree",
+                                          "at"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
                                   "agents": {
                                     "minItems": 1,
                                     "type": "array",
@@ -11326,6 +11648,39 @@
                                         "connectors": {
                                           "default": false,
                                           "type": "boolean"
+                                        },
+                                        "wait": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "ms": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number",
+                                                      "minimum": 0
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "ms",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -11335,7 +11690,8 @@
                                         "modes",
                                         "defaultMode",
                                         "remoteControl",
-                                        "connectors"
+                                        "connectors",
+                                        "wait"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -11359,6 +11715,7 @@
                                   "connectors",
                                   "plugins",
                                   "claudeUsage",
+                                  "load",
                                   "agents"
                                 ],
                                 "additionalProperties": false
@@ -11443,7 +11800,10 @@
                             ]
                           },
                           "tasksAtOnce": {
-                            "type": "number"
+                            "type": [
+                              "number",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -17854,16 +18214,43 @@
                                           "maximum": 9007199254740991
                                         },
                                         "atOnce": {
-                                          "type": "integer",
-                                          "minimum": -9007199254740991,
-                                          "maximum": 9007199254740991
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": -9007199254740991,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "why": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "enum": [
+                                                "tasks",
+                                                "starting",
+                                                "unmeasured",
+                                                "cpu",
+                                                "memory",
+                                                "model_server",
+                                                "claude_limit"
+                                              ]
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
                                         "id",
                                         "name",
                                         "running",
-                                        "atOnce"
+                                        "atOnce",
+                                        "why"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -18382,16 +18769,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }
@@ -18836,16 +19250,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }
@@ -19280,16 +19721,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }
@@ -19752,16 +20220,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }
@@ -20234,16 +20729,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }
@@ -20709,16 +21231,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }
@@ -21163,16 +21712,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }
@@ -21643,16 +22219,43 @@
                                     "maximum": 9007199254740991
                                   },
                                   "atOnce": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
                                   "running",
-                                  "atOnce"
+                                  "atOnce",
+                                  "why"
                                 ],
                                 "additionalProperties": false
                               }

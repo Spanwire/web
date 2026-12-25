@@ -80,6 +80,16 @@ export function holderLook(t: Pick<Task, "state" | "stalled_at">, session: Holde
 /** The stations a waiting reason names, as words. */
 const names = (w: TaskWaiting) => w.stations.map(s => s.name).join(", ");
 
+/** One busy station's line: how many tasks it runs of how many at once, or, when it runs automatic or its load is unknown, why it is slow. */
+function busyStation(s: TaskWaiting["stations"][number], x: TasksCopy["waiting"]): string {
+  if (s.why === null || s.why === "tasks") {
+    return typeof s.atOnce === "number"
+      ? fill(x.busyOne, { name: s.name, running: s.running, atOnce: s.atOnce })
+      : fill(x.busyCount, { name: s.name, running: s.running });
+  }
+  return fill(x.busyWhy[s.why], { name: s.name });
+}
+
 /** Why an open task waits, in the reader's language. */
 export function waitingText(w: TaskWaiting, t: TasksCopy): string {
   const x = t.waiting;
@@ -87,7 +97,7 @@ export function waitingText(w: TaskWaiting, t: TasksCopy): string {
     case "offline":
       return w.stations.length ? fill(x.offlineNamed, { stations: names(w) }) : x.offline;
     case "busy":
-      return fill(x.busy, { stations: w.stations.map(s => fill(x.busyOne, { name: s.name, running: s.running, atOnce: s.atOnce })).join(", ") });
+      return fill(x.busy, { stations: w.stations.map(s => busyStation(s, x)).join(", ") });
     case "refused":
       return fill(x.refused, { stations: names(w), detail: w.detail ?? "" });
     default:

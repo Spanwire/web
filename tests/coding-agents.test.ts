@@ -49,6 +49,7 @@ const CLAUDE: CodingAgent = {
   defaultMode: "auto",
   remoteControl: true,
   connectors: true,
+  wait: null,
 };
 const QWEN: CodingAgent = {
   id: QWEN_ID,
@@ -63,6 +64,7 @@ const QWEN: CodingAgent = {
   defaultMode: "default",
   remoteControl: false,
   connectors: false,
+  wait: null,
 };
 /** What a station of protocol 12 offers, as the hub fills it in: Claude Code, its modes not reported. */
 const OLD: CodingAgent = { ...CLAUDE, modes: [] };

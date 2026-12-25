@@ -24,7 +24,7 @@ type Props = {
 /** The setting as the station has it. */
 export const taskSettingOf = (station: StationView): Setting => ({ tasks: station.tasks, tasksAtOnce: station.tasksAtOnce });
 
-type Setting = { tasks: Mode; tasksAtOnce: number };
+type Setting = { tasks: Mode; tasksAtOnce: number | null };
 type FieldsProps = { s: Setting; set: (s: Setting) => void; w: SessionsCopy["taskSetting"]; focus: boolean };
 
 /** On, only when no other station is available, or off. */
@@ -42,7 +42,7 @@ function ModeChoices({ s, set, w, focus }: FieldsProps) {
   );
 }
 
-/** How many tasks at once, 1 to 20; off while tasks are. */
+/** How many tasks at once, 1 to 20, or empty for as many as fit (automatic); off while tasks are. */
 function AtOnce({ s, set, w }: FieldsProps) {
   return (
     <label className="grid gap-1.5">
@@ -54,12 +54,12 @@ function AtOnce({ s, set, w }: FieldsProps) {
         min={1}
         max={20}
         step={1}
-        required
-        className="w-24"
-        value={s.tasksAtOnce}
+        className="w-36"
+        value={s.tasksAtOnce ?? ""}
+        placeholder={w.automatic}
         disabled={s.tasks === "off"}
         aria-describedby="tasks-at-once-hint"
-        onChange={e => set({ ...s, tasksAtOnce: Number(e.target.value) })}
+        onChange={e => set({ ...s, tasksAtOnce: e.target.value === "" ? null : Number(e.target.value) })}
       />
       <span id="tasks-at-once-hint" className={HINT}>
         {w.atOnceHint}

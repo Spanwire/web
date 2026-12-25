@@ -35,7 +35,8 @@ const HOST = {
   connectors: [],
   plugins: [],
   claudeUsage: null,
-  agents: [{ id: "claude-code", name: "Claude Code", model: null, modes: [], defaultMode: "auto", remoteControl: true, connectors: true }],
+  load: null,
+  agents: [{ id: "claude-code", name: "Claude Code", model: null, modes: [], defaultMode: "auto", remoteControl: true, connectors: true, wait: null }],
 } satisfies NonNullable<StationView["host"]>;
 const station = (more: Partial<StationView> = {}) =>
   ({
