@@ -1,5 +1,5 @@
 // Keeping the person's groups (#461): Save as group sends what loads here, Rename keeps a group's lists, Change to the current ticks keeps
-// what this station doesn't offer, and each asks in place: a name, or whether to delete, Keep first.
+// what this station doesn't offer, and each asks in place: a name, or whether to delete, Keep first. The ⋯ menu sits beside the group.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -7,7 +7,8 @@ import { renameGroup, saveAsGroup, updateGroup, type ConnectorGroup, type GroupA
 import { allTicked, noneTicked, ticked, type Offer } from "@/app/sessions/selection";
 import { copyFor } from "@/components/copy";
 
-const { Asked, GroupTools } = await import("@/app/sessions/GroupTools");
+const { Asked, GroupMenu, GroupTools } = await import("@/app/sessions/GroupTools");
+const { GroupRow } = await import("@/app/sessions/GroupRow");
 
 const EN = copyFor("en").sessions;
 const OFFER: Offer = {
@@ -18,6 +19,8 @@ const OFFER: Offer = {
   plugins: [],
 };
 const BUSINESS: ConnectorGroup = { id: "g1", name: "Business", connectors: ["Gmail", "Notion"], plugins: ["crm@tools"], updatedAt: "2026-12-25T10:00:00Z" };
+
+const HOME: ConnectorGroup = { id: "g2", name: "Home", connectors: ["Calendar"], plugins: [] };
 
 /** Actions that record what they were asked to save or delete. */
 function recording() {
@@ -77,13 +80,21 @@ describe("what is asked in place", () => {
   });
 });
 
-describe("the tools beside the row", () => {
-  const tools = (chosen: ConnectorGroup | null) =>
-    renderToStaticMarkup(createElement(GroupTools, { offer: OFFER, ticks: allTicked(OFFER), chosen, actions: recording().actions, t: EN }));
+describe("the tools of the row", () => {
+  const kept = { offer: OFFER, ticks: allTicked(OFFER), actions: recording().actions, t: EN };
 
-  it("offer Save as group, and a menu for the group last picked", () => {
-    expect(tools(null)).toContain("Save as group");
-    expect(tools(null)).not.toContain("Business: more");
-    expect(tools(BUSINESS)).toContain('aria-label="Business: more"');
+  it("offer Save as group under the row, with what it asks in place", () => {
+    const out = renderToStaticMarkup(createElement(GroupTools, { ...kept, editing: { kind: "new" }, setEditing: () => {} }));
+    expect(out).toContain("Save as group");
+    expect(out).toContain("Name of the group");
+  });
+
+  it("put the ⋯ menu of the group last picked right beside its button", () => {
+    const menu = (g: ConnectorGroup) => g.id === "g1" && createElement(GroupMenu, { ...kept, group: g, setEditing: () => {} });
+    const out = renderToStaticMarkup(createElement(GroupRow, { ...kept, setTicks: () => {}, groups: [BUSINESS, HOME], menu }));
+    expect(out).toContain('aria-label="Business: more"');
+    expect(out).not.toContain("Home: more");
+    expect(out.indexOf(">Business<")).toBeLessThan(out.indexOf("Business: more"));
+    expect(out.indexOf("Business: more")).toBeLessThan(out.indexOf(">Home<"));
   });
 });

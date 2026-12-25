@@ -1,8 +1,9 @@
-// Keeping the person's groups of connectors (#461), beside the row that picks them: "Save as group" names the current ticks; the group
-// last picked has a ⋯ menu to rename it, change it to the current ticks, or delete it, each asked in place. What a group names and this
+// Keeping the person's groups of connectors (#461), under the row that picks them: "Save as group" names the current ticks; the group
+// last picked has a ⋯ menu beside its button to rename it, change it to the current ticks, or delete it, each asked in place. What a group names and this
 // station doesn't offer stays in it (savedLists).
 import { useId, useState } from "react";
 import { fill } from "@/components/fill";
+import { ACTION_ICONS, Icon } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
 import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,8 @@ import type { Offer, Ticks } from "./selection";
 /** What is being asked in place: a name for a new group, a new name for one, or whether to delete one. */
 export type Editing = { kind: "new" } | { kind: "rename"; group: ConnectorGroup } | { kind: "delete"; group: ConnectorGroup } | null;
 
-type ToolsProps = { offer: Offer; ticks: Ticks; chosen: ConnectorGroup | null; actions: GroupActions; t: TickWords };
+type ToolsProps = { offer: Offer; ticks: Ticks; actions: GroupActions; t: TickWords };
+type MenuProps = ToolsProps & { group: ConnectorGroup; setEditing: (e: Editing) => void };
 
 /** A name asked in place, with Save and Cancel. */
 function NameForm({
@@ -83,7 +85,7 @@ function useRun(close: () => void) {
 }
 
 /** What is asked in place, if anything. */
-export function Asked({ editing, offer, ticks, actions, setEditing, t }: Omit<ToolsProps, "chosen"> & { editing: Editing; setEditing: (e: Editing) => void }) {
+export function Asked({ editing, offer, ticks, actions, setEditing, t }: ToolsProps & { editing: Editing; setEditing: (e: Editing) => void }) {
   const close = () => setEditing(null);
   const { busy, run } = useRun(close);
   if (editing?.kind === "new") {
@@ -110,32 +112,36 @@ export function Asked({ editing, offer, ticks, actions, setEditing, t }: Omit<To
   return null;
 }
 
-/** "Save as group", the ⋯ menu of the group last picked, and what either asks in place. */
-export function GroupTools({ offer, ticks, chosen, actions, t }: ToolsProps) {
-  const [editing, setEditing] = useState<Editing>(null);
+/** The ⋯ menu beside the group last picked: rename it, change it to the current ticks, or delete it. */
+export function GroupMenu({ group, offer, ticks, actions, setEditing, t }: MenuProps) {
   const say = useToast();
-  const update = async (group: ConnectorGroup) => {
+  const update = async () => {
     const r = await updateGroup(actions, offer, ticks, group);
     say(r.ok, r.ok ? fill(t.groupSaved, { name: group.name }) : r.error);
   };
   return (
+    <RowMenu
+      label={fill(t.groupMore, { name: group.name })}
+      actions={[
+        { label: t.groupRename, onSelect: () => setEditing({ kind: "rename", group }) },
+        { label: t.groupUpdate, onSelect: update },
+        { label: t.groupDelete, danger: true, onSelect: () => setEditing({ kind: "delete", group }) },
+      ]}
+    />
+  );
+}
+
+/** "Save as group", and what it or a group's ⋯ menu asks in place. */
+export function GroupTools({ editing, setEditing, ...rest }: ToolsProps & { editing: Editing; setEditing: (e: Editing) => void }) {
+  return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div>
         <Button type="button" size="sm" variant="ghost" onClick={() => setEditing({ kind: "new" })}>
-          {t.groupSave}
+          <Icon icon={ACTION_ICONS.add} />
+          {rest.t.groupSave}
         </Button>
-        {chosen && (
-          <RowMenu
-            label={fill(t.groupMore, { name: chosen.name })}
-            actions={[
-              { label: t.groupRename, onSelect: () => setEditing({ kind: "rename", group: chosen }) },
-              { label: t.groupUpdate, onSelect: () => update(chosen) },
-              { label: t.groupDelete, danger: true, onSelect: () => setEditing({ kind: "delete", group: chosen }) },
-            ]}
-          />
-        )}
       </div>
-      <Asked key={editing?.kind ?? "none"} editing={editing} offer={offer} ticks={ticks} actions={actions} setEditing={setEditing} t={t} />
+      <Asked key={editing?.kind ?? "none"} editing={editing} setEditing={setEditing} {...rest} />
     </div>
   );
 }
