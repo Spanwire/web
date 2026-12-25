@@ -6,6 +6,7 @@ import { ACTION_ICONS, Icon } from "@/components/icons";
 import type { Connector } from "@/client/types";
 import type { SessionsCopy } from "./copy";
 import type { EN_CONNECTORS } from "@/components/copy/en-connectors";
+import { useConnectorGroups } from "./connector-groups";
 import { Groups } from "./GroupRow";
 import { loadCount, type ConnectorGroup, type GroupActions } from "./groups";
 import { groupsOf, ticked, type Offer, type Ticks } from "./selection";
@@ -110,6 +111,12 @@ export function ConnectorTicks({ offer, ticks, setTicks, groups = [], actions, t
   );
 }
 
+/** The ticks with the person's groups from the hub, kept there from the row's ⋯ menu and "Save as group". */
+export function KeptTicks(props: TicksProps) {
+  const kept = useConnectorGroups();
+  return <ConnectorTicks {...props} groups={kept.groups} actions={kept.actions} />;
+}
+
 /** The ticks of the station chosen, across the form; nothing for a station without an offer. */
 export function OfferTicks({ ticking, t }: { ticking: Ticking; t: SessionsCopy }) {
   if (!ticking.offer) {
@@ -117,7 +124,7 @@ export function OfferTicks({ ticking, t }: { ticking: Ticking; t: SessionsCopy }
   }
   return (
     <div className="md:col-span-4">
-      <ConnectorTicks offer={ticking.offer} ticks={ticking.ticks} setTicks={ticking.setTicks} t={t} />
+      <KeptTicks offer={ticking.offer} ticks={ticking.ticks} setTicks={ticking.setTicks} t={t} />
     </div>
   );
 }

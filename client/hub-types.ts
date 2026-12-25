@@ -1849,6 +1849,10 @@ export type StartSessionBody = {
          */
         plugins: string[];
       };
+  /**
+   * Instead of selection: one of the person's connector groups, by name in any case (list_connector_groups). The session loads what of the group its station offers; a group of which the station offers nothing is refused, never started with everything.
+   */
+  group?: string;
 };
 /** Stop a session (its conversation is kept) */
 export type StopSessionOk = {
@@ -2227,6 +2231,10 @@ export type ReloadSessionBody = {
          */
         plugins: string[];
       };
+  /**
+   * Instead of selection: one of the person's connector groups, by name in any case (list_connector_groups). The session loads what of the group its station offers; a group of which the station offers nothing is refused, never started with everything.
+   */
+  group?: string;
 };
 /** Answer a permission prompt or a question a driven session waits on (the first answer wins) */
 export type AnswerSessionOk = {
@@ -3172,6 +3180,83 @@ export type CancelTaskOk = {
   path: string;
   url: string;
 };
+/** Your connector groups, by name */
+export type ListConnectorGroupsOk = {
+  groups: {
+    id: string;
+    name: string;
+    connectors: string[];
+    plugins: string[];
+    /**
+     * An ISO 8601 time
+     */
+    updatedAt: string;
+  }[];
+};
+/** Make a connector group: a name and the connectors and plugins it ticks */
+export type CreateConnectorGroupOk = {
+  id: string;
+  name: string;
+  connectors: string[];
+  plugins: string[];
+  /**
+   * An ISO 8601 time
+   */
+  updatedAt: string;
+};
+/** What createConnectorGroup takes in its body. */
+export type CreateConnectorGroupBody = {
+  /**
+   * The group's name, unique among the person's groups ignoring case.
+   */
+  name: string;
+  /**
+   * The connectors' names as stations offer them (list_stations: host.connectors), a plugin's servers included. Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  connectors?: string[];
+  /**
+   * The plugins' ids as stations offer them (list_stations: host.plugins). Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  plugins?: string[];
+};
+/** Change a connector group: its name, its lists or both; a list left out stays */
+export type ChangeConnectorGroupOk = {
+  id: string;
+  name: string;
+  connectors: string[];
+  plugins: string[];
+  /**
+   * An ISO 8601 time
+   */
+  updatedAt: string;
+};
+/** What changeConnectorGroup takes in its body. */
+export type ChangeConnectorGroupBody = {
+  /**
+   * The group's name, unique among the person's groups ignoring case.
+   */
+  name?: string;
+  /**
+   * The connectors' names as stations offer them (list_stations: host.connectors), a plugin's servers included. Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  connectors?: string[];
+  /**
+   * The plugins' ids as stations offer them (list_stations: host.plugins). Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  plugins?: string[];
+};
+/** Delete a connector group */
+export type DeleteConnectorGroupOk = {
+  deleted: true;
+};
 
 /** Every operation of /api/v1 by its operationId. */
 export type Operations = {
@@ -3379,6 +3464,17 @@ export type Operations = {
   failTask: { method: "POST"; path: "/tasks/{task}/fail"; params: "task"; query: never; body: FailTaskBody; ok: FailTaskOk };
   releaseTask: { method: "POST"; path: "/tasks/{task}/release"; params: "task"; query: never; body: ReleaseTaskBody; ok: ReleaseTaskOk };
   cancelTask: { method: "POST"; path: "/tasks/{task}/cancel"; params: "task"; query: never; body: never; ok: CancelTaskOk };
+  listConnectorGroups: { method: "GET"; path: "/connector-groups"; params: never; query: never; body: never; ok: ListConnectorGroupsOk };
+  createConnectorGroup: { method: "POST"; path: "/connector-groups"; params: never; query: never; body: CreateConnectorGroupBody; ok: CreateConnectorGroupOk };
+  changeConnectorGroup: {
+    method: "PATCH";
+    path: "/connector-groups/{group}";
+    params: "group";
+    query: never;
+    body: ChangeConnectorGroupBody;
+    ok: ChangeConnectorGroupOk;
+  };
+  deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
 };
 
 /** Where each operation is, for the hub client. */
@@ -3475,6 +3571,10 @@ export const OPERATIONS = {
   failTask: { method: "POST", path: "/tasks/{task}/fail" },
   releaseTask: { method: "POST", path: "/tasks/{task}/release" },
   cancelTask: { method: "POST", path: "/tasks/{task}/cancel" },
+  listConnectorGroups: { method: "GET", path: "/connector-groups" },
+  createConnectorGroup: { method: "POST", path: "/connector-groups" },
+  changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
+  deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
 } as const;
 
 /** The sessions event of /api/live/sessions. */
