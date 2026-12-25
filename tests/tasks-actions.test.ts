@@ -2,7 +2,8 @@
 // page and what happened to it, a station's setting for tasks, and whether the hub has tasks at all (a hub without them answers 404).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cancelTask, eventText, handBack, historyOf, postTask, readTask, saveTaskSetting } from "@/app/tasks/actions";
-import { forgetTasks, hasTasks } from "@/components/shell/has-tasks";
+import { ASK_AGAIN_MS, askUntilKnown, forgetTasks, hasTasks } from "@/components/shell/has-tasks";
+import { readWorkspaces } from "@/app/tasks/tasks";
 import { copyFor } from "@/components/copy";
 import { hub } from "./fake-hub";
 
@@ -93,5 +94,33 @@ describe("whether the hub has tasks", () => {
     expect(await hasTasks()).toBe(true);
     expect(await hasTasks()).toBe(true);
     expect(asked).toHaveLength(3);
+  });
+});
+
+describe("asking again after an answer that said nothing", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("asks for the workspaces again every ASK_AGAIN_MS until the hub answers, then stops", async () => {
+    vi.useFakeTimers();
+    const asked = hub([500, {}], [200, { workspaces: [{ id: "w1", name: "Home" }] }]);
+    const got: unknown[] = [];
+    const stop = askUntilKnown(readWorkspaces, x => got.push(x));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(got).toEqual([null]);
+    await vi.advanceTimersByTimeAsync(ASK_AGAIN_MS);
+    expect(got).toEqual([null, [{ id: "w1", name: "Home" }]]);
+    await vi.advanceTimersByTimeAsync(ASK_AGAIN_MS * 3);
+    expect(asked).toHaveLength(2);
+    stop();
+  });
+
+  it("stops asking once stopped", async () => {
+    vi.useFakeTimers();
+    const asked = hub([500, {}], [500, {}]);
+    const stop = askUntilKnown(readWorkspaces, () => {});
+    await vi.advanceTimersByTimeAsync(0);
+    stop();
+    await vi.advanceTimersByTimeAsync(ASK_AGAIN_MS * 3);
+    expect(asked).toHaveLength(1);
   });
 });

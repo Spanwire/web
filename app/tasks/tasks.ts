@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { call, follow, type StreamState } from "@/client/hub";
 import { useSearchParams } from "@/client/navigation";
 import type { SessionsList, StationView, TaskBoard, Workspace } from "@/client/types";
-import { useTasksKnown } from "@/components/shell/has-tasks";
+import { askUntilKnown, useTasksKnown } from "@/components/shell/has-tasks";
 import { postTask } from "./actions";
 
 /** The stations a task may name: the person's own that send their sessions to Spanwire, by name. */
@@ -29,14 +29,13 @@ export function taskAgents(stations: StationView[]): { id: string; name: string 
 /** The workspace the board shows: the one the address names while the person is in it, else their first. */
 export const shownWorkspace = (workspaces: Workspace[], asked: string | null): Workspace | undefined => workspaces.find(w => w.id === asked) ?? workspaces[0];
 
-/** The person's workspaces: undefined while asked, null when the hub didn't answer them. */
+/** The person's workspaces, or null when the hub didn't answer them. */
+export const readWorkspaces = (): Promise<Workspace[] | null> => call("listWorkspaces").then(r => (r.ok ? r.value.workspaces : null));
+
+/** The person's workspaces: undefined while asked, null while the hub doesn't answer them (asked again every 10 seconds). */
 function useWorkspaces() {
   const [workspaces, setWorkspaces] = useState<Workspace[] | null | undefined>(undefined);
-  useEffect(() => {
-    call("listWorkspaces").then(r => {
-      setWorkspaces(r.ok ? r.value.workspaces : null);
-    });
-  }, []);
+  useEffect(() => askUntilKnown(readWorkspaces, setWorkspaces), []);
   return workspaces;
 }
 

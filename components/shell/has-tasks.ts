@@ -32,29 +32,35 @@ export function forgetTasks() {
 /** How often a page asks again after an answer that said nothing. */
 export const ASK_AGAIN_MS = 10_000;
 
+/**
+ * Asks with `ask` and hands each answer to `got`; an answer that said nothing (null) is asked again every ASK_AGAIN_MS until one does.
+ * Returns what stops it, for an effect's cleanup.
+ */
+export function askUntilKnown<T>(ask: () => Promise<T | null>, got: (x: T | null) => void): () => void {
+  let live = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const once = () => {
+    ask().then(x => {
+      if (!live) {
+        return;
+      }
+      got(x);
+      if (x === null) {
+        timer = setTimeout(once, ASK_AGAIN_MS);
+      }
+    });
+  };
+  once();
+  return () => {
+    live = false;
+    clearTimeout(timer);
+  };
+}
+
 /** Whether the hub has tasks: undefined while asked, null after an answer that said nothing (asked again every 10 seconds). */
 export function useTasksKnown(): boolean | null | undefined {
   const [has, setHas] = useState<boolean | null | undefined>(known);
-  useEffect(() => {
-    let live = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const ask = () => {
-      hasTasks().then(x => {
-        if (!live) {
-          return;
-        }
-        setHas(x);
-        if (x === null) {
-          timer = setTimeout(ask, ASK_AGAIN_MS);
-        }
-      });
-    };
-    ask();
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, []);
+  useEffect(() => askUntilKnown(hasTasks, setHas), []);
   return has;
 }
 
