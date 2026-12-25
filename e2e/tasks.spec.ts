@@ -49,7 +49,7 @@ async function turnOnTasks(page: Page, card: Locator, st: FakeStation) {
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("radio", { name: "On", exact: true }).check();
   await dialog.getByRole("button", { name: "Save tasks setting" }).click();
-  await expect(page.getByText("task-box takes tasks as set.")).toBeVisible();
+  await expect(page.getByTestId("toast").getByText("task-box takes tasks as set.")).toBeVisible();
   // Spanwire opens a session on the station (answered from the fixture), then prompts it with the task.
   const [opened, prompted] = await st.acpIn(2, 15_000);
   expect(opened).toMatchObject({ method: "session/new" });
