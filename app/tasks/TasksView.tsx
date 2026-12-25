@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { GROUPS, grouped, type Group, type TasksCopy } from "./board";
 import { NewTask } from "./NewTask";
+import { finishFor } from "./actions";
 import { TaskCard } from "./TaskCard";
 import { useTasks, type WorkspaceTasks } from "./tasks";
 
@@ -50,7 +51,7 @@ function Column({ group, tasks, sessions, t, when }: ColumnProps) {
       {tasks.length ? (
         <ul className="grid gap-2">
           {tasks.map(x => (
-            <TaskCard key={x.id} task={x} sessions={sessions} t={t} when={when} />
+            <TaskCard key={x.id} task={x} sessions={sessions} finish={finishFor(t)} t={t} when={when} />
           ))}
         </ul>
       ) : (

@@ -18,6 +18,7 @@ import type { Done } from "../sessions/run-as";
 import { eventText } from "./actions";
 import { holderLook, holderSession, type HolderSession, type TasksCopy } from "./board";
 import { HolderState, Waiting } from "./TaskCard";
+import { FinishButtons, type Finish } from "./FinishTask";
 import { useTask } from "./task";
 
 const CARD = "grid gap-2 rounded-2xl border border-border bg-card p-4";
@@ -49,6 +50,21 @@ function SessionFact({ task, session, t }: { task: TaskWhole; session: HolderSes
   );
 }
 
+/** Who has it and where, and who finished it in its session's place (#466). */
+function Hands({ task, t }: { task: TaskWhole; t: TasksCopy }) {
+  return (
+    <>
+      {task.holder && (
+        <Fact name={t.takenBy}>
+          {task.holder.name}
+          {task.holder.station && ` ${fill(t.onStation, { station: task.holder.station.name })}`}
+        </Fact>
+      )}
+      {task.finished_by && <Fact name={t.finish.by}>{task.finished_by.name}</Fact>}
+    </>
+  );
+}
+
 /** Who posted it and when, who has it and where, what it needs, and its session. */
 function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
   const finished = task.state !== "open" && task.state !== "claimed";
@@ -64,12 +80,7 @@ function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSes
           {task.poster ? `${task.poster.name}, ` : ""}
           <time dateTime={task.created_at}>{when(task.created_at)}</time>
         </Fact>
-        {task.holder && (
-          <Fact name={t.takenBy}>
-            {task.holder.name}
-            {task.holder.station && ` ${fill(t.onStation, { station: task.holder.station.name })}`}
-          </Fact>
-        )}
+        <Hands task={task} t={t} />
         <Fact name={t.needs}>{needs || t.needsAny}</Fact>
         {(session || !finished) && (
           <Fact name={t.session}>
@@ -161,14 +172,21 @@ export const cancelAsk = (t: TasksCopy, run: Ask["run"]): Ask => ({
   run,
 });
 
-/** Cancel and Hand back while the task is open or claimed, each asking first what it puts at stake. */
-function Actions({ task, cancel, handBack, t }: { task: TaskWhole; cancel: Ask["run"]; handBack: Ask["run"]; t: TasksCopy }) {
+type ActionProps = { task: TaskWhole; stalled: boolean; cancel: Ask["run"]; handBack: Ask["run"]; finish: Finish; t: TasksCopy };
+
+/**
+ * Cancel and Hand back while the task is open or claimed, each asking first what it puts at stake; on a task in progress, Mark as done and
+ * It didn't work too (#466): first when its session stopped without a result, last while it works.
+ */
+export function Actions({ task, stalled, cancel, handBack, finish, t }: ActionProps) {
   const [asking, setAsking] = useState<Ask | null>(null);
   if (task.state !== "open" && task.state !== "claimed") {
     return null;
   }
+  const finishing = task.state === "claimed" && <FinishButtons finish={finish} t={t} />;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" data-testid="task-actions">
+      {stalled && finishing}
       {task.state === "claimed" && (
         <Button variant="secondary" onClick={() => setAsking(handBackAsk(task.holder?.name ?? t.someone, t, handBack))}>
           <Icon icon={ACTION_ICONS.undo} />
@@ -179,6 +197,7 @@ function Actions({ task, cancel, handBack, t }: { task: TaskWhole; cancel: Ask["
         <Icon icon={ACTION_ICONS.revoke} />
         {t.cancel}
       </Button>
+      {!stalled && finishing}
       <AskDialog asking={asking} setAsking={setAsking} />
     </div>
   );
@@ -213,20 +232,21 @@ export function Stalled({ session, t }: { session: HolderSession | null; t: Task
   );
 }
 
-type MainProps = { task: TaskWhole; session: HolderSession | null; cancel: Ask["run"]; handBack: Ask["run"]; t: TasksCopy };
+type MainProps = { task: TaskWhole; session: HolderSession | null; cancel: Ask["run"]; handBack: Ask["run"]; finish: Finish; t: TasksCopy };
 
 /** The state, the actions, why it waits or that it stopped, the whole text and the result. */
-function Main({ task, session, cancel, handBack, t }: MainProps) {
+function Main({ task, session, cancel, handBack, finish, t }: MainProps) {
+  const stalled = holderLook(task, session) === "stalled";
   return (
     <div className="grid min-w-0 gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={STATE_LOOK[task.state]} dot data-testid="task-state">
           {t.states[task.state]}
         </Badge>
-        <Actions task={task} cancel={cancel} handBack={handBack} t={t} />
+        <Actions task={task} stalled={stalled} cancel={cancel} handBack={handBack} finish={finish} t={t} />
       </div>
       {task.state === "open" && <Waiting task={task} t={t} />}
-      {holderLook(task, session) === "stalled" && <Stalled session={session} t={t} />}
+      {stalled && <Stalled session={session} t={t} />}
       <section aria-labelledby="task-text" className={CARD}>
         <h2 id="task-text" className={H2}>
           {t.text}
@@ -240,7 +260,7 @@ function Main({ task, session, cancel, handBack, t }: MainProps) {
 
 /** The task's page under the shell, where the toasts are. */
 function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
-  const { task, history, sessions, cancel, handBack } = useTask(id);
+  const { task, history, sessions, cancel, handBack, finish } = useTask(id, t);
   const when = useDates("short");
   const session = task ? holderSession(task, sessions) : null;
   if (task === undefined) {
@@ -251,7 +271,7 @@ function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
   }
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <Main task={task} session={session} cancel={cancel} handBack={handBack} t={t} />
+      <Main task={task} session={session} cancel={cancel} handBack={handBack} finish={finish} t={t} />
       <div className="grid min-w-0 gap-4">
         <Facts task={task} session={session} t={t} when={when} />
         <History events={history} t={t} when={when} />

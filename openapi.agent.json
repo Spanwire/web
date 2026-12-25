@@ -1335,6 +1335,29 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "finished_by": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "person": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "person"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "result": {
                             "type": [
                               "string",
@@ -1471,6 +1494,7 @@
                           "holder",
                           "claim",
                           "lost_claims",
+                          "finished_by",
                           "result",
                           "result_cut",
                           "waiting",
@@ -1839,6 +1863,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -1975,6 +2022,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -2269,6 +2317,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -2405,6 +2476,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -2689,6 +2761,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -2825,6 +2920,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -3137,6 +3233,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -3273,6 +3392,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -3595,6 +3715,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -3731,6 +3874,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -4046,6 +4190,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -4182,6 +4349,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -4476,6 +4644,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -4612,6 +4803,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",

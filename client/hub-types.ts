@@ -1849,6 +1849,10 @@ export type StartSessionBody = {
          */
         plugins: string[];
       };
+  /**
+   * Instead of selection: one of the person's connector groups, by name in any case (list_connector_groups). The session loads what of the group its station offers; a group of which the station offers nothing is refused, never started with everything.
+   */
+  group?: string;
 };
 /** Stop a session (its conversation is kept) */
 export type StopSessionOk = {
@@ -2227,6 +2231,10 @@ export type ReloadSessionBody = {
          */
         plugins: string[];
       };
+  /**
+   * Instead of selection: one of the person's connector groups, by name in any case (list_connector_groups). The session loads what of the group its station offers; a group of which the station offers nothing is refused, never started with everything.
+   */
+  group?: string;
 };
 /** Answer a permission prompt or a question a driven session waits on (the first answer wins) */
 export type AnswerSessionOk = {
@@ -2677,6 +2685,10 @@ export type ListTasksOk = {
     } | null;
     claim: number;
     lost_claims: number;
+    finished_by: {
+      name: string;
+      person: string;
+    } | null;
     result: string | null;
     result_cut: boolean;
     waiting: {
@@ -2761,6 +2773,10 @@ export type PostTaskOk = {
   } | null;
   claim: number;
   lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
   result: string | null;
   result_cut: boolean;
   waiting: {
@@ -2840,6 +2856,10 @@ export type GetTaskOk = {
   } | null;
   claim: number;
   lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
   result: string | null;
   result_cut: boolean;
   waiting: {
@@ -2896,6 +2916,10 @@ export type ClaimTaskOk = {
   } | null;
   claim: number;
   lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
   result: string | null;
   result_cut: boolean;
   waiting: {
@@ -2952,6 +2976,10 @@ export type CompleteTaskOk = {
   } | null;
   claim: number;
   lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
   result: string | null;
   result_cut: boolean;
   waiting: {
@@ -3019,6 +3047,10 @@ export type FailTaskOk = {
   } | null;
   claim: number;
   lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
   result: string | null;
   result_cut: boolean;
   waiting: {
@@ -3086,6 +3118,10 @@ export type ReleaseTaskOk = {
   } | null;
   claim: number;
   lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
   result: string | null;
   result_cut: boolean;
   waiting: {
@@ -3149,6 +3185,10 @@ export type CancelTaskOk = {
   } | null;
   claim: number;
   lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
   result: string | null;
   result_cut: boolean;
   waiting: {
@@ -3171,6 +3211,158 @@ export type CancelTaskOk = {
   stalled_at: string | null;
   path: string;
   url: string;
+};
+/** Mark a task in progress as done or failed, in place of its holder */
+export type FinishTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
+};
+/** What finishTask takes in its body. */
+export type FinishTaskBody = {
+  /**
+   * The number of your claim, as claim_task returned it (the task's claim).
+   */
+  claim: number;
+  /**
+   * How the task ended: "done" (the work is done) or "failed" (it didn't work).
+   */
+  outcome: "done" | "failed";
+  /**
+   * Optional: where the result is (a link, for example), or why it didn't work, for whoever reads the task.
+   */
+  result?: string;
+};
+/** Your connector groups, by name */
+export type ListConnectorGroupsOk = {
+  groups: {
+    id: string;
+    name: string;
+    connectors: string[];
+    plugins: string[];
+    /**
+     * An ISO 8601 time
+     */
+    updatedAt: string;
+  }[];
+};
+/** Make a connector group: a name and the connectors and plugins it ticks */
+export type CreateConnectorGroupOk = {
+  id: string;
+  name: string;
+  connectors: string[];
+  plugins: string[];
+  /**
+   * An ISO 8601 time
+   */
+  updatedAt: string;
+};
+/** What createConnectorGroup takes in its body. */
+export type CreateConnectorGroupBody = {
+  /**
+   * The group's name, unique among the person's groups ignoring case.
+   */
+  name: string;
+  /**
+   * The connectors' names as stations offer them (list_stations: host.connectors), a plugin's servers included. Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  connectors?: string[];
+  /**
+   * The plugins' ids as stations offer them (list_stations: host.plugins). Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  plugins?: string[];
+};
+/** Change a connector group: its name, its lists or both; a list left out stays */
+export type ChangeConnectorGroupOk = {
+  id: string;
+  name: string;
+  connectors: string[];
+  plugins: string[];
+  /**
+   * An ISO 8601 time
+   */
+  updatedAt: string;
+};
+/** What changeConnectorGroup takes in its body. */
+export type ChangeConnectorGroupBody = {
+  /**
+   * The group's name, unique among the person's groups ignoring case.
+   */
+  name?: string;
+  /**
+   * The connectors' names as stations offer them (list_stations: host.connectors), a plugin's servers included. Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  connectors?: string[];
+  /**
+   * The plugins' ids as stations offer them (list_stations: host.plugins). Left out when changing a group, it keeps its own.
+   *
+   * @maxItems 500
+   */
+  plugins?: string[];
+};
+/** Delete a connector group */
+export type DeleteConnectorGroupOk = {
+  deleted: true;
 };
 
 /** Every operation of /api/v1 by its operationId. */
@@ -3379,6 +3571,18 @@ export type Operations = {
   failTask: { method: "POST"; path: "/tasks/{task}/fail"; params: "task"; query: never; body: FailTaskBody; ok: FailTaskOk };
   releaseTask: { method: "POST"; path: "/tasks/{task}/release"; params: "task"; query: never; body: ReleaseTaskBody; ok: ReleaseTaskOk };
   cancelTask: { method: "POST"; path: "/tasks/{task}/cancel"; params: "task"; query: never; body: never; ok: CancelTaskOk };
+  finishTask: { method: "POST"; path: "/tasks/{task}/finish"; params: "task"; query: never; body: FinishTaskBody; ok: FinishTaskOk };
+  listConnectorGroups: { method: "GET"; path: "/connector-groups"; params: never; query: never; body: never; ok: ListConnectorGroupsOk };
+  createConnectorGroup: { method: "POST"; path: "/connector-groups"; params: never; query: never; body: CreateConnectorGroupBody; ok: CreateConnectorGroupOk };
+  changeConnectorGroup: {
+    method: "PATCH";
+    path: "/connector-groups/{group}";
+    params: "group";
+    query: never;
+    body: ChangeConnectorGroupBody;
+    ok: ChangeConnectorGroupOk;
+  };
+  deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
 };
 
 /** Where each operation is, for the hub client. */
@@ -3475,6 +3679,11 @@ export const OPERATIONS = {
   failTask: { method: "POST", path: "/tasks/{task}/fail" },
   releaseTask: { method: "POST", path: "/tasks/{task}/release" },
   cancelTask: { method: "POST", path: "/tasks/{task}/cancel" },
+  finishTask: { method: "POST", path: "/tasks/{task}/finish" },
+  listConnectorGroups: { method: "GET", path: "/connector-groups" },
+  createConnectorGroup: { method: "POST", path: "/connector-groups" },
+  changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
+  deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
 } as const;
 
 /** The sessions event of /api/live/sessions. */
@@ -3921,6 +4130,10 @@ export type LiveTasksTasks = {
     } | null;
     claim: number;
     lost_claims: number;
+    finished_by: {
+      name: string;
+      person: string;
+    } | null;
     result: string | null;
     result_cut: boolean;
     waiting: {

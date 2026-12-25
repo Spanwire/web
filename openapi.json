@@ -12136,6 +12136,10 @@
                       }
                     ],
                     "description": "Which connectors and plugins a driven session loads: \"all\" (the default, everything its station offers), \"none\" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false)."
+                  },
+                  "group": {
+                    "description": "Instead of selection: one of the person's connector groups, by name in any case (list_connector_groups). The session loads what of the group its station offers; a group of which the station offers nothing is refused, never started with everything.",
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -14614,6 +14618,10 @@
                       }
                     ],
                     "description": "Which connectors and plugins a driven session loads: \"all\" (the default, everything its station offers), \"none\" (none but the plugins the station keeps for every session), or {connectors, plugins} with the names from the station's offer (list_stations: host.connectors and host.plugins). Spanwire's own MCP server is always on. The station refuses a name it doesn't offer. Not for a background session (driven: false)."
+                  },
+                  "group": {
+                    "description": "Instead of selection: one of the person's connector groups, by name in any case (list_connector_groups). The session loads what of the group its station offers; a group of which the station offers nothing is refused, never started with everything.",
+                    "type": "string"
                   }
                 }
               }
@@ -17639,6 +17647,29 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "finished_by": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "person": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "person"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "result": {
                             "type": [
                               "string",
@@ -17775,6 +17806,7 @@
                           "holder",
                           "claim",
                           "lost_claims",
+                          "finished_by",
                           "result",
                           "result_cut",
                           "waiting",
@@ -18143,6 +18175,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -18279,6 +18334,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -18573,6 +18629,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -18709,6 +18788,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -18993,6 +19073,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -19129,6 +19232,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -19441,6 +19545,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -19577,6 +19704,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -19899,6 +20027,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -20035,6 +20186,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -20350,6 +20502,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -20486,6 +20661,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -20780,6 +20956,29 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "result": {
                       "type": [
                         "string",
@@ -20916,6 +21115,7 @@
                     "holder",
                     "claim",
                     "lost_claims",
+                    "finished_by",
                     "result",
                     "result_cut",
                     "waiting",
@@ -20954,6 +21154,995 @@
           },
           "403": {
             "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{task}/finish": {
+      "post": {
+        "operationId": "finishTask",
+        "summary": "Mark a task in progress as done or failed, in place of its holder",
+        "description": "The REST counterpart of the MCP tool `finish_task`.",
+        "tags": [
+          "Tasks"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "description": "The task's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "claim": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "The number of your claim, as claim_task returned it (the task's claim)."
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "done",
+                      "failed"
+                    ],
+                    "description": "How the task ended: \"done\" (the work is done) or \"failed\" (it didn't work)."
+                  },
+                  "result": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Optional: where the result is (a link, for example), or why it didn't work, for whoever reads the task."
+                  }
+                },
+                "required": [
+                  "claim",
+                  "outcome"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Finished, by you",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "workspace": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "text_cut": {
+                      "type": "boolean"
+                    },
+                    "needs": {
+                      "type": "object",
+                      "properties": {
+                        "coding_agent": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "os": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "linux",
+                                "macos",
+                                "windows"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "station": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "name": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "coding_agent",
+                        "os",
+                        "station"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "claimed",
+                        "done",
+                        "failed",
+                        "cancelled"
+                      ]
+                    },
+                    "poster": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "holder": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person",
+                            "station",
+                            "session"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "claim": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lost_claims": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "result": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "result_cut": {
+                      "type": "boolean"
+                    },
+                    "waiting": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    },
+                    "claimed_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "finished_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "stalled_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "workspace",
+                    "text",
+                    "text_cut",
+                    "needs",
+                    "state",
+                    "poster",
+                    "holder",
+                    "claim",
+                    "lost_claims",
+                    "finished_by",
+                    "result",
+                    "result_cut",
+                    "waiting",
+                    "tries",
+                    "created_at",
+                    "claimed_at",
+                    "finished_at",
+                    "stalled_at",
+                    "path",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connector-groups": {
+      "get": {
+        "operationId": "listConnectorGroups",
+        "summary": "Your connector groups, by name",
+        "description": "The REST counterpart of the MCP tool `list_connector_groups`.",
+        "tags": [
+          "Connector groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your groups",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "connectors": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "plugins": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "description": "An ISO 8601 time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "connectors",
+                          "plugins",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "groups"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createConnectorGroup",
+        "summary": "Make a connector group: a name and the connectors and plugins it ticks",
+        "description": "The REST counterpart of the MCP tool `save_connector_group`.",
+        "tags": [
+          "Connector groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "The group's name, unique among the person's groups ignoring case.",
+                    "type": "string"
+                  },
+                  "connectors": {
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "description": "The connectors' names as stations offer them (list_stations: host.connectors), a plugin's servers included. Left out when changing a group, it keeps its own."
+                  },
+                  "plugins": {
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "description": "The plugins' ids as stations offer them (list_stations: host.plugins). Left out when changing a group, it keeps its own."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Made",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "connectors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "plugins": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "connectors",
+                    "plugins",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connector-groups/{group}": {
+      "patch": {
+        "operationId": "changeConnectorGroup",
+        "summary": "Change a connector group: its name, its lists or both; a list left out stays",
+        "description": "The REST counterpart of the MCP tool `save_connector_group`.",
+        "tags": [
+          "Connector groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "description": "The connector group's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "The group's name, unique among the person's groups ignoring case.",
+                    "type": "string"
+                  },
+                  "connectors": {
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "description": "The connectors' names as stations offer them (list_stations: host.connectors), a plugin's servers included. Left out when changing a group, it keeps its own."
+                  },
+                  "plugins": {
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "description": "The plugins' ids as stations offer them (list_stations: host.plugins). Left out when changing a group, it keeps its own."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "connectors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "plugins": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "connectors",
+                    "plugins",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteConnectorGroup",
+        "summary": "Delete a connector group",
+        "description": "The REST counterpart of the MCP tool `delete_connector_group`.",
+        "tags": [
+          "Connector groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "description": "The connector group's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
             "content": {
               "application/json": {
                 "schema": {

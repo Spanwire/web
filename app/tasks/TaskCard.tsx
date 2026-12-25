@@ -6,6 +6,7 @@ import { fill } from "@/components/fill";
 import { Icon, TONE_ICONS } from "@/components/icons";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { FinishButtons, type Finish } from "./FinishTask";
 import { firstLines, holderLook, holderSession, sinceOf, waitingLinks, waitingText, type HolderLook, type HolderSession, type TasksCopy } from "./board";
 
 const STATE_LOOK = { done: "success", failed: "destructive", cancelled: "neutral" } as const;
@@ -60,8 +61,11 @@ export function HolderState({ look, session, holder, t }: StateProps) {
   return <SessionBadge href={session.href} label={label} word={word} variant={look === "needs_you" ? "warning" : "neutral"} />;
 }
 
-/** Who has the task, or who posted it while nobody has it. */
-function whoOf(task: Task, t: TasksCopy): string | null {
+/** Who has the task, who finished it in its session's place (#466), or who posted it while nobody has it. */
+export function whoOf(task: Task, t: TasksCopy): string | null {
+  if (task.finished_by) {
+    return fill(task.state === "failed" ? t.finish.failedBy : t.finish.doneBy, { name: task.finished_by.name });
+  }
   if (task.holder) {
     return fill(task.state === "claimed" ? t.heldBy : t.doneBy, { name: task.holder.name });
   }
@@ -97,10 +101,22 @@ function Finished({ task, t }: { task: Task; t: TasksCopy }) {
   );
 }
 
-type CardProps = { task: Task; sessions: SessionView[]; t: TasksCopy; when: (at: string) => string };
+/** Mark as done and It didn't work on a stalled card, above the link that covers it. */
+function CardFinish({ finish, t }: { finish: Finish; t: TasksCopy }) {
+  return (
+    <div className="relative z-10 flex flex-wrap gap-2" data-testid="task-finish">
+      <FinishButtons finish={finish} small t={t} />
+    </div>
+  );
+}
 
-/** One task as a card; the whole card opens the task, "Needs you" and "Stopped without a result" open its session. */
-export function TaskCard({ task, sessions, t, when }: CardProps) {
+type CardProps = { task: Task; sessions: SessionView[]; finish?: (task: Task) => Finish; t: TasksCopy; when: (at: string) => string };
+
+/**
+ * One task as a card; the whole card opens the task, "Needs you" and "Stopped without a result" open its session, and a stalled task offers
+ * Mark as done and It didn't work right there (#466).
+ */
+export function TaskCard({ task, sessions, finish, t, when }: CardProps) {
   const session = task.state === "claimed" ? holderSession(task, sessions) : null;
   const look = holderLook(task, session);
   return (
@@ -119,6 +135,7 @@ export function TaskCard({ task, sessions, t, when }: CardProps) {
           <Finished task={task} t={t} />
         </div>
       )}
+      {look === "stalled" && finish && <CardFinish finish={finish(task)} t={t} />}
       {task.state === "open" && (
         <div className="relative z-10">
           <Waiting task={task} t={t} />
