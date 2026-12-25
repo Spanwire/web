@@ -112,6 +112,8 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
     "api_token.revoke": { label: "API-Token widerrufen", done: "API-Token {detail} widerrufen" },
     "task.done": { label: "Aufgabe erledigt", done: "{agent} hat die Aufgabe „{detail}“ erledigt" },
     "task.failed": { label: "Aufgabe gescheitert", failed: "{agent} konnte die Aufgabe „{detail}“ nicht erledigen" },
+    "task.marked_done": { label: "Aufgabe als erledigt markiert", done: "{agent} hat die Aufgabe „{detail}“ als erledigt markiert" },
+    "task.marked_failed": { label: "Aufgabe als gescheitert markiert", failed: "{agent} hat die Aufgabe „{detail}“ als gescheitert markiert" },
     "task.stuck": { label: "Aufgabe angehalten", event: "Spanwire startet die Aufgabe „{detail}“ nicht mehr: Drei Starts endeten ohne Ergebnis" },
     "task.stalled": {
       label: "Aufgabe braucht einen Blick",
