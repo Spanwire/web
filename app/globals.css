@@ -267,3 +267,10 @@ html.spanwire-native.macos:not(.fullscreen) .window-bar {
     font-size: max(16px, 1em);
   }
 }
+
+/* In the iPhone app, text follows the size the person chose in Settings: the app tells it as a share of the default (Spanwire/native's
+   bridge.js), and WebKit scales the text, which then wraps, without zooming the page (Spanwire/spanwire#465). */
+html.spanwire-native.ios {
+  -webkit-text-size-adjust: var(--spanwire-text-size, 100%);
+  text-size-adjust: var(--spanwire-text-size, 100%);
+}
