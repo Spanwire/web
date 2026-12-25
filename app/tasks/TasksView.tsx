@@ -85,7 +85,7 @@ function Note({ children }: { children: React.ReactNode }) {
 }
 
 /** Why there is no board yet: tasks unknown or unreachable, no workspace, or still connecting; null once it can be shown. */
-function NoBoard({ s, t }: { s: ReturnType<typeof useTasks>; t: TasksCopy }) {
+export function NoBoard({ s, t }: { s: Pick<ReturnType<typeof useTasks>, "available" | "workspaces">; t: TasksCopy }) {
   if (s.available === false) {
     return <Note>{t.unavailable}</Note>;
   }

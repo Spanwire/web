@@ -1,8 +1,9 @@
 // The task board's logic (#453): three groups, the first lines of a task, the holder's session found live (needs you comes from there,
 // not from the task), since when, and why an open task waits, in either language, with the stations whose settings help.
 import { describe, expect, it } from "vitest";
-import type { SessionView, TaskWaiting } from "@/client/types";
+import type { SessionView, StationView, TaskWaiting } from "@/client/types";
 import { firstLines, grouped, holderLook, holderSession, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
+import { taskStations } from "@/app/tasks/tasks";
 import { copyFor } from "@/components/copy";
 import { EIGHT, task } from "./task-fixture";
 
@@ -112,5 +113,12 @@ describe("why an open task waits", () => {
     expect(waitingLinks(off, EN)).toEqual([{ href: "/sessions/a%20b?settings=tasks", label: "Settings of Mac" }]);
     expect(waitingLinks(waits({ reason: "tasks_off" }), EN)).toEqual([{ href: "/sessions", label: "Stations" }]);
     expect(waitingLinks(waits({ reason: "busy" }), EN)).toEqual([]);
+  });
+});
+
+describe("the stations a task may name", () => {
+  it("offers the person's connected stations by name, not those that only show presence", () => {
+    const st = (name: string, boundary: StationView["boundary"]) => ({ id: name, name, boundary }) as StationView;
+    expect(taskStations([st("Mac", "connected"), st("Laptop", "presence"), st("Box", "connected")]).map(s => s.name)).toEqual(["Box", "Mac"]);
   });
 });

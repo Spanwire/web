@@ -106,7 +106,8 @@ function History({ events, t, when }: { events: Event[]; t: TasksCopy; when: (at
   );
 }
 
-type Ask = { title: string; body: string; keep: string; confirm: string; done: string; run: () => Promise<Done<unknown>> };
+/** A question before an action: what it says, its buttons, what it says when done, and the action. */
+export type Ask = { title: string; body: string; keep: string; confirm: string; done: string; run: () => Promise<Done<unknown>> };
 
 /** The confirmation before an action: what it puts at stake, Keep focused first. */
 function AskDialog({ asking, setAsking }: { asking: Ask | null; setAsking: (a: Ask | null) => void }) {
@@ -141,7 +142,7 @@ function AskDialog({ asking, setAsking }: { asking: Ask | null; setAsking: (a: A
 }
 
 /** Handing back asks first, naming who stops working on it. */
-const handBackAsk = (holder: string, t: TasksCopy, run: Ask["run"]): Ask => ({
+export const handBackAsk = (holder: string, t: TasksCopy, run: Ask["run"]): Ask => ({
   title: t.handBackTitle,
   body: fill(t.handBackBody, { name: holder }),
   keep: fill(t.handBackKeep, { name: holder }),
@@ -151,7 +152,7 @@ const handBackAsk = (holder: string, t: TasksCopy, run: Ask["run"]): Ask => ({
 });
 
 /** Cancelling asks first, saying that the agent stops working on it. */
-const cancelAsk = (t: TasksCopy, run: Ask["run"]): Ask => ({
+export const cancelAsk = (t: TasksCopy, run: Ask["run"]): Ask => ({
   title: t.cancelTitle,
   body: t.cancelBody,
   keep: t.cancelKeep,
@@ -196,7 +197,7 @@ function Result({ task, t }: { task: TaskWhole; t: TasksCopy }) {
 }
 
 /** The session went quiet without a result: what that means, and the ways out (its session, or Hand back above). */
-function Stalled({ session, t }: { session: HolderSession | null; t: TasksCopy }) {
+export function Stalled({ session, t }: { session: HolderSession | null; t: TasksCopy }) {
   return (
     <section aria-labelledby="task-stalled" className={CARD} data-testid="task-stalled">
       <h2 id="task-stalled" className={H2}>

@@ -23,9 +23,13 @@ vi.mock("@/client/navigation", () => {
 const { TaskCard } = await import("@/app/tasks/TaskCard");
 const { TasksPart } = await import("@/app/sessions/TasksPart");
 const { Sidebar } = await import("@/components/shell/Sidebar");
+const { Stalled, cancelAsk, handBackAsk } = await import("@/app/tasks/TaskView");
+const { NoBoard } = await import("@/app/tasks/TasksView");
 
 const EN = copyFor("en");
-const HOLDER = { name: "mac-claude-1", person: "marcel", station: { id: "st1", name: "Mac" }, session: "s1" };
+const AGENT = "mac-claude-1";
+const SESSION_LINK = 'href="/sessions/st1/s1"';
+const HOLDER = { name: AGENT, person: "marcel", station: { id: "st1", name: "Mac" }, session: "s1" };
 const when = (at: string) => at.slice(11, 16);
 const card = (t: ReturnType<typeof task>, sessions: SessionView[] = []) =>
   renderToStaticMarkup(createElement(TaskCard, { task: t, sessions, t: EN.tasks, when }));
@@ -43,7 +47,7 @@ describe("a task on the board", () => {
 
   it("says Needs you from the holder's live session, and leads there in one click", () => {
     const html = card(task({ state: "claimed", holder: HOLDER }), live("needs_you"));
-    expect(html).toContain('href="/sessions/st1/s1"');
+    expect(html).toContain(SESSION_LINK);
     expect(html).toContain('aria-label="mac-claude-1 needs you: open its session"');
   });
 
@@ -72,7 +76,7 @@ describe("how a held task's session is doing", () => {
   it("says a task stopped without a result, and leads to its session", () => {
     const html = card(task({ state: "claimed", holder: HOLDER, stalled_at: EIGHT }), []);
     expect(html).toContain('aria-label="mac-claude-1 stopped without a result: open its session"');
-    expect(html).toContain('href="/sessions/st1/s1"');
+    expect(html).toContain(SESSION_LINK);
     expect(card(task({ state: "claimed", holder: HOLDER, stalled_at: EIGHT }), live("working"))).not.toContain("Stopped without a result");
   });
 });
@@ -124,7 +128,7 @@ describe("the notifications about tasks", () => {
     tone,
     station: null,
     session: null,
-    agent: { id: "a", name: "mac-claude-1" },
+    agent: { id: "a", name: AGENT },
     detail: "Fix the link",
   });
 
@@ -137,5 +141,36 @@ describe("the notifications about tasks", () => {
     expect(headline(copyFor("de").notifications, n("task.stalled", "attention"))).toBe(
       "mac-claude-1 hat an der Aufgabe „Fix the link“ aufgehört, ohne sie zu erledigen; sie braucht einen Blick",
     );
+  });
+});
+
+describe("a task's page and the board's notes", () => {
+  const run = async () => ({ ok: true as const, value: undefined });
+
+  it("asks before cancelling, saying the agent stops and its session stays, in either language", () => {
+    const en = cancelAsk(EN.tasks, run);
+    expect(en).toMatchObject({ title: EN.tasks.cancelTitle, confirm: "Cancel task", keep: EN.tasks.cancelKeep, done: EN.tasks.cancelled });
+    expect(en.body).toContain("the agent stops working on it; its session stays");
+    expect(cancelAsk(copyFor("de").tasks, run).confirm).toBe(copyFor("de").tasks.cancel);
+    expect(handBackAsk(AGENT, EN.tasks, run).keep).toBe(`Leave it with ${AGENT}`);
+  });
+
+  it("says a stalled task stopped without a result, and leads to its session", () => {
+    const html = renderToStaticMarkup(createElement(Stalled, { session: { href: "/sessions/st1/s1", state: null, station: "Mac" }, t: EN.tasks }));
+    expect(html).toContain("Stopped without a result");
+    expect(html).toContain(EN.tasks.stalledHelp.replace("'", "&#x27;"));
+    expect(html).toContain(SESSION_LINK);
+    expect(renderToStaticMarkup(createElement(Stalled, { session: null, t: EN.tasks }))).not.toContain("href=");
+  });
+
+  const note = (available: boolean | null | undefined, workspaces: { id: string; name: string }[] | null | undefined) =>
+    renderToStaticMarkup(createElement(NoBoard, { s: { available, workspaces } as Parameters<typeof NoBoard>[0]["s"], t: EN.tasks }));
+
+  it("says why there is no board: no tasks on this hub, the hub unreachable, or no workspace yet", () => {
+    expect(note(false, [])).toContain("doesn&#x27;t have tasks yet");
+    expect(note(null, undefined)).toContain('role="alert"');
+    expect(note(true, null)).toContain("can&#x27;t be reached");
+    expect(note(true, [])).toContain('href="/workspaces"');
+    expect(note(true, [{ id: "w1", name: "Home" }])).toBe("");
   });
 });
