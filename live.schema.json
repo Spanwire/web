@@ -2251,6 +2251,17 @@
                     }
                   ]
                 },
+                "stalled_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "path": {
                   "type": "string"
                 }
@@ -2273,6 +2284,7 @@
                 "created_at",
                 "claimed_at",
                 "finished_at",
+                "stalled_at",
                 "path"
               ],
               "additionalProperties": false

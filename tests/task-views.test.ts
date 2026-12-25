@@ -13,7 +13,11 @@ import { EIGHT, task } from "./task-fixture";
 // The links move through the app's router; rendered on their own, there is none.
 vi.mock("@/client/navigation", () => {
   const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
-  return { useRouter: () => router, usePathname: () => "/tasks", useSearchParams: () => new URLSearchParams() };
+  return {
+    useRouter: () => router,
+    usePathname: () => "/tasks",
+    useSearchParams: () => new URLSearchParams(),
+  };
 });
 
 const { TaskCard } = await import("@/app/tasks/TaskCard");

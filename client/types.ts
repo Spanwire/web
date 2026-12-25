@@ -121,14 +121,11 @@ export type OrgMember = Of<ListOrganizationMembersOk["members"]>;
 export type Invite = Of<ListInvitesOk["invites"]>;
 
 /** A workspace's tasks as the board shows them (#453, Spanwire ADR 0090): previews, the counts per state, and whether there are more. */
-export type TaskBoard = Omit<LiveTasksTasks, "tasks"> & { tasks: Task[] };
-// TODO(#456): `stalled_at` comes with Spanwire/spanwire#456's final head; until its files are copied here, it is added by hand.
-/** When the holder's session went idle without a result and a reminder didn't help; null while it didn't. */
-type Stalled = { stalled_at?: string | null };
+export type TaskBoard = LiveTasksTasks;
 /** A task as the board shows it: its text and result as previews. */
-export type Task = Of<LiveTasksTasks["tasks"]> & Stalled;
+export type Task = Of<LiveTasksTasks["tasks"]>;
 /** A task whole, as its page shows it. */
-export type TaskWhole = GetTaskOk & Stalled;
+export type TaskWhole = GetTaskOk;
 /** Why Spanwire hasn't started a person's open task: the reason, the stations it is about, and a refusing station's own words. */
 export type TaskWaiting = NonNullable<Task["waiting"]>;
 /** A task's state. */

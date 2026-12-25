@@ -2696,6 +2696,7 @@ export type ListTasksOk = {
     created_at: string;
     claimed_at: string | null;
     finished_at: string | null;
+    stalled_at: string | null;
     path: string;
     url: string;
   }[];
@@ -2779,6 +2780,7 @@ export type PostTaskOk = {
   created_at: string;
   claimed_at: string | null;
   finished_at: string | null;
+  stalled_at: string | null;
   path: string;
   url: string;
 };
@@ -2857,6 +2859,7 @@ export type GetTaskOk = {
   created_at: string;
   claimed_at: string | null;
   finished_at: string | null;
+  stalled_at: string | null;
   path: string;
   url: string;
 };
@@ -2912,6 +2915,7 @@ export type ClaimTaskOk = {
   created_at: string;
   claimed_at: string | null;
   finished_at: string | null;
+  stalled_at: string | null;
   path: string;
   url: string;
 };
@@ -2967,6 +2971,7 @@ export type CompleteTaskOk = {
   created_at: string;
   claimed_at: string | null;
   finished_at: string | null;
+  stalled_at: string | null;
   path: string;
   url: string;
 };
@@ -3033,6 +3038,7 @@ export type FailTaskOk = {
   created_at: string;
   claimed_at: string | null;
   finished_at: string | null;
+  stalled_at: string | null;
   path: string;
   url: string;
 };
@@ -3099,6 +3105,7 @@ export type ReleaseTaskOk = {
   created_at: string;
   claimed_at: string | null;
   finished_at: string | null;
+  stalled_at: string | null;
   path: string;
   url: string;
 };
@@ -3161,6 +3168,7 @@ export type CancelTaskOk = {
   created_at: string;
   claimed_at: string | null;
   finished_at: string | null;
+  stalled_at: string | null;
   path: string;
   url: string;
 };
@@ -3932,6 +3940,7 @@ export type LiveTasksTasks = {
     created_at: string;
     claimed_at: string | null;
     finished_at: string | null;
+    stalled_at: string | null;
     path: string;
   }[];
   counts: {
