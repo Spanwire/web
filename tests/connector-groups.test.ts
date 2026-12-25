@@ -1,8 +1,12 @@
 // A person's groups of connectors (#461): a tap ticks a group as far as the station offers it, the button of the group the ticks make is
 // pressed, what a group names and the station lacks is said, "5 of 28 on" counts what loads, and saving keeps what this station lacks.
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ConnectorTicks } from "@/app/sessions/ConnectorTicks";
 import { groupTicks, loadCount, notOffered, offersNothing, pressedGroup, savedLists, type ConnectorGroup } from "@/app/sessions/groups";
-import { allTicked, noneTicked, selectionOf, ticked, type Offer } from "@/app/sessions/selection";
+import { allTicked, noneTicked, selectionOf, ticked, type Offer, type Ticks } from "@/app/sessions/selection";
+import { copyFor } from "@/components/copy";
 
 const TEAMSCALE = "teamscale@tools";
 const REVIEW = "review@tools";
@@ -86,5 +90,45 @@ describe("the ticks saved as a group", () => {
 
   it("drop what this station offers and is no longer ticked", () => {
     expect(savedLists(OFFER, noneTicked(), DEV)).toEqual({ connectors: ["GitHub"], plugins: [LINT] });
+  });
+});
+
+const EN = copyFor("en").sessions;
+const draw = (ticks: Ticks, groups: ConnectorGroup[] = [BUSINESS, DEV, ELSEWHERE], t = EN) =>
+  renderToStaticMarkup(createElement(ConnectorTicks, { offer: OFFER, ticks, setTicks: () => {}, groups, t }));
+/** Each button of the row with whether it is pressed and whether it can be picked. */
+const row = (out: string) =>
+  [...out.matchAll(/<button([^>]*)>([^<]*)<\/button>/g)].map(([, attrs, label]) => ({
+    label,
+    pressed: attrs.includes('aria-pressed="true"'),
+    disabled: attrs.includes('disabled=""'),
+  }));
+
+describe("the ticks with the person's groups", () => {
+  it("offer All, None and each group, the one the ticks make pressed, one the station has nothing of not to pick", () => {
+    expect(row(draw(groupTicks(OFFER, BUSINESS)))).toEqual([
+      { label: "All", pressed: false, disabled: false },
+      { label: "None", pressed: false, disabled: false },
+      { label: "Business", pressed: true, disabled: false },
+      { label: "Development", pressed: false, disabled: false },
+      { label: "Elsewhere", pressed: false, disabled: true },
+    ]);
+    expect(row(draw(allTicked(OFFER)))[0]).toEqual({ label: "All", pressed: true, disabled: false });
+  });
+
+  it("say in one line what the pressed group names and the station doesn't offer", () => {
+    expect(draw(groupTicks(OFFER, DEV))).toContain(`Not on this station: GitHub, ${LINT}`);
+    expect(draw(groupTicks(OFFER, BUSINESS))).not.toContain("Not on this station");
+  });
+});
+
+describe("the single ticks, folded", () => {
+  it("are under how many are on, in either language", () => {
+    expect(draw(groupTicks(OFFER, DEV))).toMatch(/<details[^>]*>.*3 of 6 on.*type="checkbox"/s);
+    expect(draw(noneTicked(), [], copyFor("de").sessions)).toContain("0 von 6 an");
+  });
+
+  it("are only All and None where the hub keeps no groups", () => {
+    expect(row(draw(allTicked(OFFER), [])).map(b => b.label)).toEqual(["All", "None"]);
   });
 });

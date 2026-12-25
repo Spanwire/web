@@ -1,16 +1,28 @@
 // The start form's connectors and plugins (#338, ADR 0071): the station's offer as ticks, grouped by where each comes from, all ticked at
 // first, with None and All. What they make is selectionOf (selection.ts); the station refuses a name it doesn't offer.
 import { useId } from "react";
+import { fill } from "@/components/fill";
+import { ACTION_ICONS, Icon } from "@/components/icons";
 import type { Connector } from "@/client/types";
-import { Button } from "@/components/ui/button";
 import type { SessionsCopy } from "./copy";
-import { allTicked, groupsOf, noneTicked, ticked, type Offer, type Ticks } from "./selection";
+import { GroupRow } from "./GroupRow";
+import { loadCount, type ConnectorGroup } from "./groups";
+import { groupsOf, ticked, type Offer, type Ticks } from "./selection";
 import type { Ticking } from "./use-ticks";
 
 /** The words the ticks need, from the Sessions copy: the start form and a session's Reload share them. */
 export type TickWords = Pick<
   SessionsCopy,
-  "connectorsLegend" | "connectorsAll" | "connectorsNone" | "connectorsClaude" | "connectorsPlugins" | "connectorsLocal" | "connectorsHint"
+  | "connectorsLegend"
+  | "connectorsAll"
+  | "connectorsNone"
+  | "connectorsClaude"
+  | "connectorsPlugins"
+  | "connectorsLocal"
+  | "connectorsHint"
+  | "connectorsGroups"
+  | "connectorsOn"
+  | "connectorsNotOffered"
 >;
 
 type TicksProps = { offer: Offer; ticks: Ticks; setTicks: (t: Ticks) => void; t: TickWords };
@@ -73,26 +85,35 @@ function PluginGroups({ offer, ticks, setTicks, t }: TicksProps) {
   );
 }
 
-/** The station's offer as ticks, with None and All; for a driven start or reload on a station that offers something. */
-export function ConnectorTicks({ offer, ticks, setTicks, t }: TicksProps) {
-  const hintId = useId();
+/** The single ticks, folded behind how many are on; they open to change one. */
+function Folded({ offer, ticks, setTicks, t }: TicksProps) {
   const { claude, local } = groupsOf(offer);
   return (
+    <details className="group grid gap-2">
+      <summary className="flex w-fit cursor-pointer list-none items-baseline gap-1 rounded-md text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <Icon icon={ACTION_ICONS.expand} className="group-open:rotate-90" />
+        {fill(t.connectorsOn, { on: String(loadCount(offer, ticks).on), of: String(loadCount(offer, ticks).of) })}
+      </summary>
+      <div className="mt-2 grid gap-2">
+        <ConnectorGroup title={t.connectorsClaude} list={claude} ticks={ticks} setTicks={setTicks} />
+        <PluginGroups offer={offer} ticks={ticks} setTicks={setTicks} t={t} />
+        <ConnectorGroup title={t.connectorsLocal} list={local} ticks={ticks} setTicks={setTicks} />
+      </div>
+    </details>
+  );
+}
+
+/**
+ * The station's offer as ticks: All, None and the person's groups with one tap (none where the hub keeps no groups), the single ticks
+ * folded under how many are on; for a driven start or reload on a station that offers something.
+ */
+export function ConnectorTicks({ offer, ticks, setTicks, groups = [], t }: TicksProps & { groups?: ConnectorGroup[] }) {
+  const hintId = useId();
+  return (
     <fieldset className="grid gap-2" aria-describedby={hintId} data-testid="connector-ticks">
-      <legend className="mb-1.5 flex w-full items-center gap-2 text-[0.8125rem] font-medium">
-        {t.connectorsLegend}
-        <span className="ml-auto flex gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={() => setTicks(noneTicked())}>
-            {t.connectorsNone}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setTicks(allTicked(offer))}>
-            {t.connectorsAll}
-          </Button>
-        </span>
-      </legend>
-      <ConnectorGroup title={t.connectorsClaude} list={claude} ticks={ticks} setTicks={setTicks} />
-      <PluginGroups offer={offer} ticks={ticks} setTicks={setTicks} t={t} />
-      <ConnectorGroup title={t.connectorsLocal} list={local} ticks={ticks} setTicks={setTicks} />
+      <legend className="mb-1.5 text-[0.8125rem] font-medium">{t.connectorsLegend}</legend>
+      <GroupRow offer={offer} ticks={ticks} setTicks={setTicks} groups={groups} t={t} />
+      <Folded offer={offer} ticks={ticks} setTicks={setTicks} t={t} />
       <span id={hintId} className="text-xs text-muted-foreground">
         {t.connectorsHint}
       </span>
