@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { GROUPS, grouped, type Group, type TasksCopy } from "./board";
 import { NewTask } from "./NewTask";
+import { finishFor } from "./actions";
+import { mayFinish, useWho, type Who } from "./who";
 import { TaskCard } from "./TaskCard";
 import { useTasks, type WorkspaceTasks } from "./tasks";
 
@@ -36,10 +38,10 @@ function WorkspacePicker({ workspaces, shown, t }: { workspaces: Workspace[]; sh
   );
 }
 
-type ColumnProps = { group: Group; tasks: Task[]; sessions: SessionView[]; t: TasksCopy; when: (at: string) => string };
+type ColumnProps = { group: Group; tasks: Task[]; sessions: SessionView[]; who: Who | null; t: TasksCopy; when: (at: string) => string };
 
 /** One group of the board as a list; empty, it says so. */
-function Column({ group, tasks, sessions, t, when }: ColumnProps) {
+function Column({ group, tasks, sessions, who, t, when }: ColumnProps) {
   const h = `tasks-${group}`;
   return (
     <section aria-labelledby={h} className="grid content-start gap-2" data-testid={`group-${group}`}>
@@ -50,7 +52,7 @@ function Column({ group, tasks, sessions, t, when }: ColumnProps) {
       {tasks.length ? (
         <ul className="grid gap-2">
           {tasks.map(x => (
-            <TaskCard key={x.id} task={x} sessions={sessions} t={t} when={when} />
+            <TaskCard key={x.id} task={x} sessions={sessions} finish={mayFinish(x, who) ? finishFor(t) : undefined} t={t} when={when} />
           ))}
         </ul>
       ) : (
@@ -63,6 +65,7 @@ function Column({ group, tasks, sessions, t, when }: ColumnProps) {
 /** The board: Waiting, In progress and Finished side by side, stacked on a phone. */
 function Board({ tasks, more, sessions, t }: { tasks: Task[]; more: boolean; sessions: SessionView[]; t: TasksCopy }) {
   const when = useDates("short");
+  const who = useWho();
   const g = grouped(tasks);
   if (!tasks.length) {
     return <p className="text-sm text-muted-foreground">{t.emptyBoard}</p>;
@@ -71,7 +74,7 @@ function Board({ tasks, more, sessions, t }: { tasks: Task[]; more: boolean; ses
     <div className="grid gap-3">
       <section aria-label={t.board} className="grid items-start gap-5 md:grid-cols-3">
         {GROUPS.map(group => (
-          <Column key={group} group={group} tasks={g[group]} sessions={sessions} t={t} when={when} />
+          <Column key={group} group={group} tasks={g[group]} sessions={sessions} who={who} t={t} when={when} />
         ))}
       </section>
       {more && <p className="text-xs text-muted-foreground">{t.more}</p>}

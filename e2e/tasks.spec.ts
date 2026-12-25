@@ -95,3 +95,46 @@ test("a task is written in one field, waits for a station in plain words, starts
   await onItsWorkspacePage(page);
   await st.disconnect();
 });
+
+/** Whether the hub says who finished a task (#466, Spanwire ADR 0093): a hub before it has no finished_by on its tasks. */
+async function hubFinishes(page: Page) {
+  const r = await page.request.get("/api/v1/tasks", { headers: { "x-spanwire-page": "1" } });
+  expect(r.status()).toBe(200);
+  const { tasks } = (await r.json()) as { tasks: object[] };
+  return tasks.length > 0 && "finished_by" in tasks[0]!;
+}
+
+/** On the task's page, Mark as done with where the result is; it stands under Finished, saying who marked it. */
+async function markDone(page: Page) {
+  await page.goto("/tasks");
+  await page
+    .getByTestId("group-working")
+    .getByTestId("task")
+    .filter({ hasText: FIRST })
+    .getByRole("link", { name: new RegExp(FIRST) })
+    .click();
+  await page.getByTestId("task-actions").getByRole("button", { name: "Mark as done" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Its session never reported.");
+  await dialog.getByRole("textbox", { name: /Where the result is/ }).fill("https://example.com/pr/7");
+  await dialog.getByRole("button", { name: "Mark as done" }).click();
+  await expect(page.getByTestId("toast").getByText("Marked as done.")).toBeVisible();
+  await expect(page.getByTestId("task-state")).toHaveText("Done");
+  await expect(page.getByText("https://example.com/pr/7")).toBeVisible();
+  await expect(page.getByText(/marked it as done/)).toBeVisible();
+  await accessible(page);
+  await page.goto("/tasks");
+  await expect(page.getByTestId("group-finished").getByTestId("task").filter({ hasText: FIRST })).toContainText("marked as done by");
+}
+
+test("a person marks a task in progress as done from its page at a phone's width, with where the result is", async ({ page, baseURL }) => {
+  await signInWithWorkspace(page, "tasks-done@example.com", "Home");
+  const st = await connectStation(page, baseURL!);
+  const card = await addTask(page);
+  test.skip(!(await hubFinishes(page)), "the hub doesn't let a person finish a task yet");
+  await turnOnTasks(page, card, st);
+  // At a phone's width, where Marcel uses it.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await markDone(page);
+  await st.disconnect();
+});
