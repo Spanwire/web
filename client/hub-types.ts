@@ -2427,6 +2427,8 @@ export type ListNotificationsOk = {
       | "api_token.revoke"
       | "task.done"
       | "task.failed"
+      | "task.marked_done"
+      | "task.marked_failed"
       | "task.stuck"
       | "task.stalled";
     tone: "done" | "failed" | "attention" | "info";
@@ -2500,6 +2502,8 @@ export type ListNotificationsQuery = {
     | "api_token.revoke"
     | "task.done"
     | "task.failed"
+    | "task.marked_done"
+    | "task.marked_failed"
     | "task.stuck"
     | "task.stalled";
   /**
@@ -2579,6 +2583,8 @@ export type ListNotificationFiltersOk = {
     | "api_token.revoke"
     | "task.done"
     | "task.failed"
+    | "task.marked_done"
+    | "task.marked_failed"
     | "task.stuck"
     | "task.stalled"
   )[];
@@ -3945,6 +3951,8 @@ export type LiveNotificationsNotifications = {
       | "api_token.revoke"
       | "task.done"
       | "task.failed"
+      | "task.marked_done"
+      | "task.marked_failed"
       | "task.stuck"
       | "task.stalled";
     tone: "done" | "failed" | "attention" | "info";

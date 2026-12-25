@@ -16173,6 +16173,8 @@
                 "api_token.revoke",
                 "task.done",
                 "task.failed",
+                "task.marked_done",
+                "task.marked_failed",
                 "task.stuck",
                 "task.stalled"
               ],
@@ -16269,6 +16271,8 @@
                               "api_token.revoke",
                               "task.done",
                               "task.failed",
+                              "task.marked_done",
+                              "task.marked_failed",
                               "task.stuck",
                               "task.stalled"
                             ]
@@ -16721,6 +16725,8 @@
                           "api_token.revoke",
                           "task.done",
                           "task.failed",
+                          "task.marked_done",
+                          "task.marked_failed",
                           "task.stuck",
                           "task.stalled"
                         ]
