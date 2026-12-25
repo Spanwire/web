@@ -18,6 +18,12 @@ export type OfferGroups = { claude: Connector[]; plugins: PluginGroup[]; local: 
 /** Whether the station offers anything to choose from; a presence-only station or one too old for it offers nothing. */
 export const hasOffer = (offer: Partial<Offer> | null | undefined): offer is Offer => !!offer && (!!offer.connectors?.length || !!offer.plugins?.length);
 
+/** A connector as the page shows it: without the "claude.ai " prefix its group's heading already says (#460); what is sent stays whole. */
+export const shortConnector = (name: string) => name.replace(/^claude\.ai /, "");
+
+/** A plugin id as the page shows it: without its marketplace ("teamscale@teamscale" is "teamscale"). */
+export const shortPlugin = (id: string) => id.replace(/@.*$/, "");
+
 /** The offer grouped by where each connector comes from; a plugin's server whose plugin isn't offered is listed as a server of its own. */
 export function groupsOf(offer: Offer): OfferGroups {
   const ids = new Set(offer.plugins.map(p => p.id));

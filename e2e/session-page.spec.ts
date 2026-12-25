@@ -123,11 +123,19 @@ async function cancelAndStop(page: Page, st: FakeStation) {
   expect((await st.sendSnapshot(stopped)).status).toBe(204);
   await expect(page.getByText("Stopped (crashed) — sending a prompt resumes it.")).toBeVisible();
 
-  // Reload (#245): a stopped session is started again, reading its plugins, skills and MCP servers anew. Its station offers connectors and
-  // plugins, so Reload asks which (#338): unchanged, it reloads as it is; with only Gmail ticked, it sends that selection.
+  await reloadTwice(page, st);
+}
+
+/**
+ * Reload (#245): a stopped session is started again, reading its plugins, skills and MCP servers anew. Its station offers connectors and
+ * plugins, so Reload asks which (#338): unchanged, it reloads as it is; with only Gmail ticked, it sends that selection. The single ticks
+ * are folded under how many are on (#461).
+ */
+async function reloadTwice(page: Page, st: FakeStation) {
   await reloadWith(page, async () => {});
   await reloadWith(page, async dialog => {
     await dialog.getByRole("button", { name: "None", exact: true }).click();
+    await dialog.getByText("0 of 5 on").click();
     await dialog.getByRole("checkbox", { name: "Gmail", exact: true }).check();
   });
   await expect
