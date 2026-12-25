@@ -54,7 +54,7 @@ function AtOnce({ s, set, w }: FieldsProps) {
         min={1}
         max={20}
         step={1}
-        className="w-24"
+        className="w-36"
         value={s.tasksAtOnce ?? ""}
         placeholder={w.automatic}
         disabled={s.tasks === "off"}
