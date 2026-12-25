@@ -24,13 +24,15 @@ export type WorkspaceViewProps = {
   activityMinutes: number;
   /** How long an agent counts as live after its last call (the legend says it). */
   idleMinutes: number;
+  /** The workspace's tasks as a view of its own (#459): its name and what it shows; absent where the hub has no tasks. */
+  tasks?: { label: string; view: ReactNode };
 };
 
 /** One workspace as the Grid shows it, live. */
 export function WorkspaceView(props: WorkspaceViewProps) {
   const { initial, t, members } = props;
   const v = useWorkspace(initial);
-  const header = { id: v.grid.workspace.id, name: v.grid.workspace.name, onRain: v.toggleRain, onDetails: () => v.setDrawer(true) };
+  const header = { id: v.grid.workspace.id, name: v.grid.workspace.name, onRain: v.toggleRain, onDetails: () => v.setDrawer(true), tasks: props.tasks?.label };
   return (
     <div className="grid h-full min-h-0 wide:grid-cols-[minmax(0,1fr)_320px]">
       <Tabs defaultValue="graph" className="h-full min-h-0 gap-0">
@@ -48,6 +50,7 @@ export function WorkspaceView(props: WorkspaceViewProps) {
           <OtherTab value="members">
             <MembersTable members={members} t={t} />
           </OtherTab>
+          {props.tasks && <OtherTab value="tasks">{props.tasks.view}</OtherTab>}
         </main>
       </Tabs>
       <InspectorColumn v={v} {...props} />

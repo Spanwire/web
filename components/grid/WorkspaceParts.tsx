@@ -20,13 +20,14 @@ export type GridCopy = Copy["grid"];
 
 const LABEL = "text-[12px] text-faint";
 
-type HeaderProps = { id: string; name: string; rain: boolean | null; onRain: () => void; onDetails: () => void; t: GridCopy };
+type HeaderProps = { id: string; name: string; rain: boolean | null; onRain: () => void; onDetails: () => void; tasks?: string; t: GridCopy };
 
 /**
  * The workspace's header (ADR 0059): its name, the view switcher beside it, and the rain and details buttons as its actions (no rain switch
- * under reduced motion). How many agents are live is the first key figure; what needs the person is in the side bar's Needs you.
+ * under reduced motion). How many agents are live is the first key figure; what needs the person is in the side bar's Needs you. A Tasks
+ * view (#459) is there only with `tasks`, its name, where the hub has tasks.
  */
-export function ViewHeader({ id, name, rain, onRain, onDetails, t }: HeaderProps) {
+export function ViewHeader({ id, name, rain, onRain, onDetails, tasks, t }: HeaderProps) {
   return (
     <PageHeader
       title={name}
@@ -38,6 +39,7 @@ export function ViewHeader({ id, name, rain, onRain, onDetails, t }: HeaderProps
           <TabsTrigger value="agents">{t.tabAgents}</TabsTrigger>
           <TabsTrigger value="messages">{t.tabMessages}</TabsTrigger>
           <TabsTrigger value="members">{t.tabMembers}</TabsTrigger>
+          {tasks && <TabsTrigger value="tasks">{tasks}</TabsTrigger>}
         </TabsList>
       }
       actions={<ViewButtons rain={rain} onRain={onRain} onDetails={onDetails} t={t} />}

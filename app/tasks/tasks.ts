@@ -90,15 +90,23 @@ function useLiveStations(on: boolean) {
   return list;
 }
 
+/** One workspace's board, live, with the person's stations and sessions, and adding a task to it; nothing is asked while `on` is false. */
+export function useWorkspaceTasks(workspace: string | undefined, on: boolean) {
+  const { board, lost } = useLiveTasks(workspace, on);
+  const { stations, sessions } = useLiveStations(on);
+  const mine = useMemo(() => taskStations(stations), [stations]);
+  const add = useCallback((input: { text: string; station: string; agent: string }) => postTask({ ...input, workspace: workspace ?? "" }), [workspace]);
+  return { board, lost, sessions, stations: mine, agents: taskAgents(mine), add };
+}
+
+/** What a workspace's board shows, and adding a task to it. */
+export type WorkspaceTasks = ReturnType<typeof useWorkspaceTasks>;
+
 /** What the Tasks page shows, and adding a task to the workspace it shows. */
 export function useTasks() {
   const params = useSearchParams();
   const available = useTasksKnown();
   const workspaces = useWorkspaces();
   const workspace = workspaces ? shownWorkspace(workspaces, params.get("workspace")) : undefined;
-  const { board, lost } = useLiveTasks(workspace?.id, available === true);
-  const { stations, sessions } = useLiveStations(available === true);
-  const mine = useMemo(() => taskStations(stations), [stations]);
-  const add = useCallback((input: { text: string; station: string; agent: string }) => postTask({ ...input, workspace: workspace?.id ?? "" }), [workspace?.id]);
-  return { available, workspaces, workspace, board, lost, sessions, stations: mine, agents: taskAgents(mine), add };
+  return { available, workspaces, workspace, ...useWorkspaceTasks(workspace?.id, available === true) };
 }

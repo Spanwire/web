@@ -73,6 +73,17 @@ async function cancelFromItsPage(page: Page) {
   await expect(page.getByText("posted it")).toBeVisible();
 }
 
+/** The workspace's own page has the same board as a view of its own (#459): the cancelled task is under Finished there. */
+async function onItsWorkspacePage(page: Page) {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Tasks" }).click();
+  const tasks = page.getByTestId("workspace-tasks");
+  await expect(tasks.getByTestId("group-finished").getByTestId("task").filter({ hasText: FIRST })).toContainText("Cancelled");
+  await expect(tasks.getByRole("textbox", { name: "What should be done?" })).toBeVisible();
+  await expect(tasks.getByRole("link", { name: "All workspaces on the Tasks page" })).toHaveAttribute("href", /\/tasks\?workspace=/);
+  await accessible(page);
+}
+
 test("a task is written in one field, waits for a station in plain words, starts once tasks are on, and is cancelled from its page", async ({
   page,
   baseURL,
@@ -81,5 +92,6 @@ test("a task is written in one field, waits for a station in plain words, starts
   const st = await connectStation(page, baseURL!);
   await turnOnTasks(page, await addTask(page), st);
   await cancelFromItsPage(page);
+  await onItsWorkspacePage(page);
   await st.disconnect();
 });

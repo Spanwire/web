@@ -22,6 +22,7 @@ export const EN_TASKS = {
   anyStation: "Any that fits",
   agent: "Agent",
   anyAgent: "Claude Code (default)",
+  onTasksPage: "All workspaces on the Tasks page",
   board: "Task board",
   groups: { waiting: "Waiting", working: "In progress", finished: "Finished" },
   emptyGroup: { waiting: "Nothing waits.", working: "Nothing in progress.", finished: "Nothing finished yet." },
