@@ -64,6 +64,32 @@
                     }
                   ]
                 },
+                "update": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "latest": {
+                          "type": "string",
+                          "description": "The latest station release Spanwire knows, as three numbers"
+                        },
+                        "command": {
+                          "type": "string",
+                          "description": "What updates the station on the system it runs"
+                        }
+                      },
+                      "required": [
+                        "latest",
+                        "command"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The newer release the station is behind (#476); null when it is up to date or the hub knows no latest"
+                },
                 "lastSeenAt": {
                   "anyOf": [
                     {
@@ -648,6 +674,7 @@
                 "boundary",
                 "online",
                 "outdatedProtocol",
+                "update",
                 "lastSeenAt",
                 "snapshotAt",
                 "tokenPrefix",

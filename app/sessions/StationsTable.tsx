@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { SessionsCopy } from "./copy";
 import { CARD, LINKED, since } from "./session-text";
 import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
-import { PresenceBadge, StartLink, StationMenu, UsageBadge, type StationsProps } from "./StationParts";
+import { PresenceBadge, StartLink, StationMenu, UpdateBadge, UsageBadge, type StationsProps } from "./StationParts";
 
 const PAGE = 25;
 const NONE = "—";
@@ -159,6 +159,7 @@ function NameCell({ j, now, t }: { j: JoinedStation; now: number; t: SessionsCop
         )}
         {j.hub && <PresenceBadge s={j.hub} t={t} />}
         {j.hub && <UsageBadge s={j.hub} now={now} t={t} />}
+        {j.hub && <UpdateBadge s={j.hub} t={t} />}
         {j.door && (
           <Badge variant="neutral" data-testid="on-this-mac">
             {t.onThisMac[localPlatform() ?? "macos"]}
