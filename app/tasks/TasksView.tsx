@@ -12,7 +12,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { GROUPS, grouped, type Group, type TasksCopy } from "./board";
 import { NewTask } from "./NewTask";
 import { TaskCard } from "./TaskCard";
-import { useTasks } from "./tasks";
+import { useTasks, type WorkspaceTasks } from "./tasks";
 
 /** The workspace the board shows, as a choice while the person has more than one. */
 function WorkspacePicker({ workspaces, shown, t }: { workspaces: Workspace[]; shown?: Workspace; t: TasksCopy }) {
@@ -109,6 +109,25 @@ export function NoBoard({ s, t }: { s: Pick<ReturnType<typeof useTasks>, "availa
   return null;
 }
 
+/** One workspace's board: adding a task, a lost connection, and the three groups; the Tasks page and the workspace's page show it. */
+export function WorkspaceBoard({ s, disabled, t }: { s: WorkspaceTasks; disabled: boolean; t: TasksCopy }) {
+  return (
+    <>
+      <NewTask t={t} add={s.add} stations={s.stations} agents={s.agents} disabled={disabled} />
+      {s.lost && (
+        <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-sm">
+          {t.lost}
+        </p>
+      )}
+      {s.board ? (
+        <Board tasks={s.board.tasks} more={s.board.more} sessions={s.sessions} t={t} />
+      ) : (
+        <output className="text-sm text-muted-foreground">{t.connecting}</output>
+      )}
+    </>
+  );
+}
+
 /** The page under the shell, where the toasts are. */
 function TasksBody({ t }: { t: TasksCopy }) {
   const s = useTasks();
@@ -121,17 +140,7 @@ function TasksBody({ t }: { t: TasksCopy }) {
       <div className="flex justify-end empty:hidden">
         <WorkspacePicker workspaces={s.workspaces ?? []} shown={s.workspace} t={t} />
       </div>
-      <NewTask t={t} add={s.add} stations={s.stations} agents={s.agents} disabled={!s.workspace} />
-      {s.lost && (
-        <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-sm">
-          {t.lost}
-        </p>
-      )}
-      {s.board ? (
-        <Board tasks={s.board.tasks} more={s.board.more} sessions={s.sessions} t={t} />
-      ) : (
-        <output className="text-sm text-muted-foreground">{t.connecting}</output>
-      )}
+      <WorkspaceBoard s={s} disabled={!s.workspace} t={t} />
     </>
   );
 }

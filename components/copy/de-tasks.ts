@@ -22,6 +22,7 @@ export const DE_TASKS: typeof EN_TASKS = {
   anyStation: "Jede, die passt",
   agent: "Agent",
   anyAgent: "Claude Code (Standard)",
+  onTasksPage: "Alle Arbeitsbereiche auf der Aufgaben-Seite",
   board: "Aufgabentafel",
   groups: { waiting: "Wartet", working: "In Arbeit", finished: "Erledigt" },
   emptyGroup: { waiting: "Nichts wartet.", working: "Nichts in Arbeit.", finished: "Noch nichts erledigt." },
