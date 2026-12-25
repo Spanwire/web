@@ -110,5 +110,8 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
     "token.revoke": { label: "Agenten-Token widerrufen", done: "Token von {agent} widerrufen" },
     "api_token.create": { label: "API-Token erstellt", done: "API-Token {detail} erstellt" },
     "api_token.revoke": { label: "API-Token widerrufen", done: "API-Token {detail} widerrufen" },
+    "task.done": { label: "Aufgabe erledigt", done: "{agent} hat die Aufgabe „{detail}“ erledigt" },
+    "task.failed": { label: "Aufgabe gescheitert", failed: "{agent} konnte die Aufgabe „{detail}“ nicht erledigen" },
+    "task.stuck": { label: "Aufgabe angehalten", event: "Spanwire startet die Aufgabe „{detail}“ nicht mehr: Ihre Sitzung ging dreimal verloren" },
   },
 };

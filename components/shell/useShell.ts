@@ -6,6 +6,7 @@ import { useLocalStations } from "@/client/local";
 import type { Conversation, Me, SessionsList } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { useBell, type Bell } from "./bell";
+import { useHasTasks } from "./has-tasks";
 import type { Place } from "./nav";
 import { searchEverything, type Found } from "./search";
 import { hereOf, sideLists, type SideLists } from "./side-lists";
@@ -20,6 +21,8 @@ export type Shell = {
   here: string | undefined;
   bell: Bell;
   search: (q: string) => Promise<Found>;
+  /** Whether the hub has tasks (#453), so the side bar shows Tasks. */
+  tasks: boolean;
 };
 
 /** The shell for a page at `place`, in the words of `t`. */
@@ -54,5 +57,6 @@ export function useShell(t: Copy, place: Place): Shell {
   }, []);
   const search = useCallback((q: string) => searchEverything(q, you?.handle ?? "", listed.sessions), [you, listed]);
   const doors = useLocalStations();
-  return { you, lists: sideLists(listed.sessions, chats, listed.stations, t, doors), here: hereOf(place), bell, search };
+  const tasks = useHasTasks();
+  return { tasks, you, lists: sideLists(listed.sessions, chats, listed.stations, t, doors), here: hereOf(place), bell, search };
 }

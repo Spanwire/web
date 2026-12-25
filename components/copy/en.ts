@@ -5,6 +5,7 @@ import { EN_NOTIFICATIONS } from "./en-notifications";
 import { EN_PAIR } from "./en-pair";
 import { EN_SESSION } from "./en-session";
 import { EN_SESSIONS } from "./en-sessions";
+import { EN_TASKS } from "./en-tasks";
 
 /** The web app's English strings; every other language is typed against this one (conventions: language). */
 export const EN = {
@@ -68,6 +69,7 @@ export const EN = {
     workspaces: "Workspaces",
     organizations: "Organizations",
     notifications: "Notifications",
+    tasks: "Tasks",
     main: "Main",
   },
   shell: {
@@ -139,6 +141,7 @@ export const EN = {
   sessions: EN_SESSIONS,
   session: EN_SESSION,
   notifications: EN_NOTIFICATIONS,
+  tasks: EN_TASKS,
   pair: EN_PAIR,
 };
 

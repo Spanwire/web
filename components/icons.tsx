@@ -41,6 +41,7 @@ import {
   KeyRound,
   Languages,
   LayoutGrid,
+  ListTodo,
   LogOut,
   Menu,
   Monitor,
@@ -80,6 +81,7 @@ export const NAV_ICONS = {
   workspaces: Boxes,
   organizations: Building2,
   notifications: Bell,
+  tasks: ListTodo,
 } satisfies Record<string, LucideIcon>;
 
 /** What a person does. */

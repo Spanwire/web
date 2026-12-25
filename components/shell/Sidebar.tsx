@@ -21,18 +21,19 @@ import type { SideLists } from "./side-lists";
 /** Where the person is, so the side bar marks it: the page's place and address. */
 export type SideHere = { nav?: NavKey; href?: string };
 
-/** The places that list what the person has: Stations, Agents and Workspaces, each a calm page with a large title. */
-const PLACES: { key: "stations" | "agents" | "workspaces"; href: string; also: NavKey[] }[] = [
+/** The places that list what the person has: Tasks (#453, only where the hub has them), Stations, Agents and Workspaces, each a calm page. */
+const PLACES: { key: "tasks" | "stations" | "agents" | "workspaces"; href: string; also: NavKey[] }[] = [
+  { key: "tasks", href: "/tasks", also: [] },
   { key: "stations", href: "/sessions", also: [] },
   { key: "agents", href: "/agents", also: [] },
   { key: "workspaces", href: "/workspaces", also: ["overview"] },
 ];
 
 /** The places, as rows with their icons; the one the page belongs to is marked. */
-function Places({ t, here }: { t: Copy; here: SideHere }) {
+function Places({ t, here, tasks }: { t: Copy; here: SideHere; tasks: boolean }) {
   return (
     <ul className={SIDE_LIST}>
-      {PLACES.map(p => {
+      {PLACES.filter(p => tasks || p.key !== "tasks").map(p => {
         const current = !here.href && !!here.nav && (here.nav === p.key || p.also.includes(here.nav));
         return (
           <li key={p.key}>
@@ -105,14 +106,23 @@ const statesOf = (t: Copy): Record<string, string> => ({
   archived: t.sessions.archiveFilter,
 });
 
-type SidebarProps = { t: Copy; here: SideHere; lists: SideLists; top: ReactNode; foot: ReactNode; search: (q: string) => Promise<Found> };
+type SidebarProps = {
+  t: Copy;
+  here: SideHere;
+  lists: SideLists;
+  top: ReactNode;
+  foot: ReactNode;
+  search: (q: string) => Promise<Found>;
+  /** Whether the hub has tasks, so Tasks is one of the places. */
+  tasks?: boolean;
+};
 
 /**
  * The side bar (ADR 0059), as in the Claude and ChatGPT apps: the mark and the notifications (`top`); New and Search; the places
  * (Stations, Agents, Workspaces); what they pinned, their sessions by state and their chats; their account at the
  * bottom (`foot`). A desktop shows it beside the page, a phone in a drawer.
  */
-export function Sidebar({ t, here, lists, top, foot, search }: SidebarProps) {
+export function Sidebar({ t, here, lists, top, foot, search, tasks = false }: SidebarProps) {
   const s = t.shell;
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
@@ -138,7 +148,7 @@ export function Sidebar({ t, here, lists, top, foot, search }: SidebarProps) {
         words={resultWords(t)}
       >
         <nav aria-label={s.navigation} className="min-h-0 flex-1 overflow-y-auto pb-3">
-          <Places t={t} here={here} />
+          <Places t={t} here={here} tasks={tasks} />
           <Lists groups={lists.groups} here={here.href} words={recentWords(t)} />
         </nav>
       </SearchField>

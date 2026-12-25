@@ -93,5 +93,8 @@ export const EN_NOTIFICATIONS = {
     "token.revoke": { label: "Agent token revoked", done: "Revoked {agent}'s token" },
     "api_token.create": { label: "API token made", done: "Made the API token {detail}" },
     "api_token.revoke": { label: "API token revoked", done: "Revoked the API token {detail}" },
+    "task.done": { label: "Task done", done: "{agent} did the task “{detail}”" },
+    "task.failed": { label: "Task failed", failed: "{agent} couldn't do the task “{detail}”" },
+    "task.stuck": { label: "Task stopped", event: "Spanwire stopped starting the task “{detail}”: its session was lost 3 times" },
   } satisfies Record<string, KindCopy>,
 };
