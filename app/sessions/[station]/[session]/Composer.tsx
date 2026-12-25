@@ -75,7 +75,7 @@ const ROUND = "size-9 shrink-0 rounded-full";
 /** An icon on the round buttons' centre line, not on a text baseline (.icon-middle is unlayered, so it takes `!`). */
 const CENTRED = "self-center! transform-none!";
 
-/** The + at the start of the bar: the session's mode and model. */
+/** The + at the start of the bar: the session's mode and model. The shared popover has no padding (the bell lays its rows edge to edge), so this one pads its own. */
 function PlusMenu({ settings, t }: { settings: ReactNode; t: SessionCopy }) {
   return (
     <Popover>
@@ -84,7 +84,7 @@ function PlusMenu({ settings, t }: { settings: ReactNode; t: SessionCopy }) {
           <Icon icon={ACTION_ICONS.add} className={CENTRED} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" side="top" className="w-64">
+      <PopoverContent align="start" side="top" className="w-64 p-3.5">
         {settings}
       </PopoverContent>
     </Popover>
