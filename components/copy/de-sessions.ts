@@ -1,4 +1,5 @@
 import type { Copy } from "./en";
+import { DE_CONNECTORS } from "./de-connectors";
 import { DE_HELD } from "./de-held";
 import { DE_SETTINGS } from "./de-settings";
 import { DE_TASKS } from "./de-tasks";
@@ -7,6 +8,7 @@ const ADD_STATION = "Station hinzufügen";
 
 /** The German copy of the Stations page. */
 export const DE_SESSIONS: Copy["sessions"] = {
+  ...DE_CONNECTORS,
   ...DE_HELD,
   ...DE_SETTINGS,
   taskSetting: DE_TASKS.setting,
@@ -117,13 +119,6 @@ export const DE_SESSIONS: Copy["sessions"] = {
   remoteControlOn: "{name} ist wieder auf claude.ai (Remote Control an).",
   remoteControlOff: "{name} ist nicht mehr auf claude.ai (Remote Control aus).",
   defaultRemoteControlLabel: "Neue Sitzungen auch auf claude.ai starten (Remote Control)",
-  connectorsLegend: "Konnektoren und Plugins",
-  connectorsAll: "Alle",
-  connectorsNone: "Keine",
-  connectorsClaude: "claude.ai-Konnektoren",
-  connectorsPlugins: "Plugins",
-  connectorsLocal: "Lokale Server",
-  connectorsHint: "Die Sitzung lädt, was angehakt ist. Spanwires eigener Server lädt immer, ebenso die Plugins, die die Station für jede Sitzung behält.",
   openSession: "{name} öffnen",
   started: "{name} auf {station} gestartet. Sie erscheint hier, sobald die Station sie meldet.",
   startedAs: "{name} auf {station} gestartet, sie arbeitet in Spanwire als der Agent {agent}. Sie erscheint hier, sobald die Station sie meldet.",

@@ -1,9 +1,11 @@
+import { EN_CONNECTORS } from "./en-connectors";
 import { EN_HELD } from "./en-held";
 import { EN_SETTINGS } from "./en-settings";
 import { EN_TASKS } from "./en-tasks";
 
 /** The English copy of the Stations page. */
 export const EN_SESSIONS = {
+  ...EN_CONNECTORS,
   ...EN_HELD,
   ...EN_SETTINGS,
   taskSetting: EN_TASKS.setting,
@@ -112,13 +114,6 @@ export const EN_SESSIONS = {
   remoteControlOn: "{name} is on claude.ai again (Remote Control on).",
   remoteControlOff: "{name} left claude.ai (Remote Control off).",
   defaultRemoteControlLabel: "Start new sessions on claude.ai too (Remote Control)",
-  connectorsLegend: "Connectors and plugins",
-  connectorsAll: "All",
-  connectorsNone: "None",
-  connectorsClaude: "claude.ai connectors",
-  connectorsPlugins: "Plugins",
-  connectorsLocal: "Local servers",
-  connectorsHint: "The session loads what is ticked. Spanwire's own server always loads, and so do the plugins the station keeps for every session.",
   openSession: "Open {name}",
   started: "Started {name} on {station}. It shows up here once the station reports it.",
   startedAs: "Started {name} on {station}, working on Spanwire as the agent {agent}. It shows up here once the station reports it.",

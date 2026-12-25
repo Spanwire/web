@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { DrivenView, Selection } from "@/client/types";
 import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
-import { ConnectorTicks, type TickWords } from "../../ConnectorTicks";
+import { KeptTicks, type TickWords } from "../../ConnectorTicks";
 import { Dialog } from "../../SessionDialogs";
 import { reloadSelection, ticksOf, type Offer, type Ticks } from "../../selection";
 import type { SessionCopy } from "./copy";
@@ -47,7 +47,7 @@ export function ReloadTicks({ offer, ticks, setTicks, busy, onClose, onReload, w
       <h2 id="reload-session-h" className="text-lg font-semibold">
         {t.reloadTitle}
       </h2>
-      <ConnectorTicks offer={offer} ticks={ticks} setTicks={setTicks} t={w} />
+      <KeptTicks offer={offer} ticks={ticks} setTicks={setTicks} t={w} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>
           {t.reloadCancel}
