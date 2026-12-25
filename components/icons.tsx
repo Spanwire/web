@@ -41,6 +41,7 @@ import {
   KeyRound,
   Languages,
   LayoutGrid,
+  ListTodo,
   LogOut,
   Menu,
   Monitor,
@@ -66,6 +67,7 @@ import {
   type LucideProps,
   Settings2,
   TextCursorInput,
+  Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +82,7 @@ export const NAV_ICONS = {
   workspaces: Boxes,
   organizations: Building2,
   notifications: Bell,
+  tasks: ListTodo,
 } satisfies Record<string, LucideIcon>;
 
 /** What a person does. */
@@ -128,6 +131,7 @@ export const ACTION_ICONS = {
   install: Terminal,
   notifyOn: BellRing,
   notifyOff: BellOff,
+  undo: Undo2,
 } satisfies Record<string, LucideIcon>;
 
 /** What a row in the side bar is: a session on a station, or a chat with an agent. */

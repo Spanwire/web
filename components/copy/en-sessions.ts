@@ -1,10 +1,12 @@
 import { EN_HELD } from "./en-held";
 import { EN_SETTINGS } from "./en-settings";
+import { EN_TASKS } from "./en-tasks";
 
 /** The English copy of the Stations page. */
 export const EN_SESSIONS = {
   ...EN_HELD,
   ...EN_SETTINGS,
+  taskSetting: EN_TASKS.setting,
   title: "Stations",
   summary: "{sessions} sessions on {stations} stations",
   needYou: "{n} need you",

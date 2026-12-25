@@ -6,6 +6,7 @@ import { DE_NOTIFICATIONS } from "./de-notifications";
 import { DE_PAIR } from "./de-pair";
 import { DE_SESSION } from "./de-session";
 import { DE_SESSIONS } from "./de-sessions";
+import { DE_TASKS } from "./de-tasks";
 
 /** The web app's German strings, typed against the English ones so none is missing. */
 export const DE: Copy = {
@@ -71,6 +72,7 @@ export const DE: Copy = {
     workspaces: "Arbeitsbereiche",
     organizations: "Organisationen",
     notifications: "Benachrichtigungen",
+    tasks: "Aufgaben",
     main: "Hauptmenü",
   },
   shell: {
@@ -142,5 +144,6 @@ export const DE: Copy = {
   sessions: DE_SESSIONS,
   session: DE_SESSION,
   notifications: DE_NOTIFICATIONS,
+  tasks: DE_TASKS,
   pair: DE_PAIR,
 };

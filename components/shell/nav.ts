@@ -1,8 +1,8 @@
 /**
- * The places a page belongs to (ADR 0059, issues #206 and #235): the side bar marks Stations, Agents and Workspaces (the overview counts as
+ * The places a page belongs to (ADR 0059, issues #206 and #235): the side bar marks Tasks (#453), Stations, Agents and Workspaces (the overview counts as
  * Workspaces); Messages is reached through its chats. What is about the person (Account, Tokens) is in the account menu.
  */
-export type NavKey = "overview" | "agents" | "messages" | "stations" | "workspaces";
+export type NavKey = "overview" | "agents" | "messages" | "stations" | "workspaces" | "tasks";
 
 /** The account menu's pages about the person, in order. */
 export const YOU = [

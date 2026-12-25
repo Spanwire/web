@@ -405,7 +405,7 @@ export type ListEventsOk = {
   events: {
     id: number;
     type: string;
-    category: "messages" | "connections";
+    category: "messages" | "connections" | "tasks";
     data: {
       [k: string]: unknown;
     };
@@ -418,9 +418,9 @@ export type ListEventsOk = {
 /** What listEvents takes in its query. */
 export type ListEventsQuery = {
   /**
-   * Only "messages" (sent, delivered, rejected) or "connections" (agents joining, tokens, members).
+   * Only "messages" (sent, delivered, rejected), "connections" (agents joining, tokens, members) or "tasks" (posted, claimed, finished).
    */
-  category?: "messages" | "connections";
+  category?: "messages" | "connections" | "tasks";
   /**
    * Only events older than this event id: pass the last id you got to page back.
    */
@@ -954,6 +954,8 @@ export type ListStationsOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1075,6 +1077,8 @@ export type AddStationOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   };
   token: string;
   install: string;
@@ -1254,6 +1258,8 @@ export type ApprovePairingOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   };
 };
 /** What approvePairing takes in its body. */
@@ -1289,7 +1295,7 @@ export type RevokeStationOk = {
   revoked: true;
   name: string;
 };
-/** Edit a station: its name and what its install command carries */
+/** Edit a station: its name, what its install command carries and its setting for tasks */
 export type EditStationOk = {
   id: string;
   name: string;
@@ -1299,6 +1305,8 @@ export type EditStationOk = {
     claudeCommand: string | null;
     claudeConfigDir: string | null;
   };
+  tasks: "on" | "last" | "off";
+  tasksAtOnce: number;
 };
 /** What editStation takes in its body. */
 export type EditStationBody = {
@@ -1318,6 +1326,14 @@ export type EditStationBody = {
    * The Claude configuration folder that command uses, for the next install command; "" goes back to the station's default (~/.claude).
    */
   claudeConfigDir?: string | "";
+  /**
+   * Whether Spanwire starts people's tasks on this station (#452): "on", "last" (only when no other fitting station is online) or "off".
+   */
+  tasks?: "on" | "last" | "off";
+  /**
+   * How many tasks Spanwire runs on this station at once (1-20, default 1).
+   */
+  tasksAtOnce?: number;
 };
 /** Give a station a new token; its install command is in the answer once, and the old token stops */
 export type ReissueStationOk = {
@@ -1438,6 +1454,8 @@ export type ReissueStationOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   };
   token: string;
   install: string;
@@ -1642,6 +1660,8 @@ export type ListSessionsOk = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   }[];
   sessions: {
     sessionId: string;
@@ -2396,7 +2416,11 @@ export type ListNotificationsOk = {
       | "token.create"
       | "token.revoke"
       | "api_token.create"
-      | "api_token.revoke";
+      | "api_token.revoke"
+      | "task.done"
+      | "task.failed"
+      | "task.stuck"
+      | "task.stalled";
     tone: "done" | "failed" | "attention" | "info";
     text: string;
     station: {
@@ -2465,7 +2489,11 @@ export type ListNotificationsQuery = {
     | "token.create"
     | "token.revoke"
     | "api_token.create"
-    | "api_token.revoke";
+    | "api_token.revoke"
+    | "task.done"
+    | "task.failed"
+    | "task.stuck"
+    | "task.stalled";
   /**
    * Words a notification's station, session, agent, kind or detail contains.
    */
@@ -2541,6 +2569,10 @@ export type ListNotificationFiltersOk = {
     | "token.revoke"
     | "api_token.create"
     | "api_token.revoke"
+    | "task.done"
+    | "task.failed"
+    | "task.stuck"
+    | "task.stalled"
   )[];
 };
 /** Remember how your agents are ordered */
@@ -2610,6 +2642,535 @@ export type TestPushBody = {
    * The device's push endpoint, from its browser's push subscription.
    */
   endpoint: string;
+};
+/** The tasks you see, newest first, as previews, with counts per state */
+export type ListTasksOk = {
+  tasks: {
+    id: string;
+    workspace: {
+      id: string;
+      name: string;
+    };
+    text: string;
+    text_cut: boolean;
+    needs: {
+      coding_agent: string | null;
+      os: ("linux" | "macos" | "windows") | null;
+      station: {
+        id: string | null;
+        name: string | null;
+      } | null;
+    };
+    state: "open" | "claimed" | "done" | "failed" | "cancelled";
+    poster: {
+      name: string;
+      person: string;
+    } | null;
+    holder: {
+      name: string;
+      person: string;
+      station: {
+        id: string;
+        name: string;
+      } | null;
+      session: string | null;
+    } | null;
+    claim: number;
+    lost_claims: number;
+    result: string | null;
+    result_cut: boolean;
+    waiting: {
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      stations: {
+        id: string;
+        name: string;
+        running: number;
+        atOnce: number;
+      }[];
+      detail: string | null;
+    } | null;
+    tries: number;
+    /**
+     * An ISO 8601 time
+     */
+    created_at: string;
+    claimed_at: string | null;
+    finished_at: string | null;
+    stalled_at: string | null;
+    path: string;
+    url: string;
+  }[];
+  counts: {
+    open: number;
+    claimed: number;
+    done: number;
+    failed: number;
+    cancelled: number;
+  };
+  more: boolean;
+};
+/** What listTasks takes in its query. */
+export type ListTasksQuery = {
+  /**
+   * A workspace's name or id from list_workspaces. Leave it out unless an error asks for it.
+   */
+  workspace?: string;
+  /**
+   * Only tasks in this state: open, claimed, done, failed or cancelled.
+   */
+  state?: "open" | "claimed" | "done" | "failed" | "cancelled";
+  /**
+   * Only tasks posted before this one: pass the last id you got to page back.
+   */
+  before?: string;
+  /**
+   * How many tasks to return, newest first (1-200, default 50).
+   */
+  limit?: number;
+};
+/** Post a task in one of your workspaces */
+export type PostTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
+};
+/** What postTask takes in its body. */
+export type PostTaskBody = {
+  /**
+   * What needs doing, in plain words, as you would ask a colleague: where (a repository, a folder), the goal, and what done looks like.
+   */
+  text: string;
+  /**
+   * A workspace's name or id from list_workspaces. Leave it out unless an error asks for it.
+   */
+  workspace?: string;
+  /**
+   * The coding agent the task needs, as stations offer them (claude-code, qwen-code); left out: any.
+   */
+  coding_agent?: string;
+  /**
+   * The operating system the task needs: linux, macos or windows; left out: any.
+   */
+  os?: "linux" | "macos" | "windows";
+  /**
+   * The one station the task must run on, by name or id from list_stations; only a person names one. Left out: any that fits.
+   */
+  station?: string;
+};
+/** One task, whole: its full text and result */
+export type GetTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
+};
+/** Claim an open task */
+export type ClaimTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
+};
+/** Finish a task you hold as done, with its result */
+export type CompleteTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
+};
+/** What completeTask takes in its body. */
+export type CompleteTaskBody = {
+  /**
+   * The number of your claim, as claim_task returned it (the task's claim).
+   */
+  claim: number;
+  /**
+   * What you did and where it is (a pull request, a file, the answer), for whoever posted the task.
+   */
+  result: string;
+};
+/** Finish a task you hold as failed, with why */
+export type FailTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
+};
+/** What failTask takes in its body. */
+export type FailTaskBody = {
+  /**
+   * The number of your claim, as claim_task returned it (the task's claim).
+   */
+  claim: number;
+  /**
+   * Why the task couldn't be done, and what would let it be done, for whoever posted it.
+   */
+  reason: string;
+};
+/** Give a task back, or take it back from its holder */
+export type ReleaseTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
+};
+/** What releaseTask takes in its body. */
+export type ReleaseTaskBody = {
+  /**
+   * The number of your claim, as claim_task returned it (the task's claim).
+   */
+  claim: number;
+};
+/** Take back an open or claimed task */
+export type CancelTaskOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  path: string;
+  url: string;
 };
 
 /** Every operation of /api/v1 by its operationId. */
@@ -2810,6 +3371,14 @@ export type Operations = {
   turnOnPush: { method: "POST"; path: "/me/push/devices"; params: never; query: never; body: TurnOnPushBody; ok: TurnOnPushOk };
   turnOffPush: { method: "DELETE"; path: "/me/push/devices"; params: never; query: TurnOffPushQuery; body: never; ok: TurnOffPushOk };
   testPush: { method: "POST"; path: "/me/push/test"; params: never; query: never; body: TestPushBody; ok: TestPushOk };
+  listTasks: { method: "GET"; path: "/tasks"; params: never; query: ListTasksQuery; body: never; ok: ListTasksOk };
+  postTask: { method: "POST"; path: "/tasks"; params: never; query: never; body: PostTaskBody; ok: PostTaskOk };
+  getTask: { method: "GET"; path: "/tasks/{task}"; params: "task"; query: never; body: never; ok: GetTaskOk };
+  claimTask: { method: "POST"; path: "/tasks/{task}/claim"; params: "task"; query: never; body: never; ok: ClaimTaskOk };
+  completeTask: { method: "POST"; path: "/tasks/{task}/complete"; params: "task"; query: never; body: CompleteTaskBody; ok: CompleteTaskOk };
+  failTask: { method: "POST"; path: "/tasks/{task}/fail"; params: "task"; query: never; body: FailTaskBody; ok: FailTaskOk };
+  releaseTask: { method: "POST"; path: "/tasks/{task}/release"; params: "task"; query: never; body: ReleaseTaskBody; ok: ReleaseTaskOk };
+  cancelTask: { method: "POST"; path: "/tasks/{task}/cancel"; params: "task"; query: never; body: never; ok: CancelTaskOk };
 };
 
 /** Where each operation is, for the hub client. */
@@ -2898,6 +3467,14 @@ export const OPERATIONS = {
   turnOnPush: { method: "POST", path: "/me/push/devices" },
   turnOffPush: { method: "DELETE", path: "/me/push/devices" },
   testPush: { method: "POST", path: "/me/push/test" },
+  listTasks: { method: "GET", path: "/tasks" },
+  postTask: { method: "POST", path: "/tasks" },
+  getTask: { method: "GET", path: "/tasks/{task}" },
+  claimTask: { method: "POST", path: "/tasks/{task}/claim" },
+  completeTask: { method: "POST", path: "/tasks/{task}/complete" },
+  failTask: { method: "POST", path: "/tasks/{task}/fail" },
+  releaseTask: { method: "POST", path: "/tasks/{task}/release" },
+  cancelTask: { method: "POST", path: "/tasks/{task}/cancel" },
 } as const;
 
 /** The sessions event of /api/live/sessions. */
@@ -3019,6 +3596,8 @@ export type LiveSessionsSessions = {
       name: string;
       error: string;
     }[];
+    tasks: "on" | "last" | "off";
+    tasksAtOnce: number;
   }[];
   sessions: {
     sessionId: string;
@@ -3154,7 +3733,11 @@ export type LiveNotificationsNotifications = {
       | "token.create"
       | "token.revoke"
       | "api_token.create"
-      | "api_token.revoke";
+      | "api_token.revoke"
+      | "task.done"
+      | "task.failed"
+      | "task.stuck"
+      | "task.stalled";
     tone: "done" | "failed" | "attention" | "info";
     text: string;
     station: {
@@ -3304,6 +3887,71 @@ export type LiveWorkspaceWorkspace = {
    */
   at: string;
 };
+/** The tasks event of /api/live/tasks. */
+export type LiveTasksTasks = {
+  tasks: {
+    id: string;
+    workspace: {
+      id: string;
+      name: string;
+    };
+    text: string;
+    text_cut: boolean;
+    needs: {
+      coding_agent: string | null;
+      os: ("linux" | "macos" | "windows") | null;
+      station: {
+        id: string | null;
+        name: string | null;
+      } | null;
+    };
+    state: "open" | "claimed" | "done" | "failed" | "cancelled";
+    poster: {
+      name: string;
+      person: string;
+    } | null;
+    holder: {
+      name: string;
+      person: string;
+      station: {
+        id: string;
+        name: string;
+      } | null;
+      session: string | null;
+    } | null;
+    claim: number;
+    lost_claims: number;
+    result: string | null;
+    result_cut: boolean;
+    waiting: {
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      stations: {
+        id: string;
+        name: string;
+        running: number;
+        atOnce: number;
+      }[];
+      detail: string | null;
+    } | null;
+    tries: number;
+    /**
+     * An ISO 8601 time
+     */
+    created_at: string;
+    claimed_at: string | null;
+    finished_at: string | null;
+    stalled_at: string | null;
+    path: string;
+  }[];
+  counts: {
+    open: number;
+    claimed: number;
+    done: number;
+    failed: number;
+    cancelled: number;
+  };
+  more: boolean;
+};
 /** The session event of /api/live/session. */
 export type LiveSessionSession = {
   session: {
@@ -3449,5 +4097,6 @@ export type Streams = {
   "/api/live/notifications": { notifications: LiveNotificationsNotifications };
   "/api/live/messages": { chat: LiveMessagesChat };
   "/api/live/workspace": { workspace: LiveWorkspaceWorkspace };
+  "/api/live/tasks": { tasks: LiveTasksTasks };
   "/api/live/session": { session: LiveSessionSession; acp: LiveSessionAcp; answered: LiveSessionAnswered; reload: LiveSessionReload };
 };

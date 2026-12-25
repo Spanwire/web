@@ -1,6 +1,7 @@
 import type { Copy } from "./en";
 import { DE_HELD } from "./de-held";
 import { DE_SETTINGS } from "./de-settings";
+import { DE_TASKS } from "./de-tasks";
 
 const ADD_STATION = "Station hinzufügen";
 
@@ -8,6 +9,7 @@ const ADD_STATION = "Station hinzufügen";
 export const DE_SESSIONS: Copy["sessions"] = {
   ...DE_HELD,
   ...DE_SETTINGS,
+  taskSetting: DE_TASKS.setting,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",
   needYou: "{n} brauchen dich",

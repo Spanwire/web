@@ -121,7 +121,7 @@ function useSessionDialogs() {
 }
 
 /** The dialogs' state: the sessions' ones, which station's settings are open, which is given a new install command, revoked or has a leftover closed, and whether one works. */
-function useDialogs(add: boolean, start: boolean) {
+function useDialogs(add: boolean, start: boolean, settings: StationView | null) {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(add);
   // Start session's dialog: null while closed, else the station chosen as it opens ("" for the first that can start).
@@ -129,7 +129,7 @@ function useDialogs(add: boolean, start: boolean) {
   const [reissuing, setReissuing] = useState<StationView | null>(null);
   const [revoking, setRevoking] = useState<StationView | null>(null);
   const [closing, setClosing] = useState<Closing | null>(null);
-  const [configuring, setConfiguring] = useState<StationView | null>(null);
+  const [configuring, setConfiguring] = useState<StationView | null>(settings);
   function addStation() {
     setAdding(true);
   }
@@ -137,6 +137,8 @@ function useDialogs(add: boolean, start: boolean) {
     ...useSessionDialogs(),
     ...{ busy, setBusy, adding, setAdding, reissuing, setReissuing, revoking, setRevoking },
     ...{ closing, setClosing, configuring, setConfiguring, starting, setStarting },
+    // Opened from the task board (#453): the settings take the focus at their setting for tasks.
+    focusTasks: settings !== null,
     addStation,
   };
 }
@@ -200,7 +202,15 @@ function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, ma
       <ReissueDialog reissuing={d.reissuing} setReissuing={d.setReissuing} t={t} />
       <RevokeDialog revoking={d.revoking} setRevoking={d.setRevoking} setData={setData} say={say} t={t} />
       <CloseTmuxDialog closing={d.closing} setClosing={d.setClosing} busy={d.busy} setBusy={d.setBusy} say={say} t={t} />
-      <SettingsDialog configuring={d.configuring} setConfiguring={d.setConfiguring} setData={setData} onReissue={d.setReissuing} say={say} t={t} />
+      <SettingsDialog
+        configuring={d.configuring}
+        setConfiguring={d.setConfiguring}
+        setData={setData}
+        onReissue={d.setReissuing}
+        say={say}
+        t={t}
+        focusTasks={d.focusTasks}
+      />
       <AddStation open={d.adding} onClose={() => d.setAdding(false)} t={t} orgs={orgs} />
     </>
   );
@@ -221,6 +231,8 @@ type Props = {
   add?: boolean;
   /** Whether Start session is open as the page opens (`?start=session`, the side bar's New → Session). */
   start?: boolean;
+  /** Whether the station's settings are open at its setting for tasks as its tab opens (`?settings=tasks`, from the task board, #453). */
+  settings?: boolean;
 };
 
 /** The live list, narrowed to one station on its tab. */
@@ -285,7 +297,7 @@ function StartDialog({
 export type Body = ReturnType<typeof useBody>;
 
 /** Everything the page's parts share: the live list, the filters, the selection and the dialogs. */
-function useBody({ initial, now: server, t, choices, station, add = false, start = false }: Props) {
+function useBody({ initial, now: server, t, choices, station, add = false, start = false, settings = false }: Props) {
   const { data, setData, live, updated, reconnect } = useScoped(initial, station);
   const now = useNow(server);
   const sessions = data.sessions;
@@ -293,7 +305,7 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const say = useToast();
   useLinkedRow(data.sessions.length + data.stations.length);
-  const d = useDialogs(add, start);
+  const d = useDialogs(add, start, (settings && initial.stations.find(s => s.id === station)) || null);
   const doors = useLocalStations();
   const clearSelection = () => setSelected(new Set());
   const stopNow = () => stopSessions(d, t, clearSelection, say);
