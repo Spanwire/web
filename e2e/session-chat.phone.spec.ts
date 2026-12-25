@@ -75,5 +75,7 @@ test("the session page on a phone looks like the Claude app's", async ({ page, b
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /interactive-widget=resizes-content/);
   await field.focus();
   await expect(page.getByRole("form", { name: "Prompt" })).toBeInViewport();
+  // A field's text is 16px on a touch screen, so iOS doesn't zoom the page into it on focus (Spanwire/spanwire#465).
+  await expect(field).toHaveCSS("font-size", "16px");
   await st.disconnect();
 });
