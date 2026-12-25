@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { SessionsCopy } from "./copy";
 import { refresh } from "./actions";
 import type { Closing, Say } from "./SessionDialogs";
+import { UpdateNotice } from "./UpdateNotice";
 import { CARD, LINKED, stationDetail, usageOf } from "./session-text";
 
 /** What the stations section takes: the stations, the time, the words and what its menus open. */
@@ -75,6 +76,19 @@ export function UsageBadge({ s, now, t }: { s: StationView; now: number; t: Sess
   );
 }
 
+/** The badge of a station Spanwire knows a newer release of (#487): the version it is behind; nothing when it is up to date or the hub
+ * knows no latest. */
+export function UpdateBadge({ s, t }: { s: StationView; t: SessionsCopy }) {
+  if (!s.update) {
+    return null;
+  }
+  return (
+    <Badge variant="warning" data-testid="station-update">
+      {fill(t.updateAvailable, { version: s.update.latest })}
+    </Badge>
+  );
+}
+
 /** Start session on a station: its page, with the start form open. */
 export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
   return (
@@ -87,7 +101,8 @@ export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
   );
 }
 
-/** A station card's first line: its name, to its page, whether it is online, whether it is presence-only, and its Claude usage. */
+/** A station card's first line: its name, to its page, whether it is online, whether it is presence-only, its Claude usage, and whether a
+ * newer release is available. */
 function CardTitle({ s, now, t }: { s: StationView; now: number; t: SessionsCopy }) {
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-2">
@@ -99,12 +114,13 @@ function CardTitle({ s, now, t }: { s: StationView; now: number; t: SessionsCopy
       </Badge>
       <PresenceBadge s={s} t={t} />
       <UsageBadge s={s} now={now} t={t} />
+      <UpdateBadge s={s} t={t} />
     </span>
   );
 }
 
 /** One station's card: its name, whether it is online, what it runs, Start session while it can, in its ⋯ menu refreshing it, its
- * settings, a new install command and revoking it, and on its own page the tmux leftovers of an online one. */
+ * settings, a new install command and revoking it, and on its own page the tmux leftovers of an online one and the update notice (#487). */
 function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, onCloseTmux, single }: RowProps) {
   return (
     <li
@@ -120,6 +136,7 @@ function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, on
       {s.online && s.boundary === "connected" && !single && <StartLink s={s} t={t} />}
       <StationMenu s={s} t={t} onReissue={onReissue} onRevoke={onRevoke} onSettings={onSettings} onRefresh={onRefresh} />
       {single && s.boundary === "presence" && <p className="basis-full border-t border-border pt-2 text-sm text-muted-foreground">{t.presenceIntro}</p>}
+      {single && s.update && <UpdateNotice s={s} t={t} />}
       {single && s.online && s.leftovers.length > 0 && (
         <div className="grid basis-full gap-2 border-t border-border pt-2 text-sm">
           <Leftovers s={s} t={t} onClose={onCloseTmux} />

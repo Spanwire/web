@@ -67,6 +67,9 @@ export const EN_SESSIONS = {
   presenceIntro:
     "This station keeps its sessions on its machine: Spanwire sees only whether it is online and how many of them need you. Open them in Spanwire on that machine.",
   updateStation: "Update this station: it speaks an old protocol",
+  updateAvailable: "{version} available",
+  updateNotice: "This station runs version {current}; {latest} is newer.",
+  updateRestart: "After the update, the station's service has to be restarted.",
   revoke: "Revoke",
   revokeTitle: "Revoke {name}?",
   revokeBody: "Its token stops working and it is disconnected at once. Sessions on the server keep running; agents bound to it are unbound.",
