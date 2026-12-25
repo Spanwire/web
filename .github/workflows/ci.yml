@@ -101,7 +101,10 @@ jobs:
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
         env:
           E2E_COVERAGE_DIR: coverage/e2e-raw
+      # The coverage mapping can exceed Node's default heap of about 2 GB (Spanwire #275).
       - run: node e2e/coverage.mjs coverage/e2e-raw coverage/e2e
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
       - uses: ./.github/actions/teamscale-coverage
         with:
           lcov-dir: coverage/e2e
