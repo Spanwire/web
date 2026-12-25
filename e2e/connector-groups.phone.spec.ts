@@ -16,7 +16,7 @@ test("a group saved from the ticks is picked with one tap and starts with its co
   const ticks = form.getByTestId("connector-ticks");
   await ticks.getByRole("button", { name: "None", exact: true }).click();
   await ticks.locator("summary").click();
-  await ticks.getByRole("checkbox", { name: "claude.ai Gmail" }).check();
+  await ticks.getByRole("checkbox", { name: "Gmail", exact: true }).check();
   await expect(ticks.locator("summary")).toContainText("1 of 5 on");
   await ticks.getByRole("button", { name: "Save as group" }).click();
   await ticks.getByRole("textbox", { name: "Name of the group" }).fill("Mail");

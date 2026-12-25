@@ -17,10 +17,19 @@ export type TickWords = Pick<SessionsCopy, keyof typeof EN_CONNECTORS>;
 
 type TicksProps = { offer: Offer; ticks: Ticks; setTicks: (t: Ticks) => void; t: TickWords };
 
+/** A group's ticks in even columns, one on a phone, two from sm, three from lg; a long name wraps inside its column (#460). */
+const COLUMNS = "grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3";
+
+/**
+ * What a tick shows for a connector: its name without the "claude.ai " prefix, which its group's heading already says (#460). What is ticked
+ * and sent to the station stays the whole name.
+ */
+const shown = (name: string) => name.replace(/^claude\.ai /, "");
+
 /** One tick. */
 function Tick({ label, checked, disabled = false, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex min-w-0 items-center gap-2 break-words text-sm">
       <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} />
       {label}
     </label>
@@ -35,9 +44,9 @@ function ConnectorGroup({ title, list, ticks, setTicks }: { title: string; list:
   return (
     <div className="grid gap-1.5">
       <span className="text-label text-muted-foreground">{title}</span>
-      <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+      <div className={COLUMNS}>
         {list.map(c => (
-          <Tick key={c.name} label={c.name} checked={ticks.connectors.has(c.name)} onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))} />
+          <Tick key={c.name} label={shown(c.name)} checked={ticks.connectors.has(c.name)} onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))} />
         ))}
       </div>
     </div>
@@ -57,11 +66,11 @@ function PluginGroups({ offer, ticks, setTicks, t }: TicksProps) {
         <div key={plugin.id} className="grid gap-1">
           <Tick label={plugin.name} checked={ticks.plugins.has(plugin.id)} onChange={on => setTicks(ticked(ticks, "plugins", plugin.id, on))} />
           {servers.length > 0 && (
-            <div className="flex flex-wrap gap-x-4 gap-y-1 pl-6">
+            <div className={`${COLUMNS} pl-6`}>
               {servers.map(c => (
                 <Tick
                   key={c.name}
-                  label={c.name}
+                  label={shown(c.name)}
                   checked={ticks.plugins.has(plugin.id) && ticks.connectors.has(c.name)}
                   disabled={!ticks.plugins.has(plugin.id)}
                   onChange={on => setTicks(ticked(ticks, "connectors", c.name, on))}
