@@ -215,7 +215,7 @@ function Result({ task, t }: { task: TaskWhole; t: TasksCopy }) {
   );
 }
 
-/** The session went quiet without a result: what that means, and the ways out (its session, or Hand back above). */
+/** The session went quiet without a result: what that means, and the ways out (its session, or Mark as done and Hand back above). */
 export function Stalled({ session, t }: { session: HolderSession | null; t: TasksCopy }) {
   return (
     <section aria-labelledby="task-stalled" className={CARD} data-testid="task-stalled">

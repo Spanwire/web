@@ -36,7 +36,7 @@ export const EN_TASKS = {
   stalled: "Stopped without a result",
   stalledOpen: "{agent} stopped without a result: open its session",
   stalledHelp:
-    "Its session went quiet without a result, and a reminder didn't help. Open the session to see where it stands, or hand the task back so it starts anew.",
+    "Its session went quiet without a result, and a reminder didn't help. Open the session to see where it stands. If the work is done, mark it as done; otherwise hand the task back so it starts anew.",
   postedBy: "Posted by {name}",
   heldBy: "{name} has it",
   doneBy: "by {name}",

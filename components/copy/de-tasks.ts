@@ -36,7 +36,7 @@ export const DE_TASKS: typeof EN_TASKS = {
   stalled: "Ohne Ergebnis aufgehört",
   stalledOpen: "{agent} hat ohne Ergebnis aufgehört: Sitzung öffnen",
   stalledHelp:
-    "Ihre Sitzung wurde still, ohne Ergebnis, und eine Erinnerung half nicht. Öffne die Sitzung, um zu sehen, wo sie steht, oder gib die Aufgabe zurück, damit sie neu startet.",
+    "Ihre Sitzung wurde still, ohne Ergebnis, und eine Erinnerung half nicht. Öffne die Sitzung, um zu sehen, wo sie steht. Ist die Arbeit erledigt, markiere sie als erledigt; sonst gib die Aufgabe zurück, damit sie neu startet.",
   postedBy: "Von {name}",
   heldBy: "{name} hat sie",
   doneBy: "von {name}",
