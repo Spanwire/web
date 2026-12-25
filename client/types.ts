@@ -35,7 +35,11 @@ export type Account = ReadMyAccountOk;
 /** Their stations and sessions. */
 export type SessionsList = LiveSessionsSessions;
 /** A station as its owner sees it. */
-export type StationView = Of<SessionsList["stations"]>;
+export type StationView = Of<SessionsList["stations"]> & {
+  // TODO(#456): its setting for tasks comes with Spanwire/spanwire#456's revision.
+  tasks?: "on" | "last" | "off";
+  tasksAtOnce?: number;
+};
 /** A session as the Sessions page shows it. */
 export type SessionView = Of<SessionsList["sessions"]>;
 /** The state a session is in now. */

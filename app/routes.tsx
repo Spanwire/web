@@ -16,6 +16,8 @@ import { OverviewView } from "./OverviewView";
 import { PairView } from "./pair/PairView";
 import { NotFound, Root } from "./Root";
 import { SessionsPageView } from "./sessions/SessionsPageView";
+import { TasksView } from "./tasks/TasksView";
+import { TaskView } from "./tasks/TaskView";
 import { TokensView } from "./tokens/TokensView";
 import { WorkspacesView } from "./workspaces/WorkspacesView";
 
@@ -58,6 +60,17 @@ const LOCAL_SESSION_PAGE = createRoute({
   component: LocalSessionPage,
 });
 
+// A task's page (#453).
+const TASK_PAGE = createRoute({
+  getParentRoute: () => ROOT,
+  path: "/tasks/$task",
+  component: TaskPage,
+});
+
+function TaskPage() {
+  return <TaskView lang={LANG} id={TASK_PAGE.useParams().task} />;
+}
+
 function StationPage() {
   return <SessionsPageView lang={LANG} station={STATION_PAGE.useParams().station} />;
 }
@@ -95,6 +108,8 @@ const TREE = ROOT.addChildren([
   page("/tokens", TokensView),
   page("/workspaces", WorkspacesView),
   page("/sessions", SessionsPageView),
+  // The task board (#453, Spanwire ADR 0090); a hub without tasks makes it say so, and the side bar leaves it out.
+  page("/tasks", TasksView),
   // Where a station installed without a token is approved by the code it printed (#398, Spanwire ADR 0080); its link is /pair?code=….
   page("/pair", PairView),
   // The app's build (`vite build --mode native`, Spanwire/native) signs in through the app, in the browser, and has no consent page: the
@@ -107,6 +122,7 @@ const TREE = ROOT.addChildren([
       ]),
   STATION.addChildren([STATION_PAGE, SESSION_PAGE]),
   LOCAL_SESSION_PAGE,
+  TASK_PAGE,
 ]);
 
 /** The app's router. */

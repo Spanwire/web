@@ -10,13 +10,18 @@ export type TasksCopy = Copy["tasks"];
 
 /** The board's groups: open tasks wait, claimed ones are in progress, the rest are finished. */
 export type Group = "waiting" | "working" | "finished";
+/** The groups in the order the board shows them. */
 export const GROUPS: Group[] = ["waiting", "working", "finished"];
 
 const GROUP_OF: Record<TaskState, Group> = { open: "waiting", claimed: "working", done: "finished", failed: "finished", cancelled: "finished" };
 
 /** When a task came to where it is: posted, claimed or finished. */
-export const sinceOf = (t: Pick<Task, "state" | "created_at" | "claimed_at" | "finished_at">): string =>
-  (t.state === "open" ? t.created_at : t.state === "claimed" ? t.claimed_at : t.finished_at) ?? t.created_at;
+export function sinceOf(t: Pick<Task, "state" | "created_at" | "claimed_at" | "finished_at">): string {
+  if (t.state === "open") {
+    return t.created_at;
+  }
+  return (t.state === "claimed" ? t.claimed_at : t.finished_at) ?? t.created_at;
+}
 
 const older = (a: Task, b: Task) => sinceOf(a).localeCompare(sinceOf(b));
 

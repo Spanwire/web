@@ -1,35 +1,14 @@
 // The task board's logic (#453): three groups, the first lines of a task, the holder's session found live (needs you comes from there,
 // not from the task), since when, and why an open task waits, in either language, with the stations whose settings help.
 import { describe, expect, it } from "vitest";
-import type { SessionView, Task, TaskWaiting } from "@/client/types";
+import type { SessionView, TaskWaiting } from "@/client/types";
 import { firstLines, grouped, holderSession, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
 import { copyFor } from "@/components/copy";
+import { EIGHT, task } from "./task-fixture";
 
+const [SEVEN, NINE, TEN] = ["07", "09", "10"].map(h => `2026-12-25T${h}:00:00Z`) as [string, string, string];
 const EN = copyFor("en").tasks;
 const DE = copyFor("de").tasks;
-
-export function task(more: Partial<Task> = {}): Task {
-  return {
-    id: "t1",
-    workspace: { id: "w1", name: "Home" },
-    text: "Fix the link",
-    text_cut: false,
-    needs: { coding_agent: null, os: null, station: null },
-    state: "open",
-    poster: { name: "marcel", person: "marcel" },
-    holder: null,
-    claim: 0,
-    lost_claims: 0,
-    result: null,
-    result_cut: false,
-    waiting: null,
-    created_at: "2026-12-25T08:00:00Z",
-    claimed_at: null,
-    finished_at: null,
-    path: "/tasks/t1",
-    ...more,
-  };
-}
 
 const session = (more: Partial<SessionView>) => ({ sessionId: "s1", stationId: "st1", station: "Mac", state: "working", ...more }) as SessionView;
 const HOLDER = { name: "mac-claude-1", person: "marcel", station: { id: "st1", name: "Mac" }, session: "s1" };
@@ -38,12 +17,12 @@ const waits = (w: Partial<TaskWaiting>): TaskWaiting => ({ reason: "offline", st
 describe("the board's groups", () => {
   it("puts open tasks under Waiting (oldest first), claimed ones under In progress and the rest under Finished (newest first)", () => {
     const g = grouped([
-      task({ id: "a", created_at: "2026-12-25T09:00:00Z" }),
-      task({ id: "b", created_at: "2026-12-25T08:00:00Z" }),
-      task({ id: "c", state: "claimed", claimed_at: "2026-12-25T09:00:00Z" }),
-      task({ id: "d", state: "done", finished_at: "2026-12-25T07:00:00Z" }),
-      task({ id: "e", state: "cancelled", finished_at: "2026-12-25T10:00:00Z" }),
-      task({ id: "f", state: "failed", finished_at: "2026-12-25T08:00:00Z" }),
+      task({ id: "a", created_at: NINE }),
+      task({ id: "b", created_at: EIGHT }),
+      task({ id: "c", state: "claimed", claimed_at: NINE }),
+      task({ id: "d", state: "done", finished_at: SEVEN }),
+      task({ id: "e", state: "cancelled", finished_at: TEN }),
+      task({ id: "f", state: "failed", finished_at: EIGHT }),
     ]);
     expect(g.waiting.map(t => t.id)).toEqual(["b", "a"]);
     expect(g.working.map(t => t.id)).toEqual(["c"]);
@@ -56,9 +35,9 @@ describe("the board's groups", () => {
   });
 
   it("dates a task from when it was posted, claimed or finished", () => {
-    expect(sinceOf(task())).toBe("2026-12-25T08:00:00Z");
-    expect(sinceOf(task({ state: "claimed", claimed_at: "2026-12-25T09:00:00Z" }))).toBe("2026-12-25T09:00:00Z");
-    expect(sinceOf(task({ state: "done", finished_at: "2026-12-25T10:00:00Z" }))).toBe("2026-12-25T10:00:00Z");
+    expect(sinceOf(task())).toBe(EIGHT);
+    expect(sinceOf(task({ state: "claimed", claimed_at: NINE }))).toBe(NINE);
+    expect(sinceOf(task({ state: "done", finished_at: TEN }))).toBe(TEN);
   });
 });
 
@@ -95,9 +74,7 @@ describe("why an open task waits", () => {
   it("names the stations it is about", () => {
     const busy = waits({ reason: "busy", stations: [{ id: "a", name: "Mac", running: 1, atOnce: 1 }] });
     expect(waitingText(busy, EN)).toBe("Every fitting station is busy (Mac runs 1 of 1). It starts when one is free.");
-    expect(waitingText(waits({ reason: "offline", stations: [{ id: "a", name: "Mac", running: 0, atOnce: 1 }] }), EN)).toBe(
-      "Mac, which it needs, is offline.",
-    );
+    expect(waitingText(waits({ reason: "offline", stations: [{ id: "a", name: "Mac", running: 0, atOnce: 1 }] }), EN)).toBe("Mac, which it needs, is offline.");
     expect(waitingText(waits({ reason: "refused", stations: [{ id: "a", name: "Mac", running: 0, atOnce: 1 }], detail: "the folder is gone" }), DE)).toBe(
       "Mac hat sie nicht gestartet: the folder is gone",
     );

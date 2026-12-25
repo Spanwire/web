@@ -3,6 +3,7 @@
 // reports it, whether new driven sessions start on claude.ai too, #293), sent to the running station and live at once; what the machine
 // turned off in its own configuration is shown off and can't be turned on. Station settings: its name, which only Spanwire uses, and what
 // its install command carries (default folder, Claude command, Claude configuration folder), which take effect after reinstalling it.
+// Between them, where the hub has tasks (#453), whether Spanwire starts the person's tasks on it, and how many at once (TasksPart).
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { SessionsList, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
@@ -16,6 +17,8 @@ import type { SessionsCopy } from "./copy";
 import { insideAllowed, linesOf } from "./folders";
 import { Failed, HINT, PART, SaveRow, StationPart, useSave } from "./StationPart";
 import { Dialog, type Say } from "./SessionDialogs";
+import { TasksPart } from "./TasksPart";
+import { useHasTasks } from "@/components/shell/has-tasks";
 
 type Host = NonNullable<StationView["host"]>;
 type Settings = {
@@ -222,11 +225,14 @@ type Props = {
   onReissue: (s: StationView) => void;
   say: Say;
   t: SessionsCopy;
+  /** Opened for the setting for tasks (`?settings=tasks`), whose first choice then takes the focus. */
+  focusTasks?: boolean;
 };
 
 /** The dialog with a station's settings while `configuring` names one: its session settings, then its station settings. */
-export function SettingsDialog({ configuring, setConfiguring, setData, onReissue, say, t }: Props) {
+export function SettingsDialog({ configuring, setConfiguring, setData, onReissue, say, t, focusTasks = false }: Props) {
   const close = () => setConfiguring(null);
+  const tasks = useHasTasks();
   return (
     <Dialog open={configuring !== null} onClose={close} labelledBy="settings-h" wide>
       {configuring && (
@@ -234,6 +240,7 @@ export function SettingsDialog({ configuring, setConfiguring, setData, onReissue
           <DialogTitle id="settings-h">{fill(t.settingsTitle, { name: configuring.name })}</DialogTitle>
           <div key={configuring.id} className="grid gap-4">
             <SessionPart station={configuring} say={say} t={t} />
+            {tasks && <TasksPart station={configuring} setData={setData} say={say} t={t} focus={focusTasks} />}
             <StationPart station={configuring} setData={setData} onReissue={s => (close(), onReissue(s))} say={say} t={t} />
           </div>
           <div className="flex justify-end">

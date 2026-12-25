@@ -1,0 +1,38 @@
+// A task's page hook (#453): the task whole and what happened to it, read again whenever a task of its workspace changes (/api/live/tasks)
+// or the person cancelled it or handed it back here; its holder's session live from /api/live/sessions.
+import { useCallback, useEffect, useState } from "react";
+import { follow } from "@/client/hub";
+import type { Event, SessionView, TaskWhole } from "@/client/types";
+import { cancelTask, handBack, historyOf, readTask } from "./actions";
+
+/** A task's page as read: the task (null when there is none the person may see) and what happened to it. */
+type Read = { id: string; task: TaskWhole | null; history: Event[] };
+
+/** Reads a task and what happened to it. */
+async function load(id: string): Promise<Read> {
+  const task = await readTask(id);
+  return { id, task, history: task ? await historyOf(task.workspace.id, task.id) : [] };
+}
+
+/** The task, undefined while it is read, null when there is none the person may see. */
+export function useTask(id: string) {
+  const [read, setRead] = useState<Read | null>(null);
+  const [tick, setTick] = useState(0);
+  const [sessions, setSessions] = useState<SessionView[]>([]);
+  const again = useCallback(() => setTick(n => n + 1), []);
+  useEffect(() => {
+    let live = true;
+    void load(id).then(r => live && setRead(r));
+    return () => {
+      live = false;
+    };
+  }, [id, tick]);
+  const task = read?.id === id ? read.task : undefined;
+  const workspace = task?.workspace.id;
+  useEffect(() => (workspace ? follow("/api/live/tasks", { tasks: again }, { workspace }) : undefined), [workspace, again]);
+  useEffect(() => follow("/api/live/sessions", { sessions: list => setSessions(list.sessions) }), []);
+  const claim = task?.claim ?? 0;
+  const cancel = useCallback(() => cancelTask(id).finally(again), [id, again]);
+  const back = useCallback(() => handBack(id, claim).finally(again), [id, claim, again]);
+  return { task, history: task ? (read?.history ?? []) : [], sessions, cancel, handBack: back };
+}

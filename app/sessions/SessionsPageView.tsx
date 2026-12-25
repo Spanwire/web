@@ -9,7 +9,8 @@ import { SessionsView } from "./SessionsView";
 
 /**
  * Stations (the Sessions page), or one station's tab (ADR 0059) when `station` is given: the person's stations and the Claude Code sessions
- * on them, live, with Add station (`?add=station`) and Start session (`?start=session`) as the address asks.
+ * on them, live, with Add station (`?add=station`), Start session (`?start=session`) and a station's settings at its setting for tasks
+ * (`?settings=tasks`, #453) as the address asks.
  */
 export function SessionsPageView({ lang, station }: { lang: Language; station?: string }) {
   const t = copyFor(lang);
@@ -33,6 +34,7 @@ export function SessionsPageView({ lang, station }: { lang: Language; station?: 
             station={one?.id}
             add={!station && params.get("add") === "station"}
             start={(!station || !!one?.online) && params.get("start") === "session"}
+            settings={!!one && params.get("settings") === "tasks"}
           />
         )}
       </main>
