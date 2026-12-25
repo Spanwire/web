@@ -34,8 +34,8 @@ async function addTask(page: Page) {
   await page.getByRole("navigation").getByRole("link", { name: "Tasks" }).click();
   await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible();
   // One field first; which station and which agent are folded away.
-  await expect(page.getByLabel("Station")).toBeHidden();
-  await page.getByLabel("What should be done?").fill(TEXT);
+  await expect(page.getByLabel("Station", { exact: true })).toBeHidden();
+  await page.getByRole("textbox", { name: "What should be done?" }).fill(TEXT);
   await page.getByRole("button", { name: "Add task" }).click();
   const card = page.getByTestId("group-waiting").getByTestId("task").filter({ hasText: FIRST });
   await expect(card).toContainText("None of your stations takes tasks yet.");
