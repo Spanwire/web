@@ -64,6 +64,7 @@ export const DE_TASKS: typeof EN_TASKS = {
   needs: "Braucht",
   needsAny: "Irgendeine Station",
   posted_at: "Hinzugefügt",
+  takenBy: "Übernommen von",
   cancel: "Aufgabe abbrechen",
   cancelTitle: "Diese Aufgabe abbrechen?",
   cancelBody: "Sie wird nicht erledigt. Arbeitet ein Agent daran, hört er damit auf; seine Sitzung bleibt.",

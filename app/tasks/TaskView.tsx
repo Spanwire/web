@@ -61,12 +61,12 @@ function Facts({ task, sessions, t, when }: { task: TaskWhole; sessions: Session
       <dl className="grid gap-3">
         <Fact name={t.inWorkspace}>{task.workspace.name}</Fact>
         <Fact name={t.posted_at}>
-          {task.poster ? `${fill(t.postedBy, { name: task.poster.name })}, ` : ""}
+          {task.poster ? `${task.poster.name}, ` : ""}
           <time dateTime={task.created_at}>{when(task.created_at)}</time>
         </Fact>
         {task.holder && (
-          <Fact name={t.states.claimed}>
-            {fill(t.heldBy, { name: task.holder.name })}
+          <Fact name={t.takenBy}>
+            {task.holder.name}
             {task.holder.station && ` ${fill(t.onStation, { station: task.holder.station.name })}`}
           </Fact>
         )}

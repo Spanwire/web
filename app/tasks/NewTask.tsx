@@ -68,8 +68,8 @@ type Form = ReturnType<typeof useNewTask>;
 function Options({ id, f, t, stations, agents }: { id: string; f: Form; t: TasksCopy; stations: StationView[]; agents: { id: string; name: string }[] }) {
   return (
     <details className="group min-w-0 flex-1">
-      <summary className="w-fit cursor-pointer rounded-md text-sm text-muted-foreground hover:text-foreground">
-        <Icon icon={ACTION_ICONS.expand} className="mr-1 group-open:rotate-90" />
+      <summary className="flex w-fit cursor-pointer list-none items-baseline gap-1 rounded-md text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <Icon icon={ACTION_ICONS.expand} className="group-open:rotate-90" />
         {t.options}
       </summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">

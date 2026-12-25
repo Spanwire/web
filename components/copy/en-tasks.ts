@@ -64,6 +64,7 @@ export const EN_TASKS = {
   needs: "Needs",
   needsAny: "Any station",
   posted_at: "Posted",
+  takenBy: "Taken by",
   cancel: "Cancel task",
   cancelTitle: "Cancel this task?",
   cancelBody: "It won't be done. If an agent is working on it, the agent stops working on it; its session stays.",
