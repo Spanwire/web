@@ -47,7 +47,7 @@ async function addTask(page: Page) {
 async function turnOnTasks(page: Page, card: Locator, st: FakeStation) {
   await card.getByRole("link", { name: "Settings of task-box" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("radio", { name: "On" }).check();
+  await dialog.getByRole("radio", { name: "On", exact: true }).check();
   await dialog.getByRole("button", { name: "Save tasks setting" }).click();
   await expect(page.getByText("task-box takes tasks as set.")).toBeVisible();
   expect(JSON.stringify(await st.acpIn(1, 15_000))).toContain(FIRST);
