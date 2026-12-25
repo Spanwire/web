@@ -128,7 +128,7 @@ async function cancelAndStop(page: Page, st: FakeStation) {
   await reloadWith(page, async () => {});
   await reloadWith(page, async dialog => {
     await dialog.getByRole("button", { name: "None", exact: true }).click();
-    await dialog.getByRole("checkbox", { name: "claude.ai Gmail" }).check();
+    await dialog.getByRole("checkbox", { name: "Gmail", exact: true }).check();
   });
   await expect
     .poll(() => st.commands.filter(c => c.action === "reload").map(c => c.args))

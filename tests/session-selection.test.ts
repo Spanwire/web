@@ -14,6 +14,7 @@ afterEach(() => vi.unstubAllGlobals());
 const TEAMSCALE = "teamscale@tools";
 const SESSIONS = "/api/v1/sessions";
 const REVIEW = "review@tools";
+const GMAIL = "claude.ai Gmail";
 
 const OFFER: Offer = {
   connectors: [
@@ -78,6 +79,24 @@ describe("the start form's ticks", () => {
     ]) {
       expect(out).toContain(`>${word}<`);
     }
+  });
+
+  it("show a claude.ai connector without its prefix, in even columns, and still send the whole name (#460)", () => {
+    const offer: Offer = {
+      connectors: [
+        { name: GMAIL, source: "claude.ai" },
+        { name: "playwright", source: "local" },
+      ],
+      plugins: [],
+    };
+    const out = renderToStaticMarkup(createElement(ConnectorTicks, { offer, ticks: allTicked(offer), setTicks: () => {}, t: EN.sessions }));
+    expect(boxes(out)).toEqual([
+      { label: "Gmail", checked: true, disabled: false },
+      { label: "playwright", checked: true, disabled: false },
+    ]);
+    expect(out).toContain("sm:grid-cols-2");
+    expect(selectionOf(offer, allTicked(offer))).toBe("all");
+    expect(selectionOf(offer, ticked(noneTicked(), "connectors", GMAIL, true))).toEqual({ connectors: [GMAIL], plugins: [] });
   });
 
   it("leave out a group the station has nothing in", () => {
