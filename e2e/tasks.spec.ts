@@ -23,10 +23,10 @@ async function connectStation(page: Page, baseURL: string): Promise<FakeStation>
   return st;
 }
 
-/** No accessibility violations on the page as it is. */
+/** No accessibility violations in the page's main part as it is (the shell is checked by its own specs), each named with where it is. */
 async function accessible(page: Page) {
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations.map(v => v.id)).toEqual([]);
+  const a11y = await new AxeBuilder({ page }).include("main").analyze();
+  expect(a11y.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
 
 /** Writes the task in the one field and adds it; with no station taking tasks, it waits and says why. */
