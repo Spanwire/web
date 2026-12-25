@@ -257,3 +257,13 @@ html.spanwire-native.macos:not(.fullscreen) .window-bar {
     animation: none;
   }
 }
+
+/* On a touch screen a field's text is at least 16px: iOS zooms the whole page into any smaller field it focuses, which cuts the composer's send
+   button off at the screen's edge in Safari and in the iPhone app (Spanwire/spanwire#465). Outside the layers, so it wins over a size class. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
