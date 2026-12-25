@@ -25,21 +25,10 @@ export type Shell = {
   tasks: boolean;
 };
 
-/** The shell for a page at `place`, in the words of `t`. */
-export function useShell(t: Copy, place: Place): Shell {
-  const [you, setYou] = useState<Me | null>(null);
+/** The sessions and chats the side bar lists: read once per page, and again after a change made here. */
+function useSideData() {
   const [listed, setListed] = useState<SessionsList>({ stations: [], sessions: [] });
   const [chats, setChats] = useState<Conversation[]>([]);
-  const bell = useBell();
-  useEffect(() => {
-    call("whoami").then(r => {
-      if (r.ok) {
-        setYou(r.value);
-      } else if (r.status === 401) {
-        window.location.assign(`${SIGN_IN_PAGE}?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
-      }
-    });
-  }, []);
   // Read once per page and again after a change made here, as the side bar always was: only the bell follows its stream, so two tabs
   // stay under the browser's connections.
   useEffect(() => {
@@ -54,6 +43,23 @@ export function useShell(t: Copy, place: Place): Shell {
       live = false;
       window.removeEventListener(CHANGED, read);
     };
+  }, []);
+  return { listed, chats };
+}
+
+/** The shell for a page at `place`, in the words of `t`. */
+export function useShell(t: Copy, place: Place): Shell {
+  const [you, setYou] = useState<Me | null>(null);
+  const { listed, chats } = useSideData();
+  const bell = useBell();
+  useEffect(() => {
+    call("whoami").then(r => {
+      if (r.ok) {
+        setYou(r.value);
+      } else if (r.status === 401) {
+        window.location.assign(`${SIGN_IN_PAGE}?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      }
+    });
   }, []);
   const search = useCallback((q: string) => searchEverything(q, you?.handle ?? "", listed.sessions), [you, listed]);
   const doors = useLocalStations();

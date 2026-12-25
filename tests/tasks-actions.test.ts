@@ -37,8 +37,10 @@ describe("the task pages' calls", () => {
     hub([409, { error: "the task is done", code: "conflict" }]);
     expect(await handBack("t1", 1)).toEqual({ ok: false, error: expect.stringContaining("the task is done") });
   });
+});
 
-  it("read a task whole, and nothing for one that doesn't exist", async () => {
+describe("reading a task", () => {
+  it("reads it whole, and nothing for one that doesn't exist", async () => {
     hub([200, { id: "t1", text: "whole" }], [404, { error: "no such task", code: "not_found" }]);
     expect(await readTask("t1")).toEqual({ id: "t1", text: "whole" });
     expect(await readTask("t2")).toBeNull();
@@ -58,7 +60,9 @@ describe("the task pages' calls", () => {
     expect((await historyOf("w 1", "t1")).map(e => e.id)).toEqual([1, 3]);
     expect(asked[0]![1]).toBe("/api/v1/workspaces/w%201/events?category=tasks&limit=200");
   });
+});
 
+describe("a task's activity and a station's setting", () => {
   it("word each kind of task activity, with who did it", () => {
     expect(eventText({ type: "task.posted", data: { by: "marcel" } }, EN)).toBe("marcel posted it");
     expect(eventText({ type: "task.lost", data: { holder: "mac-1", why: "station offline" } }, EN)).toBe("mac-1 lost it: station offline");

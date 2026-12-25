@@ -137,6 +137,8 @@ function useDialogs(add: boolean, start: boolean, settings: StationView | null) 
     ...useSessionDialogs(),
     ...{ busy, setBusy, adding, setAdding, reissuing, setReissuing, revoking, setRevoking },
     ...{ closing, setClosing, configuring, setConfiguring, starting, setStarting },
+    // Opened from the task board (#453): the settings take the focus at their setting for tasks.
+    focusTasks: settings !== null,
     addStation,
   };
 }
@@ -187,11 +189,10 @@ type DialogsProps = {
   t: SessionsCopy;
   orgs: Org[];
   maxText: number;
-  focusTasks: boolean;
 };
 
 /** The page's dialogs, each open while its part of `d` names something. */
-function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, maxText, focusTasks }: DialogsProps) {
+function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, maxText }: DialogsProps) {
   return (
     <>
       <StopDialog toStop={d.toStop} busy={d.busy} onClose={() => d.setToStop([])} onStop={stopNow} t={t} />
@@ -208,7 +209,7 @@ function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, ma
         onReissue={d.setReissuing}
         say={say}
         t={t}
-        focusTasks={focusTasks}
+        focusTasks={d.focusTasks}
       />
       <AddStation open={d.adding} onClose={() => d.setAdding(false)} t={t} orgs={orgs} />
     </>
@@ -336,17 +337,7 @@ export function SessionsView(props: Props) {
         {b.live === "lost" && <Lost updated={b.updated} reconnect={b.reconnect} t={t} />}
         {station ? <OneStation b={b} t={t} /> : <EveryStation b={b} t={t} />}
         <StartDialog d={d} t={t} stations={data.stations} doors={b.doors} single={!!station} agents={agents} choices={choices} maxText={maxText} say={b.say} />
-        <SessionsDialogs
-          d={d}
-          stopNow={b.stopNow}
-          clearSelection={b.clearSelection}
-          setData={b.setData}
-          say={b.say}
-          t={t}
-          orgs={orgs}
-          maxText={maxText}
-          focusTasks={!!props.settings}
-        />
+        <SessionsDialogs d={d} stopNow={b.stopNow} clearSelection={b.clearSelection} setData={b.setData} say={b.say} t={t} orgs={orgs} maxText={maxText} />
       </div>
     </>
   );
