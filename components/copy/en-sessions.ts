@@ -1,3 +1,4 @@
+import { EN_CLEAN_UP } from "./en-clean-up";
 import { EN_CONNECTORS } from "./en-connectors";
 import { EN_HELD } from "./en-held";
 import { EN_SETTINGS } from "./en-settings";
@@ -10,6 +11,7 @@ export const EN_SESSIONS = {
   ...EN_HELD,
   ...EN_SETTINGS,
   ...EN_UPDATE,
+  ...EN_CLEAN_UP,
   taskSetting: EN_TASKS.setting,
   title: "Stations",
   summary: "{sessions} sessions on {stations} stations",

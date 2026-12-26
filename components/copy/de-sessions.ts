@@ -1,4 +1,5 @@
 import type { Copy } from "./en";
+import { DE_CLEAN_UP } from "./de-clean-up";
 import { DE_CONNECTORS } from "./de-connectors";
 import { DE_HELD } from "./de-held";
 import { DE_SETTINGS } from "./de-settings";
@@ -13,6 +14,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   ...DE_HELD,
   ...DE_SETTINGS,
   ...DE_UPDATE,
+  ...DE_CLEAN_UP,
   taskSetting: DE_TASKS.setting,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",
