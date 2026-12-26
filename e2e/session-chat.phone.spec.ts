@@ -70,6 +70,9 @@ test("the session page on a phone looks like the Claude app's", async ({ page, b
   await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
   await page.getByRole("button", { name: "Mode and model" }).click();
   await expect(page.getByLabel("Permission mode")).toBeVisible();
+  // The panel opens with the focus on the panel itself, not on the select (#63): on a phone a
+  // focused select opens its picker over the panel.
+  await expect(page.locator('[data-slot="popover-content"]')).toBeFocused();
   await page.keyboard.press("Escape");
   // With the keyboard open the page shrinks instead of being covered, and the composer stays in view.
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /interactive-widget=resizes-content/);

@@ -10,20 +10,43 @@ export const useCloseDialog = () => useContext(CLOSE);
 
 /**
  * A page's action that makes something (New agent, New workspace): a button that opens its form in a dialog rather than keeping a form
- * open above the list. `open` opens it from the start, after the side bar's New (`?new=…`).
+ * open above the list. `open` opens it from the start, after the side bar's New (`?new=…`), and follows the address while the page is
+ * shown; `onOpenChange` hears every open and close, however it came, so the page can take the `?new=…` back out of the address.
  */
-export function FormDialog({ label, open: initial = false, children }: { label: string; open?: boolean; children: ReactNode }) {
+export function FormDialog({
+  label,
+  open: initial = false,
+  onOpenChange,
+  children,
+}: {
+  label: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(initial);
+  // The address can bring `?new=…` while the page is shown (the empty state's way in): when it does, the dialog opens with it.
+  const [asked, setAsked] = useState(initial);
+  if (initial !== asked) {
+    setAsked(initial);
+    if (initial) {
+      setOpen(true);
+    }
+  }
+  const change = (next: boolean) => {
+    setOpen(next);
+    onOpenChange?.(next);
+  };
   return (
     <>
-      <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(true)}>
+      <Button type="button" size="sm" variant="secondary" onClick={() => change(true)}>
         <Icon icon={ACTION_ICONS.add} />
         {label}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={change}>
         <DialogContent aria-describedby={undefined} className="sm:max-w-[560px]">
           <DialogTitle>{label}</DialogTitle>
-          <CLOSE.Provider value={() => setOpen(false)}>{children}</CLOSE.Provider>
+          <CLOSE.Provider value={() => change(false)}>{children}</CLOSE.Provider>
         </DialogContent>
       </Dialog>
     </>

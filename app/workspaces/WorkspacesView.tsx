@@ -1,8 +1,10 @@
 import type { Language } from "@/client/language";
+import { useRouter } from "@/client/navigation";
 import type { Workspace } from "@/client/types";
 import { copyFor, type Copy } from "@/components/copy";
 import { Icon, NAV_ICONS } from "@/components/icons";
 import { Workbench } from "@/components/shell/AppShell";
+import { NoWorkspaceCard } from "@/components/shell/NoWorkspaceCard";
 import { AppShell } from "@/components/shell/Shell";
 import { FormDialog } from "@/components/shell/FormDialog";
 import { LinkedRow } from "@/components/shell/LinkedRow";
@@ -13,17 +15,18 @@ import { NewWorkspace } from "../NewWorkspace";
 import { OtherCompany, roleName, WorkspaceInspector, type InspectorForms, type WorkspaceAgent } from "./WorkspaceInspector";
 import { useWorkspaces, type Listing } from "./workspaces";
 
-/** The Workspaces page's address with the filter and the selected workspace. */
+/** The Workspaces page's address with the filter and the selected workspace; with neither, the address alone. */
 function workspacesHref(q: string, wid?: string): string {
-  return `/workspaces?${new URLSearchParams({ ...(q ? { q } : {}), ...(wid ? { id: wid } : {}) })}`;
+  const search = new URLSearchParams({ ...(q ? { q } : {}), ...(wid ? { id: wid } : {}) }).toString();
+  return search ? `/workspaces?${search}` : "/workspaces";
 }
 
-/** The workspaces as a table, or why there is none to show. */
-type TableProps = { workspaces: Workspace[]; shown: Workspace[]; id?: string; q: string; listing: Listing; t: Copy };
+/** The workspaces as a table, or why the filter shows none of them (the page shows the card where there are none at all). */
+type TableProps = { shown: Workspace[]; id?: string; q: string; listing: Listing; t: Copy };
 
-function WorkspacesTable({ workspaces, shown, id, q, listing, t }: TableProps) {
-  if (!workspaces.length || !shown.length) {
-    return <p className="text-sm text-muted-foreground">{workspaces.length ? t.shell.noMatch : t.noWorkspaces}</p>;
+function WorkspacesTable({ shown, id, q, listing, t }: TableProps) {
+  if (!shown.length) {
+    return <p className="text-sm text-muted-foreground">{t.shell.noMatch}</p>;
   }
   return (
     <div className="rounded-2xl border border-border bg-card">
@@ -98,11 +101,13 @@ function Inspector({ chosen, listing, agents, forms, t }: InspectorChoice) {
 
 /**
  * The workspaces the person reaches (ADR 0013, ADR 0048): one row each, the selected one in the inspector with who is in it (agents and
- * people), sharing it, and deleting it by typing its name.
+ * people), sharing it, and deleting it by typing its name. Where there is none at all, the one empty Workspaces card (#64), and no
+ * filter over nothing.
  */
 export function WorkspacesView({ lang }: { lang: Language }) {
   const t = copyFor(lang);
-  const { id, q, make, workspaces, shown, orgs, listing, chosen, agents, actions } = useWorkspaces(t);
+  const router = useRouter();
+  const { id, q, make, loaded, workspaces, shown, orgs, listing, chosen, agents, actions } = useWorkspaces(t);
   const newCopy = { workspaceName: t.workspaceName, organization: t.organization, newWorkspace: t.newWorkspace, failed: t.failed };
   const inspector = <Inspector chosen={chosen} listing={listing} agents={agents} forms={actions} t={t} />;
   return (
@@ -113,7 +118,16 @@ export function WorkspacesView({ lang }: { lang: Language }) {
         area
         intro={t.workspacesPage.intro}
         actions={
-          <FormDialog label={t.newWorkspace} open={make === "workspace"}>
+          <FormDialog
+            label={t.newWorkspace}
+            open={make === "workspace"}
+            onOpenChange={open => {
+              // The dialog came from the address (`?new=workspace`): take it back out when it closes, so the way in works again (#64).
+              if (!open && make === "workspace") {
+                router.replace(workspacesHref(q, id));
+              }
+            }}
+          >
             <NewWorkspace t={newCopy} orgs={orgs.map(o => ({ id: o.id, name: o.name }))} make={actions.make} />
           </FormDialog>
         }
@@ -123,8 +137,14 @@ export function WorkspacesView({ lang }: { lang: Language }) {
         closeHref={workspacesHref(q)}
         closeLabel={t.grid.close}
       >
-        <FilterField value={q} label={t.shell.filter} placeholder={t.shell.filterPlaceholder} clear={t.shell.clearFilter} clearHref="/workspaces" />
-        <WorkspacesTable workspaces={workspaces} shown={shown} id={id} q={q} listing={listing} t={t} />
+        {workspaces.length ? (
+          <>
+            <FilterField value={q} label={t.shell.filter} placeholder={t.shell.filterPlaceholder} clear={t.shell.clearFilter} clearHref="/workspaces" />
+            <WorkspacesTable shown={shown} id={id} q={q} listing={listing} t={t} />
+          </>
+        ) : (
+          loaded && <NoWorkspaceCard t={t} />
+        )}
       </Workbench>
     </AppShell>
   );
