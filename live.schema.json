@@ -707,6 +707,204 @@
                     "number",
                     "null"
                   ]
+                },
+                "machine": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wake": {
+                  "type": "object",
+                  "properties": {
+                    "forTasks": {
+                      "type": "boolean",
+                      "description": "Whether a waiting task may wake its machine"
+                    },
+                    "state": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "waking",
+                            "failed"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "waking until its station connects; failed once it hasn't within 5 minutes"
+                    },
+                    "askedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "blocked": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "online",
+                            "presence",
+                            "no_address",
+                            "no_helper"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Why its machine can't be woken now; null when it can"
+                    },
+                    "message": {
+                      "description": "What can keep it from waking, once it failed",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "forTasks",
+                    "state",
+                    "askedAt",
+                    "blocked",
+                    "message"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Waking its switched-off machine (#322)"
+                },
+                "selfUpdate": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "homebrew",
+                            "apt"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The package manager it updates itself with; null when it can't, or hasn't said"
+                    },
+                    "state": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "running",
+                            "updated",
+                            "failed"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes"
+                    },
+                    "askedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "givesUpAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Until when Spanwire waits for the newer version"
+                    },
+                    "endedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "from": {
+                      "description": "The version it ran when it was asked",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "description": "Why it failed",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "output": {
+                      "description": "The package manager's last lines, as the station sent them: plain text",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "blocked": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "presence",
+                            "running",
+                            "offline",
+                            "not_reported",
+                            "too_old",
+                            "cannot",
+                            "up_to_date"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Why it isn't asked to update itself now; null when it can be"
+                    }
+                  },
+                  "required": [
+                    "by",
+                    "state",
+                    "askedAt",
+                    "givesUpAt",
+                    "endedAt",
+                    "from",
+                    "message",
+                    "output",
+                    "blocked"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The station updating itself (#473); update says whether a newer release is known"
                 }
               },
               "required": [
@@ -727,7 +925,10 @@
                 "leftovers",
                 "failingSources",
                 "tasks",
-                "tasksAtOnce"
+                "tasksAtOnce",
+                "machine",
+                "wake",
+                "selfUpdate"
               ],
               "additionalProperties": false
             }
@@ -1464,6 +1665,12 @@
                     "station.rename",
                     "station.reissue",
                     "station.settings",
+                    "station.set_up",
+                    "station.set_up_again",
+                    "set_up_key.create",
+                    "set_up_key.revoke",
+                    "station.wake",
+                    "station.update",
                     "station.revoke",
                     "station.online",
                     "station.offline",

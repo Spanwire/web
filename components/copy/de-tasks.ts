@@ -144,6 +144,9 @@ export const DE_TASKS: typeof EN_TASKS = {
     automatic: "Automatisch",
     atOnceHint:
       "Leer lassen: Die Station entscheidet selbst, nach ihrer Last, ihrem Model-Server und den Grenzen ihres Besitzers. Eine Zahl von 1 bis 20 ist das Höchste; mehr, als Platz ist, bekommt sie nie.",
+    wakeForTasks: "Eine wartende Aufgabe darf diesen Rechner wecken",
+    wakeForTasksHint:
+      "Spanwire darf ein Wake-up-Paket an diesen Rechner senden, wenn eine Aufgabe darauf wartet, dass er online kommt. Die Maschine muss Wake-on-LAN unterstützen.",
     roomTakes: "{name} nimmt noch eine Aufgabe",
     roomBusy: "{name}: {reason}",
     roomWhy: BUSY_WHY,

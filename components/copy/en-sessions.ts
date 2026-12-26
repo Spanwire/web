@@ -2,12 +2,14 @@ import { EN_CONNECTORS } from "./en-connectors";
 import { EN_HELD } from "./en-held";
 import { EN_SETTINGS } from "./en-settings";
 import { EN_TASKS } from "./en-tasks";
+import { EN_WAKE } from "./en-wake";
 
 /** The English copy of the Stations page. */
 export const EN_SESSIONS = {
   ...EN_CONNECTORS,
   ...EN_HELD,
   ...EN_SETTINGS,
+  ...EN_WAKE,
   taskSetting: EN_TASKS.setting,
   title: "Stations",
   summary: "{sessions} sessions on {stations} stations",

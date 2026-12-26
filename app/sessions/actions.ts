@@ -100,6 +100,11 @@ export async function refresh(stationId: string) {
   return done(call("refreshStation", { params: { station: stationId } }));
 }
 
+/** Wakes an offline station's machine (#322): the hub asks another online station of yours in its network to send a wake-up packet. */
+export async function wakeMachine(stationId: string) {
+  return done(call("wakeStation", { params: { station: stationId } }));
+}
+
 /** Revokes a station's token, so it can no longer connect. */
 export async function revoke(stationId: string) {
   return done(call("revokeStation", { params: { station: stationId } }));

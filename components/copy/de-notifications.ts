@@ -99,6 +99,11 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
     "station.revoke": { label: "Station widerrufen", done: "Station {station} widerrufen" },
     "station.online": { label: "Station online", event: "{station} ist online" },
     "station.offline": { label: "Station offline", event: "{station} ist offline gegangen" },
+    "station.wake": {
+      label: "Maschine geweckt",
+      done: "Wake-up-Paket an {station} geschickt",
+      failed: "Das Wecken von {station} ist fehlgeschlagen",
+    },
     "agent.wake": {
       label: "Sitzung eines Agenten geweckt",
       done: "Sitzung von {agent} auf {station} für seine Nachrichten geweckt",
