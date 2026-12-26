@@ -4,6 +4,7 @@ import type { SessionsCopy } from "./copy";
 import type { Body } from "./SessionsView";
 import { AllSessions } from "./SessionsTable";
 import { Stations } from "./StationParts";
+import { StationUpdates } from "./StationUpdates";
 import { StationsTable } from "./StationsTable";
 import { HeldSends } from "./HeldSends";
 import { ThisMac } from "./ThisMac";
@@ -32,6 +33,7 @@ export function EveryStation({ b, t }: { b: Body; t: SessionsCopy }) {
   return (
     <>
       <HeldSends stations={b.doors} t={t} />
+      <StationUpdates stations={data.stations} read={b.reconnect} all t={t} />
       {data.stations.length || b.doors?.length ? (
         <StationsTable
           stations={data.stations}
@@ -55,6 +57,7 @@ export function OneStation({ b, t }: { b: Body; t: SessionsCopy }) {
   const { data } = b;
   return (
     <>
+      <StationUpdates stations={data.stations} read={b.reconnect} t={t} />
       <Stations stations={data.stations} now={b.now} t={t} single {...b.stationActs} />
       {data.stations.length > 0 && data.stations[0]?.boundary !== "presence" && <SessionsPart b={b} />}
     </>
