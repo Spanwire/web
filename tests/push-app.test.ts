@@ -1,13 +1,13 @@
 // The iPhone app's half of the push card (Spanwire/spanwire#464, step 3): the bridge's detection, the token this iPhone remembers,
-// the pure decisions apple.ts makes, removing a device, and the card's markup in the app's states — on, off, and the server that does
-// not push.
+// the pure decisions apple.ts makes, the app's on, off and test steps, removing a device, and the card's markup in the app's states —
+// on, off, and the server that does not push.
 import { DisplaySettings } from "next-app-kit-ui";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PushCard } from "@/app/account/PushCard";
 import { appleRead, forgetToken, pushBridge, rememberedToken, rememberToken, thisDevice, type PushDevice } from "@/app/account/apple";
-import { removeStep } from "@/app/account/push";
+import { appStep, removeStep } from "@/app/account/push";
 import { pushCopy } from "@/app/account/useAccountPage";
 import { copyFor } from "@/components/copy";
 import { FORMAT } from "@/components/dates";
@@ -58,6 +58,15 @@ function inTheApp(bridge?: { apple: { on: (lang: string) => Promise<string>; off
   const storage = fakeStorage();
   vi.stubGlobal("localStorage", storage);
   return storage;
+}
+
+/** The app's window, with a hub whose `request` records what the page asked of it; the storage too, so the token store works. */
+function inTheAppWithHub() {
+  const request = vi.fn(async () => ({ status: 200, body: { removed: true } }));
+  vi.stubGlobal("window", { spanwireNative: { hub: { request } }, dispatchEvent: () => true });
+  const storage = fakeStorage();
+  vi.stubGlobal("localStorage", storage);
+  return request;
 }
 
 afterEach(() => {
@@ -162,16 +171,48 @@ describe("the push card in the app", () => {
   });
 });
 
-describe("removeStep", () => {
-  /** The app's window, with a hub whose `request` records what the page asked of it; the storage too, so the token store works. */
-  function inTheAppWithHub() {
-    const request = vi.fn(async () => ({ status: 200, body: { removed: true } }));
-    vi.stubGlobal("window", { spanwireNative: { hub: { request } }, dispatchEvent: () => true });
-    const storage = fakeStorage();
-    vi.stubGlobal("localStorage", storage);
-    return request;
-  }
+describe("appStep", () => {
+  it("remembers the token the bridge gave and says notifications are on", async () => {
+    inTheApp();
+    const on = vi.fn(async () => "tok-9");
+    const r = await appStep("on", { on, off: async () => {} }, T, "en", null);
+    expect(r).toEqual({ ok: true, text: T.turnedOn });
+    expect(on).toHaveBeenCalledWith("en");
+    expect(rememberedToken()).toBe("tok-9");
+  });
 
+  it("asks the app to stop, forgets the token, and says notifications are off", async () => {
+    inTheApp();
+    rememberToken("abc123");
+    const off = vi.fn(async () => {});
+    const r = await appStep("off", { on: async () => "abc123", off }, T, "en", IPHONE);
+    expect(r).toEqual({ ok: true, text: T.turnedOff });
+    expect(off).toHaveBeenCalledOnce();
+    expect(rememberedToken()).toBeNull();
+  });
+
+  it("posts the test to the hub for this iPhone's own device", async () => {
+    const request = inTheAppWithHub();
+    const r = await appStep("test", { on: async () => "abc123", off: async () => {} }, T, "en", IPHONE);
+    expect(r).toEqual({ ok: true, text: T.testSent });
+    expect(request).toHaveBeenCalledWith("POST", "/api/v1/me/push/test", { id: "dev-1" });
+  });
+
+  it("fails the test when the hub knows no device of this iPhone's own", async () => {
+    inTheAppWithHub();
+    const r = await appStep("test", { on: async () => "abc123", off: async () => {} }, T, "en", null);
+    expect(r).toEqual({ ok: false, text: `${T.failed}: ` });
+  });
+
+  it("says the refusal when the app cannot turn them on, and remembers no token", async () => {
+    inTheApp();
+    const r = await appStep("on", { on: async () => Promise.reject(new Error("not allowed")), off: async () => {} }, T, "en", null);
+    expect(r).toEqual({ ok: false, text: `${T.failed}: not allowed` });
+    expect(rememberedToken()).toBeNull();
+  });
+});
+
+describe("removeStep", () => {
   it("takes this iPhone's own row back through the bridge, so the app does not register it again at the next start", async () => {
     const request = inTheAppWithHub();
     rememberToken("abc123");

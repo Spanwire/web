@@ -152,7 +152,7 @@ async function perform(t: PushCopy, what: Act, publicKey: string, lang: string):
 }
 
 /** The app's branch's on, off and test: the bridge turns them for this iPhone, the test reaches it through Apple's push service. */
-async function appStep(what: Act, bridge: NativePush["apple"], t: PushCopy, lang: string, mine: PushDevice | null): Promise<Result> {
+export async function appStep(what: Act, bridge: NativePush["apple"], t: PushCopy, lang: string, mine: PushDevice | null): Promise<Result> {
   const failed = (error: string): Result => ({ ok: false, text: `${t.failed}: ${error}` });
   try {
     if (what === "on") {
