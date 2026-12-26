@@ -1,10 +1,10 @@
 // A driven session's page (#222, #319, Spanwire/web #15, #16): the page is an ACP client of its session (session-connection.ts) over its
 // SessionSource, and assistant-ui draws the conversation (useExternalStoreRuntime). Around it: what keeps it from being live, what it waits
 // on, its panels and the composer. After a reconnect the page reads the history anew: no update lost or doubled (Review Focus 3).
-import { AssistantRuntimeProvider } from "@assistant-ui/react";
+import { AssistantRuntimeProvider, ComposerPrimitive, type AssistantRuntime } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CodingAgent, DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { Button } from "@/components/ui/button";
@@ -174,6 +174,21 @@ function TaskLine({ task, t }: { task: NonNullable<PageProps["task"]>; t: Sessio
   );
 }
 
+type AroundProps = { source: SessionSource; runtime: AssistantRuntime; readOnly: boolean; children: ReactNode };
+
+/** What the page's parts share: where the session is steered, and assistant-ui's runtime. An image can be dropped anywhere on it; the composer shows that it takes it. */
+function Around({ source, runtime, readOnly, children }: AroundProps) {
+  return (
+    <SESSION_SOURCE value={source}>
+      <AssistantRuntimeProvider runtime={runtime}>
+        <ComposerPrimitive.AttachmentDropzone className="group/drop h-full" disabled={readOnly}>
+          {children}
+        </ComposerPrimitive.AttachmentDropzone>
+      </AssistantRuntimeProvider>
+    </SESSION_SOURCE>
+  );
+}
+
 /** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
 export function SessionPage({
   initial,
@@ -218,38 +233,36 @@ export function SessionPage({
   const readOnly = archived && s.status === "stopped" ? archived : undefined;
   const header = <SessionHeader {...{ title, stopWords, workspaces, reload, codingAgent, t }} session={s} timeline={c.timeline} live={c.live} />;
   return (
-    <SESSION_SOURCE value={source}>
-      <AssistantRuntimeProvider runtime={c.runtime}>
-        <SessionThread
-          loaded={c.loaded}
-          header={header}
-          intro={
-            <p className="text-[12px] text-muted-foreground max-nav:hidden">
-              {intro}
-              {task && <TaskLine task={task} t={t} />}
-            </p>
-          }
-          above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
-          panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
-          live={c.live}
-          t={t}
-        >
-          {region}
-          <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} onAnswered={() => hear(t.answered)} t={t} />
-          {readOnly ? (
-            <ArchivedBanner session={s} words={readOnly} />
-          ) : (
-            <Composer
-              session={s}
-              maxText={maxText}
-              settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
-              onSend={c.send}
-              onStop={c.cancel}
-              t={t}
-            />
-          )}
-        </SessionThread>
-      </AssistantRuntimeProvider>
-    </SESSION_SOURCE>
+    <Around source={source} runtime={c.runtime} readOnly={readOnly !== undefined}>
+      <SessionThread
+        loaded={c.loaded}
+        header={header}
+        intro={
+          <p className="text-[12px] text-muted-foreground max-nav:hidden">
+            {intro}
+            {task && <TaskLine task={task} t={t} />}
+          </p>
+        }
+        above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
+        panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
+        live={c.live}
+        t={t}
+      >
+        {region}
+        <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} onAnswered={() => hear(t.answered)} t={t} />
+        {readOnly ? (
+          <ArchivedBanner session={s} words={readOnly} />
+        ) : (
+          <Composer
+            session={s}
+            maxText={maxText}
+            settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
+            onSend={c.send}
+            onStop={c.cancel}
+            t={t}
+          />
+        )}
+      </SessionThread>
+    </Around>
   );
 }

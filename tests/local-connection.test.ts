@@ -11,6 +11,7 @@ import { stepOfNotification } from "@/app/sessions/[station]/[session]/session-t
 import { fold } from "@/app/sessions/[station]/[session]/timeline";
 import type { HistoryPage, OpenRequest } from "@/client/types";
 import type { Done } from "@/app/sessions/run-as";
+import { promptOf } from "@/app/sessions/[station]/[session]/prompt";
 import { fixture } from "./fake-station";
 
 /** The station's batch of a driven session's ACP messages (wire/fixtures/acp-batch.json). */
@@ -147,7 +148,7 @@ describe("the session over a local source", () => {
 
   it("prompts, cancels and sets the mode through the source", async () => {
     const { agent } = connectLocal(fakeSource().source, SESSION, fakeClient().client);
-    expect(await agent.prompt("hello")).toEqual({ ok: true, value: "prompted" });
+    expect(await agent.prompt(promptOf("hello"))).toEqual({ ok: true, value: "prompted" });
     expect(await agent.cancel()).toEqual({ ok: true, value: "cancelled" });
     expect(await agent.setMode("plan")).toEqual({ ok: true, value: "plan" });
   });

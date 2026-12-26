@@ -1,5 +1,6 @@
 // A hub session's updates as the view takes them, and the prompts a broken connection may have lost.
 import type { SessionNotification, SessionUpdate } from "@agentclientprotocol/sdk";
+import { markOf, type PromptBlock } from "./prompt";
 
 // The `_meta` keys of the hub's ACP endpoint (Spanwire's live.md).
 /** On session/load: only the newest that many history entries. */
@@ -22,13 +23,13 @@ export function updateOf(sessionId: string, update: unknown, meta: unknown): Ses
 /** Whether an update is the hub's note of who answered a prompt: the page says that from the session's answers instead. */
 export const isAnsweredNote = (update: SessionUpdate) => Boolean((update as { _meta?: Record<string, unknown> })._meta?.[META_ANSWERED]);
 
-const textOfPrompt = (u: SessionUpdate) => (u.sessionUpdate === "user_message_chunk" && u.content.type === "text" ? u.content.text : null);
+const markOfUpdate = (u: SessionUpdate) => (u.sessionUpdate === "user_message_chunk" ? markOf([u.content as PromptBlock]) : null);
 
 /**
  * Which of the prompts sent into a broken connection the history doesn't hold. A page that ends before any prompt, with older ones to
  * read, can't say.
  */
-export function missingFrom(sent: string[], page: SessionNotification[], before: string | null): string[] {
-  const held = page.map(n => textOfPrompt(n.update)).filter(t => t !== null);
-  return before !== null && !held.length ? [] : sent.filter(t => !held.includes(t));
+export function missingFrom(sent: PromptBlock[][], page: SessionNotification[], before: string | null): PromptBlock[][] {
+  const held = page.map(n => markOfUpdate(n.update)).filter(m => m !== null);
+  return before !== null && !held.length ? [] : sent.filter(p => !held.includes(markOf(p) ?? ""));
 }

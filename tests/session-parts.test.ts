@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { assistantParts } from "@/app/sessions/[station]/[session]/SessionThread";
+import { assistantParts, PromptImage } from "@/app/sessions/[station]/[session]/SessionThread";
 import { copyFor } from "@/components/copy";
 
 const COPY = copyFor("en").session;
@@ -31,5 +31,10 @@ describe("the session's own parts", () => {
     expect(html(PARTS.data.by_name.notice, { name: "notice", data: { text: "Context compacted" } })).toBe(
       '<li class="text-sm text-muted-foreground">Context compacted</li>',
     );
+  });
+
+  it("draws an image of the person's prompt with a text for who can't see it", () => {
+    const image = "data:image/png;base64,QUJD";
+    expect(html(PromptImage, { image, t: COPY })).toMatch(new RegExp(`^<img src="${image}" alt="${COPY.sentImage}"`));
   });
 });

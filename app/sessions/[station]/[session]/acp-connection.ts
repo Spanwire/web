@@ -8,7 +8,8 @@ import { done, type Done } from "../../run-as";
 import { Link } from "./acp-link";
 import { PermissionAsks } from "./acp-permissions";
 import { isAnsweredNote, META_BEFORE, META_LIMIT, META_TURN_END, missingFrom, updateOf } from "./acp-updates";
-import { promptUpdate, type HistoryLoad, type SessionClient, type SessionConnection, type State } from "./session-connection";
+import type { PromptBlock } from "./prompt";
+import { promptUpdates, type HistoryLoad, type SessionClient, type SessionConnection, type State } from "./session-connection";
 
 /** How many history entries the newest page asks for. */
 const PAGE = 50;
@@ -27,9 +28,9 @@ type Ctx = {
   /** Where the updates of a load in progress are kept. */
   loading: SessionNotification[] | null;
   /** The prompts sent and not yet answered. */
-  pending: Set<{ text: string }>;
+  pending: Set<{ prompt: PromptBlock[] }>;
   /** The prompts whose connection broke before their answer. */
-  doubtful: string[];
+  doubtful: PromptBlock[][];
 };
 
 function errorText(ctx: Ctx, e: unknown) {
@@ -118,14 +119,14 @@ async function loadBefore(ctx: Ctx, before: string): Promise<Done<HistoryLoad>> 
 const offline = (ctx: Ctx): Done<never> => ({ ok: false, error: ctx.client.words.offline });
 
 /** Sends the prompt, shows it, and hears how the agent answers it: the answer comes at the turn's end. */
-function prompt(ctx: Ctx, link: Link, text: string): Done<unknown> {
+function sendPrompt(ctx: Ctx, link: Link, prompt: PromptBlock[]): Done<unknown> {
   const agent = link.now();
   if (!agent) {
     return offline(ctx);
   }
-  const sent = { text };
+  const sent = { prompt };
   ctx.pending.add(sent);
-  agent.request("session/prompt", { sessionId: ctx.id, prompt: [{ type: "text", text }] }).then(
+  agent.request("session/prompt", { sessionId: ctx.id, prompt }).then(
     () => ctx.pending.delete(sent),
     (e: unknown) => {
       // A connection that broke says nothing about the prompt: the next load does.
@@ -141,7 +142,7 @@ function prompt(ctx: Ctx, link: Link, text: string): Done<unknown> {
     },
   );
   // The hub doesn't send a client its own prompt back.
-  ctx.client.sessionUpdate({ sessionId: ctx.at.session, update: promptUpdate(text) });
+  promptUpdates(prompt).forEach(update => ctx.client.sessionUpdate({ sessionId: ctx.at.session, update }));
   return { ok: true, value: undefined };
 }
 
@@ -166,7 +167,7 @@ function linkOf(ctx: Ctx) {
     up: again => again && loaded && ctx.client.reset(),
     down: () => {
       ctx.asks.close();
-      ctx.doubtful.push(...[...ctx.pending].map(p => p.text));
+      ctx.doubtful.push(...[...ctx.pending].map(p => p.prompt));
       ctx.pending.clear();
     },
     final: e => (e instanceof TicketRefused && e.final) || codeOf(e) === NOT_FOUND,
@@ -228,7 +229,7 @@ export function connectSession(at: Where, client: SessionClient): SessionConnect
   return {
     agent: {
       load,
-      prompt: async text => prompt(ctx, link, text),
+      prompt: async prompt => sendPrompt(ctx, link, prompt),
       cancel: () => send(ctx, link, a => a.notify("session/cancel", { sessionId: ctx.id })),
       setMode: modeId => send(ctx, link, a => a.request("session/set_mode", { sessionId: ctx.id, modeId })),
     },

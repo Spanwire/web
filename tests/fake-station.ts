@@ -214,19 +214,14 @@ export const PERMISSION_ID = `${FIXTURE_SESSION}:1:7`;
 /** The fixtures' question (elicitation), by the id the station posts it with. */
 export const QUESTION_ID = `${FIXTURE_SESSION}:1:8`;
 
-/** The station's echo of a prompt it took (META.prompt). */
-export function echoOf(m: Acp): Record<string, unknown> {
+/** The station's echo of a prompt it took: a chunk for each of its blocks (META.prompt). */
+export function echoOf(m: Acp): unknown[] {
   const params = m.params as { sessionId: string; prompt: unknown[] };
-  const text = (params.prompt[0] as { text?: string } | undefined)?.text ?? "";
-  return {
+  return params.prompt.map(content => ({
     jsonrpc: "2.0",
     method: "session/update",
-    params: {
-      sessionId: params.sessionId,
-      update: { sessionUpdate: "user_message_chunk", content: { type: "text", text } },
-      _meta: { "spanwire.app/prompt": m.id },
-    },
-  };
+    params: { sessionId: params.sessionId, update: { sessionUpdate: "user_message_chunk", content }, _meta: { "spanwire.app/prompt": m.id } },
+  }));
 }
 
 /** A load's replay, the fixture's, under the id of the load Spanwire sent. */
@@ -244,7 +239,7 @@ export function acpDefault(m: Acp): unknown[] | null {
     case "session/new":
       return [{ ...fixture<Record<string, unknown>>("acp-session-new-result.json"), id: m.id }];
     case "session/prompt":
-      return [echoOf(m)];
+      return echoOf(m);
     case "session/load":
       return loadOf(m);
     default:

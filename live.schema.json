@@ -542,6 +542,47 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "room": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "free": {
+                                        "type": "boolean"
+                                      },
+                                      "reason": {
+                                        "type": "string",
+                                        "maxLength": 20000
+                                      },
+                                      "why": {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      "at": {
+                                        "type": "string",
+                                        "maxLength": 40
+                                      }
+                                    },
+                                    "required": [
+                                      "free",
+                                      "at"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -552,7 +593,8 @@
                               "defaultMode",
                               "remoteControl",
                               "connectors",
-                              "wait"
+                              "wait",
+                              "room"
                             ],
                             "additionalProperties": false
                           }
@@ -1177,6 +1219,22 @@
                   "default": false,
                   "type": "boolean"
                 },
+                "promptCapabilities": {
+                  "default": {
+                    "image": false
+                  },
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "default": false,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "image"
+                  ],
+                  "additionalProperties": false
+                },
                 "label": {
                   "type": "string"
                 },
@@ -1342,6 +1400,7 @@
                 "continuedAs",
                 "selection",
                 "remoteControl",
+                "promptCapabilities",
                 "label",
                 "state",
                 "stopped",
@@ -3089,6 +3148,22 @@
                 "default": false,
                 "type": "boolean"
               },
+              "promptCapabilities": {
+                "default": {
+                  "image": false
+                },
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "image"
+                ],
+                "additionalProperties": false
+              },
               "label": {
                 "type": "string"
               },
@@ -3156,6 +3231,7 @@
               "continuedAs",
               "selection",
               "remoteControl",
+              "promptCapabilities",
               "label",
               "station",
               "stationId",

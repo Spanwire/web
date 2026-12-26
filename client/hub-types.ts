@@ -964,6 +964,12 @@ export type ListStationsOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -981,6 +987,12 @@ export type ListStationsOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1113,6 +1125,12 @@ export type AddStationOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1130,6 +1148,12 @@ export type AddStationOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1320,6 +1344,12 @@ export type ApprovePairingOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1337,6 +1367,12 @@ export type ApprovePairingOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1426,7 +1462,7 @@ export type EditStationBody = {
    */
   tasks?: "on" | "last" | "off";
   /**
-   * How many tasks Spanwire runs on this station at once (1-20); null: automatic (the default), as many as its machine, its model server and its Claude login have room for.
+   * The most tasks Spanwire runs on this station at once (1-20); null (the default): as many as the station says it has room for, at most 8. A number never takes more than the station has room for.
    */
   tasksAtOnce?: number | null;
 };
@@ -1542,6 +1578,12 @@ export type ReissueStationOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1559,6 +1601,12 @@ export type ReissueStationOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1774,6 +1822,12 @@ export type ListSessionsOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1791,6 +1845,12 @@ export type ListSessionsOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1894,6 +1954,9 @@ export type ListSessionsOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -2159,6 +2222,9 @@ export type ReadSessionOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;
@@ -2180,6 +2246,10 @@ export type ReadSessionOk = {
       update: {
         sessionUpdate: string;
         [k: string]: unknown;
+      };
+      _meta?: {
+        "spanwire.app/subagent": string;
+        "spanwire.app/parent": string;
       };
     }[];
     before: string | null;
@@ -2302,6 +2372,9 @@ export type GetSessionStateOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;
@@ -4138,6 +4211,12 @@ export type LiveSessionsSessions = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -4155,6 +4234,12 @@ export type LiveSessionsSessions = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -4258,6 +4343,9 @@ export type LiveSessionsSessions = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -4639,6 +4727,9 @@ export type LiveSessionSession = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;

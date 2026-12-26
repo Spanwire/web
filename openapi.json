@@ -7309,6 +7309,47 @@
                                               "type": "null"
                                             }
                                           ]
+                                        },
+                                        "room": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "free": {
+                                                  "type": "boolean"
+                                                },
+                                                "reason": {
+                                                  "type": "string",
+                                                  "maxLength": 20000
+                                                },
+                                                "why": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "tasks",
+                                                    "starting",
+                                                    "unmeasured",
+                                                    "cpu",
+                                                    "memory",
+                                                    "model_server",
+                                                    "claude_limit"
+                                                  ]
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "free",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -7319,7 +7360,8 @@
                                         "defaultMode",
                                         "remoteControl",
                                         "connectors",
-                                        "wait"
+                                        "wait",
+                                        "room"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -8114,6 +8156,47 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "room": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "free": {
+                                                "type": "boolean"
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "maxLength": 20000
+                                              },
+                                              "why": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "tasks",
+                                                  "starting",
+                                                  "unmeasured",
+                                                  "cpu",
+                                                  "memory",
+                                                  "model_server",
+                                                  "claude_limit"
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "free",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -8124,7 +8207,8 @@
                                       "defaultMode",
                                       "remoteControl",
                                       "connectors",
-                                      "wait"
+                                      "wait",
+                                      "room"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -9071,6 +9155,47 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "room": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "free": {
+                                                "type": "boolean"
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "maxLength": 20000
+                                              },
+                                              "why": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "tasks",
+                                                  "starting",
+                                                  "unmeasured",
+                                                  "cpu",
+                                                  "memory",
+                                                  "model_server",
+                                                  "claude_limit"
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "free",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -9081,7 +9206,8 @@
                                       "defaultMode",
                                       "remoteControl",
                                       "connectors",
-                                      "wait"
+                                      "wait",
+                                      "room"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -9719,7 +9845,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "How many tasks Spanwire runs on this station at once (1-20); null: automatic (the default), as many as its machine, its model server and its Claude login have room for."
+                    "description": "The most tasks Spanwire runs on this station at once (1-20); null (the default): as many as the station says it has room for, at most 8. A number never takes more than the station has room for."
                   }
                 }
               }
@@ -10428,6 +10554,47 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "room": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "free": {
+                                                "type": "boolean"
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "maxLength": 20000
+                                              },
+                                              "why": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "tasks",
+                                                  "starting",
+                                                  "unmeasured",
+                                                  "cpu",
+                                                  "memory",
+                                                  "model_server",
+                                                  "claude_limit"
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "free",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -10438,7 +10605,8 @@
                                       "defaultMode",
                                       "remoteControl",
                                       "connectors",
-                                      "wait"
+                                      "wait",
+                                      "room"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -11822,6 +11990,47 @@
                                               "type": "null"
                                             }
                                           ]
+                                        },
+                                        "room": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "free": {
+                                                  "type": "boolean"
+                                                },
+                                                "reason": {
+                                                  "type": "string",
+                                                  "maxLength": 20000
+                                                },
+                                                "why": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "tasks",
+                                                    "starting",
+                                                    "unmeasured",
+                                                    "cpu",
+                                                    "memory",
+                                                    "model_server",
+                                                    "claude_limit"
+                                                  ]
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "free",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -11832,7 +12041,8 @@
                                         "defaultMode",
                                         "remoteControl",
                                         "connectors",
-                                        "wait"
+                                        "wait",
+                                        "room"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -12457,6 +12667,22 @@
                             "default": false,
                             "type": "boolean"
                           },
+                          "promptCapabilities": {
+                            "default": {
+                              "image": false
+                            },
+                            "type": "object",
+                            "properties": {
+                              "image": {
+                                "default": false,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "image"
+                            ],
+                            "additionalProperties": false
+                          },
                           "label": {
                             "type": "string"
                           },
@@ -12622,6 +12848,7 @@
                           "continuedAs",
                           "selection",
                           "remoteControl",
+                          "promptCapabilities",
                           "label",
                           "state",
                           "stopped",
@@ -13950,6 +14177,22 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "promptCapabilities": {
+                          "default": {
+                            "image": false
+                          },
+                          "type": "object",
+                          "properties": {
+                            "image": {
+                              "default": false,
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "image"
+                          ],
+                          "additionalProperties": false
+                        },
                         "label": {
                           "type": "string"
                         },
@@ -14017,6 +14260,7 @@
                         "continuedAs",
                         "selection",
                         "remoteControl",
+                        "promptCapabilities",
                         "label",
                         "station",
                         "stationId",
@@ -14056,6 +14300,24 @@
                                   "sessionUpdate"
                                 ],
                                 "additionalProperties": {}
+                              },
+                              "_meta": {
+                                "type": "object",
+                                "properties": {
+                                  "spanwire.app/subagent": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "spanwire.app/parent": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "spanwire.app/subagent",
+                                  "spanwire.app/parent"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -14762,6 +15024,22 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "promptCapabilities": {
+                          "default": {
+                            "image": false
+                          },
+                          "type": "object",
+                          "properties": {
+                            "image": {
+                              "default": false,
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "image"
+                          ],
+                          "additionalProperties": false
+                        },
                         "label": {
                           "type": "string"
                         },
@@ -14829,6 +15107,7 @@
                         "continuedAs",
                         "selection",
                         "remoteControl",
+                        "promptCapabilities",
                         "label",
                         "station",
                         "stationId",
