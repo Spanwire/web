@@ -12667,6 +12667,22 @@
                             "default": false,
                             "type": "boolean"
                           },
+                          "promptCapabilities": {
+                            "default": {
+                              "image": false
+                            },
+                            "type": "object",
+                            "properties": {
+                              "image": {
+                                "default": false,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "image"
+                            ],
+                            "additionalProperties": false
+                          },
                           "label": {
                             "type": "string"
                           },
@@ -12832,6 +12848,7 @@
                           "continuedAs",
                           "selection",
                           "remoteControl",
+                          "promptCapabilities",
                           "label",
                           "state",
                           "stopped",
@@ -14160,6 +14177,22 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "promptCapabilities": {
+                          "default": {
+                            "image": false
+                          },
+                          "type": "object",
+                          "properties": {
+                            "image": {
+                              "default": false,
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "image"
+                          ],
+                          "additionalProperties": false
+                        },
                         "label": {
                           "type": "string"
                         },
@@ -14227,6 +14260,7 @@
                         "continuedAs",
                         "selection",
                         "remoteControl",
+                        "promptCapabilities",
                         "label",
                         "station",
                         "stationId",
@@ -14990,6 +15024,22 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "promptCapabilities": {
+                          "default": {
+                            "image": false
+                          },
+                          "type": "object",
+                          "properties": {
+                            "image": {
+                              "default": false,
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "image"
+                          ],
+                          "additionalProperties": false
+                        },
                         "label": {
                           "type": "string"
                         },
@@ -15057,6 +15107,7 @@
                         "continuedAs",
                         "selection",
                         "remoteControl",
+                        "promptCapabilities",
                         "label",
                         "station",
                         "stationId",

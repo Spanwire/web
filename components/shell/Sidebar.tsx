@@ -120,12 +120,12 @@ type SidebarProps = {
 /**
  * The side bar (ADR 0059), as in the Claude and ChatGPT apps: the mark and the notifications (`top`); New and Search; the places
  * (Stations, Agents, Workspaces); what they pinned, their sessions by state and their chats; their account at the
- * bottom (`foot`). A desktop shows it beside the page, a phone in a drawer.
+ * bottom (`foot`). A desktop shows it beside the page, a phone in a drawer. Its colour fills the edges it stands at, its rows keep the safe areas free.
  */
 export function Sidebar({ t, here, lists, top, foot, search, tasks = false }: SidebarProps) {
   const s = t.shell;
   return (
-    <div className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
+    <div className="flex h-full min-h-0 flex-col bg-sidebar pt-(--safe-top) pl-(--safe-left) text-sidebar-foreground">
       <div data-tauri-drag-region className="window-top flex items-center justify-between gap-2 py-3 pr-2 pl-4 max-nav:pr-12">
         <Link href="/" aria-label={s.home} className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em] max-nav:text-[22px]">
           <Mark className="h-5 w-auto max-nav:h-6" />
@@ -152,7 +152,9 @@ export function Sidebar({ t, here, lists, top, foot, search, tasks = false }: Si
           <Lists groups={lists.groups} here={here.href} words={recentWords(t)} />
         </nav>
       </SearchField>
-      <div className="flex items-center gap-1 border-t border-border px-2 py-2 max-nav:pb-5">{foot}</div>
+      <div className="flex items-center gap-1 border-t border-border px-2 pt-2 pb-[max(0.5rem,var(--safe-bottom))] max-nav:pb-[max(1.25rem,var(--safe-bottom))]">
+        {foot}
+      </div>
     </div>
   );
 }

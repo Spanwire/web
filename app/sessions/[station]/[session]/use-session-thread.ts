@@ -9,7 +9,9 @@ import type { StreamState } from "@/client/hub";
 import type { DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import type { Done } from "../../run-as";
-import { promptUpdate, type HistoryLoad, type SessionConnection, type State } from "./session-connection";
+import { IMAGE_ATTACHMENTS, imagesOf } from "./image-attachments";
+import { promptOf, type PromptBlock } from "./prompt";
+import { promptUpdates, type HistoryLoad, type SessionConnection, type State } from "./session-connection";
 import type { SessionSource } from "./session-source";
 import { stepOfNotification, threadOf } from "./session-thread";
 import { fold, type Step, type Timeline } from "./timeline";
@@ -20,12 +22,11 @@ export type Asking = { request: RequestPermissionRequest; answer: (optionId: str
 /** Whether the session is in a turn, so a prompt queues into it and the turn can be cancelled. */
 export const isWorking = (s: DrivenView) => s.stationOnline && (s.status === "busy" || s.status === "working" || s.status === "waiting");
 
-/** The text of what the person sent from the composer. */
-export const textOfAppend = (m: AppendMessage) =>
-  m.content
-    .map(p => (p.type === "text" ? p.text : ""))
-    .join("")
-    .trim();
+/** What the person sent from the composer, as a prompt. */
+export function promptOfAppend(m: AppendMessage): PromptBlock[] {
+  const text = m.content.map(p => (p.type === "text" ? p.text : "")).join("");
+  return promptOf(text.trim(), imagesOf(m.attachments ?? []).urls);
+}
 
 type SetAsking = (f: (a: Asking[]) => Asking[]) => void;
 
@@ -75,7 +76,9 @@ type Options = {
   sessionId: string;
   initial: State;
   say: (ok: boolean, text: string) => void;
-  /** What the toasts say: an action failed, a permission prompt was answered. */
+  /** Tells a screen reader what the conversation itself shows, without a toast. */
+  hear: (text: string) => void;
+  /** What is said: a toast when an action failed, and to a screen reader that a permission prompt was answered. */
   failed: string;
   answeredText: string;
   /** The lines under a prompt: the agent refused it, or it may not have arrived. */
@@ -123,7 +126,7 @@ const noticeStep = (title: string, description = ""): Step => ({ update: { sessi
 /** The steps of a newest page, with the prompts that may not have arrived shown again at its end, said so. */
 export const pageSteps = (r: HistoryLoad, sessionId: string, unconfirmed: string) => [
   ...r.updates.map(n => stepOfNotification(n, sessionId)),
-  ...r.unconfirmed.flatMap(text => [{ update: promptUpdate(text) as Step["update"] }, noticeStep(unconfirmed)]),
+  ...r.unconfirmed.flatMap(prompt => [...promptUpdates(prompt).map(u => ({ update: u as Step["update"] })), noticeStep(unconfirmed)]),
 ];
 
 /** The history pages over the connection: the newest (again, after a reset), and the one before what is read. */
@@ -168,7 +171,11 @@ function useStateAndTaken(initial: State) {
     requests.current = s.requests;
     setState(s);
   }, []);
-  const onTaken = useCallback((id: string, by: string | null) => setTaken(t => withTaken(t, requests.current, id, by)), []);
+  const onTaken = useCallback((id: string, by: string | null) => {
+    // Read now: the state without the request may come before React runs the update.
+    const listed = requests.current;
+    setTaken(t => withTaken(t, listed, id, by));
+  }, []);
   const clearTaken = useCallback(() => setTaken([]), []);
   return { state, onState, taken, onTaken, clearTaken };
 }
@@ -180,7 +187,7 @@ function useConnection(o: Options) {
   const { asking, ask } = useAsking();
   const conn = useRef<SessionConnection | null>(null);
   const h = useHistory(conn, o);
-  const { source, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText } = o;
+  const { source, say, hear, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText } = o;
   const { loadNewest, heard, refused } = h;
   useEffect(() => {
     // loadNewest says itself when the read fails; nothing is left to catch.
@@ -193,7 +200,7 @@ function useConnection(o: Options) {
       state: onState,
       live: setLive,
       reset: readAgain,
-      answered: (r: Done<unknown>) => say(r.ok, r.ok ? answeredText : `${failed} ${r.error}`),
+      answered: (r: Done<unknown>) => (r.ok ? hear(answeredText) : say(false, `${failed} ${r.error}`)),
       taken: onTaken,
       refused,
       words: { offline: offlineText, hubRefused: (status?: number) => (status ? fill(hubRefusedText, { status: String(status) }) : hubRefusedPlainText) },
@@ -205,21 +212,21 @@ function useConnection(o: Options) {
       c.close();
       conn.current = null;
     };
-  }, [source, ask, heard, refused, loadNewest, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText, onState, onTaken]);
+  }, [source, ask, heard, refused, loadNewest, say, hear, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText, onState, onTaken]);
   const agent = useCallback(() => conn.current?.agent, []);
   return { state, live, read: h.read, asking, taken, clearTaken, loadEarlier: h.loadEarlier, agent };
 }
 
-/** Runs an action on the session and says how it went. */
+/** Runs an action on the session and says how it went: a failure as a toast, that it is done with `tell` (a toast too, unless given). */
 function useRun(say: Options["say"], failed: string) {
   return useCallback(
-    async (action: (() => Promise<Done<unknown>>) | undefined, done: string) => {
+    async (action: (() => Promise<Done<unknown>>) | undefined, done: string, tell = (text: string) => say(true, text)) => {
       const r = await action?.();
       if (r && !r.ok) {
         say(false, `${failed} ${r.error}`);
         return false;
       }
-      say(true, done);
+      tell(done);
       return true;
     },
     [say, failed],
@@ -244,20 +251,23 @@ export function useSessionThread(o: Options & { sent: string; cancelled: string;
     isLoading: !c.read.loaded,
     hasEarlier: c.read.before !== null,
     onLoadEarlier: c.loadEarlier,
+    // Only where the session's agent takes images: without an adapter nothing can be pasted, dropped or picked.
+    adapters: s.promptCapabilities.image ? { attachments: IMAGE_ATTACHMENTS } : undefined,
     onNew: async m => {
-      await run(agent() && (() => agent()!.prompt(textOfAppend(m))), o.sent);
+      await run(agent() && (() => agent()!.prompt(promptOfAppend(m))), o.sent, o.hear);
     },
   });
   const { clearTaken } = c;
+  const { sent: sentText, hear } = o;
   const send = useCallback(
-    async (text: string) => {
-      const sent = await run(agent() && (() => agent()!.prompt(text)), o.sent);
+    async (prompt: PromptBlock[]) => {
+      const sent = await run(agent() && (() => agent()!.prompt(prompt)), sentText, hear);
       if (sent) {
         clearTaken();
       }
       return sent;
     },
-    [run, agent, o.sent, clearTaken],
+    [run, agent, sentText, hear, clearTaken],
   );
   const cancel = useCallback(async () => {
     await run(agent() && (() => agent()!.cancel()), o.cancelled);

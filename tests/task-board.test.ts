@@ -1,9 +1,10 @@
-// The task board's logic (#453): three groups, the first lines of a task, the holder's session found live (needs you comes from there,
-// not from the task), since when, and why an open task waits, in either language, with the stations whose settings help. An agent's
-// room for another task (#490) becomes one line of the station's setting, and a waiting task with the hub's own words shows them.
+// The task board's logic (#453, Spanwire #477): three groups, the first lines of a task, the holder's session found live (needs you comes from there,
+// not from the task), since when, why an open task waits, in either language, with the way to the setting that would start it, and how a
+// task names its poster. An agent's room for another task (#490) is one line of the station's setting, and a waiting task with the hub's own
+// words shows them.
 import { describe, expect, it } from "vitest";
 import type { CodingAgent, SessionView, StationView, TaskWaiting } from "@/client/types";
-import { firstLines, grouped, holderLook, holderSession, roomLine, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
+import { firstLines, grouped, holderLook, holderSession, posterName, roomLine, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
 import { taskStations } from "@/app/tasks/tasks";
 import { copyFor } from "@/components/copy";
 import { EIGHT, task } from "./task-fixture";
@@ -101,11 +102,11 @@ describe("why an open task waits", () => {
       "no_fit",
       "busy",
       "refused",
-      "agent_tasks_off",
-      "agent_limit",
-      "not_allowed",
-      "chained",
       "stopped",
+      "chained",
+      "agent_limit",
+      "agent_tasks_off",
+      "not_allowed",
     ] as const) {
       expect(waitingText(waits({ reason }), EN)).not.toBe("");
       expect(waitingText(waits({ reason }), DE)).not.toBe(waitingText(waits({ reason }), EN));
@@ -150,6 +151,21 @@ describe("why an open task waits", () => {
     expect(waitingLinks(off, EN)).toEqual([{ href: "/sessions/a%20b?settings=tasks", label: "Settings of Mac" }]);
     expect(waitingLinks(waits({ reason: "tasks_off" }), EN)).toEqual([{ href: "/sessions", label: "Stations" }]);
     expect(waitingLinks(waits({ reason: "busy" }), EN)).toEqual([]);
+  });
+
+  it("links the reasons about an agent's tasks to the account's setting, and none for the others (Spanwire #477)", () => {
+    const account = [{ href: "/account", label: "Account settings" }];
+    expect(waitingLinks(waits({ reason: "agent_limit" }), EN)).toEqual(account);
+    expect(waitingLinks(waits({ reason: "agent_tasks_off" }), EN)).toEqual(account);
+    expect(waitingLinks(waits({ reason: "chained" }), EN)).toEqual([]);
+    expect(waitingLinks(waits({ reason: "not_allowed" }), EN)).toEqual([]);
+  });
+});
+
+describe("who posted a task", () => {
+  it("names an agent's poster with the person behind it, and a person's own task names them once", () => {
+    expect(posterName({ name: "mac-claude-1", person: "marcel" })).toBe("mac-claude-1 (marcel)");
+    expect(posterName({ name: "marcel", person: "marcel" })).toBe("marcel");
   });
 });
 

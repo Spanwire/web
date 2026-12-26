@@ -1954,6 +1954,9 @@ export type ListSessionsOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -2219,6 +2222,9 @@ export type ReadSessionOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;
@@ -2366,6 +2372,9 @@ export type GetSessionStateOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;
@@ -4334,6 +4343,9 @@ export type LiveSessionsSessions = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -4715,6 +4727,9 @@ export type LiveSessionSession = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;

@@ -8,6 +8,7 @@ import { AppShell } from "@/components/shell/Shell";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { SIGN_IN_PAGE } from "@/components/shell/useShell";
 import { deleteAccount } from "./account";
+import { AgentTasksCard } from "./AgentTasksCard";
 import { DeleteAccount } from "./DeleteAccount";
 import { OldTokenLinks } from "./OldTokenLinks";
 import { PushCard } from "./PushCard";
@@ -32,12 +33,13 @@ function AccountCards({ account, actions, t, handle }: CardsProps) {
 }
 
 /**
- * A person's own page (Account in the account menu): notifications on this device (ADR 0064), the kit's cards (name and time zone,
- * passkeys, sign-ins), and deleting the account. The tokens have their own page; an old link to them here goes on there.
+ * A person's own page (Account in the account menu): notifications on this device (ADR 0064), the setting for sessions an agent's task
+ * starts (Spanwire #477), the kit's cards (name and time zone, passkeys, sign-ins), and deleting the account. The tokens have their own
+ * page; an old link to them here goes on there.
  */
 export function AccountView({ lang }: { lang: Language }) {
   const t = copyFor(lang);
-  const { handle, account, actions, push } = useAccountPage(t, lang);
+  const { handle, account, actions, push, agentTasks } = useAccountPage(t, lang);
   return (
     <AppShell lang={lang} place={{ here: t.nav.account }}>
       <main className="h-full overflow-auto">
@@ -45,6 +47,7 @@ export function AccountView({ lang }: { lang: Language }) {
         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 px-5 py-4 max-nav:px-3">
           <OldTokenLinks />
           <PushCard t={pushCopy(t.notifications.push)} push={push} />
+          <AgentTasksCard t={{ title: t.agentTasksAtOnce, hint: t.agentTasksAtOnceHint, save: t.agentTasksSave }} agentTasks={agentTasks} />
           {account && (
             <AccountLook lang={lang} look={LOOK}>
               <AccountCards account={account} actions={actions} t={t} handle={handle} />

@@ -76,19 +76,116 @@ export async function request(method: string, path: string, body?: unknown): Pro
   return { status: res.status, body: text ? (JSON.parse(text) as unknown) : undefined };
 }
 
+/** The hub's health, asked before a stream is opened again (#55). */
+const HEALTH = "/health";
+/** The shortest wait between two asks of the hub's health; they grow from it to LONGEST_WAIT (#55). */
+const FIRST_WAIT = 1000;
+/** The longest wait between two asks of the hub's health (#55). */
+const LONGEST_WAIT = 30_000;
+
+/**
+ * A browser's stream that comes back (#55): while the hub restarts, its proxy answers 502, an EventSource closes itself and never tries
+ * again, so the hub's health is asked after a wait that grows from 1 s to 30 s, and the stream is opened again once the hub answers ok. It
+ * gives up — "lost" — on a stream opened after a healthy hub that closes without ever having opened: that is the hub's answer for a person
+ * signed out or a path that isn't there, and trying again cannot help.
+ */
+class Keeper {
+  /** The stream now open, or null while it waits for the hub. */
+  private source: EventSource | null = null;
+  /** Whether the stream now open has opened. */
+  private opened = false;
+  /** Whether the stream now open was opened after the hub answered ok. */
+  private reopened = false;
+  /** How long the last wait was, and so how long the next one is; 0 before the first. */
+  private wait = 0;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Whether the returned function was called: nothing is opened after it. */
+  private ended = false;
+
+  constructor(
+    private readonly path: string,
+    private readonly events: string[],
+    private readonly on: OnEvent,
+    private readonly state: (state: StreamState) => void,
+  ) {}
+
+  /** Closes the stream and ends any wait. */
+  stop(): void {
+    this.ended = true;
+    clearTimeout(this.timer);
+    this.source?.close();
+  }
+
+  /** Opens the stream, and listens to it as long as it is the one followed. */
+  start(): void {
+    this.opened = false;
+    const source = new EventSource(this.path, { withCredentials: true });
+    this.source = source;
+    source.addEventListener("open", () => this.up());
+    source.addEventListener("error", () => this.dropped(source));
+    for (const event of this.events) {
+      source.addEventListener(event, e => this.on(event, JSON.parse((e as MessageEvent<string>).data) as unknown));
+    }
+  }
+
+  private up(): void {
+    this.opened = true;
+    this.wait = 0;
+    this.state("live");
+  }
+
+  private dropped(source: EventSource): void {
+    if (this.ended || source !== this.source) {
+      return;
+    }
+    if (source.readyState !== EventSource.CLOSED) {
+      this.state("connecting");
+      return;
+    }
+    source.close();
+    this.source = null;
+    if (!this.opened && this.reopened) {
+      this.state("lost");
+      return;
+    }
+    this.state("connecting");
+    this.waiting();
+  }
+
+  /** Waits, then asks the hub's health, and opens the stream again once it answers ok. */
+  private waiting(): void {
+    this.wait = this.wait ? Math.min(this.wait * 2, LONGEST_WAIT) : FIRST_WAIT;
+    this.timer = setTimeout(() => void this.ask(), this.wait);
+  }
+
+  private async ask(): Promise<void> {
+    let ok = false;
+    try {
+      ok = (await fetch(HEALTH, { method: "GET", credentials: "same-origin" })).ok;
+    } catch {
+      ok = false;
+    }
+    if (this.ended) {
+      return;
+    }
+    if (!ok) {
+      this.waiting();
+      return;
+    }
+    this.reopened = true;
+    this.start();
+  }
+}
+
 /** Follows a live stream (`path` from the origin, e.g. /api/live/sessions) for the named events, until the returned function is called. */
 export function stream(path: string, events: string[], on: OnEvent, state: (state: StreamState) => void = () => undefined): () => void {
   const app = native();
   if (app) {
     return app.stream(path, events, on, state);
   }
-  const source = new EventSource(path, { withCredentials: true });
-  source.addEventListener("open", () => state("live"));
-  source.addEventListener("error", () => state(source.readyState === EventSource.CLOSED ? "lost" : "connecting"));
-  for (const event of events) {
-    source.addEventListener(event, e => on(event, JSON.parse((e as MessageEvent<string>).data) as unknown));
-  }
-  return () => source.close();
+  const keeper = new Keeper(path, events, on, state);
+  keeper.start();
+  return () => keeper.stop();
 }
 
 /** A refusal as the hub words it: its status, its English message and its code. */

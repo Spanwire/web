@@ -17,6 +17,8 @@ export type DrivenRead = {
   offer: Offer | null;
   /** The agent running it as its station offers it (#443): whether it takes Remote Control and connectors; null when the station doesn't say. */
   codingAgent: CodingAgent | null;
+  /** The task Spanwire started the session for (Spanwire #477), and who posted it; null for every other session. */
+  task: { path: string; poster: { name: string; person: string } | null } | null;
 };
 
 /** The session on the station (names or ids); null when it is not one the person directs. */
@@ -39,6 +41,7 @@ export async function readDrivenPage(station: string, session: string): Promise<
     offer,
     codingAgent,
     archived: x?.archived ?? false,
+    task: x?.task ?? null,
   };
 }
 

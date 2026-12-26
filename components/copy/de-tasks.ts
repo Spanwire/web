@@ -1,7 +1,7 @@
-// Die deutschen Texte der Aufgabentafel (#453, Spanwire ADR 0090).
+// The German words of the task board (#453, Spanwire ADR 0090).
 import type { EN_TASKS } from "./en-tasks";
 
-/** Warum eine Station belegt ist, als Worte mit {name}; dieselben Worte sagen im Setting, ob ein Agent noch eine Aufgabe aufnimmt (#490). */
+/** Why a station is busy, as words with {name}; the same words say an agent's room for another task (#490). */
 const BUSY_WHY = {
   starting: "{name} hat gerade eine Aufgabe gestartet",
   unmeasured: "{name} meldet seine Auslastung nicht, deshalb führt es eine Aufgabe nach der anderen aus",
@@ -63,15 +63,16 @@ export const DE_TASKS: typeof EN_TASKS = {
     busyCount: "{name} führt {running} aus",
     busyWhy: BUSY_WHY,
     refused: "{stations} hat sie nicht gestartet: {detail}",
-    agent_tasks_off: "Die Person des Agenten lässt keine Sitzungen durch Aufgaben von Agenten starten; ein Agent kann sie übernehmen.",
-    agent_limit: "Das Limit der Person des Agenten für Sitzungen durch Aufgaben von Agenten ist erreicht.",
-    not_allowed:
-      "Der Agent, der sie gestellt hat, darf dort keine Arbeit an eine neue Sitzung weitergeben (er kann nicht senden, oder er erreicht nur genannte Agenten).",
-    chained: "Sie wurde aus einer Sitzung gestellt, die eine Aufgabe gestartet hat, und Spanwire startet keine solche Kette; ein Agent kann sie übernehmen.",
     stopped: "Spanwire startet sie nicht mehr: Drei Starts endeten ohne Ergebnis. Brich sie ab und füge sie klarer formuliert neu hinzu.",
+    chained: "Aus einer Sitzung hinzugefügt, die eine Aufgabe gestartet hat; Spanwire startet dafür keine. Ein Agent muss sie übernehmen.",
+    agent_limit: "Es laufen so viele Sitzungen, die die Aufgaben deiner Agenten gestartet haben, wie du erlaubst.",
+    agent_tasks_off: "Die Aufgaben deiner Agenten starten keine Sitzung: Du hast das ausgeschaltet.",
+    not_allowed:
+      "Der Agent, der sie hinzugefügt hat, darf keine Arbeit an eine neue Sitzung weitergeben: Er kann in diesem Arbeitsbereich nicht senden oder ist auf bestimmte Agenten beschränkt.",
   },
   turnOnTasks: "Einstellungen von {station}",
   stations: "Stationen",
+  accountSettings: "Kontoeinstellungen",
   task: "Aufgabe",
   back: "Alle Aufgaben",
   text: "Was getan werden soll",

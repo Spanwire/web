@@ -35,7 +35,10 @@ function SheetOverlay({ className, ...props }: ComponentProps<typeof SheetPrimit
   );
 }
 
-/** The sheet's panel, sliding in from `side`, with a close button when it is given a `closeLabel`. */
+/**
+ * The sheet's panel, sliding in from `side`, with a close button when it is given a `closeLabel`. At a side it fills the height a keyboard
+ * leaves, under the clock and the home indicator too: its content keeps their areas free (globals.css, #56).
+ */
 function SheetContent({
   className,
   children,
@@ -55,9 +58,9 @@ function SheetContent({
         className={cn(
           "fixed z-50 flex flex-col gap-4 bg-card text-card-foreground shadow-raised transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",
           side === "right" &&
-            "inset-y-0 right-0 h-full w-[min(340px,92vw)] border-l border-border data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+            "top-(--app-top) right-0 h-(--app-height) w-[calc(min(340px,92vw)+var(--safe-right))] border-l border-border data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
           side === "left" &&
-            "inset-y-0 left-0 h-full w-[min(280px,86vw)] border-r border-border data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
+            "top-(--app-top) left-0 h-(--app-height) w-[calc(min(280px,86vw)+var(--safe-left))] border-r border-border data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
           side === "top" && "inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
           side === "bottom" && "inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
           className,
@@ -68,7 +71,10 @@ function SheetContent({
         {closeLabel && (
           <SheetPrimitive.Close
             aria-label={closeLabel}
-            className="absolute top-3 right-3 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none"
+            className={cn(
+              "absolute top-[calc(0.75rem+var(--safe-top))] right-3 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none",
+              side !== "left" && "right-[calc(0.75rem+var(--safe-right))]",
+            )}
           >
             <XIcon aria-hidden="true" className="size-4" />
           </SheetPrimitive.Close>

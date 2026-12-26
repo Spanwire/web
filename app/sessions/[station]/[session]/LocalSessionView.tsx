@@ -32,7 +32,7 @@ export function LocalSessionView({ lang, station, session }: { lang: Language; s
   const name = nameOf(read.initial.session);
   return (
     <AppShell lang={lang} place={{ nav: "stations", here: name }}>
-      <main className="relative h-full overflow-hidden">
+      <main className="relative h-full overflow-hidden pb-(--safe-bottom)">
         <SessionPage
           key={`${station}/${session}`}
           local={read.source}

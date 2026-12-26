@@ -5,6 +5,7 @@ import { useRouter } from "@/client/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { INSPECTOR_SHEET } from "./side";
 
 const WIDE = "(min-width: 73.75rem)";
 const subscribe = (change: () => void) => {
@@ -41,13 +42,16 @@ export function InspectorFrame({
     <>
       <aside
         aria-label={title}
-        className={cn("min-h-0 overflow-auto border-border bg-card p-4", stack ? "block border-t wide:border-t-0 wide:border-l" : "hidden border-l wide:block")}
+        className={cn(
+          "min-h-0 overflow-auto border-border bg-card p-4 pb-[calc(1rem+var(--safe-bottom))]",
+          stack ? "block border-t wide:border-t-0 wide:border-l" : "hidden border-l wide:block",
+        )}
       >
         {children}
       </aside>
       {!stack && (
         <Sheet open={open && !wide} onOpenChange={o => !o && router.push(closeHref)}>
-          <SheetContent side="right" closeLabel={closeLabel} className="overflow-auto p-4 pt-12">
+          <SheetContent side="right" closeLabel={closeLabel} className={INSPECTOR_SHEET}>
             <SheetTitle className="sr-only">{title}</SheetTitle>
             {children}
           </SheetContent>

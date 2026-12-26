@@ -118,6 +118,8 @@ export const EN_SESSIONS = {
   remoteControlOff: "{name} left claude.ai (Remote Control off).",
   defaultRemoteControlLabel: "Start new sessions on claude.ai too (Remote Control)",
   openSession: "Open {name}",
+  startedByTask: "Started by {name} for a task",
+  startedForTask: "Started for a task",
   started: "Started {name} on {station}. It shows up here once the station reports it.",
   startedAs: "Started {name} on {station}, working on Spanwire as the agent {agent}. It shows up here once the station reports it.",
   allSessions: "All sessions",

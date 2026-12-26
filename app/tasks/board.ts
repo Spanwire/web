@@ -49,6 +49,12 @@ export const firstLines = (text: string, n = 3): string =>
 /** A session's page. */
 export const sessionHref = (stationId: string, sessionId: string) => `/sessions/${encodeURIComponent(stationId)}/${encodeURIComponent(sessionId)}`;
 
+/** How a task names its poster (Spanwire #477): an agent's name with the person behind it in brackets when they differ; a person's own
+ * task names them once. */
+export function posterName(p: { name: string; person: string }): string {
+  return p.name === p.person ? p.name : `${p.name} (${p.person})`;
+}
+
 /** The session a task's holder works in, where the viewer may see it: its page, its station, and its live state (null when not listed live). */
 export type HolderSession = { href: string; state: SessionState | null; station: string };
 
@@ -110,8 +116,12 @@ export function waitingText(w: TaskWaiting, t: TasksCopy): string {
 /** A station's settings, opened at its setting for tasks. */
 export const taskSettingsHref = (stationId: string) => `/sessions/${encodeURIComponent(stationId)}?settings=tasks`;
 
-/** Where to go when no station takes tasks: the settings of the stations it names, else the Stations page. */
+/** Where to go when no station takes tasks: the settings of the stations it names, else the Stations page; and for the reasons about
+ * an agent's tasks, the account's setting for them (Spanwire #477). */
 export function waitingLinks(w: TaskWaiting, t: TasksCopy): { href: string; label: string }[] {
+  if (w.reason === "agent_limit" || w.reason === "agent_tasks_off") {
+    return [{ href: "/account", label: t.accountSettings }];
+  }
   if (w.reason !== "tasks_off") {
     return [];
   }

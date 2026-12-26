@@ -193,6 +193,15 @@ export function countsOf(sessions: SessionView[]): Record<Exclude<Filter, "all">
 /** Whether the filter shows the session: an archived one only under Archived, any other under all and its state. */
 const passes = (x: SessionView, filter: Filter) => (filter === "archived" ? x.archived : !x.archived && (filter === "all" || x.state === filter));
 
+/** The line about the task a session was started for (Spanwire #477): where its page is, and who posted it — or, when the hub named no
+ * poster, just that a task started it. */
+export function taskLineOf(
+  task: { path: string; poster: { name: string; person: string } | null },
+  t: Pick<SessionsCopy, "startedByTask" | "startedForTask">,
+): { href: string; text: string } {
+  return { href: task.path, text: task.poster?.name ? fill(t.startedByTask, { name: task.poster.name }) : t.startedForTask };
+}
+
 /** A session's address: a driven session's page, where it opens as a conversation; any other its row on its station's page. */
 export function sessionHref(x: SessionView): string {
   const station = `/sessions/${encodeURIComponent(x.stationId)}`;

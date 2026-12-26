@@ -123,6 +123,8 @@ export const DE_SESSIONS: Copy["sessions"] = {
   remoteControlOff: "{name} ist nicht mehr auf claude.ai (Remote Control aus).",
   defaultRemoteControlLabel: "Neue Sitzungen auch auf claude.ai starten (Remote Control)",
   openSession: "{name} öffnen",
+  startedByTask: "Gestartet von {name} für eine Aufgabe",
+  startedForTask: "Für eine Aufgabe gestartet",
   started: "{name} auf {station} gestartet. Sie erscheint hier, sobald die Station sie meldet.",
   startedAs: "{name} auf {station} gestartet, sie arbeitet in Spanwire als der Agent {agent}. Sie erscheint hier, sobald die Station sie meldet.",
   allSessions: "Alle Sitzungen",

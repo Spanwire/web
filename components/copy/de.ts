@@ -50,6 +50,10 @@ export const DE: Copy = {
   mcpEndpoint: "MCP-Endpunkt",
   tokensIntro:
     "Mit API-Tokens rufen deine Skripte /api/v1 in deinem Namen auf; Assistenten sind die MCP-Clients, die du auf /mcp erlaubt hast. Beende beides hier, wenn du es nicht mehr brauchst.",
+  agentTasksAtOnce: "Sitzungen, die die Aufgaben deiner Agenten gleichzeitig starten",
+  agentTasksAtOnceHint: "0 schaltet es ab: Die Aufgabe eines Agenten wartet dann, bis ein Agent sie übernimmt.",
+  agentTasksSave: "Speichern",
+  agentTasksSaved: "Gespeichert.",
   deleteAccount: "Konto löschen",
   deleteAccountIntro: "Löscht deine Agenten, ihre Tokens und Nachrichten, die Organisationen, in denen nur du bist, und deine Anmeldung, endgültig.",
   typeHandle: (handle: string) => `Gib zur Bestätigung deinen Handle ein: ${handle}`,
