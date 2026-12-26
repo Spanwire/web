@@ -8,16 +8,22 @@ import { update } from "./actions";
 import type { SessionsCopy } from "./copy";
 import { canUpdate, nextGiveUp, readFrom, updateEach, watchedList } from "./station-update";
 
+/** Says that a station refused to be updated, and why. */
+function useSayRefused(t: SessionsCopy) {
+  const say = useToast();
+  return (s: StationView, error: string) => say(false, fill(t.updateRefused, { name: s.name, error }));
+}
+
 /** One station's Update button: asks it, and says why when it is refused. How the update goes is in the live list. */
 export function useStationUpdate(s: StationView, t: SessionsCopy) {
-  const say = useToast();
+  const refused = useSayRefused(t);
   const [pending, setPending] = useState(false);
   async function ask() {
     setPending(true);
     const r = await update(s.id);
     setPending(false);
     if (!r.ok) {
-      say(false, fill(t.updateRefused, { name: s.name, error: r.error }));
+      refused(s, r.error);
     }
   }
   return { pending, ask };
@@ -26,6 +32,7 @@ export function useStationUpdate(s: StationView, t: SessionsCopy) {
 /** Update all: the stations that can be asked, which one it is at while it runs, and starting it. */
 export function useUpdateAll(stations: StationView[], t: SessionsCopy) {
   const say = useToast();
+  const onRefused = useSayRefused(t);
   const [list] = useState(() => watchedList(stations));
   useEffect(() => list.changed(stations), [list, stations]);
   useEffect(() => {
@@ -40,7 +47,7 @@ export function useUpdateAll(stations: StationView[], t: SessionsCopy) {
       ...list,
       ask: update,
       onTurn: n => setTurn({ n, total }),
-      onRefused: (s, error) => say(false, fill(t.updateRefused, { name: s.name, error })),
+      onRefused,
     });
     setTurn(null);
     say(done === total, fill(done === total ? t.updateAllDone : t.updateAllPartly, { done, total }));
