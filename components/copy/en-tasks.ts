@@ -80,6 +80,8 @@ export const EN_TASKS = {
   needs: "Needs",
   needsAny: "Any station",
   posted_at: "Posted",
+  issue: "GitHub issue",
+  issueOpens: "opens the issue on GitHub in a new tab",
   takenBy: "Taken by",
   cancel: "Cancel task",
   cancelTitle: "Cancel this task?",
