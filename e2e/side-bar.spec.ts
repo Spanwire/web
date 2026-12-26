@@ -6,6 +6,7 @@ import { connectDrivenStation, signInWithWorkspace } from "./seed";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const CURRENT = ["aria-current", "page"] as const;
+const NEW_WORKSPACE = "New workspace";
 
 /** The side bar, by the name it carries for assistive technology. */
 const sideBar = (page: Page) => page.getByRole("complementary", { name: "Side bar" });
@@ -132,7 +133,17 @@ test("with no workspace yet, Workspaces opens with the way to make one", async (
   await expect(page.getByRole("heading", { level: 1, name: "Workspaces" })).toBeVisible();
   await expect(page.getByText("No workspace yet")).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Make a workspace" }).click();
+  // The one empty state (#64): the same card on the Workspaces page, no filter over nothing, and the dialog above it.
+  await expect(page).toHaveURL(/\/workspaces\?new=workspace/);
+  await expect(page.getByRole("dialog", { name: NEW_WORKSPACE })).toBeVisible();
+  await expect(page.getByRole("main").getByText("No workspace yet")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("search")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: NEW_WORKSPACE })).toBeHidden();
+  // The address took ?new=workspace back out, so the way to make one works again.
   await expect(page).toHaveURL(/\/workspaces$/);
+  await page.getByRole("main").getByRole("link", { name: "Make a workspace" }).click();
+  await expect(page.getByRole("dialog", { name: NEW_WORKSPACE })).toBeVisible();
 });
 
 /** Signs in with a station whose sessions all have names far too long for the side bar, and opens the overview. */

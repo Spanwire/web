@@ -1,36 +1,14 @@
-import Link from "@/components/Link";
 import { IDLE_MINUTES } from "@/client/agent-order";
 import type { Language } from "@/client/language";
-import { copyFor, type Copy } from "@/components/copy";
+import { copyFor } from "@/components/copy";
 import { WorkspaceView } from "@/components/grid/WorkspaceView";
-import { ACTION_ICONS, Icon, NAV_ICONS } from "@/components/icons";
+import { NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
+import { NoWorkspaceCard } from "@/components/shell/NoWorkspaceCard";
 import { AppShell } from "@/components/shell/Shell";
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { useHasTasks } from "@/components/shell/has-tasks";
 import { ACTIVITY_MINUTES, useOverview } from "./overview";
 import { WorkspaceTasks } from "./tasks/WorkspaceTasks";
-
-/** A page with no workspace yet: what the Grid would show, and the way to make one. */
-function NoWorkspace({ t }: { t: Copy }) {
-  return (
-    <Page title={t.nav.workspaces} icon={NAV_ICONS.workspaces} area>
-      <Card className="max-w-2xl">
-        <CardTitle>{t.grid.emptyTitle}</CardTitle>
-        <CardDescription>{t.grid.emptyBody}</CardDescription>
-        <div>
-          <Button asChild>
-            <Link href="/workspaces">
-              <Icon icon={ACTION_ICONS.add} />
-              {t.grid.makeWorkspace}
-            </Link>
-          </Button>
-        </div>
-      </Card>
-    </Page>
-  );
-}
 
 /**
  * The overview (ADR 0048): one workspace as the Grid shows it, the one in ?workspace= or the person's first. Its key figures, the wire
@@ -51,7 +29,9 @@ export function OverviewView({ lang }: { lang: Language }) {
   if (o.state === "none") {
     return (
       <AppShell lang={lang} place={{ nav: "overview", here: t.nav.overview }}>
-        <NoWorkspace t={t} />
+        <Page title={t.nav.workspaces} icon={NAV_ICONS.workspaces} area>
+          <NoWorkspaceCard t={t} />
+        </Page>
       </AppShell>
     );
   }
