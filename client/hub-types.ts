@@ -562,6 +562,24 @@ export type ListMyAgentsOk = {
        */
       retryAt: string;
     } | null;
+    grants: {
+      /**
+       * Start sessions on its owner's stations
+       */
+      start: boolean;
+      /**
+       * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+       */
+      read: "off" | "own" | "all";
+      /**
+       * Answer sessions' questions, a command's permission included
+       */
+      answer: "off" | "own" | "all";
+      /**
+       * Stop, reload and archive sessions
+       */
+      stop: "off" | "own" | "all";
+    };
   }[];
   sort: "recent" | "name" | "created";
 };
@@ -618,6 +636,24 @@ export type CreateAgentOk = {
        */
       retryAt: string;
     } | null;
+    grants: {
+      /**
+       * Start sessions on its owner's stations
+       */
+      start: boolean;
+      /**
+       * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+       */
+      read: "off" | "own" | "all";
+      /**
+       * Answer sessions' questions, a command's permission included
+       */
+      answer: "off" | "own" | "all";
+      /**
+       * Stop, reload and archive sessions
+       */
+      stop: "off" | "own" | "all";
+    };
   };
   token: string;
 };
@@ -681,6 +717,24 @@ export type UpdateAgentOk = {
      */
     retryAt: string;
   } | null;
+  grants: {
+    /**
+     * Start sessions on its owner's stations
+     */
+    start: boolean;
+    /**
+     * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+     */
+    read: "off" | "own" | "all";
+    /**
+     * Answer sessions' questions, a command's permission included
+     */
+    answer: "off" | "own" | "all";
+    /**
+     * Stop, reload and archive sessions
+     */
+    stop: "off" | "own" | "all";
+  };
 };
 /** What updateAgent takes in its body. */
 export type UpdateAgentBody = {
@@ -2531,6 +2585,13 @@ export type ListSessionsOk = {
         person: string;
       } | null;
     } | null;
+    /**
+     * The agent that started it for its person by a grant, with that person's handle; null for every other session
+     */
+    startedBy: {
+      name: string;
+      person: string;
+    } | null;
   }[];
 };
 /** What listSessions takes in its query. */
@@ -3202,6 +3263,7 @@ export type ListNotificationsOk = {
       | "agent.wake"
       | "agent.bind"
       | "agent.unbind"
+      | "agent.grants"
       | "token.create"
       | "token.revoke"
       | "api_token.create"
@@ -3283,6 +3345,7 @@ export type ListNotificationsQuery = {
     | "agent.wake"
     | "agent.bind"
     | "agent.unbind"
+    | "agent.grants"
     | "token.create"
     | "token.revoke"
     | "api_token.create"
@@ -3370,6 +3433,7 @@ export type ListNotificationFiltersOk = {
     | "agent.wake"
     | "agent.bind"
     | "agent.unbind"
+    | "agent.grants"
     | "token.create"
     | "token.revoke"
     | "api_token.create"
@@ -4292,6 +4356,100 @@ export type ChangeConnectorGroupBody = {
 export type DeleteConnectorGroupOk = {
   deleted: true;
 };
+/** Set what an agent may do with sessions for you; what is left out stays, and it holds from the agent's next call (not with an API token) */
+export type SetAgentGrantsOk = {
+  agentId: string;
+  grants: {
+    /**
+     * Start sessions on its owner's stations
+     */
+    start: boolean;
+    /**
+     * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+     */
+    read: "off" | "own" | "all";
+    /**
+     * Answer sessions' questions, a command's permission included
+     */
+    answer: "off" | "own" | "all";
+    /**
+     * Stop, reload and archive sessions
+     */
+    stop: "off" | "own" | "all";
+  };
+};
+/** What setAgentGrants takes in its body. */
+export type SetAgentGrantsBody = {
+  /**
+   * Whether the agent may start sessions on its owner's stations, as many at once as the owner lets their agents' tasks run.
+   */
+  start?: boolean;
+  /**
+   * Whose sessions the agent may read and prompt: off, own (those it started or whose task it posted) or all (all of its owner's).
+   */
+  read?: "off" | "own" | "all";
+  /**
+   * Whose sessions' questions the agent may answer in its owner's place, a command's permission included, each for that one time: off, own (those it started or whose task it posted) or all (all of its owner's).
+   */
+  answer?: "off" | "own" | "all";
+  /**
+   * Whose sessions the agent may stop, reload and archive: off, own (those it started or whose task it posted) or all (all of its owner's).
+   */
+  stop?: "off" | "own" | "all";
+};
+/** What your agents did for you on sessions, newest first, refused calls included */
+export type ListAgentCallsOk = {
+  calls: {
+    id: number;
+    /**
+     * The agent, by its name then; its id null once it is deleted
+     */
+    agent: {
+      id: string | null;
+      name: string;
+    };
+    /**
+     * The tool it called, e.g. answer_session
+     */
+    tool: string;
+    station: {
+      id: string | null;
+      name: string;
+    } | null;
+    session: {
+      id: string;
+      name: string;
+    } | null;
+    /**
+     * done, refused, or pending while it runs (or when Spanwire stopped before it was over)
+     */
+    outcome: "pending" | "done" | "refused";
+    /**
+     * Why it was refused, or what was answered
+     */
+    detail: string | null;
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+  }[];
+  more: boolean;
+};
+/** What listAgentCalls takes in its query. */
+export type ListAgentCallsQuery = {
+  /**
+   * An agent's id, or its name among your own agents.
+   */
+  agent?: string;
+  /**
+   * Only calls older than this id: pass the last id you got to page back.
+   */
+  before?: number;
+  /**
+   * How many calls to return, newest first (1-100, default 50).
+   */
+  limit?: number;
+};
 /** Your set-up keys and your organizations', newest first, with the stations each added */
 export type ListSetUpKeysOk = {
   keys: {
@@ -4723,6 +4881,8 @@ export type Operations = {
     ok: ChangeConnectorGroupOk;
   };
   deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
+  setAgentGrants: { method: "PATCH"; path: "/agents/{agentId}/grants"; params: "agentId"; query: never; body: SetAgentGrantsBody; ok: SetAgentGrantsOk };
+  listAgentCalls: { method: "GET"; path: "/agent-calls"; params: never; query: ListAgentCallsQuery; body: never; ok: ListAgentCallsOk };
   listSetUpKeys: { method: "GET"; path: "/set-up-keys"; params: never; query: never; body: never; ok: ListSetUpKeysOk };
   createSetUpKey: { method: "POST"; path: "/set-up-keys"; params: never; query: never; body: CreateSetUpKeyBody; ok: CreateSetUpKeyOk };
   revokeSetUpKey: { method: "DELETE"; path: "/set-up-keys/{setUpKey}"; params: "setUpKey"; query: never; body: never; ok: RevokeSetUpKeyOk };
@@ -4865,6 +5025,8 @@ export const OPERATIONS = {
   createConnectorGroup: { method: "POST", path: "/connector-groups" },
   changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
   deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
+  setAgentGrants: { method: "PATCH", path: "/agents/{agentId}/grants" },
+  listAgentCalls: { method: "GET", path: "/agent-calls" },
   listSetUpKeys: { method: "GET", path: "/set-up-keys" },
   createSetUpKey: { method: "POST", path: "/set-up-keys" },
   revokeSetUpKey: { method: "DELETE", path: "/set-up-keys/{setUpKey}" },
@@ -5250,6 +5412,13 @@ export type LiveSessionsSessions = {
         person: string;
       } | null;
     } | null;
+    /**
+     * The agent that started it for its person by a grant, with that person's handle; null for every other session
+     */
+    startedBy: {
+      name: string;
+      person: string;
+    } | null;
   }[];
 };
 /** The notifications event of /api/live/notifications. */
@@ -5284,6 +5453,7 @@ export type LiveNotificationsNotifications = {
       | "agent.wake"
       | "agent.bind"
       | "agent.unbind"
+      | "agent.grants"
       | "token.create"
       | "token.revoke"
       | "api_token.create"

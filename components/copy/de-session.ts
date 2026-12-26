@@ -5,6 +5,7 @@ export const DE_SESSION: Copy["session"] = {
   back: "Stationen",
   title: "{name}",
   intro: "Auf {station}{agent}. Spanwire leitet diese Sitzung nur weiter und speichert nichts davon: Ihren Verlauf hat die Station.",
+  startedByAgent: "Gestartet von {name}",
   startedByTask: "Gestartet von {name} für eine Aufgabe",
   startedForTask: "Für eine Aufgabe gestartet",
   live: "live",

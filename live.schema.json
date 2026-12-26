@@ -1712,6 +1712,30 @@
                     }
                   ],
                   "description": "The task Spanwire started it for, and who posted it; null for every other session"
+                },
+                "startedBy": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "person": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "person"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The agent that started it for its person by a grant, with that person's handle; null for every other session"
                 }
               },
               "required": [
@@ -1756,7 +1780,8 @@
                 "agentWorkspaces",
                 "dismissed",
                 "archived",
-                "task"
+                "task",
+                "startedBy"
               ],
               "additionalProperties": false
             }
@@ -1818,6 +1843,7 @@
                     "agent.wake",
                     "agent.bind",
                     "agent.unbind",
+                    "agent.grants",
                     "token.create",
                     "token.revoke",
                     "api_token.create",

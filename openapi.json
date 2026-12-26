@@ -4952,6 +4952,49 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "grants": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "boolean",
+                                "description": "Start sessions on its owner's stations"
+                              },
+                              "read": {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "own",
+                                  "all"
+                                ],
+                                "description": "Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)"
+                              },
+                              "answer": {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "own",
+                                  "all"
+                                ],
+                                "description": "Answer sessions' questions, a command's permission included"
+                              },
+                              "stop": {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "own",
+                                  "all"
+                                ],
+                                "description": "Stop, reload and archive sessions"
+                              }
+                            },
+                            "required": [
+                              "start",
+                              "read",
+                              "answer",
+                              "stop"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -4964,7 +5007,8 @@
                           "lastActivityAt",
                           "token",
                           "workspaces",
-                          "session"
+                          "session",
+                          "grants"
                         ],
                         "additionalProperties": false
                       }
@@ -5291,6 +5335,49 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "grants": {
+                          "type": "object",
+                          "properties": {
+                            "start": {
+                              "type": "boolean",
+                              "description": "Start sessions on its owner's stations"
+                            },
+                            "read": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "own",
+                                "all"
+                              ],
+                              "description": "Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)"
+                            },
+                            "answer": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "own",
+                                "all"
+                              ],
+                              "description": "Answer sessions' questions, a command's permission included"
+                            },
+                            "stop": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "own",
+                                "all"
+                              ],
+                              "description": "Stop, reload and archive sessions"
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "read",
+                            "answer",
+                            "stop"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -5303,7 +5390,8 @@
                         "lastActivityAt",
                         "token",
                         "workspaces",
-                        "session"
+                        "session",
+                        "grants"
                       ],
                       "additionalProperties": false
                     },
@@ -5635,6 +5723,49 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "grants": {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "boolean",
+                          "description": "Start sessions on its owner's stations"
+                        },
+                        "read": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "own",
+                            "all"
+                          ],
+                          "description": "Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)"
+                        },
+                        "answer": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "own",
+                            "all"
+                          ],
+                          "description": "Answer sessions' questions, a command's permission included"
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "own",
+                            "all"
+                          ],
+                          "description": "Stop, reload and archive sessions"
+                        }
+                      },
+                      "required": [
+                        "start",
+                        "read",
+                        "answer",
+                        "stop"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -5647,7 +5778,8 @@
                     "lastActivityAt",
                     "token",
                     "workspaces",
-                    "session"
+                    "session",
+                    "grants"
                   ],
                   "additionalProperties": false
                 }
@@ -14804,6 +14936,30 @@
                               }
                             ],
                             "description": "The task Spanwire started it for, and who posted it; null for every other session"
+                          },
+                          "startedBy": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "person": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "person"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The agent that started it for its person by a grant, with that person's handle; null for every other session"
                           }
                         },
                         "required": [
@@ -14848,7 +15004,8 @@
                           "agentWorkspaces",
                           "dismissed",
                           "archived",
-                          "task"
+                          "task",
+                          "startedBy"
                         ],
                         "additionalProperties": false
                       }
@@ -19123,6 +19280,7 @@
                 "agent.wake",
                 "agent.bind",
                 "agent.unbind",
+                "agent.grants",
                 "token.create",
                 "token.revoke",
                 "api_token.create",
@@ -19227,6 +19385,7 @@
                               "agent.wake",
                               "agent.bind",
                               "agent.unbind",
+                              "agent.grants",
                               "token.create",
                               "token.revoke",
                               "api_token.create",
@@ -19687,6 +19846,7 @@
                           "agent.wake",
                           "agent.bind",
                           "agent.unbind",
+                          "agent.grants",
                           "token.create",
                           "token.revoke",
                           "api_token.create",
@@ -26123,6 +26283,438 @@
           },
           "401": {
             "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{agentId}/grants": {
+      "patch": {
+        "operationId": "setAgentGrants",
+        "summary": "Set what an agent may do with sessions for you; what is left out stays, and it holds from the agent's next call (not with an API token)",
+        "description": "The REST counterpart of the MCP tool `set_agent_grants`.",
+        "tags": [
+          "Agents"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "description": "The agent's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "boolean",
+                    "description": "Whether the agent may start sessions on its owner's stations, as many at once as the owner lets their agents' tasks run."
+                  },
+                  "read": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "own",
+                      "all"
+                    ],
+                    "description": "Whose sessions the agent may read and prompt: off, own (those it started or whose task it posted) or all (all of its owner's)."
+                  },
+                  "answer": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "own",
+                      "all"
+                    ],
+                    "description": "Whose sessions' questions the agent may answer in its owner's place, a command's permission included, each for that one time: off, own (those it started or whose task it posted) or all (all of its owner's)."
+                  },
+                  "stop": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "own",
+                      "all"
+                    ],
+                    "description": "Whose sessions the agent may stop, reload and archive: off, own (those it started or whose task it posted) or all (all of its owner's)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The agent's grants now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "agentId": {
+                      "type": "string"
+                    },
+                    "grants": {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "boolean",
+                          "description": "Start sessions on its owner's stations"
+                        },
+                        "read": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "own",
+                            "all"
+                          ],
+                          "description": "Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)"
+                        },
+                        "answer": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "own",
+                            "all"
+                          ],
+                          "description": "Answer sessions' questions, a command's permission included"
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "own",
+                            "all"
+                          ],
+                          "description": "Stop, reload and archive sessions"
+                        }
+                      },
+                      "required": [
+                        "start",
+                        "read",
+                        "answer",
+                        "stop"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "agentId",
+                    "grants"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-calls": {
+      "get": {
+        "operationId": "listAgentCalls",
+        "summary": "What your agents did for you on sessions, newest first, refused calls included",
+        "description": "The REST counterpart of the MCP tool `list_agent_calls`.",
+        "tags": [
+          "Agents"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "An agent's id, or its name among your own agents."
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Only calls older than this id: pass the last id you got to page back."
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many calls to return, newest first (1-100, default 50)."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The calls",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "agent": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "description": "The agent, by its name then; its id null once it is deleted"
+                          },
+                          "tool": {
+                            "type": "string",
+                            "description": "The tool it called, e.g. answer_session"
+                          },
+                          "station": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "session": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "done",
+                              "refused"
+                            ],
+                            "description": "done, refused, or pending while it runs (or when Spanwire stopped before it was over)"
+                          },
+                          "detail": {
+                            "description": "Why it was refused, or what was answered",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "description": "An ISO 8601 time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "agent",
+                          "tool",
+                          "station",
+                          "session",
+                          "outcome",
+                          "detail",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "more": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "calls",
+                    "more"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
             "content": {
               "application/json": {
                 "schema": {

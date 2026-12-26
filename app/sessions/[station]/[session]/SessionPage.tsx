@@ -139,6 +139,8 @@ type PageProps = {
   intro: string;
   /** The task Spanwire started the session for (Spanwire #477): a line next to the intro linking to the task; absent for other sessions. */
   task?: { path: string; poster: { name: string; person: string } | null } | null;
+  /** The agent that started the session for its person (Spanwire #289), named after the intro; absent for other sessions. */
+  startedBy?: { name: string } | null;
   t: SessionCopy;
   maxText: number;
   stopWords: StopWords;
@@ -174,6 +176,17 @@ function TaskLine({ task, t }: { task: NonNullable<PageProps["task"]>; t: Sessio
   );
 }
 
+/** What the header says under the title: the station and the agent, who started the session, and the task it was started for. */
+export function Intro({ intro, startedBy, task, t }: Pick<PageProps, "intro" | "startedBy" | "task" | "t">) {
+  return (
+    <p className="text-[12px] text-muted-foreground max-nav:hidden">
+      {intro}
+      {startedBy && ` · ${fill(t.startedByAgent, { name: startedBy.name })}`}
+      {task && <TaskLine task={task} t={t} />}
+    </p>
+  );
+}
+
 type AroundProps = { source: SessionSource; runtime: AssistantRuntime; readOnly: boolean; children: ReactNode };
 
 /** What the page's parts share: where the session is steered, and assistant-ui's runtime. An image can be dropped anywhere on it; the composer shows that it takes it. */
@@ -195,6 +208,7 @@ export function SessionPage({
   title,
   intro,
   task = null,
+  startedBy = null,
   t,
   maxText,
   stopWords,
@@ -237,12 +251,7 @@ export function SessionPage({
       <SessionThread
         loaded={c.loaded}
         header={header}
-        intro={
-          <p className="text-[12px] text-muted-foreground max-nav:hidden">
-            {intro}
-            {task && <TaskLine task={task} t={t} />}
-          </p>
-        }
+        intro={<Intro intro={intro} startedBy={startedBy} task={task} t={t} />}
         above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
         panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
         live={c.live}

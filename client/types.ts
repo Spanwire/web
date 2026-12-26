@@ -3,6 +3,7 @@
 import type {
   GetSessionStateOk,
   GetTaskOk,
+  ListAgentCallsOk,
   ListEventsOk,
   ListInvitesOk,
   ListMyAgentsOk,
@@ -113,6 +114,10 @@ export type WorkspaceChoices = ListWorkspaceChoicesOk;
 export type Event = Of<ListEventsOk["events"]>;
 /** One of the person's agents. */
 export type MyAgent = Of<ListMyAgentsOk["agents"]>;
+/** What an agent may do for its person on sessions (Spanwire #289). */
+export type AgentGrants = MyAgent["grants"];
+/** One call an agent made for its person (Spanwire #289). */
+export type AgentCall = Of<ListAgentCallsOk["calls"]>;
 /** An organization. */
 export type Org = Of<ListOrganizationsOk["organizations"]>;
 /** An organization's member. */

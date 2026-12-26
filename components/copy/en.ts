@@ -1,4 +1,5 @@
 import { EN_CHAT } from "./en-chat";
+import { EN_AGENT_GRANTS } from "./en-grants";
 import { EN_GRID } from "./en-grid";
 import { EN_MESSAGES_PAGE, EN_DASH, EN_AGENTS_PAGE, EN_WORKSPACES_PAGE, EN_ORGS_PAGE } from "./en-pages";
 import { EN_NOTIFICATIONS } from "./en-notifications";
@@ -138,6 +139,7 @@ export const EN = {
   chat: EN_CHAT,
   dash: EN_DASH,
   agentsPage: EN_AGENTS_PAGE,
+  agentGrants: EN_AGENT_GRANTS,
   workspacesPage: EN_WORKSPACES_PAGE,
   orgsPage: EN_ORGS_PAGE,
   sessions: EN_SESSIONS,

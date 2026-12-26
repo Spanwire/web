@@ -241,6 +241,11 @@ function SessionRow({ x, now, t, choices, stations, onStop, onWake, onRemove, ..
         <small className="block truncate text-label text-muted-foreground" title={agentText(x.codingAgent, x.model, t)} data-testid="session-agent">
           {agentText(x.codingAgent, x.model, t)}
         </small>
+        {x.startedBy && (
+          <small className="block truncate text-label text-muted-foreground" data-testid="session-starter">
+            {fill(t.startedByAgent, { name: x.startedBy.name })}
+          </small>
+        )}
         {task && (
           <small className="block truncate text-label text-muted-foreground" data-testid="session-task">
             <Link href={task.href} className="hover:underline">
