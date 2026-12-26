@@ -41,6 +41,8 @@ const SAVED = {
   defaultRemoteControl: true,
   roots: ["/home/you/projects/spanwire"],
   stopIdleAfterMinutes: 30,
+  // Not on the page: the hub sends what the station reported along, so that saving the rest does not change it.
+  workingCopies: "keep",
 };
 
 /** Changes every session setting the machine allows, then saves them. */
