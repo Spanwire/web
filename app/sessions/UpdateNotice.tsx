@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useDates } from "next-app-kit-ui";
 import type { StationView } from "@/client/types";
+import { copyText } from "@/components/copy-text";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,7 @@ type Of = { s: StationView; t: SessionsCopy };
 function Command({ command, t }: { command: string; t: SessionsCopy }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
-    await navigator.clipboard?.writeText(command).catch(() => {});
-    setCopied(true);
+    setCopied(await copyText(command));
   }
   return (
     <>

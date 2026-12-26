@@ -2,6 +2,7 @@
 // install command, shown once. Also the install fields the edit dialog reuses.
 import { useState, type FormEvent } from "react";
 import type { StationInstall } from "@/client/types";
+import { copyText } from "@/components/copy-text";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -19,8 +20,7 @@ type Made = { name: string; install: string };
 export function InstallCommand({ made, close, t }: { made: Made; close: () => void; t: SessionsCopy }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
-    await navigator.clipboard?.writeText(made.install).catch(() => {});
-    setCopied(true);
+    setCopied(await copyText(made.install));
   }
   return (
     <div className="grid gap-3">
