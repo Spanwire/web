@@ -1,7 +1,16 @@
-/** The German copy of what the last clean-up did (#68), and the note at Archive that the working copies go too. */
+/** The German copy of archiving sessions, with the note that the working copies go too, and of what the last clean-up did (#68). */
 export const DE_CLEAN_UP = {
-  cleanUpTitle: "Letztes Aufräumen",
+  archive: "Archivieren",
+  archiveFilter: "Archiviert",
+  archivedOne: "{name} archiviert; schreib ihr oder setze sie fort, dann ist sie zurück.",
+  archivedMany: "{n} Sitzungen archiviert; schreib einer oder setze sie fort, dann ist sie zurück.",
+  archivedNote: "archiviert",
+  archiveSelected: "Ausgewählte archivieren",
+  unarchive: "Zurück zu Beendet",
+  unarchived: "{name} ist wieder bei den beendeten Sitzungen.",
+  archivedBanner: "Archiviert: Das Gespräch wird nur zum Lesen gezeigt. Setze sie fort, um weiterzumachen; sobald sie läuft, ist sie wieder in den Listen.",
   archivedCleared: "Auf Stationen, die aufräumen, verschwinden auch die Arbeitskopien, sobald alles darin gepusht ist.",
+  cleanUpTitle: "Letztes Aufräumen",
   cleanUpNothingYet: "Bisher wurde nicht aufgeräumt.",
   cleanUpRan: "Zuletzt aufgeräumt: {when}. Dabei wurden {freed} frei.",
   cleanUpRemoved: "Entfernt ({n})",

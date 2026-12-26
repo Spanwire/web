@@ -1,7 +1,16 @@
-/** The English copy of what the last clean-up did (#68), and the note at Archive that the working copies go too. */
+/** The English copy of archiving sessions, with the note that the working copies go too, and of what the last clean-up did (#68). */
 export const EN_CLEAN_UP = {
-  cleanUpTitle: "Last clean-up",
+  archive: "Archive",
+  archiveFilter: "Archived",
+  archivedOne: "Archived {name}; write to it or resume it, and it is back.",
+  archivedMany: "Archived {n} sessions; write to one or resume it, and it is back.",
+  archivedNote: "archived",
+  archiveSelected: "Archive selected",
+  unarchive: "Back to Stopped",
+  unarchived: "{name} is back among the stopped sessions.",
+  archivedBanner: "Archived: its conversation is shown read only. Resume it to go on; it is back in the lists once it runs.",
   archivedCleared: "On stations that clean up, their working copies go too, once everything in them is pushed.",
+  cleanUpTitle: "Last clean-up",
   cleanUpNothingYet: "No clean-up ran yet.",
   cleanUpRan: "The last clean-up ran {when} and freed {freed}.",
   cleanUpRemoved: "Removed ({n})",
