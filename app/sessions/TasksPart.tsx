@@ -24,9 +24,13 @@ type Props = {
 };
 
 /** The setting as the station has it. */
-export const taskSettingOf = (station: StationView): Setting => ({ tasks: station.tasks, tasksAtOnce: station.tasksAtOnce });
+export const taskSettingOf = (station: StationView): Setting => ({
+  tasks: station.tasks,
+  tasksAtOnce: station.tasksAtOnce,
+  wakeForTasks: station.wake?.forTasks ?? false,
+});
 
-type Setting = { tasks: Mode; tasksAtOnce: number | null };
+type Setting = { tasks: Mode; tasksAtOnce: number | null; wakeForTasks: boolean };
 type FieldsProps = { s: Setting; set: (s: Setting) => void; w: SessionsCopy["taskSetting"]; focus: boolean };
 
 /** On, only when no other station is available, or off. */
@@ -70,17 +74,33 @@ function AtOnce({ s, set, w }: FieldsProps) {
   );
 }
 
+/** Whether a waiting task may wake this machine (#61, Spanwire/spanwire#322): off unless the person says so. */
+function WakeForTasks({ s, set, w }: FieldsProps) {
+  return (
+    <label className="grid gap-1 text-sm">
+      <span className="flex items-center gap-2">
+        <input type="checkbox" checked={s.wakeForTasks} onChange={e => set({ ...s, wakeForTasks: e.target.checked })} />
+        {w.wakeForTasks}
+      </span>
+      <span className={HINT}>{w.wakeForTasksHint}</span>
+    </label>
+  );
+}
+
 /** The Tasks part: three choices and the number at once, saved together; the page shows the new setting at once. */
 export function TasksPart({ station, setData, say, t, focus = false }: Props) {
   const w = t.taskSetting;
   const [s, set] = useState(() => taskSettingOf(station));
   const { error, pending, submit } = useSave(async () => {
-    const r = await saveTaskSetting(station.id, s.tasks, s.tasksAtOnce);
+    const r = await saveTaskSetting(station.id, s.tasks, s.tasksAtOnce, s.wakeForTasks);
     if (!r.ok) {
       return r.error;
     }
-    const { tasks, tasksAtOnce } = r.value;
-    setData(d => ({ ...d, stations: d.stations.map(x => (x.id === station.id ? { ...x, tasks, tasksAtOnce } : x)) }));
+    const { tasks, tasksAtOnce, wakeForTasks } = r.value;
+    setData(d => ({
+      ...d,
+      stations: d.stations.map(x => (x.id === station.id ? { ...x, tasks, tasksAtOnce, wake: { ...x.wake, forTasks: wakeForTasks } } : x)),
+    }));
     say(true, fill(w.saved, { name: station.name }));
     return null;
   });
@@ -101,6 +121,7 @@ export function TasksPart({ station, setData, say, t, focus = false }: Props) {
       <form className="grid gap-4" onSubmit={submit} aria-labelledby="tasks-settings-h">
         <ModeChoices s={s} set={set} w={w} focus={focus} />
         <AtOnce s={s} set={set} w={w} focus={false} />
+        <WakeForTasks s={s} set={set} w={w} focus={false} />
         <Failed error={error} t={t} />
         <SaveRow label={w.save} pending={pending} />
       </form>

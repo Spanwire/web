@@ -143,6 +143,8 @@ export const EN_TASKS = {
     automatic: "Automatic",
     atOnceHint:
       "Leave empty: the station decides, by its load, its model server and its owner's limits. A number, 1 to 20, is the most it gets; it never takes more than it has room for.",
+    wakeForTasks: "A waiting task may wake this machine",
+    wakeForTasksHint: "Spanwire may send a wake-up packet to this machine when a task waits for it to come online. The machine must support Wake-on-LAN.",
     roomTakes: "{name} takes another task",
     roomBusy: "{name}: {reason}",
     roomWhy: BUSY_WHY,
