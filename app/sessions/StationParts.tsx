@@ -274,7 +274,7 @@ export function HeaderAction(props: { data: SessionsList; t: SessionsCopy; stati
     return station.boundary === "presence" && !canStart ? null : start;
   }
   return (
-    <span className="flex gap-2">
+    <span className="flex flex-wrap justify-end gap-2">
       {canStart && start}
       {data.stations.length > 0 && (
         <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
