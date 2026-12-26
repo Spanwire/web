@@ -2,16 +2,18 @@
 import Link from "@/components/Link";
 import { useDates } from "next-app-kit-ui";
 import type { SessionsList, StationView } from "@/client/types";
-import { fill } from "@/components/fill";
+import { count, fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { refresh } from "./actions";
 import type { Closing, Say } from "./SessionDialogs";
 import { UpdateNotice } from "./UpdateNotice";
 import { CARD, LINKED, stationDetail, usageOf } from "./session-text";
+import type { JoinedStation } from "./joined-stations";
 
 /** What the stations section takes: the stations, the time, the words and what its menus open. */
 export type StationsProps = {
@@ -98,6 +100,27 @@ export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
         {t.startButton}
       </Link>
     </Button>
+  );
+}
+
+/** Whether the station can be reached: online on the hub, or for a door alone, open. */
+export const reachable = (j: JoinedStation) => (j.hub ? j.hub.online : j.door?.door === "open");
+
+/** A machine's heading row (#484): the machine's name, how many of its stations are online, and how many sessions need the person, when any
+ * do. The counts are the whole group's, not just this page's. */
+export function MachineHeading({ machine, rows, t }: { machine: string; rows: { j: JoinedStation; needs: number }[]; t: SessionsCopy }) {
+  const online = rows.filter(r => reachable(r.j)).length;
+  const needs = rows.reduce((n, r) => n + r.needs, 0);
+  return (
+    <TableRow data-testid="machine-heading" className="bg-muted/40 hover:bg-muted/40">
+      <th scope="colgroup" colSpan={6} className="px-4 py-2 text-left align-middle text-[13px] font-semibold whitespace-nowrap">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span>{machine}</span>
+          <span className="text-label font-normal text-muted-foreground">{fill(t.machineOnline, { online, total: rows.length })}</span>
+          {needs > 0 && <span className="text-label font-normal text-muted-foreground">{count(needs, t.presenceNeedsYouOne, t.presenceNeedsYou)}</span>}
+        </span>
+      </th>
+    </TableRow>
   );
 }
 

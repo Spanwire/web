@@ -220,6 +220,8 @@ export function SessionPart({ station, say, t }: { station: StationView; say: Sa
 type Props = {
   configuring: StationView | null;
   setConfiguring: (s: StationView | null) => void;
+  /** The person's stations, whose machines the station settings' Machine field offers to pick from (#484). */
+  stations: StationView[];
   setData: Dispatch<SetStateAction<SessionsList>>;
   /** Opens the new install command's dialog in place of this one. */
   onReissue: (s: StationView) => void;
@@ -230,7 +232,7 @@ type Props = {
 };
 
 /** The dialog with a station's settings while `configuring` names one: its session settings, then its station settings. */
-export function SettingsDialog({ configuring, setConfiguring, setData, onReissue, say, t, focusTasks = false }: Props) {
+export function SettingsDialog({ configuring, setConfiguring, stations, setData, onReissue, say, t, focusTasks = false }: Props) {
   const close = () => setConfiguring(null);
   const tasks = useHasTasks();
   return (
@@ -241,7 +243,7 @@ export function SettingsDialog({ configuring, setConfiguring, setData, onReissue
           <div key={configuring.id} className="grid gap-4">
             <SessionPart station={configuring} say={say} t={t} />
             {tasks && <TasksPart station={configuring} setData={setData} say={say} t={t} focus={focusTasks} />}
-            <StationPart station={configuring} setData={setData} onReissue={s => (close(), onReissue(s))} say={say} t={t} />
+            <StationPart station={configuring} stations={stations} setData={setData} onReissue={s => (close(), onReissue(s))} say={say} t={t} />
           </div>
           <div className="flex justify-end">
             <Button type="button" variant="secondary" onClick={close}>
