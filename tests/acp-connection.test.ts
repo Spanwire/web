@@ -212,6 +212,16 @@ describe("prompting", () => {
     expect(hub.askedFor("session/set_mode")).toEqual([{ sessionId: ID, modeId: "plan" }]);
   });
 
+  it("doesn't call a connection the page closed a refusal", async () => {
+    const { hub, c, conn } = await connected();
+    await conn.agent.prompt("hello");
+    await until(() => hub.askedFor(PROMPT).length);
+    await hub.last().client.notify(RELOAD, { sessionId: ID });
+    await until(() => c.told.resets);
+    expect(c.told.refused).toEqual([]);
+    expect(await conn.agent.load(null)).toMatchObject({ ok: true, value: { unconfirmed: ["hello"] } });
+  });
+
   it("refuses to send while there is no connection", async () => {
     const { hub, conn } = await connected();
     hub.last().drop();
