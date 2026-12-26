@@ -2,8 +2,8 @@
 // SessionSource the hub's sessions have, so the same page shows it. Fed with the wire's local fixtures: what goes to the door is what the
 // station expects, and what comes from it reaches the page; nothing goes to the hub.
 import { describe, expect, it } from "vitest";
-import { localSession, type Bridge } from "@/app/sessions/[station]/[session]/local-source";
-import type { Relayed, State } from "@/app/sessions/[station]/[session]/session-source";
+import { localSession, type Bridge, type Relayed } from "@/app/sessions/[station]/[session]/local-source";
+import type { State } from "@/app/sessions/[station]/[session]/session-connection";
 import type { DoorStation } from "@/client/local";
 import { fixture, PERMISSION_ID, QUESTION_ID } from "./fake-station";
 
@@ -49,12 +49,13 @@ const withoutOwnId = (a: Record<string, unknown>) => {
 
 /** Follows the source from `after`, collecting what it tells. */
 function follow(source: ReturnType<typeof localSession>, after: number | null) {
-  const told = { states: [] as State[], messages: [] as number[], reloads: 0, live: [] as string[] };
+  const told = { states: [] as State[], messages: [] as number[], reloads: 0, live: [] as string[], refused: [] as string[] };
   const events = {
     state: (s: State) => told.states.push(s),
     message: (seq: number) => told.messages.push(seq),
     answered: () => {},
     reload: () => (told.reloads += 1),
+    refused: (error: string) => told.refused.push(error),
   };
   const stop = source.follow(after, events, s => told.live.push(s));
   return { told, stop };
@@ -163,5 +164,16 @@ describe("following a local station's session", () => {
     await settle();
     expect(door.asked[0].args).toEqual({ sessionId: SESSION, afterSeq: 14 });
     expect(told.live).toEqual(["connecting", "lost"]);
+  });
+
+  it("says when the agent refuses a prompt sent from here, and nothing for another's error", async () => {
+    const door = fakeBridge();
+    const source = localSession(STATION, SESSION, door.bridge);
+    const { told } = follow(source, 41);
+    await source.prompt("hello");
+    const id = (door.asked.at(-1)!.args.message as { id: string }).id;
+    const refusal = (answers: string) => ({ sessionId: SESSION, seq: 42, message: { id: answers, error: { message: "Invalid params" } } });
+    door.emit(ACP_EVENT, { station: STATION, messages: [refusal("sw-other"), refusal(id), refusal(id)] });
+    expect(told.refused).toEqual(["Invalid params"]);
   });
 });

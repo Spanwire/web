@@ -27,10 +27,10 @@ const number = (n: number) => n.toLocaleString();
 /** The words for stopping this session, filled in by the page from the Sessions copy. */
 export type StopWords = { label: string; title: string; kept: string; keep: string; confirm: string; done: string };
 
+type ModeProps = { session: DrivenView; current: string; onMode: (mode: string) => Promise<unknown>; t: SessionCopy };
+
 /** The permission mode, switched at once; bypass only where the station allows it. */
-function ModeField({ session, current, t }: { session: DrivenView; current: string; t: SessionCopy }) {
-  const say = useToast();
-  const source = useSessionSource();
+function ModeField({ session, current, onMode, t }: ModeProps) {
   const [busy, setBusy] = useState(false);
   const modes = session.modes.filter(m => m.id !== BYPASS || session.allowBypass);
   if (!modes.some(m => m.id === current)) {
@@ -38,9 +38,8 @@ function ModeField({ session, current, t }: { session: DrivenView; current: stri
   }
   async function change(next: string) {
     setBusy(true);
-    const r = await source.mode(next);
+    await onMode(next);
     setBusy(false);
-    say(r.ok, r.ok ? fill(t.modeChanged, { mode: next }) : `${t.failed} ${r.error}`);
   }
   return (
     <label className="grid gap-1 text-sm">
@@ -176,12 +175,12 @@ export function ContextRing({ used, size, t }: { used: number; size: number; t: 
 export type AgentWorkspaces = { agent: string | null; places: Place[]; choices: WorkspaceChoices["workspaces"]; w: WorkspacesWords };
 
 /** The mode, the model and the connectors, in the composer's + menu: the mode switches at once, the model and connectors are what the session runs with (ADR 0071). */
-export function SessionSettings({ session, current, entry, t }: { session: DrivenView; current: string; entry?: CodingAgent | null; t: SessionCopy }) {
+export function SessionSettings({ session, current, onMode, entry, t }: ModeProps & { entry?: CodingAgent | null }) {
   // A session over this Mac's door carries no agent of the hub's.
   const agent = session.codingAgent as DrivenView["codingAgent"] | undefined;
   return (
     <div className="grid gap-2" data-testid="session-settings">
-      <ModeField session={session} current={current} t={t} />
+      <ModeField session={session} current={current} onMode={onMode} t={t} />
       {runsUnasked(agent?.id, current) && (
         <p className="rounded-md border border-warning bg-warning-soft px-2 py-1.5 text-[12px]" data-testid="unasked-warning">
           {t.unaskedWarning}

@@ -1,212 +1,242 @@
-// The session view's one seam (Spanwire/web #15, #16): the view is an ACP client of one session. It reads the session's history with
-// `load`, hears what comes live through `sessionUpdate`, is asked for permission through `requestPermission`, and prompts, cancels and
-// sets the mode on the agent. The view knows ACP's messages and nothing of how they travel.
-//
-// Today the connection is an adapter over the page's SessionSource: /api/v1 for the history and the actions, /api/live/session for what
-// the station relays, and the session's state for the permission prompts it waits on. Once the hub's /api/live/acp and its ticket are
-// merged (Spanwire/spanwire#402, #408), `connectSession` becomes a ClientSideConnection over that WebSocket ("acp" and
-// "spanwire-ticket.<t>" as subprotocols), with `<station id>~<session id>` as the ACP session id, built only there; the view stays as it is.
-// What ACP doesn't carry stays on /api/live/session without its `acp` event (ADR 0079): the session's state with its questions (`state`)
-// and who answered a request (`taken`). Control (reload, stop, take over) stays on /api/v1.
-import type { PermissionOption, RequestPermissionRequest, RequestPermissionResponse, SessionNotification, SessionUpdate } from "@agentclientprotocol/sdk";
-import type { StreamState } from "@/client/hub";
-import type { OpenRequest } from "@/client/types";
-import type { Done } from "../../run-as";
-import type { Relayed, SessionSource, State } from "./session-source";
+// A hub session's connection (session-connection.ts): an ACP client of the hub's /api/live/acp, the endpoint Zed uses (ADR 0079). Every
+// connect opens a new socket, loads the session with `session/load` and reads older pages from /api/v1. What ACP doesn't carry stays on
+// /api/live/session: the session's state with its questions, and who answered a request.
+import { client as acpClient, PROTOCOL_VERSION, type ClientContext, type LoadSessionResponse, type SessionNotification } from "@agentclientprotocol/sdk";
+import { openAcpStream, TicketRefused } from "@/client/acp-socket";
+import { call, follow } from "@/client/hub";
+import { done, type Done } from "../../run-as";
+import { Link } from "./acp-link";
+import { PermissionAsks } from "./acp-permissions";
+import { isAnsweredNote, META_BEFORE, META_LIMIT, META_TURN_END, missingFrom, updateOf } from "./acp-updates";
+import { promptUpdate, type HistoryLoad, type SessionClient, type SessionConnection, type State } from "./session-connection";
 
-/** What the view is to the connection: ACP's client, plus the session's state for the control room around the conversation. */
-export type SessionClient = {
-  /** An update that came live, after the history `load(null)` answered. */
-  sessionUpdate: (n: SessionNotification) => void;
-  /** A permission prompt the session waits on; `signal` aborts when it no longer does (answered elsewhere, or gone). */
-  requestPermission: (r: RequestPermissionRequest, signal: AbortSignal) => Promise<RequestPermissionResponse>;
-  /** The session's state and the questions it waits on, as the hub sends them. */
-  state: (s: State) => void;
-  /** How the live part goes: connecting, live or lost. */
-  live: (s: StreamState) => void;
-  /** The history has to be read again (the relay skipped messages it could not get back): the view calls `load(null)` once more. */
-  reset: () => void;
-  /** How sending the person's answer to a permission prompt went: taken by the session, or refused with its error. */
-  answered: (r: Done<unknown>) => void;
-  /** A request the session waited on was answered, here or on another client, by whom (null: the hub doesn't know); the first answer wins. */
-  taken: (request: string, by: string | null) => void;
+/** How many history entries the newest page asks for. */
+const PAGE = 50;
+/** JSON-RPC's "resource not found": the session is none the person may drive. */
+const NOT_FOUND = -32002;
+
+/** Where the session is: its station's id and its own. */
+export type Where = { station: string; session: string };
+
+type Ctx = {
+  at: Where;
+  /** The session's ACP id, made only here. */
+  id: string;
+  client: SessionClient;
+  asks: PermissionAsks;
+  /** Where the updates of a load in progress are kept. */
+  loading: SessionNotification[] | null;
+  /** The prompts sent and not yet answered. */
+  pending: Set<{ text: string }>;
+  /** The prompts whose connection broke before their answer. */
+  doubtful: string[];
 };
 
-/** One page of the history: its updates, oldest first, and the cursor of the page before it (null: this is the start). */
-export type HistoryLoad = { updates: SessionNotification[]; before: string | null };
-
-/** What the view asks of the session. */
-export type SessionAgent = {
-  /** The newest page of the history (null), or the page before `before`; the newest one also starts what comes live after it. */
-  load: (before: string | null) => Promise<Done<HistoryLoad>>;
-  prompt: (text: string) => Promise<Done<unknown>>;
-  cancel: () => Promise<Done<unknown>>;
-  setMode: (mode: string) => Promise<Done<unknown>>;
-};
-
-/** A connection to one session: its agent, and `close`, which stops following it and withdraws what it still asks. */
-export type SessionConnection = { agent: SessionAgent; close: () => void };
-
-/** A relayed message as an ACP notification, when it is a `session/update` with an update in it. */
-export function notificationOf(message: Relayed, sessionId: string): SessionNotification | null {
-  if (message.method !== "session/update") {
-    return null;
+function errorText(ctx: Ctx, e: unknown) {
+  if (e instanceof TicketRefused) {
+    return ctx.client.words.hubRefused(e.status);
   }
-  const p = message.params as { sessionId?: string; update?: { sessionUpdate?: unknown } } | undefined;
-  if (!p?.update || typeof p.update.sessionUpdate !== "string") {
-    return null;
+  return e instanceof Error ? e.message : String(e);
+}
+const codeOf = (e: unknown) => (e as { code?: unknown }).code;
+
+/** The client side of the endpoint: what it asks and tells. */
+function appOf(ctx: Ctx, restart: () => void) {
+  return acpClient({ name: "spanwire-web" })
+    .onRequest("session/request_permission", c => ctx.asks.ask(c.params, c.signal))
+    .onNotification("session/update", c => {
+      const { sessionId, update } = c.params;
+      if (sessionId !== ctx.id || isAnsweredNote(update)) {
+        return;
+      }
+      const n = updateOf(ctx.at.session, update, c.params._meta);
+      if (ctx.loading) {
+        ctx.loading.push(n);
+      } else {
+        ctx.client.sessionUpdate(n);
+      }
+    })
+    .onNotification(
+      "_spanwire.app/reload",
+      (p: unknown) => p as { sessionId: string },
+      c => {
+        // A new connection's load starts from a clean boundary: nothing still on its way here is doubled.
+        if (c.params.sessionId === ctx.id) {
+          restart();
+        }
+      },
+    );
+}
+
+/** Opens a connection and says who connects: a client that shows the hub's notices. */
+async function dial(ctx: Ctx, restart: () => void) {
+  const conn = appOf(ctx, restart).connect(await openAcpStream());
+  const clientCapabilities = { session: { notices: {} } };
+  await conn.agent.request("initialize", { protocolVersion: PROTOCOL_VERSION, clientCapabilities });
+  return conn;
+}
+
+/** One `session/load`: the updates it replays, and the cursor of the older ones. */
+async function loadOn(ctx: Ctx, agent: ClientContext): Promise<HistoryLoad> {
+  const updates: SessionNotification[] = [];
+  ctx.loading = updates;
+  try {
+    const r: LoadSessionResponse = await agent.request("session/load", { sessionId: ctx.id, cwd: "/", mcpServers: [], _meta: { [META_LIMIT]: PAGE } });
+    const before = (r._meta?.[META_BEFORE] as string | null | undefined) ?? null;
+    const unconfirmed = missingFrom(ctx.doubtful.splice(0), updates, before);
+    return { updates, before, unconfirmed };
+  } finally {
+    ctx.loading = null;
   }
-  return { sessionId: p.sessionId ?? sessionId, update: p.update as SessionUpdate };
 }
 
-/** A permission prompt from the session's state, as ACP's request; its tool call when the station said which. */
-export function permissionOf(q: OpenRequest, sessionId: string): RequestPermissionRequest {
-  const call = (q.toolCall ?? {}) as { toolCallId?: unknown };
-  const toolCallId = typeof call.toolCallId === "string" ? call.toolCallId : `request-${q.id}`;
-  return {
-    sessionId,
-    toolCall: { ...(q.toolCall as object | undefined), toolCallId, title: q.title },
-    options: (q.options ?? []) as PermissionOption[],
-    _meta: { spanwire: { request: String(q.id) } },
-  };
-}
-
-/** The permission prompts still to be answered, by their request id. */
-const openPermissions = (requests: OpenRequest[]) => new Map(requests.filter(q => q.kind === "permission" && !q.answeredBy).map(q => [String(q.id), q]));
-
-type Ctx = { source: SessionSource; sessionId: string; client: SessionClient };
-
-/**
- * Asks the client for one permission prompt and sends the option it picks to the session, unless the ask was withdrawn meanwhile. Once the
- * session took or refused the answer, the ask's signal aborts, so the client stops showing it as being sent. When the session refuses the
- * answer, `again` asks once more, so the prompt doesn't go while the session still waits on it.
- */
-function askOne({ source, sessionId, client }: Ctx, id: string, q: OpenRequest, again: (id: string) => void): AbortController {
-  const stop = new AbortController();
-  const answer = async (r: RequestPermissionResponse) => {
-    if (stop.signal.aborted || r.outcome.outcome !== "selected") {
-      return;
-    }
-    const sent = await source.answer({ request: id, option: r.outcome.optionId });
-    client.answered(sent);
-    const waiting = !stop.signal.aborted;
-    stop.abort();
-    if (!sent.ok && waiting) {
-      again(id);
-    }
-  };
-  client.requestPermission(permissionOf(q, sessionId), stop.signal).then(answer, () => {});
-  return stop;
-}
-
-/**
- * Asks the client for each permission prompt the state newly lists, and aborts the ask for one that was answered (here or on another
- * client: the first answer wins, ADR 0055) or that the state no longer lists, as the session went on without it.
- */
-function permissions(ctx: Ctx) {
-  const asked = new Map<string, AbortController>();
-  let open = new Map<string, OpenRequest>();
-  const ask = (id: string, q: OpenRequest) => asked.set(id, askOne(ctx, id, q, again));
-  const again = (id: string) => {
-    asked.delete(id);
-    const q = open.get(id);
-    if (q) {
-      ask(id, q);
-    }
-  };
-  const done = new Set<string>();
-  const sync = (requests: OpenRequest[]) => {
-    open = openPermissions(requests);
-    done.forEach(id => open.delete(id));
-    for (const [id, stop] of asked) {
-      if (!open.has(id)) {
-        stop.abort();
-        asked.delete(id);
+/** The newest page, loaded on whichever connection lasts long enough. */
+async function loadNewest(ctx: Ctx, link: Link): Promise<Done<HistoryLoad>> {
+  for (;;) {
+    let agent: ClientContext | null = null;
+    try {
+      agent = await link.ready();
+      return { ok: true, value: await loadOn(ctx, agent) };
+    } catch (e) {
+      if (!agent || link.now() === agent) {
+        return { ok: false, error: errorText(ctx, e) };
       }
     }
-    for (const [id, q] of open) {
-      if (!asked.has(id)) {
-        ask(id, q);
+  }
+}
+
+/** A page of older history, from /api/v1. */
+async function loadBefore(ctx: Ctx, before: string): Promise<Done<HistoryLoad>> {
+  const { station, session } = ctx.at;
+  return done(call("readSession", { params: { session }, query: { station, before } }), r => ({
+    updates: r.page.entries.map(e => updateOf(session, e.update, (e as { _meta?: unknown })._meta)),
+    before: r.page.before,
+    unconfirmed: [],
+  }));
+}
+
+const offline = (ctx: Ctx): Done<never> => ({ ok: false, error: ctx.client.words.offline });
+
+/** Sends the prompt, shows it, and hears how the agent answers it: the answer comes at the turn's end. */
+function prompt(ctx: Ctx, link: Link, text: string): Done<unknown> {
+  const agent = link.now();
+  if (!agent) {
+    return offline(ctx);
+  }
+  const sent = { text };
+  ctx.pending.add(sent);
+  agent.request("session/prompt", { sessionId: ctx.id, prompt: [{ type: "text", text }] }).then(
+    () => ctx.pending.delete(sent),
+    (e: unknown) => {
+      // A connection that broke says nothing about the prompt: the next load does.
+      if (link.now() !== agent) {
+        return;
       }
-    }
-  };
-  /** The request was answered (ADR 0055): its ask is withdrawn, and a state sent before the answer doesn't ask it again. */
-  const withdraw = (id: string) => {
-    done.add(id);
-    open.delete(id);
-    asked.get(id)?.abort();
-    asked.delete(id);
-  };
-  const close = () => {
-    asked.forEach(stop => stop.abort());
-    asked.clear();
-    open = new Map();
-  };
-  return { sync, withdraw, close };
-}
-
-/**
- * Follows what the source relays after a seq, telling the client: each relayed message once, in seq order; one at or before the last seq
- * taken is one the view has already, so nothing is doubled across a reconnect. Following again stops the follow before.
- */
-function follower(ctx: Ctx, onState: (s: State) => void, onAnswered: (request: string, by: string | null) => void) {
-  const { source, sessionId, client } = ctx;
-  let unfollow: (() => void) | null = null;
-  let last = -1;
-  const message = (seq: number, m: Relayed) => {
-    if (seq <= last) {
-      return;
-    }
-    last = seq;
-    const n = notificationOf(m, sessionId);
-    if (n) {
-      client.sessionUpdate(n);
-    }
-  };
-  const follow = (after: number) => {
-    unfollow?.();
-    last = after;
-    unfollow = source.follow(after, { state: onState, message, answered: onAnswered, reload: () => client.reset() }, client.live);
-  };
-  const stop = () => {
-    unfollow?.();
-    unfollow = null;
-  };
-  return { follow, stop };
-}
-
-/** The session over `source`, for `client`: reading the newest page (again) follows the live part after its seq. */
-export function connectSession(source: SessionSource, sessionId: string, client: SessionClient): SessionConnection {
-  const ctx = { source, sessionId, client };
-  const asks = permissions(ctx);
-  const live = follower(
-    ctx,
-    s => {
-      client.state(s);
-      asks.sync(s.requests);
-    },
-    (request, by) => {
-      asks.withdraw(request);
-      client.taken(request, by);
+      ctx.pending.delete(sent);
+      if ((e as { data?: Record<string, unknown> }).data?.[META_TURN_END]) {
+        link.restart();
+      } else {
+        ctx.client.refused(errorText(ctx, e));
+      }
     },
   );
-  const load = async (before: string | null): Promise<Done<HistoryLoad>> => {
-    const r = await source.history(before);
-    if (!r.ok) {
+  // The hub doesn't send a client its own prompt back.
+  ctx.client.sessionUpdate({ sessionId: ctx.at.session, update: promptUpdate(text) });
+  return { ok: true, value: undefined };
+}
+
+/** Sends one thing over the connection, as Done. */
+async function send(ctx: Ctx, link: Link, what: (agent: ClientContext) => Promise<unknown>): Promise<Done<unknown>> {
+  const agent = link.now();
+  if (!agent) {
+    return offline(ctx);
+  }
+  try {
+    return { ok: true, value: await what(agent) };
+  } catch (e) {
+    return { ok: false, error: errorText(ctx, e) };
+  }
+}
+
+/** The connection, kept: it loads again after a reconnect, and gives up when the hub refuses the person or the session. */
+function linkOf(ctx: Ctx) {
+  let loaded = false;
+  const link: Link = new Link(() => dial(ctx, () => link.restart()), {
+    live: ctx.client.live,
+    up: again => again && loaded && ctx.client.reset(),
+    down: () => {
+      ctx.asks.close();
+      ctx.doubtful.push(...[...ctx.pending].map(p => p.text));
+      ctx.pending.clear();
+    },
+    final: e => (e instanceof TicketRefused && e.final) || codeOf(e) === NOT_FOUND,
+  });
+  return { link, loaded: () => (loaded = true) };
+}
+
+/** Follows the session's state, and who answered what it waited on; a station back after a failed load is read again. */
+function followState(ctx: Ctx, failed: () => boolean) {
+  let online = true;
+  return follow(
+    "/api/live/session",
+    {
+      session: s => {
+        const state = s as State;
+        ctx.client.state(state);
+        ctx.asks.state(state.requests);
+        if (state.session.stationOnline && !online && failed()) {
+          ctx.client.reset();
+        }
+        online = state.session.stationOnline;
+      },
+      answered: a => {
+        ctx.asks.answered(String(a.requestId));
+        ctx.client.taken(String(a.requestId), a.answeredBy);
+      },
+    },
+    ctx.at,
+    s => s === "lost" && ctx.client.live("lost"),
+  );
+}
+
+/** The session on the hub, for `client`. */
+export function connectSession(at: Where, client: SessionClient): SessionConnection {
+  const ctx: Ctx = { at, id: `${at.station}~${at.session}`, client, asks: new PermissionAsks(client), loading: null, pending: new Set(), doubtful: [] };
+  const { link, loaded } = linkOf(ctx);
+  let newest: Promise<Done<HistoryLoad>> | null = null;
+  let failed = false;
+  let closed = false;
+  const unfollow = followState(ctx, () => failed);
+  const load = (before: string | null) => {
+    if (before !== null) {
+      return loadBefore(ctx, before);
+    }
+    newest ??= loadNewest(ctx, link).then(r => {
+      // A view that left is told nothing, so it says no failure of its own leaving.
+      if (closed) {
+        return new Promise<never>(() => {});
+      }
+      newest = null;
+      failed = !r.ok;
+      if (r.ok) {
+        loaded();
+      }
       return r;
-    }
-    if (before === null) {
-      live.follow(r.value.seq);
-    }
-    const updates = r.value.page.entries.map(e => ({ sessionId, update: e.update as SessionUpdate }));
-    return { ok: true, value: { updates, before: r.value.page.before } };
+    });
+    return newest;
   };
-  const agent: SessionAgent = { load, prompt: text => source.prompt(text), cancel: () => source.cancel(), setMode: mode => source.mode(mode) };
   return {
-    agent,
+    agent: {
+      load,
+      prompt: async text => prompt(ctx, link, text),
+      cancel: () => send(ctx, link, a => a.notify("session/cancel", { sessionId: ctx.id })),
+      setMode: modeId => send(ctx, link, a => a.request("session/set_mode", { sessionId: ctx.id, modeId })),
+    },
     close: () => {
-      live.stop();
-      asks.close();
+      closed = true;
+      unfollow();
+      ctx.asks.close();
+      link.close();
     },
   };
 }

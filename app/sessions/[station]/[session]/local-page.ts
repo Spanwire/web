@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import { useLocalStations } from "@/client/local";
 import { localSession, localView, windowBridge } from "./local-source";
-import type { SessionSource, State } from "./session-source";
+import type { State } from "./session-connection";
+import type { SessionSource } from "./session-source";
 
 /** The session's source and first state; undefined while its station's door hasn't reported, null when it has no such session. */
 export function useLocalPage(station: string, session: string): { source: SessionSource; initial: State } | null | undefined {

@@ -84,24 +84,13 @@ describe("the Stations pages' actions", () => {
     });
   });
 
-  it("drive a session: history, prompt, answer, mode, cancel and reload", async () => {
-    const asked = hub([200, { page: { items: [] }, seq: 7, session: {} }]);
+  it("control a session: a question's answer and reload", async () => {
+    const asked = hub();
     const s1 = hubSession({ station: "box", session: "s1" });
-    expect(await s1.history(null)).toEqual({ ok: true, value: { page: { items: [] }, seq: 7 } });
-    await s1.prompt("hi");
     await s1.answer({ request: "r1", values: { ok: true } });
-    await s1.mode("plan");
-    await s1.cancel();
     await s1.reload();
-    expect(asked.map(([m, u]) => `${m} ${u}`)).toEqual([
-      "GET /api/v1/sessions/s1?station=box",
-      "POST /api/v1/sessions/s1/prompt",
-      "POST /api/v1/sessions/s1/answer",
-      "POST /api/v1/sessions/s1/mode",
-      "POST /api/v1/sessions/s1/cancel",
-      "POST /api/v1/sessions/s1/reload",
-    ]);
-    expect(asked[2]![2]).toEqual({ station: "box", request: "r1", values: { ok: true } });
+    expect(asked.map(([m, u]) => `${m} ${u}`)).toEqual(["POST /api/v1/sessions/s1/answer", "POST /api/v1/sessions/s1/reload"]);
+    expect(asked[0]![2]).toEqual({ station: "box", request: "r1", values: { ok: true } });
   });
 
   it("leave out what was not given", () => {

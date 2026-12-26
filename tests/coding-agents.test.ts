@@ -266,7 +266,11 @@ describe("a session's settings", () => {
     } as unknown as DrivenView;
     const settings = (current: string, s: DrivenView = session) =>
       renderToStaticMarkup(
-        createElement(SESSION_SOURCE, { value: {} as SessionSource }, createElement(SessionSettings, { session: s, current, t: EN.session })),
+        createElement(
+          SESSION_SOURCE,
+          { value: {} as SessionSource },
+          createElement(SessionSettings, { session: s, current, onMode: async () => {}, t: EN.session }),
+        ),
       );
     const auto = settings("auto");
     expect(auto).toContain(EN.session.unaskedWarning);
@@ -278,7 +282,7 @@ describe("a session's settings", () => {
       createElement(
         SESSION_SOURCE,
         { value: {} as SessionSource },
-        createElement(SessionSettings, { session, current: "default", entry: QWEN, t: EN.session }),
+        createElement(SessionSettings, { session, current: "default", entry: QWEN, onMode: async () => {}, t: EN.session }),
       ),
     );
     expect(noConnectors).not.toContain('data-testid="session-selection"');
@@ -296,7 +300,11 @@ describe("a session's settings", () => {
     } as unknown as DrivenView;
     const html = (s: DrivenView, t = EN.session) =>
       renderToStaticMarkup(
-        createElement(SESSION_SOURCE, { value: {} as SessionSource }, createElement(SessionSettings, { session: s, current: "default", t })),
+        createElement(
+          SESSION_SOURCE,
+          { value: {} as SessionSource },
+          createElement(SessionSettings, { session: s, current: "default", onMode: async () => {}, t }),
+        ),
       );
     expect(html(session)).toContain(`>Auto – ${EN.session.unaskedMode}</option>`);
     expect(html(session, DE.session)).toContain(`– ${DE.session.unaskedMode}</option>`);

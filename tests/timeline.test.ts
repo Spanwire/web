@@ -1,7 +1,7 @@
 // The session page's timeline (#222): the fixture batch folds into the rows the page draws, chunks of one message join, a tool call is
 // one row updated in place, and a subagent's own updates count only towards its activity.
 import { describe, expect, it } from "vitest";
-import { notificationOf } from "@/app/sessions/[station]/[session]/acp-connection";
+import { notificationOf } from "@/app/sessions/[station]/[session]/local-connection";
 import { stepOfNotification, threadOf } from "@/app/sessions/[station]/[session]/session-thread";
 import { fold, messagesOf, toolTitle, type Step } from "@/app/sessions/[station]/[session]/timeline";
 import { readFileSync } from "node:fs";
