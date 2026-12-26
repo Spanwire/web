@@ -100,6 +100,11 @@ export async function refresh(stationId: string) {
   return done(call("refreshStation", { params: { station: stationId } }));
 }
 
+/** Asks a station to update itself through its package manager (#67); ok means it started, its `selfUpdate` says how it goes. */
+export async function update(stationId: string) {
+  return done(call("updateStation", { params: { station: stationId } }));
+}
+
 /** Revokes a station's token, so it can no longer connect. */
 export async function revoke(stationId: string) {
   return done(call("revokeStation", { params: { station: stationId } }));

@@ -3,6 +3,7 @@ import { DE_CONNECTORS } from "./de-connectors";
 import { DE_HELD } from "./de-held";
 import { DE_SETTINGS } from "./de-settings";
 import { DE_TASKS } from "./de-tasks";
+import { DE_UPDATE } from "./de-update";
 
 const ADD_STATION = "Station hinzufügen";
 
@@ -11,6 +12,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   ...DE_CONNECTORS,
   ...DE_HELD,
   ...DE_SETTINGS,
+  ...DE_UPDATE,
   taskSetting: DE_TASKS.setting,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",
@@ -71,9 +73,6 @@ export const DE_SESSIONS: Copy["sessions"] = {
   presenceIntro:
     "Diese Station behält ihre Sitzungen auf ihrem Rechner: Spanwire sieht nur, ob sie online ist und wie viele davon dich brauchen. Öffne sie in Spanwire auf diesem Rechner.",
   updateStation: "Aktualisiere diese Station: Sie spricht ein altes Protokoll",
-  updateAvailable: "{version} verfügbar",
-  updateNotice: "Diese Station läuft mit Version {current}; {latest} ist neuer.",
-  updateRestart: "Nach der Aktualisierung musst du den Dienst der Station neu starten.",
   revoke: "Widerrufen",
   revokeTitle: "{name} widerrufen?",
   revokeBody: "Ihr Token gilt sofort nicht mehr, und sie wird getrennt. Die Sitzungen auf dem Server laufen weiter; an sie gebundene Agenten werden gelöst.",

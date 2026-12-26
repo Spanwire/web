@@ -1,8 +1,12 @@
-// Notifications on this device (ADR 0064, #316): where this browser stands with Web Push, and turning it on or off and sending the test
-// notification, through the hub's push operations.
+// Notifications on this device (ADR 0064, Spanwire/spanwire#464): where this browser stands with Web Push, and turning it on or off and
+// sending the test notification, through the hub's push operations. In Spanwire's iPhone app with notifications (apple.ts), the app's
+// bridge does the turning, the test reaches the iPhone through Apple's push service, and the hub's devices are listed with their Remove.
 import { useCallback, useEffect, useState } from "react";
-import { call, type Answer } from "@/client/hub";
+import { call, type Answer, type NativePush } from "@/client/hub";
+import type { ReadPushOk } from "@/client/hub-types";
+import { fill } from "@/components/fill";
 import { useToast } from "@/components/shell/Toasts";
+import { appleRead, forgetToken, pushBridge, rememberedToken, rememberToken, type PushDevice } from "./apple";
 
 /** The card's strings, plain. */
 export type PushCopy = {
@@ -21,11 +25,26 @@ export type PushCopy = {
   denied: string;
   iosTitle: string;
   iosSteps: string;
+  appIntro: string;
+  devicesTitle: string;
+  thisDevice: string;
+  since: string;
+  deviceIphone: string;
+  deviceBrowser: string;
+  remove: string;
+  removeDevice: string;
+  removeTitle: string;
+  removeText: string;
+  removeKeep: string;
+  deviceRemoved: string;
   failed: string;
 };
 
-/** Where this device stands. */
-export type PushState = "loading" | "unsupported" | "ios" | "serverOff" | "denied" | "off" | "on";
+/** Where this device stands: the app's branch (appOff, appOn) when the page runs in Spanwire's iPhone app with notifications. */
+export type PushState = "loading" | "unsupported" | "ios" | "serverOff" | "denied" | "off" | "on" | "appOff" | "appOn";
+
+/** What the copy calls a device: its kind's name. */
+export const kindName = (t: PushCopy, device: PushDevice): string => (device.kind === "apple" ? t.deviceIphone : t.deviceBrowser);
 
 /** What a push operation answered: done, or the hub's words. */
 type PushDone = { ok: true } | { ok: false; error: string };
@@ -106,8 +125,8 @@ async function sendTest(): Promise<PushDone> {
   return sub ? pushTest(sub.endpoint) : { ok: false, error: "" };
 }
 
-/** What a button does. */
-export type Act = "on" | "off" | "test";
+/** What a button does: the app's branch also removes one of the hub's devices, by the device it is given. */
+export type Act = "on" | "off" | "test" | "remove";
 /** What an action led to: the new state (unchanged when left out), and the toast. */
 type Result = { state?: PushState; ok: boolean; text: string };
 
@@ -132,37 +151,131 @@ async function perform(t: PushCopy, what: Act, publicKey: string, lang: string):
   }
 }
 
-/** The card's state and its buttons' action. */
-export type Push = { state: PushState; busy: boolean; act: (what: Act) => void };
+/** The app's branch's on, off and test: the bridge turns them for this iPhone, the test reaches it through Apple's push service. */
+export async function appStep(what: Act, bridge: NativePush["apple"], t: PushCopy, lang: string, mine: PushDevice | null): Promise<Result> {
+  const failed = (error: string): Result => ({ ok: false, text: `${t.failed}: ${error}` });
+  try {
+    if (what === "on") {
+      rememberToken(await bridge.on(lang));
+      return { ok: true, text: t.turnedOn };
+    }
+    if (what === "off") {
+      await bridge.off();
+      forgetToken();
+      return { ok: true, text: t.turnedOff };
+    }
+    if (mine === null) {
+      return failed("");
+    }
+    const done = doneOf(await call("testPush", { body: { id: mine.id } }));
+    return done.ok ? { ok: true, text: t.testSent } : failed(done.error);
+  } catch (e) {
+    return failed(e instanceof Error ? e.message : String(e));
+  }
+}
 
-/** This device's state, with the hub's push key read first, and the buttons' action. */
+/**
+ * Takes one of the hub's devices off the list. This iPhone's own row goes through the bridge — the app remembers that notifications are
+ * on and registers its token again at every start, so removing the device alone would bring it back — and every other through the hub.
+ */
+export async function removeStep(t: PushCopy, device: PushDevice, mine: PushDevice | null, bridge?: NativePush["apple"]): Promise<Result> {
+  try {
+    if (mine?.id === device.id && bridge !== undefined) {
+      await bridge.off();
+      forgetToken();
+      return { ok: true, text: fill(t.deviceRemoved, { name: kindName(t, device) }) };
+    }
+    const done = doneOf(await call("removePushDevice", { params: { device: device.id } }));
+    if (!done.ok) {
+      return { ok: false, text: `${t.failed}: ${done.error}` };
+    }
+    if (mine?.id === device.id) {
+      forgetToken();
+    }
+    return { ok: true, text: fill(t.deviceRemoved, { name: kindName(t, device) }) };
+  } catch (e) {
+    return { ok: false, text: `${t.failed}: ${e instanceof Error ? e.message : String(e)}` };
+  }
+}
+
+/** The card's state, the app's branch's devices, and the buttons' action. */
+export type Push = {
+  state: PushState;
+  busy: boolean;
+  devices?: PushDevice[];
+  thisDevice?: PushDevice | null;
+  act: (what: Act, device?: PushDevice) => void;
+};
+
+/** This device's state, with the hub's push state read first, and the buttons' action. */
 export function usePush(t: PushCopy, lang: string): Push {
   const [state, setState] = useState<PushState>("loading");
   const [publicKey, setPublicKey] = useState<string | null>(null);
+  const [devices, setDevices] = useState<PushDevice[] | undefined>(undefined);
+  const [thisDevice, setThisDevice] = useState<PushDevice | null>(null);
   const [busy, setBusy] = useState(false);
   const say = useToast();
-  useEffect(() => {
-    void call("readPush")
-      .then(r => {
-        const key = r.ok ? r.value.publicKey : null;
-        setPublicKey(key);
-        return stateNow(key);
-      })
-      .then(setState, () => setState("unsupported"));
+
+  // What a readPush answer makes of the card: the app's branch's devices, or this browser's own state.
+  const apply = useCallback((r: Answer<ReadPushOk>) => {
+    const value = r.ok ? r.value : null;
+    const bridge = pushBridge();
+    const token = bridge === undefined ? null : rememberedToken();
+    const app = appleRead(value, bridge !== undefined, token);
+    if (app !== null) {
+      if (app === "serverOff") {
+        setState("serverOff");
+        setDevices([]);
+        setThisDevice(null);
+        return;
+      }
+      setState(app.thisDevice === null ? "appOff" : "appOn");
+      setDevices(app.devices);
+      setThisDevice(app.thisDevice);
+      return;
+    }
+    const key = value?.publicKey ?? null;
+    setPublicKey(key);
+    void stateNow(key).then(setState);
   }, []);
+
+  const read = useCallback(async () => {
+    try {
+      apply(await call("readPush"));
+    } catch {
+      setState("unsupported");
+    }
+  }, [apply]);
+
+  useEffect(() => {
+    void call("readPush").then(apply, () => setState("unsupported"));
+  }, [apply]);
+
   const act = useCallback(
-    (what: Act) => {
+    (what: Act, device?: PushDevice) => {
       setBusy(true);
-      perform(t, what, publicKey ?? "", lang)
+      const bridge = pushBridge();
+      let step: Promise<Result>;
+      if (device !== undefined) {
+        step = removeStep(t, device, thisDevice, bridge);
+      } else if (bridge !== undefined) {
+        step = appStep(what, bridge, t, lang, thisDevice);
+      } else {
+        step = perform(t, what, publicKey ?? "", lang);
+      }
+      step
         .then(r => {
           if (r.state) {
             setState(r.state);
           }
           say(r.ok, r.text);
+          if (device !== undefined || bridge !== undefined) {
+            void read();
+          }
         })
         .finally(() => setBusy(false));
     },
-    [t, publicKey, lang, say],
+    [t, publicKey, lang, thisDevice, say, read],
   );
-  return { state, busy, act };
+  return { state, busy, devices, thisDevice, act };
 }

@@ -17,7 +17,8 @@ import type { SessionsCopy } from "./copy";
 import { CARD, LINKED, since } from "./session-text";
 import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
 import { groupByMachine, pageOf, shortName, wholeOf } from "./station-groups";
-import { MachineHeading, PresenceBadge, reachable, StartLink, StationMenu, UpdateBadge, UsageBadge, type StationsProps } from "./StationParts";
+import { MachineHeading, PresenceBadge, reachable, StartLink, StationMenu, UsageBadge, type StationsProps } from "./StationParts";
+import { StatusBadge, UpdateBadge, UpdateButton } from "./StationUpdates";
 
 const PAGE = 25;
 const NONE = "—";
@@ -154,6 +155,7 @@ function NameCell({ j, now, t, machine = null, grouped = false }: { j: JoinedSta
         {j.hub && <PresenceBadge s={j.hub} t={t} />}
         {j.hub && <UsageBadge s={j.hub} now={now} t={t} />}
         {j.hub && <UpdateBadge s={j.hub} t={t} />}
+        {j.hub && <UpdateButton s={j.hub} t={t} />}
         {j.door && (
           <Badge variant="neutral" data-testid="on-this-mac">
             {t.onThisMac[localPlatform() ?? "macos"]}
@@ -165,14 +167,10 @@ function NameCell({ j, now, t, machine = null, grouped = false }: { j: JoinedSta
   );
 }
 
-/** Online or offline on the hub; for a door alone, whether it is open, opening or shut. */
+/** Being updated, online or offline on the hub; for a door alone, whether it is open, opening or shut. */
 function StatusCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
   if (j.hub) {
-    return (
-      <Badge variant={j.hub.online ? "success" : "neutral"} dot>
-        {j.hub.online ? t.online : t.offline}
-      </Badge>
-    );
+    return <StatusBadge s={j.hub} t={t} />;
   }
   const d = j.door as LocalStation;
   const words = { open: t.online, opening: t.boundaryUnknown, shut: t.doorShut }[d.door];
