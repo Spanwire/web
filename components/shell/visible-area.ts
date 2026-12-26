@@ -10,9 +10,12 @@ export type Area = { height: number; top: number; covered: number };
 /** The least a keyboard, or the bar over a hardware one, covers; less than that is rounding or a browser's own bars. */
 const LEAST = 40;
 
+/** Whether the person zoomed into the page: it then stays where they moved it. */
+const zoomed = (scale: number) => scale > 1.01;
+
 /** The visible part of a page `pageHeight` tall while a keyboard covers some of it; null for the whole page, or one the person zoomed into. */
 export function visibleArea({ height, pageTop, scale }: Pick<VisualViewport, "height" | "pageTop" | "scale">, pageHeight: number): Area | null {
-  if (scale > 1.01 || pageHeight - height < LEAST) {
+  if (zoomed(scale) || pageHeight - height < LEAST) {
     return null;
   }
   const top = Math.max(0, pageTop);
@@ -43,7 +46,7 @@ export function followVisibleArea(win: Window): () => void {
   const apply = () => {
     const area = visibleArea(viewport, root.clientHeight);
     write(root, area);
-    if (viewport.scale <= 1.01 && viewport.pageTop > 0) {
+    if (!zoomed(viewport.scale) && viewport.pageTop > 0) {
       win.scrollTo(0, 0);
     }
     // The page just got shorter: a field low on it would now be below its edge.
