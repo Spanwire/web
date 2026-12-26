@@ -84,6 +84,7 @@ type Options = {
   /** The connection's own errors: none to send over, and the hub refusing one. */
   offlineText: string;
   hubRefusedText: string;
+  hubRefusedPlainText: string;
 };
 
 /** The history read so far and what came live after it, and the number the next step heard live takes. */
@@ -179,7 +180,7 @@ function useConnection(o: Options) {
   const { asking, ask } = useAsking();
   const conn = useRef<SessionConnection | null>(null);
   const h = useHistory(conn, o);
-  const { source, say, failed, answeredText, offlineText, hubRefusedText } = o;
+  const { source, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText } = o;
   const { loadNewest, heard, refused } = h;
   useEffect(() => {
     // loadNewest says itself when the read fails; nothing is left to catch.
@@ -195,7 +196,7 @@ function useConnection(o: Options) {
       answered: (r: Done<unknown>) => say(r.ok, r.ok ? answeredText : `${failed} ${r.error}`),
       taken: onTaken,
       refused,
-      words: { offline: offlineText, hubRefused: (status: number) => fill(hubRefusedText, { status: String(status) }) },
+      words: { offline: offlineText, hubRefused: (status?: number) => (status ? fill(hubRefusedText, { status: String(status) }) : hubRefusedPlainText) },
     };
     const c = source.connect(client);
     conn.current = c;
@@ -204,7 +205,7 @@ function useConnection(o: Options) {
       c.close();
       conn.current = null;
     };
-  }, [source, ask, heard, refused, loadNewest, say, failed, answeredText, offlineText, hubRefusedText, onState, onTaken]);
+  }, [source, ask, heard, refused, loadNewest, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText, onState, onTaken]);
   const agent = useCallback(() => conn.current?.agent, []);
   return { state, live, read: h.read, asking, taken, clearTaken, loadEarlier: h.loadEarlier, agent };
 }

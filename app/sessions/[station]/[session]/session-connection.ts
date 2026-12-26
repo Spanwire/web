@@ -29,7 +29,7 @@ export type SessionClient = {
   /** The agent refused a prompt, with its error. */
   refused: (error: string) => void;
   /** The view's words for the errors a connection makes itself; the hub's and the agent's come as they are. */
-  words: { offline: string; hubRefused: (status: number) => string };
+  words: { offline: string; hubRefused: (status?: number) => string };
 };
 
 /**

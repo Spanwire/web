@@ -169,7 +169,7 @@ function linkOf(ctx: Ctx) {
       ctx.doubtful.push(...[...ctx.pending].map(p => p.text));
       ctx.pending.clear();
     },
-    final: e => (e instanceof TicketRefused && [401, 403, 404].includes(e.status)) || codeOf(e) === NOT_FOUND,
+    final: e => (e instanceof TicketRefused && e.final) || codeOf(e) === NOT_FOUND,
   });
   return { link, loaded: () => (loaded = true) };
 }

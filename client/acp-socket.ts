@@ -6,31 +6,40 @@ import { nativeHub, request, type NativeHub, type NativeSocket } from "./hub";
 
 const PATH = "/api/live/acp";
 
-/** The hub refused a ticket; `status` says why. */
+/** The hub refused a ticket or a socket; `status` says why (missing when the app doesn't say), `final` that asking again won't help. */
 export class TicketRefused extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number | undefined,
+    readonly final = [401, 403, 404].includes(status ?? 0),
+  ) {
     super(`the hub answered ${status}`);
   }
 }
 
-/** The app's socket, shaped as the WebSocket the SDK's stream takes. */
-function bridged(open: NonNullable<NativeHub["socket"]>) {
+/** The app's socket, shaped as the WebSocket the SDK's stream takes; `settled` hears whether it opened. */
+function bridged(open: NonNullable<NativeHub["socket"]>, settled: (refused?: Error) => void) {
   return class extends EventTarget {
     readyState = 0;
     private readonly socket: NativeSocket;
     constructor() {
       super();
-      this.socket = open(PATH, {
-        open: () => {
+      this.socket = open(PATH, (...event) => {
+        if (event[0] === "open") {
           this.readyState = 1;
+          settled();
           this.dispatchEvent(new Event("open"));
-        },
-        message: data => this.dispatchEvent(new MessageEvent("message", { data })),
-        close: () => this.dispatchEvent(new Event("close")),
+        } else if (event[0] === "message") {
+          this.dispatchEvent(new MessageEvent("message", { data: event[1] }));
+        } else {
+          const { retry, status } = event[1];
+          settled(retry ? new Error("the socket closed before it opened") : new TicketRefused(status ?? undefined, true));
+          this.dispatchEvent(new Event("close"));
+        }
       });
     }
     send(data: string) {
-      this.socket.send(data);
+      // A socket that is gone says so by closing.
+      this.socket.send(data).catch(() => undefined);
     }
     close() {
       this.socket.close();
@@ -39,11 +48,23 @@ function bridged(open: NonNullable<NativeHub["socket"]>) {
   };
 }
 
-/** A new connection to the hub's ACP endpoint; every one asks for its own ticket. */
+/** The app's socket as a stream, once it opened. */
+async function appStream(open: NonNullable<NativeHub["socket"]>): Promise<Stream> {
+  let settled: (refused?: Error) => void = () => undefined;
+  const opened = new Promise<void>((resolve, reject) => {
+    // Only the first word counts: a close after open ends the stream itself.
+    settled = refused => (refused ? reject(refused) : resolve());
+  });
+  const stream = createWebSocketStream(PATH, { WebSocket: bridged(open, e => settled(e)) });
+  await opened;
+  return stream;
+}
+
+/** A new connection to the hub's ACP endpoint; in a browser every one asks for its own ticket. */
 export async function openAcpStream(): Promise<Stream> {
   const app = nativeHub()?.socket;
   if (app) {
-    return createWebSocketStream(PATH, { WebSocket: bridged(app) });
+    return appStream(app);
   }
   const reply = await request("POST", `${PATH}/ticket`);
   if (reply.status < 200 || reply.status >= 300) {

@@ -87,6 +87,7 @@ export const EN_SESSION = {
   unconfirmed: "This may not have arrived: the connection broke while it was sent.",
   offline: "There is no connection to the hub.",
   hubRefused: "The hub refused the connection ({status}).",
+  hubRefusedPlain: "The hub refused the connection.",
   reload: "Reload",
   remoteControlItem: "On claude.ai (Remote Control)",
   remoteControlOn: "{name} is on claude.ai again (Remote Control on).",

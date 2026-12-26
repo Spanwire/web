@@ -191,6 +191,36 @@ describe("prompting", () => {
     const offline = { ok: false, error: "offline" };
     expect(await conn.agent.prompt("x")).toEqual(offline);
     expect(await conn.agent.cancel()).toEqual(offline);
+    // Its retry would otherwise open a socket in a later test.
+    conn.close();
+  });
+});
+
+describe("the app's socket", () => {
+  it.each([
+    [{ retry: false, status: 401 }, "refused 401"],
+    [{ retry: false, error: "the app refused the socket" }, "refused undefined"],
+  ])("is lost, without another socket, when the app says a new one won't help (%o)", async (refuse, error) => {
+    const hub = fakeAcpHub();
+    hub.script.refuse = refuse;
+    const c = fakeClient();
+    const conn = connectSession(WHERE, c.client);
+    expect(await conn.agent.load(null)).toEqual({ ok: false, error });
+    expect([c.lives.at(-1), hub.sockets.length]).toEqual(["lost", 1]);
+    conn.close();
+  });
+
+  it("opens another when one closes before it opened and a new one may help", async () => {
+    const hub = fakeAcpHub();
+    hub.script.refuse = { retry: true, error: "the hub is starting" };
+    const c = fakeClient();
+    const conn = connectSession(WHERE, c.client);
+    const loading = conn.agent.load(null);
+    await until(() => hub.sockets.length === 1 && hub.last().closed);
+    hub.script.refuse = null;
+    expect(await loading).toMatchObject({ ok: true });
+    expect(hub.sockets).toHaveLength(2);
+    conn.close();
   });
 });
 

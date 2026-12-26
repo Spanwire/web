@@ -2,7 +2,7 @@
 // stream on window.spanwireNative.hub. Behind each socket runs the SDK's own agent, so both ends speak real ACP.
 import { agent, type AgentContext, type AnyMessage, type SessionUpdate, type StopReason } from "@agentclientprotocol/sdk";
 import { vi } from "vitest";
-import type { NativeHub, OnEvent, SocketEvents } from "@/client/hub";
+import type { NativeHub, OnEvent, SocketClose, SocketEvent } from "@/client/hub";
 
 /** What the fake does with a request; a test changes what it answers. */
 export type Script = {
@@ -11,6 +11,8 @@ export type Script = {
   before: string | null;
   load: () => Promise<void>;
   prompt: () => Promise<{ stopReason: StopReason }>;
+  /** Set: every new socket closes with this instead of opening. */
+  refuse: SocketClose | null;
 };
 
 const UPDATE = "session/update";
@@ -25,7 +27,7 @@ export type Socket = {
 };
 
 /** An agent on the far side of one socket. */
-function serve(path: string, on: SocketEvents, sockets: Socket[], script: Script) {
+function serve(path: string, on: SocketEvent, sockets: Socket[], script: Script) {
   let incoming: ReadableStreamDefaultController<AnyMessage>;
   const readable = new ReadableStream<AnyMessage>({
     start: c => {
@@ -35,7 +37,7 @@ function serve(path: string, on: SocketEvents, sockets: Socket[], script: Script
   const writable = new WritableStream<AnyMessage>({
     write: m => {
       if (!socket.closed) {
-        on.message(JSON.stringify(m));
+        on("message", JSON.stringify(m));
       }
     },
   });
@@ -69,22 +71,34 @@ function serve(path: string, on: SocketEvents, sockets: Socket[], script: Script
     })
     .onNotification("session/cancel", c => note("session/cancel", c.params));
   app.connect({ readable, writable });
-  const end = () => {
+  /** Ends the socket; the page hears why unless it closed it itself, as with the app's. */
+  const end = (why?: SocketClose) => {
     if (!socket.closed) {
       socket.closed = true;
       incoming.close();
-      on.close();
+      if (why) {
+        on("close", why);
+      }
     }
   };
-  socket.drop = end;
+  socket.drop = () => end({ retry: true });
   sockets.push(socket);
-  queueMicrotask(on.open);
-  const send = (data: string) => {
-    if (!socket.closed) {
-      incoming.enqueue(JSON.parse(data) as AnyMessage);
+  queueMicrotask(() => {
+    const refused = script.refuse;
+    if (refused) {
+      end(refused);
+    } else {
+      on("open");
     }
+  });
+  const send = (data: string) => {
+    if (socket.closed) {
+      return Promise.reject(new Error("no socket is open"));
+    }
+    incoming.enqueue(JSON.parse(data) as AnyMessage);
+    return Promise.resolve();
   };
-  return { send, close: end };
+  return { send, close: () => end() };
 }
 
 /** Stubs window with the app's bridge to a fake hub; undo with vi.unstubAllGlobals(). */
@@ -92,7 +106,7 @@ export function fakeAcpHub() {
   const sockets: Socket[] = [];
   const requests: [string, string][] = [];
   const older: unknown[] = [];
-  const script: Script = { history: [], before: null, load: async () => {}, prompt: () => new Promise(() => {}) };
+  const script: Script = { history: [], before: null, load: async () => {}, prompt: () => new Promise(() => {}), refuse: null };
   let live: OnEvent | undefined;
   let unfollowed = false;
   const hub = {
@@ -108,7 +122,7 @@ export function fakeAcpHub() {
         unfollowed = true;
       };
     },
-    socket: (path: string, on: SocketEvents) => serve(path, on, sockets, script),
+    socket: (path: string, on: SocketEvent) => serve(path, on, sockets, script),
   } as unknown as NativeHub;
   vi.stubGlobal("window", { spanwireNative: { hub }, dispatchEvent: () => true });
   return {
