@@ -73,12 +73,21 @@ describe("a task's activity and a station's setting", () => {
   });
 
   it("save a station's setting for tasks", async () => {
-    const asked = hub([200, { name: "Mac", tasks: "last", tasksAtOnce: 2 }], [200, { name: "Mac", tasks: "on", tasksAtOnce: null }]);
-    expect(await saveTaskSetting("st 1", "last", 2)).toEqual({ ok: true, value: { name: "Mac", tasks: "last", tasksAtOnce: 2 } });
-    expect(await saveTaskSetting("st 2", "on", null)).toEqual({ ok: true, value: { name: "Mac", tasks: "on", tasksAtOnce: null } });
+    const asked = hub(
+      [200, { name: "Mac", tasks: "last", tasksAtOnce: 2, wakeForTasks: false }],
+      [200, { name: "Mac", tasks: "on", tasksAtOnce: null, wakeForTasks: true }],
+    );
+    expect(await saveTaskSetting("st 1", "last", 2, false)).toEqual({
+      ok: true,
+      value: { name: "Mac", tasks: "last", tasksAtOnce: 2, wakeForTasks: false },
+    });
+    expect(await saveTaskSetting("st 2", "on", null, true)).toEqual({
+      ok: true,
+      value: { name: "Mac", tasks: "on", tasksAtOnce: null, wakeForTasks: true },
+    });
     expect(asked).toEqual([
-      ["PATCH", "/api/v1/stations/st%201/install", { tasks: "last", tasksAtOnce: 2 }],
-      ["PATCH", "/api/v1/stations/st%202/install", { tasks: "on", tasksAtOnce: null }],
+      ["PATCH", "/api/v1/stations/st%201/install", { tasks: "last", tasksAtOnce: 2, wakeForTasks: false }],
+      ["PATCH", "/api/v1/stations/st%202/install", { tasks: "on", tasksAtOnce: null, wakeForTasks: true }],
     ]);
   });
 });

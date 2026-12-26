@@ -100,6 +100,11 @@ export async function refresh(stationId: string) {
   return done(call("refreshStation", { params: { station: stationId } }));
 }
 
+/** Wakes an offline station's machine (#322): the hub asks another online station of yours in its network to send a wake-up packet. */
+export async function wakeMachine(stationId: string) {
+  return done(call("wakeStation", { params: { station: stationId } }));
+}
+
 /** Asks a station to update itself through its package manager (#67); ok means it started, its `selfUpdate` says how it goes. */
 export async function update(stationId: string) {
   return done(call("updateStation", { params: { station: stationId } }));

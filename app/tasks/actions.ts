@@ -69,7 +69,7 @@ export function eventText(e: Pick<Event, "type" | "data">, t: TasksCopy): string
   return fill(template, { by: word("by"), holder: word("holder"), why: word("why") });
 }
 
-/** A station's setting for tasks: on, only when no other station is available (last), or off; and how many at once, null for automatic. */
-export async function saveTaskSetting(stationId: string, tasks: "on" | "last" | "off", tasksAtOnce: number | null) {
-  return done(call("editStation", { params: { station: stationId }, body: { tasks, tasksAtOnce } }));
+/** A station's setting for tasks: on, only when no other station is available (last), or off; how many at once, null for automatic; whether a waiting task may wake the machine (#322). */
+export async function saveTaskSetting(stationId: string, tasks: "on" | "last" | "off", tasksAtOnce: number | null, wakeForTasks: boolean) {
+  return done(call("editStation", { params: { station: stationId }, body: { tasks, tasksAtOnce, wakeForTasks } }));
 }

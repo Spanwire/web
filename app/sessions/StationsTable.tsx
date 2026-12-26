@@ -18,6 +18,7 @@ import { CARD, LINKED, since } from "./session-text";
 import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
 import { groupByMachine, pageOf, shortName, wholeOf } from "./station-groups";
 import { MachineHeading, PresenceBadge, reachable, StartLink, StationMenu, UsageBadge, type StationsProps } from "./StationParts";
+import { StationWake } from "./StationWake";
 import { StatusBadge, UpdateBadge, UpdateButton } from "./StationUpdates";
 
 const PAGE = 25;
@@ -192,8 +193,8 @@ function SessionsCell({ j }: { j: JoinedStation }) {
   return <>{j.hub.sessions}</>;
 }
 
-/** Start session, over the station's door here or on its page on the hub, and the hub's ⋯ menu. */
-function ActionsCell({ j, t, onStartHere, ...acts }: { j: JoinedStation; t: SessionsCopy } & Acts) {
+/** Start session, over the station's door here or on its page on the hub, waking its machine (#61), and the hub's ⋯ menu. */
+function ActionsCell({ j, t, now, onStartHere, ...acts }: { j: JoinedStation; t: SessionsCopy; now: number } & Acts) {
   const s = j.hub;
   let start = null;
   if (startsOverDoor(j)) {
@@ -210,6 +211,7 @@ function ActionsCell({ j, t, onStartHere, ...acts }: { j: JoinedStation; t: Sess
     <TableCell className="text-right whitespace-nowrap max-nav:ml-auto">
       <span className="inline-flex items-center justify-end gap-1">
         {start}
+        {s && <StationWake s={s} t={t} now={now} />}
         {s && <StationMenu s={s} t={t} {...acts} />}
       </span>
     </TableCell>
@@ -238,7 +240,7 @@ function StationRow({ r, now, t, machine = null, grouped = false, ...acts }: { r
         )}
       </TableCell>
       <TableCell className="tabular-nums text-muted-foreground max-nav:hidden">{j.hub ? lastSeen(j.hub, now, t) : NONE}</TableCell>
-      <ActionsCell j={j} t={t} {...acts} />
+      <ActionsCell j={j} t={t} now={now} {...acts} />
     </TableRow>
   );
 }
