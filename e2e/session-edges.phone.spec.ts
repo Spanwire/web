@@ -4,6 +4,7 @@
 // and a visual viewport as WKWebView's keyboard leaves it.
 import { expect, test, type Page } from "./fixtures";
 import { connectDrivenStation } from "./seed";
+import { fixture } from "../tests/fake-station";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const CLOCK = 59;
@@ -77,7 +78,10 @@ test("the side bar and its shade fill the screen, their controls clear of the cl
 
 test("an answer and a sent message show in the conversation, not as toasts, and a screen reader hears them", async ({ page, baseURL }) => {
   const st = await openAtTheEdges(page, baseURL!, "quiet@example.com");
-  await page.getByTestId("needs-you").getByRole("button").first().click();
+  // The batch asks for the permission with its options, and a question, which the snapshot that leaves it out settles.
+  expect((await st.postACP(fixture("acp-batch.json"))).status).toBeLessThan(300);
+  expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);
+  await page.getByTestId("needs-you").getByRole("button", { name: "Yes", exact: true }).click();
   await expect(page.getByTestId("answered")).toContainText(/Answered by \S+\./);
   await expect(page.getByTestId("needs-you")).toHaveCount(0);
   await expect(page.getByTestId("heard")).toHaveText("Answered.");
