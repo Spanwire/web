@@ -1011,6 +1011,64 @@ export type ListStationsOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1172,6 +1230,64 @@ export type AddStationOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
   };
   token: string;
   install: string;
@@ -1391,6 +1507,64 @@ export type ApprovePairingOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
   };
 };
 /** What approvePairing takes in its body. */
@@ -1426,7 +1600,7 @@ export type RevokeStationOk = {
   revoked: true;
   name: string;
 };
-/** Edit a station: its name, what its install command carries and its setting for tasks */
+/** Edit a station: its name, what its install command carries, its settings for tasks and its machine's name */
 export type EditStationOk = {
   id: string;
   name: string;
@@ -1438,6 +1612,8 @@ export type EditStationOk = {
   };
   tasks: "on" | "last" | "off";
   tasksAtOnce: number | null;
+  machine: string | null;
+  wakeForTasks: boolean;
 };
 /** What editStation takes in its body. */
 export type EditStationBody = {
@@ -1465,6 +1641,14 @@ export type EditStationBody = {
    * The most tasks Spanwire runs on this station at once (1-20); null (the default): as many as the station says it has room for, at most 8. A number never takes more than the station has room for.
    */
   tasksAtOnce?: number | null;
+  /**
+   * The machine the station runs on, as its person calls it; stations with the same machine are shown together. Empty: the station stands alone.
+   */
+  machine?: string | null;
+  /**
+   * Whether Spanwire may wake this station's machine (Wake-on-LAN) when a task waits because only stations that are offline would take it (#322). Off by default. Another online station of yours in the same network sends the packet.
+   */
+  wakeForTasks?: boolean;
 };
 /** Give a station a new token; its install command is in the answer once, and the old token stops */
 export type ReissueStationOk = {
@@ -1625,6 +1809,64 @@ export type ReissueStationOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
   };
   token: string;
   install: string;
@@ -1709,6 +1951,40 @@ export type KillTmuxOk = {
 /** Ask a station for a fresh snapshot */
 export type RefreshStationOk = {
   refreshed: string;
+};
+/** Wake an offline station's machine: another station in its network sends a Wake-on-LAN packet */
+export type WakeStationOk = {
+  station: string;
+  state: "waking";
+  /**
+   * The station that sent the packet
+   */
+  sentBy: string;
+  /**
+   * An ISO 8601 time
+   */
+  askedAt: string;
+  /**
+   * When Spanwire stops waiting for the station to connect
+   */
+  givesUpAt: string;
+};
+/** Have a station update itself to the latest release through its own package manager (Homebrew or apt) */
+export type UpdateStationOk = {
+  station: string;
+  state: "running";
+  /**
+   * The version it runs now
+   */
+  from: string;
+  /**
+   * An ISO 8601 time
+   */
+  askedAt: string;
+  /**
+   * When Spanwire stops waiting for the station to come back with a newer version
+   */
+  givesUpAt: string;
 };
 /** The sessions on your stations, what needs you first */
 export type ListSessionsOk = {
@@ -1869,6 +2145,64 @@ export type ListSessionsOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
   }[];
   sessions: {
     sessionId: string;
@@ -2646,6 +2980,12 @@ export type ListNotificationsOk = {
       | "station.rename"
       | "station.reissue"
       | "station.settings"
+      | "station.set_up"
+      | "station.set_up_again"
+      | "set_up_key.create"
+      | "set_up_key.revoke"
+      | "station.wake"
+      | "station.update"
       | "station.revoke"
       | "station.online"
       | "station.offline"
@@ -2721,6 +3061,12 @@ export type ListNotificationsQuery = {
     | "station.rename"
     | "station.reissue"
     | "station.settings"
+    | "station.set_up"
+    | "station.set_up_again"
+    | "set_up_key.create"
+    | "set_up_key.revoke"
+    | "station.wake"
+    | "station.update"
     | "station.revoke"
     | "station.online"
     | "station.offline"
@@ -2802,6 +3148,12 @@ export type ListNotificationFiltersOk = {
     | "station.rename"
     | "station.reissue"
     | "station.settings"
+    | "station.set_up"
+    | "station.set_up_again"
+    | "set_up_key.create"
+    | "set_up_key.revoke"
+    | "station.wake"
+    | "station.update"
     | "station.revoke"
     | "station.online"
     | "station.offline"
@@ -2831,12 +3183,31 @@ export type SetAgentsSortBody = {
    */
   sort: "recent" | "name" | "created";
 };
-/** The server's push key (null when push is off) and your devices with push on */
+/** The server's push key (null when Web Push is off), whether it pushes to iPhones, and your devices with push on */
 export type ReadPushOk = {
   publicKey: string | null;
+  /**
+   * Whether this server sends notifications to iPhones
+   */
+  apple: boolean;
   devices: {
     id: string;
-    endpoint: string;
+    /**
+     * web: a browser, through Web Push; apple: an iPhone, through Apple's push service
+     */
+    kind: "web" | "apple";
+    /**
+     * A browser's push endpoint; null for an iPhone
+     */
+    endpoint: string | null;
+    /**
+     * An iPhone's device token, in hex; null for a browser
+     */
+    token: string | null;
+    /**
+     * Which of Apple's push services the token is for; null for a browser
+     */
+    environment: ("development" | "production") | null;
     lang: string;
     /**
      * An ISO 8601 time
@@ -2877,7 +3248,41 @@ export type TurnOffPushQuery = {
    */
   endpoint?: string;
 };
-/** Send a device the test notification */
+/** Remove one of your devices with push on, a browser or an iPhone; no error when it is gone already */
+export type RemovePushDeviceOk = {
+  removed: boolean;
+};
+/** Turn notifications on for an iPhone, from its device token at Apple's push service */
+export type TurnOnApplePushOk = {
+  id: string;
+};
+/** What turnOnApplePush takes in its body. */
+export type TurnOnApplePushBody = {
+  /**
+   * The iPhone's device token from Apple's push service, in hex.
+   */
+  token: string;
+  /**
+   * Which of Apple's push services the token is for: development for a development build, production for a released app (TestFlight included).
+   */
+  environment: "development" | "production";
+  /**
+   * The language the device's notifications are written in (en or de).
+   */
+  lang: string;
+};
+/** Turn notifications off for an iPhone; no error when they were off */
+export type TurnOffApplePushOk = {
+  removed: boolean;
+};
+/** What turnOffApplePush takes in its body. */
+export type TurnOffApplePushBody = {
+  /**
+   * The iPhone's device token from Apple's push service, in hex.
+   */
+  token: string;
+};
+/** Send one of your devices the test notification: a browser by its endpoint, or any device by its id */
 export type TestPushOk = {
   sent: true;
 };
@@ -2886,7 +3291,11 @@ export type TestPushBody = {
   /**
    * The device's push endpoint, from its browser's push subscription.
    */
-  endpoint: string;
+  endpoint?: string;
+  /**
+   * A device's id, from readPush's devices.
+   */
+  id?: string;
 };
 /** The tasks you see, newest first, as previews, with counts per state */
 export type ListTasksOk = {
@@ -3673,6 +4082,146 @@ export type ChangeConnectorGroupBody = {
 export type DeleteConnectorGroupOk = {
   deleted: true;
 };
+/** Your set-up keys and your organizations', newest first, with the stations each added */
+export type ListSetUpKeysOk = {
+  keys: {
+    id: string;
+    name: string;
+    /**
+     * The first characters of the key after swset_
+     */
+    prefix: string;
+    /**
+     * Whom its stations belong to
+     */
+    owner: {
+      kind: "person" | "org";
+      id: string;
+      name: string;
+    };
+    /**
+     * The handle of who made it; null once their account is gone
+     */
+    madeBy: string | null;
+    /**
+     * active, or why it adds no station; maker_left: who made it is gone or no admin of the organization any more
+     */
+    state: "active" | "expired" | "revoked" | "used_up" | "maker_left";
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+    /**
+     * An ISO 8601 time
+     */
+    expiresAt: string;
+    revokedAt: string | null;
+    maxStations: number;
+    /**
+     * How many stations it ever added, those revoked since included
+     */
+    added: number;
+    /**
+     * The stations it added that still exist
+     */
+    stations: {
+      id: string;
+      name: string;
+      /**
+       * An ISO 8601 time
+       */
+      addedAt: string;
+    }[];
+  }[];
+};
+/** Make a set-up key, with which machines add their own stations; the key is in the answer once */
+export type CreateSetUpKeyOk = {
+  setUpKey: {
+    id: string;
+    name: string;
+    /**
+     * The first characters of the key after swset_
+     */
+    prefix: string;
+    /**
+     * Whom its stations belong to
+     */
+    owner: {
+      kind: "person" | "org";
+      id: string;
+      name: string;
+    };
+    /**
+     * The handle of who made it; null once their account is gone
+     */
+    madeBy: string | null;
+    /**
+     * active, or why it adds no station; maker_left: who made it is gone or no admin of the organization any more
+     */
+    state: "active" | "expired" | "revoked" | "used_up" | "maker_left";
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+    /**
+     * An ISO 8601 time
+     */
+    expiresAt: string;
+    revokedAt: string | null;
+    maxStations: number;
+    /**
+     * How many stations it ever added, those revoked since included
+     */
+    added: number;
+    /**
+     * The stations it added that still exist
+     */
+    stations: {
+      id: string;
+      name: string;
+      /**
+       * An ISO 8601 time
+       */
+      addedAt: string;
+    }[];
+  };
+  key: string;
+};
+/** What createSetUpKey takes in its body. */
+export type CreateSetUpKeyBody = {
+  /**
+   * What the set-up key is for, so its owner recognizes it in the list (e.g. "Ansible, new racks").
+   */
+  name: string;
+  /**
+   * An organization's id.
+   */
+  orgId?: string;
+  /**
+   * Days until the set-up key stops adding stations (1-90, default 30). Stations it added stay.
+   */
+  expiresInDays?: number;
+  /**
+   * How many stations the set-up key may add in all (1-1000, default 50).
+   */
+  maxStations?: number;
+};
+/** Revoke a set-up key: it adds no more stations; those it added stay connected until each is revoked */
+export type RevokeSetUpKeyOk = {
+  revoked: true;
+  name: string;
+  /**
+   * The stations it added: they keep their tokens until each is revoked
+   */
+  stillConnected: {
+    id: string;
+    name: string;
+    /**
+     * An ISO 8601 time
+     */
+    addedAt: string;
+  }[];
+};
 /** The GitHub repositories whose labelled issues become tasks in the workspace */
 export type ListGithubRepositoriesOk = {
   repositories: {
@@ -3883,6 +4432,8 @@ export type Operations = {
   cleanUp: { method: "POST"; path: "/stations/{station}/cleanup"; params: "station"; query: never; body: CleanUpBody; ok: CleanUpOk };
   killTmux: { method: "DELETE"; path: "/stations/{station}/tmux/{name}"; params: "station" | "name"; query: never; body: never; ok: KillTmuxOk };
   refreshStation: { method: "POST"; path: "/stations/{station}/refresh"; params: "station"; query: never; body: never; ok: RefreshStationOk };
+  wakeStation: { method: "POST"; path: "/stations/{station}/wake"; params: "station"; query: never; body: never; ok: WakeStationOk };
+  updateStation: { method: "POST"; path: "/stations/{station}/update"; params: "station"; query: never; body: never; ok: UpdateStationOk };
   listSessions: { method: "GET"; path: "/sessions"; params: never; query: ListSessionsQuery; body: never; ok: ListSessionsOk };
   startSession: { method: "POST"; path: "/sessions"; params: never; query: never; body: StartSessionBody; ok: StartSessionOk };
   stopSession: { method: "POST"; path: "/sessions/{session}/stop"; params: "session"; query: never; body: StopSessionBody; ok: StopSessionOk };
@@ -3938,6 +4489,9 @@ export type Operations = {
   readPush: { method: "GET"; path: "/me/push"; params: never; query: never; body: never; ok: ReadPushOk };
   turnOnPush: { method: "POST"; path: "/me/push/devices"; params: never; query: never; body: TurnOnPushBody; ok: TurnOnPushOk };
   turnOffPush: { method: "DELETE"; path: "/me/push/devices"; params: never; query: TurnOffPushQuery; body: never; ok: TurnOffPushOk };
+  removePushDevice: { method: "DELETE"; path: "/me/push/devices/{device}"; params: "device"; query: never; body: never; ok: RemovePushDeviceOk };
+  turnOnApplePush: { method: "POST"; path: "/me/push/apple"; params: never; query: never; body: TurnOnApplePushBody; ok: TurnOnApplePushOk };
+  turnOffApplePush: { method: "DELETE"; path: "/me/push/apple"; params: never; query: never; body: TurnOffApplePushBody; ok: TurnOffApplePushOk };
   testPush: { method: "POST"; path: "/me/push/test"; params: never; query: never; body: TestPushBody; ok: TestPushOk };
   listTasks: { method: "GET"; path: "/tasks"; params: never; query: ListTasksQuery; body: never; ok: ListTasksOk };
   postTask: { method: "POST"; path: "/tasks"; params: never; query: never; body: PostTaskBody; ok: PostTaskOk };
@@ -3959,6 +4513,9 @@ export type Operations = {
     ok: ChangeConnectorGroupOk;
   };
   deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
+  listSetUpKeys: { method: "GET"; path: "/set-up-keys"; params: never; query: never; body: never; ok: ListSetUpKeysOk };
+  createSetUpKey: { method: "POST"; path: "/set-up-keys"; params: never; query: never; body: CreateSetUpKeyBody; ok: CreateSetUpKeyOk };
+  revokeSetUpKey: { method: "DELETE"; path: "/set-up-keys/{setUpKey}"; params: "setUpKey"; query: never; body: never; ok: RevokeSetUpKeyOk };
   listGithubRepositories: {
     method: "GET";
     path: "/workspaces/{workspace}/github-repositories";
@@ -4052,6 +4609,8 @@ export const OPERATIONS = {
   cleanUp: { method: "POST", path: "/stations/{station}/cleanup" },
   killTmux: { method: "DELETE", path: "/stations/{station}/tmux/{name}" },
   refreshStation: { method: "POST", path: "/stations/{station}/refresh" },
+  wakeStation: { method: "POST", path: "/stations/{station}/wake" },
+  updateStation: { method: "POST", path: "/stations/{station}/update" },
   listSessions: { method: "GET", path: "/sessions" },
   startSession: { method: "POST", path: "/sessions" },
   stopSession: { method: "POST", path: "/sessions/{session}/stop" },
@@ -4079,6 +4638,9 @@ export const OPERATIONS = {
   readPush: { method: "GET", path: "/me/push" },
   turnOnPush: { method: "POST", path: "/me/push/devices" },
   turnOffPush: { method: "DELETE", path: "/me/push/devices" },
+  removePushDevice: { method: "DELETE", path: "/me/push/devices/{device}" },
+  turnOnApplePush: { method: "POST", path: "/me/push/apple" },
+  turnOffApplePush: { method: "DELETE", path: "/me/push/apple" },
   testPush: { method: "POST", path: "/me/push/test" },
   listTasks: { method: "GET", path: "/tasks" },
   postTask: { method: "POST", path: "/tasks" },
@@ -4093,6 +4655,9 @@ export const OPERATIONS = {
   createConnectorGroup: { method: "POST", path: "/connector-groups" },
   changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
   deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
+  listSetUpKeys: { method: "GET", path: "/set-up-keys" },
+  createSetUpKey: { method: "POST", path: "/set-up-keys" },
+  revokeSetUpKey: { method: "DELETE", path: "/set-up-keys/{setUpKey}" },
   listGithubRepositories: { method: "GET", path: "/workspaces/{workspace}/github-repositories" },
   addGithubRepository: { method: "POST", path: "/workspaces/{workspace}/github-repositories" },
   editGithubRepository: { method: "PATCH", path: "/github-repositories/{repository}" },
@@ -4258,6 +4823,64 @@ export type LiveSessionsSessions = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
   }[];
   sessions: {
     sessionId: string;
@@ -4398,6 +5021,12 @@ export type LiveNotificationsNotifications = {
       | "station.rename"
       | "station.reissue"
       | "station.settings"
+      | "station.set_up"
+      | "station.set_up_again"
+      | "set_up_key.create"
+      | "set_up_key.revoke"
+      | "station.wake"
+      | "station.update"
       | "station.revoke"
       | "station.online"
       | "station.offline"
