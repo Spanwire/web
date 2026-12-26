@@ -19,6 +19,18 @@ export type SocketEvent = (...event: [kind: "open"] | [kind: "message", text: st
 /** A WebSocket the app opened for the page; `send` rejects once the socket is gone. */
 export type NativeSocket = { send: (data: string) => Promise<unknown>; close: () => void };
 
+/**
+ * Notifications through Apple, what Spanwire's iPhone app adds to the hub (Spanwire/native's bridge, push.rs) in a build with them
+ * (Spanwire/spanwire#464): `on` asks the person, registers the device with Apple and hands the hub its device token, resolving with it;
+ * `off` asks Apple to stop and takes the token back from the hub.
+ */
+export type NativePush = {
+  readonly apple: {
+    on: (lang: string) => Promise<string>;
+    off: () => Promise<void>;
+  };
+};
+
 /** The transport Spanwire's app puts on window (#318). */
 export type NativeHub = {
   /** Whether the app holds a token; "spanwire:hub" on window after every change. */
@@ -34,6 +46,8 @@ export type NativeHub = {
    * Opens a WebSocket to the hub with the app's token, for /api/live/acp only (Spanwire/spanwire#498). An app built before it has none.
    */
   socket?: (path: string, on: SocketEvent) => NativeSocket;
+  /** Notifications through Apple (Spanwire/spanwire#464), on the iPhone in a build with them; no app built before it has any. */
+  push?: NativePush;
 };
 
 declare global {
