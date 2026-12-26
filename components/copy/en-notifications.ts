@@ -55,6 +55,16 @@ export const EN_NOTIFICATIONS = {
     testTitle: "Spanwire",
     testBody: "Notifications reach this device.",
   },
+  /** What stands below an agent.grants notification: each switch as it is now. */
+  grants: {
+    start: "Start sessions",
+    read: "Read and write to sessions",
+    answer: "Answer sessions' questions",
+    stop: "Stop, reload and archive sessions",
+    own: "only its own",
+    all: "all of yours",
+    nothing: "It may do nothing for you now.",
+  },
   tones: { done: "Done", failed: "Failed", attention: "Needs you", info: "Info" },
   kinds: {
     "session.start": { label: "Session started", done: "Started {session} on {station}", failed: "Starting a session on {station} failed" },
@@ -89,6 +99,7 @@ export const EN_NOTIFICATIONS = {
     },
     "agent.bind": { label: "Agent bound", done: "Bound {agent} to {session} on {station}" },
     "agent.unbind": { label: "Agent unbound", done: "Unbound {agent} from its session" },
+    "agent.grants": { label: "Agent's permissions changed", done: "Changed what {agent} may do for you" },
     "token.create": { label: "Agent token made", done: "Made a new token for {agent}" },
     "token.revoke": { label: "Agent token revoked", done: "Revoked {agent}'s token" },
     "api_token.create": { label: "API token made", done: "Made the API token {detail}" },

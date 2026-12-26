@@ -30,9 +30,31 @@ export function headline(t: NotificationsCopy, n: Pick<Notification, "kind" | "t
   });
 }
 
+/** What an agent may do now, from the hub's "start: true, read: own, answer: off, stop: off" (Spanwire #289); the hub's text when it reads otherwise. */
+function grantsText(t: NotificationsCopy, detail: string): string {
+  const words = t.grants;
+  const on: string[] = [];
+  for (const part of detail.split(", ")) {
+    const [, name, to] = /^(start|read|answer|stop): (true|false|off|own|all)$/.exec(part) ?? [];
+    if (!name || !to) {
+      return detail;
+    }
+    if (to === "true") {
+      on.push(words[name as "start"]);
+    } else if (to === "own" || to === "all") {
+      on.push(`${words[name as "start"]} (${words[to]})`);
+    }
+  }
+  return on.length ? on.join(" · ") : words.nothing;
+}
+
 /** The detail shown below the sentence, unless the sentence names it already. */
-export const detailBelow = (t: NotificationsCopy, n: Pick<Notification, "kind" | "tone" | "detail">): string | null =>
-  n.detail && !template(t, n).includes("{detail}") ? n.detail : null;
+export function detailBelow(t: NotificationsCopy, n: Pick<Notification, "kind" | "tone" | "detail">): string | null {
+  if (!n.detail || template(t, n).includes("{detail}")) {
+    return null;
+  }
+  return n.kind === "agent.grants" ? grantsText(t, n.detail) : n.detail;
+}
 
 /** A kind's name, for the filter. */
 export const kindLabel = (t: NotificationsCopy, kind: string) => kindOf(t, kind).label;

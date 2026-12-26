@@ -562,6 +562,24 @@ export type ListMyAgentsOk = {
        */
       retryAt: string;
     } | null;
+    grants: {
+      /**
+       * Start sessions on its owner's stations
+       */
+      start: boolean;
+      /**
+       * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+       */
+      read: "off" | "own" | "all";
+      /**
+       * Answer sessions' questions, a command's permission included
+       */
+      answer: "off" | "own" | "all";
+      /**
+       * Stop, reload and archive sessions
+       */
+      stop: "off" | "own" | "all";
+    };
   }[];
   sort: "recent" | "name" | "created";
 };
@@ -618,6 +636,24 @@ export type CreateAgentOk = {
        */
       retryAt: string;
     } | null;
+    grants: {
+      /**
+       * Start sessions on its owner's stations
+       */
+      start: boolean;
+      /**
+       * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+       */
+      read: "off" | "own" | "all";
+      /**
+       * Answer sessions' questions, a command's permission included
+       */
+      answer: "off" | "own" | "all";
+      /**
+       * Stop, reload and archive sessions
+       */
+      stop: "off" | "own" | "all";
+    };
   };
   token: string;
 };
@@ -681,6 +717,24 @@ export type UpdateAgentOk = {
      */
     retryAt: string;
   } | null;
+  grants: {
+    /**
+     * Start sessions on its owner's stations
+     */
+    start: boolean;
+    /**
+     * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+     */
+    read: "off" | "own" | "all";
+    /**
+     * Answer sessions' questions, a command's permission included
+     */
+    answer: "off" | "own" | "all";
+    /**
+     * Stop, reload and archive sessions
+     */
+    stop: "off" | "own" | "all";
+  };
 };
 /** What updateAgent takes in its body. */
 export type UpdateAgentBody = {
@@ -902,6 +956,7 @@ export type ListStationsOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -911,6 +966,7 @@ export type ListStationsOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1034,6 +1090,80 @@ export type ListStationsOk = {
        */
       message: string | null;
     };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1086,6 +1216,7 @@ export type AddStationOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -1095,6 +1226,7 @@ export type AddStationOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1218,6 +1350,80 @@ export type AddStationOk = {
        */
       message: string | null;
     };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   };
   token: string;
   install: string;
@@ -1328,6 +1534,7 @@ export type ApprovePairingOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -1337,6 +1544,7 @@ export type ApprovePairingOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1460,6 +1668,80 @@ export type ApprovePairingOk = {
        */
       message: string | null;
     };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   };
 };
 /** What approvePairing takes in its body. */
@@ -1595,6 +1877,7 @@ export type ReissueStationOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -1604,6 +1887,7 @@ export type ReissueStationOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1727,6 +2011,80 @@ export type ReissueStationOk = {
        */
       message: string | null;
     };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   };
   token: string;
   install: string;
@@ -1744,6 +2102,7 @@ export type ConfigureStationOk = {
     roots: string[];
     stopIdleAfterMinutes: number;
     defaultRemoteControl: boolean;
+    workingCopies?: "keep" | "clean";
   };
 };
 /** What configureStation takes in its body. */
@@ -1775,6 +2134,10 @@ export type ConfigureStationBody = {
    * Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.
    */
   defaultRemoteControl?: boolean;
+  /**
+   * What a finished session (its task done or cancelled, or archived) leaves of the Git clones and worktrees it made on the station's machine: keep, the default, leaves them and removes only the build output of those unused for 14 days; clean removes the whole copy, unless something exists only there. The machine's own configuration may allow less. Needs a station that reports it.
+   */
+  workingCopies?: "keep" | "clean";
 };
 /** Stop a station's done sessions, remove its stopped ones that are done, and close its tmux leftovers (or, with dryRun, list them) */
 export type CleanUpOk = {
@@ -1829,6 +2192,23 @@ export type WakeStationOk = {
    */
   givesUpAt: string;
 };
+/** Have a station update itself to the latest release through its own package manager (Homebrew or apt) */
+export type UpdateStationOk = {
+  station: string;
+  state: "running";
+  /**
+   * The version it runs now
+   */
+  from: string;
+  /**
+   * An ISO 8601 time
+   */
+  askedAt: string;
+  /**
+   * When Spanwire stops waiting for the station to come back with a newer version
+   */
+  givesUpAt: string;
+};
 /** The sessions on your stations, what needs you first */
 export type ListSessionsOk = {
   stations: {
@@ -1879,6 +2259,7 @@ export type ListSessionsOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -1888,6 +2269,7 @@ export type ListSessionsOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -2011,6 +2393,80 @@ export type ListSessionsOk = {
        */
       message: string | null;
     };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   }[];
   sessions: {
     sessionId: string;
@@ -2128,6 +2584,13 @@ export type ListSessionsOk = {
         name: string;
         person: string;
       } | null;
+    } | null;
+    /**
+     * The agent that started it for its person by a grant, with that person's handle; null for every other session
+     */
+    startedBy: {
+      name: string;
+      person: string;
     } | null;
   }[];
 };
@@ -2793,12 +3256,14 @@ export type ListNotificationsOk = {
       | "set_up_key.create"
       | "set_up_key.revoke"
       | "station.wake"
+      | "station.update"
       | "station.revoke"
       | "station.online"
       | "station.offline"
       | "agent.wake"
       | "agent.bind"
       | "agent.unbind"
+      | "agent.grants"
       | "token.create"
       | "token.revoke"
       | "api_token.create"
@@ -2873,12 +3338,14 @@ export type ListNotificationsQuery = {
     | "set_up_key.create"
     | "set_up_key.revoke"
     | "station.wake"
+    | "station.update"
     | "station.revoke"
     | "station.online"
     | "station.offline"
     | "agent.wake"
     | "agent.bind"
     | "agent.unbind"
+    | "agent.grants"
     | "token.create"
     | "token.revoke"
     | "api_token.create"
@@ -2959,12 +3426,14 @@ export type ListNotificationFiltersOk = {
     | "set_up_key.create"
     | "set_up_key.revoke"
     | "station.wake"
+    | "station.update"
     | "station.revoke"
     | "station.online"
     | "station.offline"
     | "agent.wake"
     | "agent.bind"
     | "agent.unbind"
+    | "agent.grants"
     | "token.create"
     | "token.revoke"
     | "api_token.create"
@@ -3887,6 +4356,100 @@ export type ChangeConnectorGroupBody = {
 export type DeleteConnectorGroupOk = {
   deleted: true;
 };
+/** Set what an agent may do with sessions for you; what is left out stays, and it holds from the agent's next call (not with an API token) */
+export type SetAgentGrantsOk = {
+  agentId: string;
+  grants: {
+    /**
+     * Start sessions on its owner's stations
+     */
+    start: boolean;
+    /**
+     * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
+     */
+    read: "off" | "own" | "all";
+    /**
+     * Answer sessions' questions, a command's permission included
+     */
+    answer: "off" | "own" | "all";
+    /**
+     * Stop, reload and archive sessions
+     */
+    stop: "off" | "own" | "all";
+  };
+};
+/** What setAgentGrants takes in its body. */
+export type SetAgentGrantsBody = {
+  /**
+   * Whether the agent may start sessions on its owner's stations, as many at once as the owner lets their agents' tasks run.
+   */
+  start?: boolean;
+  /**
+   * Whose sessions the agent may read and prompt: off, own (those it started or whose task it posted) or all (all of its owner's).
+   */
+  read?: "off" | "own" | "all";
+  /**
+   * Whose sessions' questions the agent may answer in its owner's place, a command's permission included, each for that one time: off, own (those it started or whose task it posted) or all (all of its owner's).
+   */
+  answer?: "off" | "own" | "all";
+  /**
+   * Whose sessions the agent may stop, reload and archive: off, own (those it started or whose task it posted) or all (all of its owner's).
+   */
+  stop?: "off" | "own" | "all";
+};
+/** What your agents did for you on sessions, newest first, refused calls included */
+export type ListAgentCallsOk = {
+  calls: {
+    id: number;
+    /**
+     * The agent, by its name then; its id null once it is deleted
+     */
+    agent: {
+      id: string | null;
+      name: string;
+    };
+    /**
+     * The tool it called, e.g. answer_session
+     */
+    tool: string;
+    station: {
+      id: string | null;
+      name: string;
+    } | null;
+    session: {
+      id: string;
+      name: string;
+    } | null;
+    /**
+     * done, refused, or pending while it runs (or when Spanwire stopped before it was over)
+     */
+    outcome: "pending" | "done" | "refused";
+    /**
+     * Why it was refused, or what was answered
+     */
+    detail: string | null;
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+  }[];
+  more: boolean;
+};
+/** What listAgentCalls takes in its query. */
+export type ListAgentCallsQuery = {
+  /**
+   * An agent's id, or its name among your own agents.
+   */
+  agent?: string;
+  /**
+   * Only calls older than this id: pass the last id you got to page back.
+   */
+  before?: number;
+  /**
+   * How many calls to return, newest first (1-100, default 50).
+   */
+  limit?: number;
+};
 /** Your set-up keys and your organizations', newest first, with the stations each added */
 export type ListSetUpKeysOk = {
   keys: {
@@ -4238,6 +4801,7 @@ export type Operations = {
   killTmux: { method: "DELETE"; path: "/stations/{station}/tmux/{name}"; params: "station" | "name"; query: never; body: never; ok: KillTmuxOk };
   refreshStation: { method: "POST"; path: "/stations/{station}/refresh"; params: "station"; query: never; body: never; ok: RefreshStationOk };
   wakeStation: { method: "POST"; path: "/stations/{station}/wake"; params: "station"; query: never; body: never; ok: WakeStationOk };
+  updateStation: { method: "POST"; path: "/stations/{station}/update"; params: "station"; query: never; body: never; ok: UpdateStationOk };
   listSessions: { method: "GET"; path: "/sessions"; params: never; query: ListSessionsQuery; body: never; ok: ListSessionsOk };
   startSession: { method: "POST"; path: "/sessions"; params: never; query: never; body: StartSessionBody; ok: StartSessionOk };
   stopSession: { method: "POST"; path: "/sessions/{session}/stop"; params: "session"; query: never; body: StopSessionBody; ok: StopSessionOk };
@@ -4317,6 +4881,8 @@ export type Operations = {
     ok: ChangeConnectorGroupOk;
   };
   deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
+  setAgentGrants: { method: "PATCH"; path: "/agents/{agentId}/grants"; params: "agentId"; query: never; body: SetAgentGrantsBody; ok: SetAgentGrantsOk };
+  listAgentCalls: { method: "GET"; path: "/agent-calls"; params: never; query: ListAgentCallsQuery; body: never; ok: ListAgentCallsOk };
   listSetUpKeys: { method: "GET"; path: "/set-up-keys"; params: never; query: never; body: never; ok: ListSetUpKeysOk };
   createSetUpKey: { method: "POST"; path: "/set-up-keys"; params: never; query: never; body: CreateSetUpKeyBody; ok: CreateSetUpKeyOk };
   revokeSetUpKey: { method: "DELETE"; path: "/set-up-keys/{setUpKey}"; params: "setUpKey"; query: never; body: never; ok: RevokeSetUpKeyOk };
@@ -4414,6 +4980,7 @@ export const OPERATIONS = {
   killTmux: { method: "DELETE", path: "/stations/{station}/tmux/{name}" },
   refreshStation: { method: "POST", path: "/stations/{station}/refresh" },
   wakeStation: { method: "POST", path: "/stations/{station}/wake" },
+  updateStation: { method: "POST", path: "/stations/{station}/update" },
   listSessions: { method: "GET", path: "/sessions" },
   startSession: { method: "POST", path: "/sessions" },
   stopSession: { method: "POST", path: "/sessions/{session}/stop" },
@@ -4458,6 +5025,8 @@ export const OPERATIONS = {
   createConnectorGroup: { method: "POST", path: "/connector-groups" },
   changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
   deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
+  setAgentGrants: { method: "PATCH", path: "/agents/{agentId}/grants" },
+  listAgentCalls: { method: "GET", path: "/agent-calls" },
   listSetUpKeys: { method: "GET", path: "/set-up-keys" },
   createSetUpKey: { method: "POST", path: "/set-up-keys" },
   revokeSetUpKey: { method: "DELETE", path: "/set-up-keys/{setUpKey}" },
@@ -4517,6 +5086,7 @@ export type LiveSessionsSessions = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -4526,6 +5096,7 @@ export type LiveSessionsSessions = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -4649,6 +5220,80 @@ export type LiveSessionsSessions = {
        */
       message: string | null;
     };
+    /**
+     * The station updating itself (#473); update says whether a newer release is known
+     */
+    selfUpdate: {
+      /**
+       * The package manager it updates itself with; null when it can't, or hasn't said
+       */
+      by: ("homebrew" | "apt") | null;
+      /**
+       * The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes
+       */
+      state: ("running" | "updated" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Until when Spanwire waits for the newer version
+       */
+      givesUpAt: string | null;
+      endedAt: string | null;
+      /**
+       * The version it ran when it was asked
+       */
+      from: string | null;
+      /**
+       * Why it failed
+       */
+      message: string | null;
+      /**
+       * The package manager's last lines, as the station sent them: plain text
+       */
+      output: string | null;
+      /**
+       * Why it isn't asked to update itself now; null when it can be
+       */
+      blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
+    };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   }[];
   sessions: {
     sessionId: string;
@@ -4767,6 +5412,13 @@ export type LiveSessionsSessions = {
         person: string;
       } | null;
     } | null;
+    /**
+     * The agent that started it for its person by a grant, with that person's handle; null for every other session
+     */
+    startedBy: {
+      name: string;
+      person: string;
+    } | null;
   }[];
 };
 /** The notifications event of /api/live/notifications. */
@@ -4794,12 +5446,14 @@ export type LiveNotificationsNotifications = {
       | "set_up_key.create"
       | "set_up_key.revoke"
       | "station.wake"
+      | "station.update"
       | "station.revoke"
       | "station.online"
       | "station.offline"
       | "agent.wake"
       | "agent.bind"
       | "agent.unbind"
+      | "agent.grants"
       | "token.create"
       | "token.revoke"
       | "api_token.create"

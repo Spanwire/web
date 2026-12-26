@@ -106,5 +106,5 @@ export function useAgents(t: Copy) {
   const forms = useMemo(() => agentForms(t, again), [t, again]);
   const make = useMemo(() => makeAgent(t, again), [t, again]);
   const chosen = read.agents.find(a => a.id === params.get("id")) ?? null;
-  return { view, ...read, chosen, opened: params.get("new"), forms, make };
+  return { view, ...read, chosen, opened: params.get("new"), forms, make, again };
 }

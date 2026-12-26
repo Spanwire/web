@@ -20,6 +20,7 @@ const FIXER: MyAgent = {
   token: { prefix: "ab12", createdAt: "2026-12-01T00:00:00Z", lastUsedAt: null },
   workspaces: [{ workspaceId: "w1", workspace: "ops", permissions: ["send", "receive"], allowedRecipients: null, allowedSenders: null, monitor: false }],
   session: null,
+  grants: { start: false, read: "off", answer: "off", stop: "off" },
 };
 const IDLE: MyAgent = { ...FIXER, id: "a2", name: "idle", label: null, lastSeenAt: null, token: null, workspaces: [] };
 

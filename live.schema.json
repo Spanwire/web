@@ -205,6 +205,14 @@
                                 "type": "string",
                                 "maxLength": 20000
                               }
+                            },
+                            "workingCopies": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "keep",
+                                "clean"
+                              ]
                             }
                           },
                           "required": [
@@ -253,6 +261,13 @@
                         "defaultRemoteControl": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "workingCopies": {
+                          "type": "string",
+                          "enum": [
+                            "keep",
+                            "clean"
+                          ]
                         },
                         "connectors": {
                           "default": [],
@@ -781,6 +796,255 @@
                   ],
                   "additionalProperties": false,
                   "description": "Waking its switched-off machine (#322)"
+                },
+                "selfUpdate": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "homebrew",
+                            "apt"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The package manager it updates itself with; null when it can't, or hasn't said"
+                    },
+                    "state": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "running",
+                            "updated",
+                            "failed"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes"
+                    },
+                    "askedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "givesUpAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Until when Spanwire waits for the newer version"
+                    },
+                    "endedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "from": {
+                      "description": "The version it ran when it was asked",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "description": "Why it failed",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "output": {
+                      "description": "The package manager's last lines, as the station sent them: plain text",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "blocked": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "presence",
+                            "running",
+                            "offline",
+                            "not_reported",
+                            "too_old",
+                            "cannot",
+                            "up_to_date"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Why it isn't asked to update itself now; null when it can be"
+                    }
+                  },
+                  "required": [
+                    "by",
+                    "state",
+                    "askedAt",
+                    "givesUpAt",
+                    "endedAt",
+                    "from",
+                    "message",
+                    "output",
+                    "blocked"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The station updating itself (#473); update says whether a newer release is known"
+                },
+                "cleanUp": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kept": {
+                          "default": [],
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4096
+                              },
+                              "why": {
+                                "default": "unknown",
+                                "type": "string",
+                                "enum": [
+                                  "uncommitted",
+                                  "unpushed",
+                                  "stash",
+                                  "operation",
+                                  "ignored_files",
+                                  "submodules",
+                                  "in_use",
+                                  "shared",
+                                  "needed",
+                                  "outside",
+                                  "mounted",
+                                  "remote",
+                                  "failed",
+                                  "unknown"
+                                ]
+                              },
+                              "reason": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 1000
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "why",
+                              "reason"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "last": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "freedBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "removed": {
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "what": {
+                                        "type": "string",
+                                        "enum": [
+                                          "copy",
+                                          "build_output"
+                                        ]
+                                      },
+                                      "bytes": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "path",
+                                      "what",
+                                      "bytes"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "freedBytes",
+                                "removed"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kept",
+                        "last"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                 }
               },
               "required": [
@@ -803,7 +1067,9 @@
                 "tasks",
                 "tasksAtOnce",
                 "machine",
-                "wake"
+                "wake",
+                "selfUpdate",
+                "cleanUp"
               ],
               "additionalProperties": false
             }
@@ -1446,6 +1712,30 @@
                     }
                   ],
                   "description": "The task Spanwire started it for, and who posted it; null for every other session"
+                },
+                "startedBy": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "person": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "person"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The agent that started it for its person by a grant, with that person's handle; null for every other session"
                 }
               },
               "required": [
@@ -1490,7 +1780,8 @@
                 "agentWorkspaces",
                 "dismissed",
                 "archived",
-                "task"
+                "task",
+                "startedBy"
               ],
               "additionalProperties": false
             }
@@ -1545,12 +1836,14 @@
                     "set_up_key.create",
                     "set_up_key.revoke",
                     "station.wake",
+                    "station.update",
                     "station.revoke",
                     "station.online",
                     "station.offline",
                     "agent.wake",
                     "agent.bind",
                     "agent.unbind",
+                    "agent.grants",
                     "token.create",
                     "token.revoke",
                     "api_token.create",

@@ -118,14 +118,16 @@ function AgentRow({ a, current, href, brief, t }: { a: MyAgent; current: boolean
   );
 }
 
+type AgentPageProps = { lang: Language; a: MyAgent; workspaces: { id: string; name: string }[]; forms: AgentForms; again: () => void; t: Copy };
+
 /** One agent on a page of its own, with its token, workspaces and session. */
-function AgentPage({ lang, a, workspaces, forms, t }: { lang: Language; a: MyAgent; workspaces: { id: string; name: string }[]; forms: AgentForms; t: Copy }) {
+function AgentPage({ lang, a, workspaces, forms, again, t }: AgentPageProps) {
   const stamp = useDates("long");
   return (
     <AppShell lang={lang} place={{ nav: "agents", here: a.name, agentId: a.id }}>
       <Page icon={NAV_ICONS.agents} title={a.name}>
         <div className="max-w-[640px]">
-          <AgentInspector a={a} status={status(a)} t={t} stamp={stamp} workspaces={workspaces} forms={forms} />
+          <AgentInspector a={a} status={status(a)} t={t} stamp={stamp} workspaces={workspaces} forms={forms} again={again} />
         </div>
       </Page>
     </AppShell>
@@ -138,11 +140,11 @@ function AgentPage({ lang, a, workspaces, forms, t }: { lang: Language; a: MyAge
  */
 export function AgentsView({ lang }: { lang: Language }) {
   const t = copyFor(lang);
-  const { view, agents, sort, workspaces, chosen, opened, forms, make } = useAgents(t);
+  const { view, agents, sort, workspaces, chosen, opened, forms, make, again } = useAgents(t);
   const brief = useDates("short");
   const choices = workspaces.map(w => ({ id: w.id, name: w.name }));
   if (chosen) {
-    return <AgentPage lang={lang} a={chosen} workspaces={choices} forms={forms} t={t} />;
+    return <AgentPage lang={lang} a={chosen} workspaces={choices} forms={forms} again={again} t={t} />;
   }
   return (
     <AppShell lang={lang} place={{ nav: "agents", here: t.nav.agents }}>
