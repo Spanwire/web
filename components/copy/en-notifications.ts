@@ -91,6 +91,7 @@ export const EN_NOTIFICATIONS = {
     "station.rename": { label: "Station renamed", done: "Renamed the station {detail} to {station}" },
     "station.reissue": { label: "New install command", done: "Made a new install command for {station}" },
     "station.settings": { label: "Station settings changed", done: "Changed the settings of {station}", failed: "Changing the settings of {station} failed" },
+    "station.update": { label: "Station updated", done: "Updated {station}", failed: "Updating {station} failed" },
     "station.revoke": { label: "Station revoked", done: "Revoked the station {station}" },
     "station.online": { label: "Station online", event: "{station} is online" },
     "station.offline": { label: "Station offline", event: "{station} went offline" },

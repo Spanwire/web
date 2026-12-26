@@ -1,0 +1,30 @@
+/** The English copy of updating a station from its page and from the table (#67). */
+export const EN_UPDATE = {
+  updateAvailable: "{version} available",
+  updateNotice: "This station runs version {current}; {latest} is newer.",
+  updateRestart: "After the update, the station's service has to be restarted.",
+  update: "Update",
+  updateNamed: "Update {name}",
+  updateAll: "Update all ({n})",
+  updateAllTurn: "Station {n} of {total}. Keep this page open: it asks the next station once this one is done.",
+  updateAllDone: "All {total} stations are up to date now.",
+  updateAllPartly: "{done} of {total} stations are up to date now.",
+  updateRefused: "{name} wasn't updated. {error}",
+  updating: "Updating…",
+  updatingNamed: "Updating {names}…",
+  updatingSince: "Updating from version {from}. The station goes offline for a moment; Spanwire waits for the new version until {until}.",
+  updateFailed: "Update failed",
+  updateFailedWhy: "The update failed:",
+  updatedFrom: "Updated from version {from}.",
+  updateOutput: "The package manager's last lines",
+  updateBlocked: {
+    presence: "This station takes no update from Spanwire, because it keeps its sessions on its machine. Update it there with this command:",
+    running: "This station is being updated.",
+    offline: "This station is offline. You can update it from here once it is online.",
+    not_reported: "This station hasn't said yet what it runs. Try again in a moment.",
+    too_old: "This station is too old to update itself. Update it once on its machine with this command; after that you can do it from here.",
+    cannot:
+      "This station can't update itself: it wasn't installed with Homebrew or apt, it isn't allowed to run them, or the owner of its machine turned it off. Update it on its machine with this command:",
+    up_to_date: "This station runs the latest version.",
+  },
+};

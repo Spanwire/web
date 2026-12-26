@@ -108,6 +108,7 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
       done: "Einstellungen von {station} geändert",
       failed: "Ändern der Einstellungen von {station} fehlgeschlagen",
     },
+    "station.update": { label: "Station aktualisiert", done: "{station} aktualisiert", failed: "{station} zu aktualisieren ist fehlgeschlagen" },
     "station.revoke": { label: "Station widerrufen", done: "Station {station} widerrufen" },
     "station.online": { label: "Station online", event: "{station} ist online" },
     "station.offline": { label: "Station offline", event: "{station} ist offline gegangen" },

@@ -6972,6 +6972,14 @@
                                           "type": "string",
                                           "maxLength": 20000
                                         }
+                                      },
+                                      "workingCopies": {
+                                        "type": "string",
+                                        "enum": [
+                                          "off",
+                                          "keep",
+                                          "clean"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -7020,6 +7028,13 @@
                                   "defaultRemoteControl": {
                                     "default": false,
                                     "type": "boolean"
+                                  },
+                                  "workingCopies": {
+                                    "type": "string",
+                                    "enum": [
+                                      "keep",
+                                      "clean"
+                                    ]
                                   },
                                   "connectors": {
                                     "default": [],
@@ -7548,6 +7563,255 @@
                             ],
                             "additionalProperties": false,
                             "description": "Waking its switched-off machine (#322)"
+                          },
+                          "selfUpdate": {
+                            "type": "object",
+                            "properties": {
+                              "by": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "homebrew",
+                                      "apt"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The package manager it updates itself with; null when it can't, or hasn't said"
+                              },
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "running",
+                                      "updated",
+                                      "failed"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes"
+                              },
+                              "askedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "givesUpAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Until when Spanwire waits for the newer version"
+                              },
+                              "endedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "from": {
+                                "description": "The version it ran when it was asked",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "message": {
+                                "description": "Why it failed",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "output": {
+                                "description": "The package manager's last lines, as the station sent them: plain text",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "blocked": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "presence",
+                                      "running",
+                                      "offline",
+                                      "not_reported",
+                                      "too_old",
+                                      "cannot",
+                                      "up_to_date"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Why it isn't asked to update itself now; null when it can be"
+                              }
+                            },
+                            "required": [
+                              "by",
+                              "state",
+                              "askedAt",
+                              "givesUpAt",
+                              "endedAt",
+                              "from",
+                              "message",
+                              "output",
+                              "blocked"
+                            ],
+                            "additionalProperties": false,
+                            "description": "The station updating itself (#473); update says whether a newer release is known"
+                          },
+                          "cleanUp": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kept": {
+                                    "default": [],
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "path": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 4096
+                                        },
+                                        "why": {
+                                          "default": "unknown",
+                                          "type": "string",
+                                          "enum": [
+                                            "uncommitted",
+                                            "unpushed",
+                                            "stash",
+                                            "operation",
+                                            "ignored_files",
+                                            "submodules",
+                                            "in_use",
+                                            "shared",
+                                            "needed",
+                                            "outside",
+                                            "mounted",
+                                            "remote",
+                                            "failed",
+                                            "unknown"
+                                          ]
+                                        },
+                                        "reason": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 1000
+                                        }
+                                      },
+                                      "required": [
+                                        "path",
+                                        "why",
+                                        "reason"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "last": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "at": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 100
+                                          },
+                                          "freedBytes": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "removed": {
+                                            "maxItems": 100,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "path": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 4096
+                                                },
+                                                "what": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "copy",
+                                                    "build_output"
+                                                  ]
+                                                },
+                                                "bytes": {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991
+                                                }
+                                              },
+                                              "required": [
+                                                "path",
+                                                "what",
+                                                "bytes"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "at",
+                                          "freedBytes",
+                                          "removed"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kept",
+                                  "last"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                           }
                         },
                         "required": [
@@ -7570,7 +7834,9 @@
                           "tasks",
                           "tasksAtOnce",
                           "machine",
-                          "wake"
+                          "wake",
+                          "selfUpdate",
+                          "cleanUp"
                         ],
                         "additionalProperties": false
                       }
@@ -7895,6 +8161,14 @@
                                         "type": "string",
                                         "maxLength": 20000
                                       }
+                                    },
+                                    "workingCopies": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "keep",
+                                        "clean"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -7943,6 +8217,13 @@
                                 "defaultRemoteControl": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "workingCopies": {
+                                  "type": "string",
+                                  "enum": [
+                                    "keep",
+                                    "clean"
+                                  ]
                                 },
                                 "connectors": {
                                   "default": [],
@@ -8471,6 +8752,255 @@
                           ],
                           "additionalProperties": false,
                           "description": "Waking its switched-off machine (#322)"
+                        },
+                        "selfUpdate": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "homebrew",
+                                    "apt"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The package manager it updates itself with; null when it can't, or hasn't said"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "running",
+                                    "updated",
+                                    "failed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes"
+                            },
+                            "askedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "givesUpAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Until when Spanwire waits for the newer version"
+                            },
+                            "endedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "from": {
+                              "description": "The version it ran when it was asked",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "message": {
+                              "description": "Why it failed",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "output": {
+                              "description": "The package manager's last lines, as the station sent them: plain text",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "blocked": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "presence",
+                                    "running",
+                                    "offline",
+                                    "not_reported",
+                                    "too_old",
+                                    "cannot",
+                                    "up_to_date"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Why it isn't asked to update itself now; null when it can be"
+                            }
+                          },
+                          "required": [
+                            "by",
+                            "state",
+                            "askedAt",
+                            "givesUpAt",
+                            "endedAt",
+                            "from",
+                            "message",
+                            "output",
+                            "blocked"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The station updating itself (#473); update says whether a newer release is known"
+                        },
+                        "cleanUp": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kept": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "why": {
+                                        "default": "unknown",
+                                        "type": "string",
+                                        "enum": [
+                                          "uncommitted",
+                                          "unpushed",
+                                          "stash",
+                                          "operation",
+                                          "ignored_files",
+                                          "submodules",
+                                          "in_use",
+                                          "shared",
+                                          "needed",
+                                          "outside",
+                                          "mounted",
+                                          "remote",
+                                          "failed",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "reason": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "path",
+                                      "why",
+                                      "reason"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "last": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100
+                                        },
+                                        "freedBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "removed": {
+                                          "maxItems": 100,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "path": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 4096
+                                              },
+                                              "what": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "copy",
+                                                  "build_output"
+                                                ]
+                                              },
+                                              "bytes": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "required": [
+                                              "path",
+                                              "what",
+                                              "bytes"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "freedBytes",
+                                        "removed"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kept",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                         }
                       },
                       "required": [
@@ -8493,7 +9023,9 @@
                         "tasks",
                         "tasksAtOnce",
                         "machine",
-                        "wake"
+                        "wake",
+                        "selfUpdate",
+                        "cleanUp"
                       ],
                       "additionalProperties": false
                     },
@@ -8970,6 +9502,14 @@
                                         "type": "string",
                                         "maxLength": 20000
                                       }
+                                    },
+                                    "workingCopies": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "keep",
+                                        "clean"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -9018,6 +9558,13 @@
                                 "defaultRemoteControl": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "workingCopies": {
+                                  "type": "string",
+                                  "enum": [
+                                    "keep",
+                                    "clean"
+                                  ]
                                 },
                                 "connectors": {
                                   "default": [],
@@ -9546,6 +10093,255 @@
                           ],
                           "additionalProperties": false,
                           "description": "Waking its switched-off machine (#322)"
+                        },
+                        "selfUpdate": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "homebrew",
+                                    "apt"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The package manager it updates itself with; null when it can't, or hasn't said"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "running",
+                                    "updated",
+                                    "failed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes"
+                            },
+                            "askedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "givesUpAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Until when Spanwire waits for the newer version"
+                            },
+                            "endedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "from": {
+                              "description": "The version it ran when it was asked",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "message": {
+                              "description": "Why it failed",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "output": {
+                              "description": "The package manager's last lines, as the station sent them: plain text",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "blocked": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "presence",
+                                    "running",
+                                    "offline",
+                                    "not_reported",
+                                    "too_old",
+                                    "cannot",
+                                    "up_to_date"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Why it isn't asked to update itself now; null when it can be"
+                            }
+                          },
+                          "required": [
+                            "by",
+                            "state",
+                            "askedAt",
+                            "givesUpAt",
+                            "endedAt",
+                            "from",
+                            "message",
+                            "output",
+                            "blocked"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The station updating itself (#473); update says whether a newer release is known"
+                        },
+                        "cleanUp": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kept": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "why": {
+                                        "default": "unknown",
+                                        "type": "string",
+                                        "enum": [
+                                          "uncommitted",
+                                          "unpushed",
+                                          "stash",
+                                          "operation",
+                                          "ignored_files",
+                                          "submodules",
+                                          "in_use",
+                                          "shared",
+                                          "needed",
+                                          "outside",
+                                          "mounted",
+                                          "remote",
+                                          "failed",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "reason": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "path",
+                                      "why",
+                                      "reason"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "last": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100
+                                        },
+                                        "freedBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "removed": {
+                                          "maxItems": 100,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "path": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 4096
+                                              },
+                                              "what": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "copy",
+                                                  "build_output"
+                                                ]
+                                              },
+                                              "bytes": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "required": [
+                                              "path",
+                                              "what",
+                                              "bytes"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "freedBytes",
+                                        "removed"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kept",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                         }
                       },
                       "required": [
@@ -9568,7 +10364,9 @@
                         "tasks",
                         "tasksAtOnce",
                         "machine",
-                        "wake"
+                        "wake",
+                        "selfUpdate",
+                        "cleanUp"
                       ],
                       "additionalProperties": false
                     }
@@ -10472,6 +11270,14 @@
                                         "type": "string",
                                         "maxLength": 20000
                                       }
+                                    },
+                                    "workingCopies": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "keep",
+                                        "clean"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -10520,6 +11326,13 @@
                                 "defaultRemoteControl": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "workingCopies": {
+                                  "type": "string",
+                                  "enum": [
+                                    "keep",
+                                    "clean"
+                                  ]
                                 },
                                 "connectors": {
                                   "default": [],
@@ -11048,6 +11861,255 @@
                           ],
                           "additionalProperties": false,
                           "description": "Waking its switched-off machine (#322)"
+                        },
+                        "selfUpdate": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "homebrew",
+                                    "apt"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The package manager it updates itself with; null when it can't, or hasn't said"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "running",
+                                    "updated",
+                                    "failed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes"
+                            },
+                            "askedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "givesUpAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Until when Spanwire waits for the newer version"
+                            },
+                            "endedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "from": {
+                              "description": "The version it ran when it was asked",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "message": {
+                              "description": "Why it failed",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "output": {
+                              "description": "The package manager's last lines, as the station sent them: plain text",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "blocked": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "presence",
+                                    "running",
+                                    "offline",
+                                    "not_reported",
+                                    "too_old",
+                                    "cannot",
+                                    "up_to_date"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Why it isn't asked to update itself now; null when it can be"
+                            }
+                          },
+                          "required": [
+                            "by",
+                            "state",
+                            "askedAt",
+                            "givesUpAt",
+                            "endedAt",
+                            "from",
+                            "message",
+                            "output",
+                            "blocked"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The station updating itself (#473); update says whether a newer release is known"
+                        },
+                        "cleanUp": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kept": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "why": {
+                                        "default": "unknown",
+                                        "type": "string",
+                                        "enum": [
+                                          "uncommitted",
+                                          "unpushed",
+                                          "stash",
+                                          "operation",
+                                          "ignored_files",
+                                          "submodules",
+                                          "in_use",
+                                          "shared",
+                                          "needed",
+                                          "outside",
+                                          "mounted",
+                                          "remote",
+                                          "failed",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "reason": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "path",
+                                      "why",
+                                      "reason"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "last": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100
+                                        },
+                                        "freedBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "removed": {
+                                          "maxItems": 100,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "path": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 4096
+                                              },
+                                              "what": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "copy",
+                                                  "build_output"
+                                                ]
+                                              },
+                                              "bytes": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "required": [
+                                              "path",
+                                              "what",
+                                              "bytes"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "freedBytes",
+                                        "removed"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kept",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                         }
                       },
                       "required": [
@@ -11070,7 +12132,9 @@
                         "tasks",
                         "tasksAtOnce",
                         "machine",
-                        "wake"
+                        "wake",
+                        "selfUpdate",
+                        "cleanUp"
                       ],
                       "additionalProperties": false
                     },
@@ -11208,6 +12272,14 @@
                   "defaultRemoteControl": {
                     "description": "Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.",
                     "type": "boolean"
+                  },
+                  "workingCopies": {
+                    "type": "string",
+                    "enum": [
+                      "keep",
+                      "clean"
+                    ],
+                    "description": "What a finished session (its task done or cancelled, or archived) leaves of the Git clones and worktrees it made on the station's machine: keep, the default, leaves them and removes only the build output of those unused for 14 days; clean removes the whole copy, unless something exists only there. The machine's own configuration may allow less. Needs a station that reports it."
                   }
                 }
               }
@@ -11255,6 +12327,13 @@
                         "defaultRemoteControl": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "workingCopies": {
+                          "type": "string",
+                          "enum": [
+                            "keep",
+                            "clean"
+                          ]
                         }
                       },
                       "required": [
@@ -11869,6 +12948,123 @@
         }
       }
     },
+    "/stations/{station}/update": {
+      "post": {
+        "operationId": "updateStation",
+        "summary": "Have a station update itself to the latest release through its own package manager (Homebrew or apt)",
+        "description": "The REST counterpart of the MCP tool `update_station`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station",
+            "in": "path",
+            "required": true,
+            "description": "The station's name or id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "It started; the station's selfUpdate says how it goes, and the station restarts with the new version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "station": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "const": "running"
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "The version it runs now"
+                    },
+                    "askedAt": {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    },
+                    "givesUpAt": {
+                      "type": "string",
+                      "description": "When Spanwire stops waiting for the station to come back with a newer version"
+                    }
+                  },
+                  "required": [
+                    "station",
+                    "state",
+                    "from",
+                    "askedAt",
+                    "givesUpAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sessions": {
       "get": {
         "operationId": "listSessions",
@@ -12101,6 +13297,14 @@
                                           "type": "string",
                                           "maxLength": 20000
                                         }
+                                      },
+                                      "workingCopies": {
+                                        "type": "string",
+                                        "enum": [
+                                          "off",
+                                          "keep",
+                                          "clean"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -12149,6 +13353,13 @@
                                   "defaultRemoteControl": {
                                     "default": false,
                                     "type": "boolean"
+                                  },
+                                  "workingCopies": {
+                                    "type": "string",
+                                    "enum": [
+                                      "keep",
+                                      "clean"
+                                    ]
                                   },
                                   "connectors": {
                                     "default": [],
@@ -12677,6 +13888,255 @@
                             ],
                             "additionalProperties": false,
                             "description": "Waking its switched-off machine (#322)"
+                          },
+                          "selfUpdate": {
+                            "type": "object",
+                            "properties": {
+                              "by": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "homebrew",
+                                      "apt"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The package manager it updates itself with; null when it can't, or hasn't said"
+                              },
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "running",
+                                      "updated",
+                                      "failed"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The update asked for last: running, updated once it came back with a newer version, failed when the station said so or none came within 10 minutes"
+                              },
+                              "askedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "givesUpAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Until when Spanwire waits for the newer version"
+                              },
+                              "endedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "from": {
+                                "description": "The version it ran when it was asked",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "message": {
+                                "description": "Why it failed",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "output": {
+                                "description": "The package manager's last lines, as the station sent them: plain text",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "blocked": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "presence",
+                                      "running",
+                                      "offline",
+                                      "not_reported",
+                                      "too_old",
+                                      "cannot",
+                                      "up_to_date"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Why it isn't asked to update itself now; null when it can be"
+                              }
+                            },
+                            "required": [
+                              "by",
+                              "state",
+                              "askedAt",
+                              "givesUpAt",
+                              "endedAt",
+                              "from",
+                              "message",
+                              "output",
+                              "blocked"
+                            ],
+                            "additionalProperties": false,
+                            "description": "The station updating itself (#473); update says whether a newer release is known"
+                          },
+                          "cleanUp": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kept": {
+                                    "default": [],
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "path": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 4096
+                                        },
+                                        "why": {
+                                          "default": "unknown",
+                                          "type": "string",
+                                          "enum": [
+                                            "uncommitted",
+                                            "unpushed",
+                                            "stash",
+                                            "operation",
+                                            "ignored_files",
+                                            "submodules",
+                                            "in_use",
+                                            "shared",
+                                            "needed",
+                                            "outside",
+                                            "mounted",
+                                            "remote",
+                                            "failed",
+                                            "unknown"
+                                          ]
+                                        },
+                                        "reason": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 1000
+                                        }
+                                      },
+                                      "required": [
+                                        "path",
+                                        "why",
+                                        "reason"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "last": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "at": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 100
+                                          },
+                                          "freedBytes": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "removed": {
+                                            "maxItems": 100,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "path": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 4096
+                                                },
+                                                "what": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "copy",
+                                                    "build_output"
+                                                  ]
+                                                },
+                                                "bytes": {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991
+                                                }
+                                              },
+                                              "required": [
+                                                "path",
+                                                "what",
+                                                "bytes"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "at",
+                                          "freedBytes",
+                                          "removed"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kept",
+                                  "last"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                           }
                         },
                         "required": [
@@ -12699,7 +14159,9 @@
                           "tasks",
                           "tasksAtOnce",
                           "machine",
-                          "wake"
+                          "wake",
+                          "selfUpdate",
+                          "cleanUp"
                         ],
                         "additionalProperties": false
                       }
@@ -17654,6 +19116,7 @@
                 "set_up_key.create",
                 "set_up_key.revoke",
                 "station.wake",
+                "station.update",
                 "station.revoke",
                 "station.online",
                 "station.offline",
@@ -17757,6 +19220,7 @@
                               "set_up_key.create",
                               "set_up_key.revoke",
                               "station.wake",
+                              "station.update",
                               "station.revoke",
                               "station.online",
                               "station.offline",
@@ -18216,6 +19680,7 @@
                           "set_up_key.create",
                           "set_up_key.revoke",
                           "station.wake",
+                          "station.update",
                           "station.revoke",
                           "station.online",
                           "station.offline",
