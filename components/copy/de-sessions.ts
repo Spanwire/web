@@ -5,6 +5,7 @@ import { DE_HELD } from "./de-held";
 import { DE_SETTINGS } from "./de-settings";
 import { DE_TASKS } from "./de-tasks";
 import { DE_UPDATE } from "./de-update";
+import { DE_SESSIONS_SET_UP_KEYS } from "./de-set-up-keys";
 import { DE_WAKE } from "./de-wake";
 
 const ADD_STATION = "Station hinzufügen";
@@ -17,6 +18,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   ...DE_UPDATE,
   ...DE_CLEAN_UP,
   ...DE_WAKE,
+  ...DE_SESSIONS_SET_UP_KEYS,
   taskSetting: DE_TASKS.setting,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",

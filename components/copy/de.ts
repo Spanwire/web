@@ -6,6 +6,7 @@ import { DE_NOTIFICATIONS } from "./de-notifications";
 import { DE_PAIR } from "./de-pair";
 import { DE_SESSION } from "./de-session";
 import { DE_SESSIONS } from "./de-sessions";
+import { DE_SET_UP_KEYS } from "./de-set-up-keys";
 import { DE_TASKS } from "./de-tasks";
 
 /** The web app's German strings, typed against the English ones so none is missing. */
@@ -148,4 +149,5 @@ export const DE: Copy = {
   notifications: DE_NOTIFICATIONS,
   tasks: DE_TASKS,
   pair: DE_PAIR,
+  setUpKeys: DE_SET_UP_KEYS,
 };

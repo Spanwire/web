@@ -4,6 +4,7 @@ import { EN_HELD } from "./en-held";
 import { EN_SETTINGS } from "./en-settings";
 import { EN_TASKS } from "./en-tasks";
 import { EN_UPDATE } from "./en-update";
+import { EN_SESSIONS_SET_UP_KEYS } from "./en-set-up-keys";
 import { EN_WAKE } from "./en-wake";
 
 /** The English copy of the Stations page. */
@@ -14,6 +15,7 @@ export const EN_SESSIONS = {
   ...EN_UPDATE,
   ...EN_CLEAN_UP,
   ...EN_WAKE,
+  ...EN_SESSIONS_SET_UP_KEYS,
   taskSetting: EN_TASKS.setting,
   title: "Stations",
   summary: "{sessions} sessions on {stations} stations",
