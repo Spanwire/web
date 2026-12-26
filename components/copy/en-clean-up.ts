@@ -1,6 +1,7 @@
-/** The English copy of what the last clean-up did (#68). */
+/** The English copy of what the last clean-up did (#68), and the note at Archive that the working copies go too. */
 export const EN_CLEAN_UP = {
   cleanUpTitle: "Last clean-up",
+  archivedCleared: "On stations that clean up, the working copies go too.",
   cleanUpNothingYet: "Nothing went yet.",
   cleanUpRan: "The last clean-up ran {when} and freed {freed}.",
   cleanUpRemoved: "Removed:",

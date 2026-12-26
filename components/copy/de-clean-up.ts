@@ -1,6 +1,7 @@
-/** Die deutschen Wörter dazu, was die letzte Aufräumung getan hat (#68). */
+/** Die deutschen Wörter dazu, was die letzte Aufräumung getan hat (#68), und der Hinweis beim Archivieren, dass die Arbeitskopien mit gehen. */
 export const DE_CLEAN_UP = {
   cleanUpTitle: "Letztes Aufräumen",
+  archivedCleared: "Auf Stationen, die aufräumen, gehen die Arbeitskopien ebenfalls weg.",
   cleanUpNothingYet: "Bisher ist nichts aufgeräumt worden.",
   cleanUpRan: "Die letzte Aufräumung war {when} und hat {freed} freigesetzt.",
   cleanUpRemoved: "Entfernt:",
