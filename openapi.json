@@ -7474,6 +7474,80 @@
                               "number",
                               "null"
                             ]
+                          },
+                          "machine": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "wake": {
+                            "type": "object",
+                            "properties": {
+                              "forTasks": {
+                                "type": "boolean",
+                                "description": "Whether a waiting task may wake its machine"
+                              },
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "waking",
+                                      "failed"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "waking until its station connects; failed once it hasn't within 5 minutes"
+                              },
+                              "askedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "blocked": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "online",
+                                      "presence",
+                                      "no_address",
+                                      "no_helper"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Why its machine can't be woken now; null when it can"
+                              },
+                              "message": {
+                                "description": "What can keep it from waking, once it failed",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "forTasks",
+                              "state",
+                              "askedAt",
+                              "blocked",
+                              "message"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Waking its switched-off machine (#322)"
                           }
                         },
                         "required": [
@@ -7494,7 +7568,9 @@
                           "leftovers",
                           "failingSources",
                           "tasks",
-                          "tasksAtOnce"
+                          "tasksAtOnce",
+                          "machine",
+                          "wake"
                         ],
                         "additionalProperties": false
                       }
@@ -8321,6 +8397,80 @@
                             "number",
                             "null"
                           ]
+                        },
+                        "machine": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "wake": {
+                          "type": "object",
+                          "properties": {
+                            "forTasks": {
+                              "type": "boolean",
+                              "description": "Whether a waiting task may wake its machine"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "waking",
+                                    "failed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "waking until its station connects; failed once it hasn't within 5 minutes"
+                            },
+                            "askedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "blocked": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "online",
+                                    "presence",
+                                    "no_address",
+                                    "no_helper"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Why its machine can't be woken now; null when it can"
+                            },
+                            "message": {
+                              "description": "What can keep it from waking, once it failed",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "forTasks",
+                            "state",
+                            "askedAt",
+                            "blocked",
+                            "message"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Waking its switched-off machine (#322)"
                         }
                       },
                       "required": [
@@ -8341,7 +8491,9 @@
                         "leftovers",
                         "failingSources",
                         "tasks",
-                        "tasksAtOnce"
+                        "tasksAtOnce",
+                        "machine",
+                        "wake"
                       ],
                       "additionalProperties": false
                     },
@@ -9320,6 +9472,80 @@
                             "number",
                             "null"
                           ]
+                        },
+                        "machine": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "wake": {
+                          "type": "object",
+                          "properties": {
+                            "forTasks": {
+                              "type": "boolean",
+                              "description": "Whether a waiting task may wake its machine"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "waking",
+                                    "failed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "waking until its station connects; failed once it hasn't within 5 minutes"
+                            },
+                            "askedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "blocked": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "online",
+                                    "presence",
+                                    "no_address",
+                                    "no_helper"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Why its machine can't be woken now; null when it can"
+                            },
+                            "message": {
+                              "description": "What can keep it from waking, once it failed",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "forTasks",
+                            "state",
+                            "askedAt",
+                            "blocked",
+                            "message"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Waking its switched-off machine (#322)"
                         }
                       },
                       "required": [
@@ -9340,7 +9566,9 @@
                         "leftovers",
                         "failingSources",
                         "tasks",
-                        "tasksAtOnce"
+                        "tasksAtOnce",
+                        "machine",
+                        "wake"
                       ],
                       "additionalProperties": false
                     }
@@ -9751,7 +9979,7 @@
     "/stations/{station}/install": {
       "patch": {
         "operationId": "editStation",
-        "summary": "Edit a station: its name, what its install command carries and its setting for tasks",
+        "summary": "Edit a station: its name, what its install command carries, its settings for tasks and its machine's name",
         "description": "The REST counterpart of the MCP tool `edit_station`.",
         "tags": [
           "Stations"
@@ -9846,6 +10074,22 @@
                       }
                     ],
                     "description": "The most tasks Spanwire runs on this station at once (1-20); null (the default): as many as the station says it has room for, at most 8. A number never takes more than the station has room for."
+                  },
+                  "machine": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The machine the station runs on, as its person calls it; stations with the same machine are shown together. Empty: the station stands alone."
+                  },
+                  "wakeForTasks": {
+                    "description": "Whether Spanwire may wake this station's machine (Wake-on-LAN) when a task waits because only stations that are offline would take it (#322). Off by default. Another online station of yours in the same network sends the packet.",
+                    "type": "boolean"
                   }
                 }
               }
@@ -9854,7 +10098,7 @@
         },
         "responses": {
           "200": {
-            "description": "The station's name, install fields and setting for tasks",
+            "description": "The station's name, install fields, settings for tasks and machine's name",
             "content": {
               "application/json": {
                 "schema": {
@@ -9911,6 +10155,15 @@
                         "number",
                         "null"
                       ]
+                    },
+                    "machine": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "wakeForTasks": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -9919,7 +10172,9 @@
                     "was",
                     "install",
                     "tasks",
-                    "tasksAtOnce"
+                    "tasksAtOnce",
+                    "machine",
+                    "wakeForTasks"
                   ],
                   "additionalProperties": false
                 }
@@ -10719,6 +10974,80 @@
                             "number",
                             "null"
                           ]
+                        },
+                        "machine": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "wake": {
+                          "type": "object",
+                          "properties": {
+                            "forTasks": {
+                              "type": "boolean",
+                              "description": "Whether a waiting task may wake its machine"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "waking",
+                                    "failed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "waking until its station connects; failed once it hasn't within 5 minutes"
+                            },
+                            "askedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "blocked": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "online",
+                                    "presence",
+                                    "no_address",
+                                    "no_helper"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Why its machine can't be woken now; null when it can"
+                            },
+                            "message": {
+                              "description": "What can keep it from waking, once it failed",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "forTasks",
+                            "state",
+                            "askedAt",
+                            "blocked",
+                            "message"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Waking its switched-off machine (#322)"
                         }
                       },
                       "required": [
@@ -10739,7 +11068,9 @@
                         "leftovers",
                         "failingSources",
                         "tasks",
-                        "tasksAtOnce"
+                        "tasksAtOnce",
+                        "machine",
+                        "wake"
                       ],
                       "additionalProperties": false
                     },
@@ -11362,6 +11693,123 @@
                   },
                   "required": [
                     "refreshed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stations/{station}/wake": {
+      "post": {
+        "operationId": "wakeStation",
+        "summary": "Wake an offline station's machine: another station in its network sends a Wake-on-LAN packet",
+        "description": "The REST counterpart of the MCP tool `wake_station`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station",
+            "in": "path",
+            "required": true,
+            "description": "The station's name or id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The packet was sent; the machine is waking until its station connects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "station": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "const": "waking"
+                    },
+                    "sentBy": {
+                      "type": "string",
+                      "description": "The station that sent the packet"
+                    },
+                    "askedAt": {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    },
+                    "givesUpAt": {
+                      "type": "string",
+                      "description": "When Spanwire stops waiting for the station to connect"
+                    }
+                  },
+                  "required": [
+                    "station",
+                    "state",
+                    "sentBy",
+                    "askedAt",
+                    "givesUpAt"
                   ],
                   "additionalProperties": false
                 }
@@ -12155,6 +12603,80 @@
                               "number",
                               "null"
                             ]
+                          },
+                          "machine": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "wake": {
+                            "type": "object",
+                            "properties": {
+                              "forTasks": {
+                                "type": "boolean",
+                                "description": "Whether a waiting task may wake its machine"
+                              },
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "waking",
+                                      "failed"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "waking until its station connects; failed once it hasn't within 5 minutes"
+                              },
+                              "askedAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 8601 time"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "blocked": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "online",
+                                      "presence",
+                                      "no_address",
+                                      "no_helper"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Why its machine can't be woken now; null when it can"
+                              },
+                              "message": {
+                                "description": "What can keep it from waking, once it failed",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "forTasks",
+                              "state",
+                              "askedAt",
+                              "blocked",
+                              "message"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Waking its switched-off machine (#322)"
                           }
                         },
                         "required": [
@@ -12175,7 +12697,9 @@
                           "leftovers",
                           "failingSources",
                           "tasks",
-                          "tasksAtOnce"
+                          "tasksAtOnce",
+                          "machine",
+                          "wake"
                         ],
                         "additionalProperties": false
                       }
@@ -17125,6 +17649,11 @@
                 "station.rename",
                 "station.reissue",
                 "station.settings",
+                "station.set_up",
+                "station.set_up_again",
+                "set_up_key.create",
+                "set_up_key.revoke",
+                "station.wake",
                 "station.revoke",
                 "station.online",
                 "station.offline",
@@ -17223,6 +17752,11 @@
                               "station.rename",
                               "station.reissue",
                               "station.settings",
+                              "station.set_up",
+                              "station.set_up_again",
+                              "set_up_key.create",
+                              "set_up_key.revoke",
+                              "station.wake",
                               "station.revoke",
                               "station.online",
                               "station.offline",
@@ -17677,6 +18211,11 @@
                           "station.rename",
                           "station.reissue",
                           "station.settings",
+                          "station.set_up",
+                          "station.set_up_again",
+                          "set_up_key.create",
+                          "set_up_key.revoke",
+                          "station.wake",
                           "station.revoke",
                           "station.online",
                           "station.offline",
@@ -17889,7 +18428,7 @@
     "/me/push": {
       "get": {
         "operationId": "readPush",
-        "summary": "The server's push key (null when push is off) and your devices with push on",
+        "summary": "The server's push key (null when Web Push is off), whether it pushes to iPhones, and your devices with push on",
         "tags": [
           "You"
         ],
@@ -17912,6 +18451,10 @@
                         "null"
                       ]
                     },
+                    "apple": {
+                      "type": "boolean",
+                      "description": "Whether this server sends notifications to iPhones"
+                    },
                     "devices": {
                       "type": "array",
                       "items": {
@@ -17920,8 +18463,42 @@
                           "id": {
                             "type": "string"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "web",
+                              "apple"
+                            ],
+                            "description": "web: a browser, through Web Push; apple: an iPhone, through Apple's push service"
+                          },
                           "endpoint": {
-                            "type": "string"
+                            "description": "A browser's push endpoint; null for an iPhone",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "token": {
+                            "description": "An iPhone's device token, in hex; null for a browser",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "environment": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "development",
+                                  "production"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Which of Apple's push services the token is for; null for a browser"
                           },
                           "lang": {
                             "type": "string"
@@ -17933,7 +18510,10 @@
                         },
                         "required": [
                           "id",
+                          "kind",
                           "endpoint",
+                          "token",
+                          "environment",
                           "lang",
                           "createdAt"
                         ],
@@ -17943,6 +18523,7 @@
                   },
                   "required": [
                     "publicKey",
+                    "apple",
                     "devices"
                   ],
                   "additionalProperties": false
@@ -18240,10 +18821,350 @@
         }
       }
     },
+    "/me/push/devices/{device}": {
+      "delete": {
+        "operationId": "removePushDevice",
+        "summary": "Remove one of your devices with push on, a browser or an iPhone; no error when it is gone already",
+        "tags": [
+          "You"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "device",
+            "in": "path",
+            "required": true,
+            "description": "The device's id, from readPush's devices",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the device had push on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/push/apple": {
+      "post": {
+        "operationId": "turnOnApplePush",
+        "summary": "Turn notifications on for an iPhone, from its device token at Apple's push service",
+        "tags": [
+          "You"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2}){32,100}$",
+                    "description": "The iPhone's device token from Apple's push service, in hex."
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "development",
+                      "production"
+                    ],
+                    "description": "Which of Apple's push services the token is for: development for a development build, production for a released app (TestFlight included)."
+                  },
+                  "lang": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "description": "The language the device's notifications are written in (en or de)."
+                  }
+                },
+                "required": [
+                  "token",
+                  "environment",
+                  "lang"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "turnOffApplePush",
+        "summary": "Turn notifications off for an iPhone; no error when they were off",
+        "tags": [
+          "You"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2}){32,100}$",
+                    "description": "The iPhone's device token from Apple's push service, in hex."
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Whether the device had push on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/push/test": {
       "post": {
         "operationId": "testPush",
-        "summary": "Send a device the test notification",
+        "summary": "Send one of your devices the test notification: a browser by its endpoint, or any device by its id",
         "tags": [
           "You"
         ],
@@ -18264,11 +19185,14 @@
                     "minLength": 1,
                     "maxLength": 2000,
                     "description": "The device's push endpoint, from its browser's push subscription."
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "A device's id, from readPush's devices."
                   }
-                },
-                "required": [
-                  "endpoint"
-                ]
+                }
               }
             }
           }
@@ -23734,6 +24658,608 @@
           },
           "401": {
             "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/set-up-keys": {
+      "get": {
+        "operationId": "listSetUpKeys",
+        "summary": "Your set-up keys and your organizations', newest first, with the stations each added",
+        "description": "The REST counterpart of the MCP tool `list_set_up_keys`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The keys, never the keys themselves",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "prefix": {
+                            "type": "string",
+                            "description": "The first characters of the key after swset_"
+                          },
+                          "owner": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "person",
+                                  "org"
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Whom its stations belong to"
+                          },
+                          "madeBy": {
+                            "description": "The handle of who made it; null once their account is gone",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "expired",
+                              "revoked",
+                              "used_up",
+                              "maker_left"
+                            ],
+                            "description": "active, or why it adds no station; maker_left: who made it is gone or no admin of the organization any more"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "description": "An ISO 8601 time"
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "description": "An ISO 8601 time"
+                          },
+                          "revokedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "description": "An ISO 8601 time"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "maxStations": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "added": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "How many stations it ever added, those revoked since included"
+                          },
+                          "stations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "addedAt": {
+                                  "type": "string",
+                                  "description": "An ISO 8601 time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "addedAt"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "The stations it added that still exist"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "prefix",
+                          "owner",
+                          "madeBy",
+                          "state",
+                          "createdAt",
+                          "expiresAt",
+                          "revokedAt",
+                          "maxStations",
+                          "added",
+                          "stations"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSetUpKey",
+        "summary": "Make a set-up key, with which machines add their own stations; the key is in the answer once",
+        "description": "The REST counterpart of the MCP tool `create_set_up_key`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "What the set-up key is for, so its owner recognizes it in the list (e.g. \"Ansible, new racks\").",
+                    "type": "string"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "An organization's id."
+                  },
+                  "expiresInDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90,
+                    "description": "Days until the set-up key stops adding stations (1-90, default 30). Stations it added stay."
+                  },
+                  "maxStations": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "description": "How many stations the set-up key may add in all (1-1000, default 50)."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The key, once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "setUpKey": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "The first characters of the key after swset_"
+                        },
+                        "owner": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "person",
+                                "org"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Whom its stations belong to"
+                        },
+                        "madeBy": {
+                          "description": "The handle of who made it; null once their account is gone",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "expired",
+                            "revoked",
+                            "used_up",
+                            "maker_left"
+                          ],
+                          "description": "active, or why it adds no station; maker_left: who made it is gone or no admin of the organization any more"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "An ISO 8601 time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "maxStations": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "added": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "How many stations it ever added, those revoked since included"
+                        },
+                        "stations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "addedAt": {
+                                "type": "string",
+                                "description": "An ISO 8601 time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "addedAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "The stations it added that still exist"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "prefix",
+                        "owner",
+                        "madeBy",
+                        "state",
+                        "createdAt",
+                        "expiresAt",
+                        "revokedAt",
+                        "maxStations",
+                        "added",
+                        "stations"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "setUpKey",
+                    "key"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/set-up-keys/{setUpKey}": {
+      "delete": {
+        "operationId": "revokeSetUpKey",
+        "summary": "Revoke a set-up key: it adds no more stations; those it added stay connected until each is revoked",
+        "description": "The REST counterpart of the MCP tool `revoke_set_up_key`.",
+        "tags": [
+          "Stations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "setUpKey",
+            "in": "path",
+            "required": true,
+            "description": "The set-up key's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked, with the stations that stay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revoked": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "stillConnected": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "addedAt": {
+                            "type": "string",
+                            "description": "An ISO 8601 time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "addedAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The stations it added: they keep their tokens until each is revoked"
+                    }
+                  },
+                  "required": [
+                    "revoked",
+                    "name",
+                    "stillConnected"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
             "content": {
               "application/json": {
                 "schema": {

@@ -11,6 +11,8 @@ export const EN_SETTINGS = {
   stationSettingsBody:
     "How the station is set up on its machine. Only Spanwire uses the name, which changes at once; nothing changes on the server, and its sessions keep running.",
   stationSettings: "Station settings",
+  machine: "Machine",
+  machineHint: "Stations with the same machine are shown together.",
   defaultOutside: "The default folder {folder} is not inside an allowed folder, so a session started without a folder is refused.",
   sessionSettingsSave: "Save session settings",
   sessionSettingsPresence: "{name} keeps its sessions on its machine, so their settings are changed there.",

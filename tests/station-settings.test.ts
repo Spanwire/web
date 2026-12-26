@@ -46,6 +46,7 @@ const station = (more: Partial<StationView> = {}) =>
     name: "box",
     boundary: "connected",
     online: true,
+    machine: null,
     install: { startDir: null, claudeCommand: null, claudeConfigDir: null },
     host: HOST,
     ...more,
@@ -103,7 +104,7 @@ describe("the settings dialog's parts", () => {
   });
 
   it("draws the station settings with the default folder, the reinstall note, and the station's folder while it differs", () => {
-    const props = { setData: noop, onReissue: noop, say: noop, t: T };
+    const props = { stations: [], setData: noop, onReissue: noop, say: noop, t: T };
     const same = renderToStaticMarkup(createElement(StationPart, { station: station(), ...props }));
     expect(same).toContain(T.stationSettings);
     expect(same).toContain(T.startDir);
