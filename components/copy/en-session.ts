@@ -83,6 +83,8 @@ export const EN_SESSION = {
   cancelled: "Cancelled the turn.",
   mode: "Permission mode",
   modeChanged: "It works in {mode} mode now.",
+  refused: "The agent refused this",
+  unconfirmed: "This may not have arrived: the connection broke while it was sent.",
   reload: "Reload",
   remoteControlItem: "On claude.ai (Remote Control)",
   remoteControlOn: "{name} is on claude.ai again (Remote Control on).",

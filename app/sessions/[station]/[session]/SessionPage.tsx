@@ -1,7 +1,6 @@
-// A driven session's page (#222, #319, Spanwire/web #15, #16): the page is an ACP client of its session (acp-connection.ts) over its
+// A driven session's page (#222, #319, Spanwire/web #15, #16): the page is an ACP client of its session (session-connection.ts) over its
 // SessionSource, and assistant-ui draws the conversation (useExternalStoreRuntime). Around it: what keeps it from being live, what it waits
-// on, its panels and the composer. The first history page says up to which relayed seq it goes; what comes live opens after that seq, and a
-// reconnect goes on from the last seq it got: no update lost or doubled (Review Focus 3).
+// on, its panels and the composer. After a reconnect the page reads the history anew: no update lost or doubled (Review Focus 3).
 import { AssistantRuntimeProvider } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
@@ -20,7 +19,8 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { SessionPanels } from "./SessionPanels";
 import { SessionThread } from "./SessionThread";
 import { nameOf, stoppedText } from "./name";
-import { hubSession, SESSION_SOURCE, useSessionSource, type SessionSource, type State } from "./session-source";
+import type { State } from "./session-connection";
+import { hubSession, SESSION_SOURCE, useSessionSource, type SessionSource } from "./session-source";
 import type { Timeline } from "./timeline";
 import { useSessionThread, type Live } from "./use-session-thread";
 
@@ -161,6 +161,9 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
     answeredText: t.answered,
     sent: t.sent,
     cancelled: t.cancelled,
+    modeChanged: t.modeChanged,
+    refusedText: t.refused,
+    unconfirmedText: t.unconfirmed,
   });
   const s = c.state.session;
   useFollow(source, s, initial.session.continuedAs);
@@ -188,7 +191,7 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
               session={s}
               name={nameOf(s)}
               maxText={maxText}
-              settings={<SessionSettings session={s} current={mode} entry={codingAgent} t={t} />}
+              settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
               onSend={c.send}
               onStop={c.cancel}
               t={t}

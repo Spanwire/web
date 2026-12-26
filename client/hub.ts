@@ -12,6 +12,11 @@ export type OnEvent = (event: string, data: unknown) => void;
 /** A stream's connection: connecting (again, after a drop), live, or lost for good. */
 export type StreamState = "connecting" | "live" | "lost";
 
+/** What the app tells about a WebSocket it opened for the page. */
+export type SocketEvents = { open: () => void; message: (data: string) => void; close: () => void };
+/** A WebSocket the app opened for the page. */
+export type NativeSocket = { send: (data: string) => void; close: () => void };
+
 /** The transport Spanwire's app puts on window (#318). */
 export type NativeHub = {
   /** Whether the app holds a token; "spanwire:hub" on window after every change. */
@@ -23,6 +28,10 @@ export type NativeHub = {
   request: (method: string, path: string, body?: unknown) => Promise<Reply>;
   /** Follows a stream until the returned function is called, telling `state` how its connection goes. */
   stream: (path: string, events: string[], on: OnEvent, state?: (state: StreamState) => void) => () => void;
+  /**
+   * Opens a WebSocket to the hub with the app's token, for /api/live/acp only (Spanwire/spanwire#498). An app built before it has none.
+   */
+  socket?: (path: string, on: SocketEvents) => NativeSocket;
 };
 
 declare global {

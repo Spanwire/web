@@ -85,6 +85,8 @@ export const DE_SESSION: Copy["session"] = {
   cancelled: "Zug abgebrochen.",
   mode: "Berechtigungsmodus",
   modeChanged: "Sie arbeitet jetzt im Modus {mode}.",
+  refused: "Der Agent hat das abgelehnt",
+  unconfirmed: "Vielleicht ist das nicht angekommen: Die Verbindung brach beim Senden ab.",
   reload: "Neu laden",
   remoteControlItem: "Auf claude.ai (Remote Control)",
   remoteControlOn: "{name} ist wieder auf claude.ai (Remote Control an).",

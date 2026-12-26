@@ -6,7 +6,37 @@ import type { DoorStation } from "@/client/local";
 import type { DrivenView, HistoryPage, OpenRequest, PermissionOption } from "@/client/types";
 import type { Done } from "../../run-as";
 import type { StreamState } from "@/client/hub";
-import type { Answering, Relayed, SessionEvents, SessionSource, State } from "./session-source";
+import { connectLocal } from "./local-connection";
+import type { State } from "./session-connection";
+import type { Answering, SessionSource } from "./session-source";
+
+/** A relayed ACP message, as the station sent it. */
+export type Relayed = { id?: unknown; method?: string; params?: unknown; result?: unknown; error?: { message?: string } };
+
+/**
+ * What the live part tells: the state, each relayed message with its seq, each answer to a request the session waited on with who gave it
+ * (null when unknown), `reload` when the history must be read again, and a prompt's refusal.
+ */
+export type SessionEvents = {
+  state: (s: State) => void;
+  message: (seq: number, message: Relayed) => void;
+  answered: (request: string, by: string | null) => void;
+  reload: () => void;
+  refused: (error: string) => void;
+};
+
+/** A local session: a SessionSource that also carries the conversation, as its connection takes it. */
+export type LocalSource = SessionSource & {
+  /** A page of the history before `before` (null: the newest), and the seq the live part goes on after. */
+  history: (before: string | null) => Promise<Done<{ page: HistoryPage; seq: number }>>;
+  prompt: (text: string) => Promise<Done<unknown>>;
+  /** Cancels the session's turn. */
+  cancel: () => Promise<Done<unknown>>;
+  /** Switches its permission mode. */
+  mode: (mode: string) => Promise<Done<unknown>>;
+  /** Follows what comes live after `after` (null: from now), telling `live` how the connection goes, until the returned function is called. */
+  follow: (after: number | null, on: SessionEvents, live: (s: StreamState) => void) => () => void;
+};
 
 /** A door's response frame, as the bridge resolves it. */
 type Frame = { ok?: boolean; result?: unknown; error?: string };
@@ -117,10 +147,18 @@ function openOf(view: DrivenView, seen: Map<string, OpenRequest>, answered: Set<
 }
 
 /** What following a session over its door needs of the source: its door, its state, and where relayed requests are noted. */
-type Following = { bridge: Bridge; station: string; sessionId: string; state: () => State | null; note: (m: Relayed, tell: () => void) => void };
+type Following = {
+  bridge: Bridge;
+  station: string;
+  sessionId: string;
+  state: () => State | null;
+  note: (m: Relayed, tell: () => void) => void;
+  /** The ids of the prompts sent from here: an error answering one is the agent refusing it. */
+  prompts: Set<unknown>;
+};
 
 /** Follows the session over its door: its state on every change, each relayed message, after a replay from `after` (null: its last seq). */
-function followDoor({ bridge, station, sessionId, state, note }: Following, after: number | null, on: SessionEvents, live: (s: StreamState) => void) {
+function followDoor({ bridge, station, sessionId, state, note, prompts }: Following, after: number | null, on: SessionEvents, live: (s: StreamState) => void) {
   let closed = false;
   const tell = () => {
     const s = state();
@@ -134,6 +172,9 @@ function followDoor({ bridge, station, sessionId, state, note }: Following, afte
     for (const m of batch.station === station ? batch.messages.filter(x => x.sessionId === sessionId) : []) {
       note(m.message, tell);
       on.message(m.seq, m.message);
+      if (m.message.error && prompts.delete(m.message.id)) {
+        on.refused(m.message.error.message ?? "");
+      }
     }
   });
   live("connecting");
@@ -157,7 +198,7 @@ function followDoor({ bridge, station, sessionId, state, note }: Following, afte
 }
 
 /** A session of this machine's station `station` (its door's name), by its id. */
-export function localSession(station: string, sessionId: string, bridge: Bridge = windowBridge()): SessionSource {
+export function localSession(station: string, sessionId: string, bridge: Bridge = windowBridge()): LocalSource {
   const seen = new Map<string, OpenRequest>();
   const answered = new Set<string>();
   const view = () => localView(station, bridge.stations()[station], sessionId);
@@ -167,8 +208,9 @@ export function localSession(station: string, sessionId: string, bridge: Bridge 
   };
   const acp = (message: Record<string, unknown>) => ask(bridge, station, "acp", { sessionId, message }, r => r);
   /** A request of Spanwire's own to the agent: its id says so (`sw-`), and the station relays the agent's response to it. */
-  const own = (method: string, params: Record<string, unknown>) =>
-    acp({ jsonrpc: "2.0", id: `sw-${crypto.randomUUID()}`, method, params: { sessionId, ...params } });
+  const own = (method: string, params: Record<string, unknown>, id = `sw-${crypto.randomUUID()}`) =>
+    acp({ jsonrpc: "2.0", id, method, params: { sessionId, ...params } });
+  const prompts = new Set<unknown>();
   const door = (action: string) => ask(bridge, station, action, { sessionId }, r => r);
   /** Notes what a relayed message asks, and tells the page when it is new. */
   const note = (m: Relayed, tell: () => void) => {
@@ -178,10 +220,15 @@ export function localSession(station: string, sessionId: string, bridge: Bridge 
       tell();
     }
   };
-  return {
+  const source: LocalSource = {
+    connect: client => connectLocal(source, sessionId, client),
     history: before =>
       ask(bridge, station, "history", { sessionId, before: before === null ? null : Number(before), limit: HISTORY_LIMIT }, r => pageOf(r, lastSeqOf(view()))),
-    prompt: text => own("session/prompt", { prompt: [{ type: "text", text }] }),
+    prompt: text => {
+      const id = `sw-${crypto.randomUUID()}`;
+      prompts.add(id);
+      return own("session/prompt", { prompt: [{ type: "text", text }] }, id);
+    },
     cancel: () => acp({ jsonrpc: "2.0", method: "session/cancel", params: { sessionId } }),
     answer: async a => {
       const q = state()?.requests.find(r => String(r.id) === a.request);
@@ -201,6 +248,7 @@ export function localSession(station: string, sessionId: string, bridge: Bridge 
     // The door carries no remote_control: a session here is switched on its machine, as it was started.
     remoteControl: null,
     href: id => `/local/${encodeURIComponent(station)}/${encodeURIComponent(id)}`,
-    follow: (after, on, live) => followDoor({ bridge, station, sessionId, state, note }, after, on, live),
+    follow: (after, on, live) => followDoor({ bridge, station, sessionId, state, note, prompts }, after, on, live),
   };
+  return source;
 }
