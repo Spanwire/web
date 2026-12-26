@@ -59,6 +59,18 @@ describe("a task on the board", () => {
     expect(html).toContain("Posted by marcel");
   });
 
+  it("names an agent's poster with the person behind it, and a person's own task once (Spanwire #477)", () => {
+    expect(card(task({ poster: { name: "mac-claude-1", person: "marcel" } }))).toContain("Posted by mac-claude-1 (marcel)");
+    expect(card(task({ poster: { name: "marcel", person: "marcel" } }))).toContain("Posted by marcel");
+  });
+
+  it("links a task waiting on the agent's task setting to the account (Spanwire #477)", () => {
+    const html = card(task({ waiting: { reason: "agent_limit" as const, stations: [], detail: null } }));
+    expect(html).toContain("As many sessions started by your agents&#x27; tasks are running as you allow.");
+    expect(html).toContain('href="/account"');
+    expect(html).toContain("Account settings");
+  });
+
   it("shows a finished task's state as a word, and who did it", () => {
     const html = card(task({ state: "failed", holder: HOLDER, finished_at: EIGHT }));
     expect(html).toContain(">Failed<");

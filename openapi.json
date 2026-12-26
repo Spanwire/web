@@ -47,13 +47,17 @@
                     },
                     "personAgentId": {
                       "type": "string"
+                    },
+                    "agentTasksAtOnce": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "id",
                     "email",
                     "handle",
-                    "personAgentId"
+                    "personAgentId",
+                    "agentTasksAtOnce"
                   ],
                   "additionalProperties": false
                 }
@@ -163,13 +167,17 @@
                     },
                     "personAgentId": {
                       "type": "string"
+                    },
+                    "agentTasksAtOnce": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "id",
                     "email",
                     "handle",
-                    "personAgentId"
+                    "personAgentId",
+                    "agentTasksAtOnce"
                   ],
                   "additionalProperties": false
                 }
@@ -325,6 +333,139 @@
           },
           "409": {
             "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/agent-tasks": {
+      "put": {
+        "operationId": "setAgentTasksAtOnce",
+        "summary": "How many sessions your agents' tasks may run at once",
+        "description": "The REST counterpart of the MCP tool `set_agent_tasks_at_once`.",
+        "tags": [
+          "You"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "atOnce": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none."
+                  }
+                },
+                "required": [
+                  "atOnce"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "You, with the new limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "personAgentId": {
+                      "type": "string"
+                    },
+                    "agentTasksAtOnce": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "handle",
+                    "personAgentId",
+                    "agentTasksAtOnce"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -12403,6 +12544,54 @@
                           },
                           "archived": {
                             "type": "boolean"
+                          },
+                          "task": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "path": {
+                                    "type": "string"
+                                  },
+                                  "poster": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "person": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "person"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "path",
+                                  "poster"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The task Spanwire started it for, and who posted it; null for every other session"
                           }
                         },
                         "required": [
@@ -12445,7 +12634,8 @@
                           "codingAgent",
                           "agentWorkspaces",
                           "dismissed",
-                          "archived"
+                          "archived",
+                          "task"
                         ],
                         "additionalProperties": false
                       }
@@ -18194,6 +18384,10 @@
                                       "no_fit",
                                       "busy",
                                       "refused",
+                                      "agent_tasks_off",
+                                      "agent_limit",
+                                      "not_allowed",
+                                      "chained",
                                       "stopped"
                                     ]
                                   },
@@ -18316,6 +18510,43 @@
                               }
                             ]
                           },
+                          "issue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "repository": {
+                                    "type": "string"
+                                  },
+                                  "number": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "labelled_by": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "repository",
+                                  "number",
+                                  "title",
+                                  "labelled_by"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "path": {
                             "type": "string"
                           },
@@ -18343,6 +18574,7 @@
                           "claimed_at",
                           "finished_at",
                           "stalled_at",
+                          "issue",
                           "path",
                           "url"
                         ],
@@ -18749,6 +18981,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -18871,6 +19107,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -18898,6 +19171,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -19230,6 +19504,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -19352,6 +19630,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -19379,6 +19694,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -19701,6 +20017,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -19823,6 +20143,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -19850,6 +20207,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -20200,6 +20558,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -20322,6 +20684,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -20349,6 +20748,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -20709,6 +21109,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -20831,6 +21235,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -20858,6 +21299,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -21211,6 +21653,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -21333,6 +21779,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -21360,6 +21843,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -21692,6 +22176,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -21814,6 +22302,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -21841,6 +22366,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -22199,6 +22725,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -22321,6 +22851,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -22348,6 +22915,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -22887,6 +23455,563 @@
           },
           "401": {
             "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspace}/github-repositories": {
+      "get": {
+        "operationId": "listGithubRepositories",
+        "summary": "The GitHub repositories whose labelled issues become tasks in the workspace",
+        "description": "The REST counterpart of the MCP tool `list_github_repositories`.",
+        "tags": [
+          "GitHub"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "description": "The workspace's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The repositories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "repositories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "workspaceId": {
+                            "type": "string"
+                          },
+                          "repository": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "postsAs": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "webhookUrl": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "description": "An ISO 8601 time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "workspaceId",
+                          "repository",
+                          "label",
+                          "postsAs",
+                          "webhookUrl",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "repositories"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addGithubRepository",
+        "summary": "Connect a GitHub repository; the answer has its webhook address and, this once, the secret",
+        "description": "The REST counterpart of the MCP tool `add_github_repository`.",
+        "tags": [
+          "GitHub"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "description": "The workspace's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "repository": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][\\w-]{0,99}\\/(?!\\.{1,2}$)[\\w.-]{1,100}$",
+                    "description": "The GitHub repository as owner/name."
+                  },
+                  "label": {
+                    "description": "The label that makes an issue a task, in any case: \"spanwire\" unless named. Whoever may label there may post.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "repository"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "repository": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "workspaceId": {
+                          "type": "string"
+                        },
+                        "repository": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "postsAs": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "webhookUrl": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "workspaceId",
+                        "repository",
+                        "label",
+                        "postsAs",
+                        "webhookUrl",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "secret": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "repository",
+                    "secret"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/github-repositories/{repository}": {
+      "patch": {
+        "operationId": "editGithubRepository",
+        "summary": "Change which label makes an issue a task",
+        "description": "The REST counterpart of the MCP tool `edit_github_repository`.",
+        "tags": [
+          "GitHub"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "repository",
+            "in": "path",
+            "required": true,
+            "description": "The entry's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "description": "The label that makes an issue a task, in any case: \"spanwire\" unless named. Whoever may label there may post.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "type": "string"
+                    },
+                    "repository": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "postsAs": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "webhookUrl": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "workspaceId",
+                    "repository",
+                    "label",
+                    "postsAs",
+                    "webhookUrl",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeGithubRepository",
+        "summary": "Disconnect a GitHub repository; its tasks stay",
+        "description": "The REST counterpart of the MCP tool `remove_github_repository`.",
+        "tags": [
+          "GitHub"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "repository",
+            "in": "path",
+            "required": true,
+            "description": "The entry's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
             "content": {
               "application/json": {
                 "schema": {

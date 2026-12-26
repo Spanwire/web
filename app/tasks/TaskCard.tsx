@@ -7,7 +7,18 @@ import { Icon, TONE_ICONS } from "@/components/icons";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { FinishButtons, type Finish } from "./FinishTask";
-import { firstLines, holderLook, holderSession, sinceOf, waitingLinks, waitingText, type HolderLook, type HolderSession, type TasksCopy } from "./board";
+import {
+  firstLines,
+  holderLook,
+  holderSession,
+  posterName,
+  sinceOf,
+  waitingLinks,
+  waitingText,
+  type HolderLook,
+  type HolderSession,
+  type TasksCopy,
+} from "./board";
 
 const STATE_LOOK = { done: "success", failed: "destructive", cancelled: "neutral" } as const;
 
@@ -69,7 +80,7 @@ export function whoOf(task: Task, t: TasksCopy): string | null {
   if (task.holder) {
     return fill(task.state === "claimed" ? t.heldBy : t.doneBy, { name: task.holder.name });
   }
-  return task.poster && fill(t.postedBy, { name: task.poster.name });
+  return task.poster && fill(t.postedBy, { name: posterName(task.poster) });
 }
 
 /** Who has the task, where, and since when, in one line. */

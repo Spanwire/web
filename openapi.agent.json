@@ -1381,6 +1381,10 @@
                                       "no_fit",
                                       "busy",
                                       "refused",
+                                      "agent_tasks_off",
+                                      "agent_limit",
+                                      "not_allowed",
+                                      "chained",
                                       "stopped"
                                     ]
                                   },
@@ -1503,6 +1507,43 @@
                               }
                             ]
                           },
+                          "issue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "repository": {
+                                    "type": "string"
+                                  },
+                                  "number": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "labelled_by": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "repository",
+                                  "number",
+                                  "title",
+                                  "labelled_by"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "path": {
                             "type": "string"
                           },
@@ -1530,6 +1571,7 @@
                           "claimed_at",
                           "finished_at",
                           "stalled_at",
+                          "issue",
                           "path",
                           "url"
                         ],
@@ -1936,6 +1978,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -2058,6 +2104,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -2085,6 +2168,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -2417,6 +2501,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -2539,6 +2627,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -2566,6 +2691,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -2888,6 +3014,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -3010,6 +3140,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -3037,6 +3204,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -3387,6 +3555,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -3509,6 +3681,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -3536,6 +3745,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -3896,6 +4106,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -4018,6 +4232,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -4045,6 +4296,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -4398,6 +4650,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -4520,6 +4776,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -4547,6 +4840,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
@@ -4879,6 +5173,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -5001,6 +5299,43 @@
                         }
                       ]
                     },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "repository": {
+                              "type": "string"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "labelled_by": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "repository",
+                            "number",
+                            "title",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -5028,6 +5363,7 @@
                     "claimed_at",
                     "finished_at",
                     "stalled_at",
+                    "issue",
                     "path",
                     "url"
                   ],
