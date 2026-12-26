@@ -4,17 +4,18 @@
 // and a visual viewport as WKWebView's keyboard leaves it.
 import { expect, test, type Page } from "./fixtures";
 import { connectDrivenStation } from "./seed";
-import { fixture } from "../tests/fake-station";
+import { type FakeStation, fixture } from "../tests/fake-station";
 
 const SESSION = "8b0c6f2e-4d1a-4c3b-9e7f-2a5d1c0b9e84";
 const CLOCK = 59;
 const HOME = 34;
 const KEYBOARD = 300;
 
-/** Signs in and opens the page of a session waiting on a permission, on a screen with a clock and a home indicator. */
-async function openAtTheEdges(page: Page, baseURL: string, email: string) {
+/** Signs in and opens the page of a session waiting on a permission, on a screen with a clock and a home indicator; `before` runs before the page opens. */
+async function openAtTheEdges(page: Page, baseURL: string, email: string, before?: (st: FakeStation) => Promise<void>) {
   await page.goto(`/api/test/sign-in?email=${encodeURIComponent(email)}&next=/sessions`);
   const st = await connectDrivenStation(page, baseURL, "edge-box");
+  await before?.(st);
   await page.goto(`/sessions/edge-box/${SESSION}`);
   await expect(page.getByTestId("driven-session")).toHaveAttribute("data-live", "live");
   await page.addStyleTag({ content: `html { --safe-top: ${CLOCK}px !important; } html:not([data-keyboard]) { --safe-bottom: ${HOME}px !important; }` });
@@ -76,11 +77,15 @@ test("the side bar and its shade fill the screen, their controls clear of the cl
   await st.disconnect();
 });
 
-test("an answer and a sent message show in the conversation, not as toasts, and a screen reader hears them", async ({ page, baseURL }) => {
-  const st = await openAtTheEdges(page, baseURL!, "quiet@example.com");
-  // The batch asks for the permission with its options, and a question, which the snapshot that leaves it out settles.
+/** The permission with its options, before the page opens: the hub asks a page once per request, with what it knows then. */
+async function asksPermission(st: FakeStation) {
   expect((await st.postACP(fixture("acp-batch.json"))).status).toBeLessThan(300);
+  // The batch also asks a question; the snapshot, which leaves it out, settles it.
   expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);
+}
+
+test("an answer and a sent message show in the conversation, not as toasts, and a screen reader hears them", async ({ page, baseURL }) => {
+  const st = await openAtTheEdges(page, baseURL!, "quiet@example.com", asksPermission);
   await page.getByTestId("needs-you").getByRole("button", { name: "Yes", exact: true }).click();
   await expect(page.getByTestId("answered")).toContainText(/Answered by \S+\./);
   await expect(page.getByTestId("needs-you")).toHaveCount(0);
