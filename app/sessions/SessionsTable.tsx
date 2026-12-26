@@ -166,7 +166,7 @@ function ActionsCell({
   const can = actionsOf(x);
   const off = !x.stationOnline;
   const dismissAction = useDismiss(x, t);
-  const archiveAction = useArchive(x, t);
+  const archiveAction = useArchive(x, t, stations.find(s => s.id === x.stationId)?.host?.workingCopies === "clean");
   const remoteControl = useRemoteControl(x, t, entryOf(stations, x.stationId, x.codingAgent.id)?.remoteControl === false ? null : undefined);
   const takeOver = useTakeOver(x, t);
   return (

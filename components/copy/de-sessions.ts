@@ -1,9 +1,11 @@
 import type { Copy } from "./en";
+import { DE_CLEAN_UP } from "./de-clean-up";
 import { DE_CONNECTORS } from "./de-connectors";
 import { DE_HELD } from "./de-held";
 import { DE_SETTINGS } from "./de-settings";
 import { DE_TASKS } from "./de-tasks";
 import { DE_UPDATE } from "./de-update";
+import { DE_WAKE } from "./de-wake";
 
 const ADD_STATION = "Station hinzufügen";
 
@@ -13,6 +15,8 @@ export const DE_SESSIONS: Copy["sessions"] = {
   ...DE_HELD,
   ...DE_SETTINGS,
   ...DE_UPDATE,
+  ...DE_CLEAN_UP,
+  ...DE_WAKE,
   taskSetting: DE_TASKS.setting,
   title: "Stationen",
   summary: "{sessions} Sitzungen auf {stations} Stationen",
@@ -217,15 +221,6 @@ export const DE_SESSIONS: Copy["sessions"] = {
   dismissedNote: "ausgeblendet",
   undismiss: "Zurückholen",
   undismissed: "{name} ist wieder in „Braucht dich“.",
-  archive: "Archivieren",
-  archiveFilter: "Archiviert",
-  archivedOne: "{name} archiviert; schreib ihr oder setze sie fort, dann ist sie zurück.",
-  archivedMany: "{n} Sitzungen archiviert; schreib einer oder setze sie fort, dann ist sie zurück.",
-  archivedNote: "archiviert",
-  archiveSelected: "Ausgewählte archivieren",
-  unarchive: "Zurück zu Beendet",
-  unarchived: "{name} ist wieder bei den beendeten Sitzungen.",
-  archivedBanner: "Archiviert: Das Gespräch wird nur zum Lesen gezeigt. Setze sie fort, um weiterzumachen; sobald sie läuft, ist sie wieder in den Listen.",
   resumeSession: "Fortsetzen",
   resumed: "{name} läuft wieder.",
   inTerminal: "Läuft in einem Terminal; „In Spanwire fortsetzen“ (im ⋯-Menü) holt sie hierher",

@@ -101,7 +101,7 @@ export function waitingText(w: TaskWaiting, t: TasksCopy): string {
   const x = t.waiting;
   switch (w.reason) {
     case "offline":
-      return w.stations.length ? fill(x.offlineNamed, { stations: names(w) }) : x.offline;
+      return w.detail ?? (w.stations.length ? fill(x.offlineNamed, { stations: names(w) }) : x.offline);
     case "busy":
       return w.detail !== null && w.stations.every(s => s.why === null)
         ? fill(x.busy, { stations: w.detail })

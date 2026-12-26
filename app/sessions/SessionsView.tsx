@@ -315,7 +315,7 @@ function useBody({ initial, now: server, t, choices, station, add = false, start
   const table = { ...filtered, sessions, now, t, choices: choices.workspaces, stations: data.stations, selected, setSelected };
   const stationActs = stationActsOf(d, say, t);
   const removeMany = (xs: SessionView[]) => d.setToRemove(removableOf(xs));
-  const onArchiveMany = (xs: SessionView[]) => archiveMany(removableOf(xs), t, clearSelection, say);
+  const onArchiveMany = (xs: SessionView[]) => archiveMany(removableOf(xs), t, clearSelection, say, data.stations);
   const onRemove = (x: SessionView) => d.setRemoving({ session: x, step: "confirm", refusal: null, error: null });
   return { data, setData, live, updated, reconnect, now, table, say, d, doors, stopNow, clearSelection, stationActs, onRemove, removeMany, onArchiveMany };
 }

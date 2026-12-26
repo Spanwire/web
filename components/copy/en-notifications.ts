@@ -105,6 +105,11 @@ export const EN_NOTIFICATIONS = {
     "station.revoke": { label: "Station revoked", done: "Revoked the station {station}" },
     "station.online": { label: "Station online", event: "{station} is online" },
     "station.offline": { label: "Station offline", event: "{station} went offline" },
+    "station.wake": {
+      label: "Machine woken",
+      done: "Sent {station} a wake-up packet",
+      failed: "Waking {station} failed",
+    },
     "agent.wake": {
       label: "Agent's session woken",
       done: "Woke {agent}'s session on {station} for its messages",

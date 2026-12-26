@@ -8,9 +8,11 @@ import { RowMenu } from "@/components/RowMenu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TableRow } from "@/components/ui/table";
+import { CleanUp } from "./CleanUp";
 import type { SessionsCopy } from "./copy";
 import { refresh } from "./actions";
 import type { Closing, Say } from "./SessionDialogs";
+import { StationWake } from "./StationWake";
 import { StatusBadge, UpdateBadge } from "./StationUpdates";
 import { UpdateNotice } from "./UpdateNotice";
 import { CARD, LINKED, stationDetail, usageOf } from "./session-text";
@@ -129,7 +131,8 @@ function CardTitle({ s, now, t }: { s: StationView; now: number; t: SessionsCopy
 }
 
 /** One station's card: its name, whether it is online, what it runs, Start session while it can, in its ⋯ menu refreshing it, its
- * settings, a new install command and revoking it, and on its own page the tmux leftovers of an online one and its update (#487, #67). */
+ * settings, a new install command and revoking it, and on its own page the tmux leftovers of an online one, its update (#487, #67)
+ * and the last clean-up of working copies (#68). */
 function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, onCloseTmux, single }: RowProps) {
   return (
     <li
@@ -143,9 +146,11 @@ function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, on
         <small className="truncate tabular-nums text-label text-muted-foreground">{stationDetail(s, now, t)}</small>
       </span>
       {s.online && s.boundary === "connected" && !single && <StartLink s={s} t={t} />}
+      <StationWake s={s} t={t} now={now} full={single} />
       <StationMenu s={s} t={t} onReissue={onReissue} onRevoke={onRevoke} onSettings={onSettings} onRefresh={onRefresh} />
       {single && s.boundary === "presence" && <p className="basis-full border-t border-border pt-2 text-sm text-muted-foreground">{t.presenceIntro}</p>}
       {single && <UpdateNotice s={s} t={t} />}
+      {single && <CleanUp s={s} t={t} />}
       {single && s.online && s.leftovers.length > 0 && (
         <div className="grid basis-full gap-2 border-t border-border pt-2 text-sm">
           <Leftovers s={s} t={t} onClose={onCloseTmux} />
