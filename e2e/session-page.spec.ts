@@ -31,9 +31,7 @@ type DrivenSnapshot = {
 /** The driven snapshot, which also lists the batch's question as open: a request a snapshot leaves out was settled at the station. */
 function snapshotAsking(): DrivenSnapshot {
   const snap = fixture<DrivenSnapshot>(SNAPSHOT_DRIVEN);
-  snap.sessions
-    .find(x => x.sessionId === SESSION)!
-    .requests!.push({ id: QUESTION_ID, kind: "question", title: QUESTION, at: "2026-12-05T09:21:14.000Z" });
+  snap.sessions.find(x => x.sessionId === SESSION)!.requests!.push({ id: QUESTION_ID, kind: "question", title: QUESTION, at: "2026-12-05T09:21:14.000Z" });
   return snap;
 }
 
