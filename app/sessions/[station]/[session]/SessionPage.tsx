@@ -4,7 +4,7 @@
 import { AssistantRuntimeProvider } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CodingAgent, DrivenView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { Button } from "@/components/ui/button";
@@ -119,6 +119,18 @@ export function ArchivedBanner({ session: s, words }: { session: DrivenView; wor
   );
 }
 
+/** What a screen reader hears of what the conversation shows by itself, so it needs no toast (#56): the same words again are said again. */
+function useHeard() {
+  const [heard, setHeard] = useState({ n: 0, text: "" });
+  const hear = useCallback((text: string) => setHeard(h => ({ n: h.n + 1, text })), []);
+  const region = (
+    <output className="sr-only" data-testid="heard">
+      <span key={heard.n}>{heard.text}</span>
+    </output>
+  );
+  return { hear, region };
+}
+
 type PageProps = {
   /** Set for an archived session (#337): its words; the conversation shows read only until it runs again. */
   archived?: ArchivedWords;
@@ -178,6 +190,7 @@ export function SessionPage({
   codingAgent = null,
 }: PageProps) {
   const say = useToast();
+  const { hear, region } = useHeard();
   const at = initial.session;
   const hub = useMemo(() => hubSession({ station: at.stationId, session: at.sessionId }), [at.stationId, at.sessionId]);
   const source = local ?? hub;
@@ -186,6 +199,7 @@ export function SessionPage({
     sessionId: at.sessionId,
     initial,
     say,
+    hear,
     failed: t.failed,
     answeredText: t.answered,
     sent: t.sent,
@@ -220,13 +234,13 @@ export function SessionPage({
           live={c.live}
           t={t}
         >
-          <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} t={t} />
+          {region}
+          <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} onAnswered={() => hear(t.answered)} t={t} />
           {readOnly ? (
             <ArchivedBanner session={s} words={readOnly} />
           ) : (
             <Composer
               session={s}
-              name={nameOf(s)}
               maxText={maxText}
               settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
               onSend={c.send}

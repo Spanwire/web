@@ -65,7 +65,7 @@ function List({ chat, open, clock, t }: ListProps) {
         </Button>
       </div>
       {chat.conversations.length ? (
-        <ul className="min-h-0 flex-1 overflow-y-auto">
+        <ul className="min-h-0 flex-1 overflow-y-auto pb-(--safe-bottom)">
           {chat.conversations.map(c => (
             <Row key={c.key} c={c} current={c.key === open} clock={clock} you={chat.you} t={t} />
           ))}

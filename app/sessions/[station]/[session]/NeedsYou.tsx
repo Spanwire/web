@@ -16,8 +16,8 @@ import type { SessionCopy } from "./copy";
 type Property = { type?: string; title?: string; description?: string; enum?: string[]; oneOf?: { const: string; title?: string }[] };
 type Form = { properties?: Record<string, Property>; required?: string[] };
 
-/** Sends the answer and says how that went. */
-function useAnswer(q: OpenRequest, t: SessionCopy) {
+/** Sends the answer; `onAnswered` once the session took it, a toast when it failed. */
+function useAnswer(q: OpenRequest, onAnswered: () => void, t: SessionCopy) {
   const say = useToast();
   const source = useSessionSource();
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,11 @@ function useAnswer(q: OpenRequest, t: SessionCopy) {
       setBusy(true);
       const r = await source.answer({ request: String(q.id), ...a });
       setBusy(false);
-      say(r.ok, r.ok ? t.answered : `${t.failed} ${r.error}`);
+      if (r.ok) {
+        onAnswered();
+      } else {
+        say(false, `${t.failed} ${r.error}`);
+      }
     },
   };
 }
@@ -99,8 +103,8 @@ function valuesOf(form: Form, data: FormData): Record<string, unknown> {
 }
 
 /** A question: its form, answered or declined. */
-function Question({ q, t }: { q: OpenRequest; t: SessionCopy }) {
-  const { busy, send } = useAnswer(q, t);
+function Question({ q, onAnswered, t }: { q: OpenRequest; onAnswered: () => void; t: SessionCopy }) {
+  const { busy, send } = useAnswer(q, onAnswered, t);
   const form = (q.schema ?? {}) as Form;
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -123,46 +127,62 @@ function Question({ q, t }: { q: OpenRequest; t: SessionCopy }) {
   );
 }
 
-/** Who answered a request first (ADR 0055), or that it was answered when the hub doesn't say who. */
-function AnsweredBy({ by, t }: { by: string | null; t: SessionCopy }) {
-  return <p className="text-sm text-muted-foreground">{by ? fill(t.answeredBy, { name: by }) : t.answered}</p>;
+/** What a request asks, as its line says it. */
+const titleOf = (kind: string, title: string, t: SessionCopy) => fill(kind === "question" ? t.questionTitle : t.permissionTitle, { title });
+
+/** An answered request as one quiet line: what was asked, cut short where it is long, and who answered it first (ADR 0055) when the hub says. */
+function Answered({ x, t }: { x: Taken; t: SessionCopy }) {
+  const title = titleOf(x.kind, x.title, t);
+  return (
+    <p className="flex min-w-0 px-3 text-[12px] text-muted-foreground" data-testid="answered" data-kind={x.kind}>
+      <span className="truncate" title={title}>
+        {title}
+      </span>
+      <span className="max-w-[60%] shrink-0 truncate whitespace-pre">{` · ${x.by ? fill(t.answeredBy, { name: x.by }) : t.answered}`}</span>
+    </p>
+  );
 }
 
-type Props = { asking: Asking[]; questions: OpenRequest[]; taken: Taken[]; t: SessionCopy };
+type WaitingProps = { asking: Asking[]; open: OpenRequest[]; onAnswered: () => void; t: SessionCopy };
 
-/**
- * The permission prompts and questions the session waits on, newest last, and those someone answered, here or on another client, with who
- * did: an answered one goes from the ones to answer and stays here, so whoever was about to answer it sees why; nothing when there are none.
- */
-export function NeedsYou({ asking, questions, taken, t }: Props) {
-  const done = new Set(taken.map(x => x.id));
-  const open = questions.filter(q => q.kind === "question" && !done.has(String(q.id)));
-  if (!asking.length && !open.length && !taken.length) {
-    return null;
-  }
+/** The permission prompts and questions still to be answered, newest last, in the frame that says they need the person. */
+function Waiting({ asking, open, onAnswered, t }: WaitingProps) {
   return (
     <section aria-labelledby="needs-h" className="grid gap-3 rounded-lg border border-warning bg-card px-5 py-4" data-testid="needs-you">
       <h2 id="needs-h" className="text-data font-semibold">
         {t.needsYou}
       </h2>
-      {taken.map(x => (
-        <div key={x.id} className="grid gap-2" data-testid="request" data-kind={x.kind}>
-          <p className="text-sm font-medium break-words">{fill(x.kind === "question" ? t.questionTitle : t.permissionTitle, { title: x.title })}</p>
-          <AnsweredBy by={x.by} t={t} />
-        </div>
-      ))}
       {asking.map(a => (
         <div key={a.request.toolCall.toolCallId} className="grid gap-2" data-testid="request" data-kind="permission">
-          <p className="text-sm font-medium break-words">{fill(t.permissionTitle, { title: a.request.toolCall.title ?? "" })}</p>
+          <p className="text-sm font-medium break-words">{titleOf("permission", a.request.toolCall.title ?? "", t)}</p>
           <Permission a={a} />
         </div>
       ))}
       {open.map(q => (
         <div key={String(q.id)} className="grid gap-2" data-testid="request" data-kind="question">
-          <p className="text-sm font-medium break-words">{fill(t.questionTitle, { title: q.title })}</p>
-          <Question q={q} t={t} />
+          <p className="text-sm font-medium break-words">{titleOf("question", q.title, t)}</p>
+          <Question q={q} onAnswered={onAnswered} t={t} />
         </div>
       ))}
     </section>
+  );
+}
+
+type Props = { asking: Asking[]; questions: OpenRequest[]; taken: Taken[]; onAnswered: () => void; t: SessionCopy };
+
+/**
+ * What the session waits on, and over it, a line each, what someone answered, here or on another client: an answered request leaves the
+ * ones to answer and stays as a line, so whoever was about to answer it sees why, and nothing says it still needs them (#56).
+ */
+export function NeedsYou({ asking, questions, taken, onAnswered, t }: Props) {
+  const done = new Set(taken.map(x => x.id));
+  const open = questions.filter(q => q.kind === "question" && !done.has(String(q.id)));
+  return (
+    <>
+      {taken.map(x => (
+        <Answered key={x.id} x={x} t={t} />
+      ))}
+      {(asking.length > 0 || open.length > 0) && <Waiting asking={asking} open={open} onAnswered={onAnswered} t={t} />}
+    </>
   );
 }

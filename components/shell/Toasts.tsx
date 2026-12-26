@@ -56,7 +56,7 @@ export function Toasts({ closeLabel, label, children }: { closeLabel: string; la
         {items.map(item => (
           <OneToast key={item.id} item={item} closeLabel={closeLabel} close={() => setItems(xs => xs.filter(x => x.id !== item.id))} />
         ))}
-        <Toast.Viewport className="fixed right-4 bottom-4 z-[60] m-0 grid w-96 max-w-[calc(100vw-2rem)] list-none gap-2 p-0 outline-none" />
+        <Toast.Viewport className="fixed right-[calc(1rem+var(--safe-right))] bottom-[calc(1rem+var(--safe-bottom)+var(--app-covered))] z-[60] m-0 grid w-96 max-w-[calc(100vw-2rem)] list-none gap-2 p-0 outline-none" />
       </Toast.Provider>
     </SAY>
   );

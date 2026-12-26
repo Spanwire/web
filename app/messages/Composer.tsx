@@ -88,7 +88,7 @@ export function Composer(props: Props) {
   }
   return (
     <form
-      className="grid gap-1.5 border-t border-border bg-card p-3"
+      className="grid gap-1.5 border-t border-border bg-card p-3 pb-[calc(0.75rem+var(--safe-bottom))]"
       onSubmit={async e => {
         e.preventDefault();
         await send();

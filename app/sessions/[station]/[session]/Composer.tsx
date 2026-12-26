@@ -20,7 +20,6 @@ import { isWorking } from "./use-session-thread";
 
 type Props = {
   session: DrivenView;
-  name: string;
   maxText: number;
   settings: ReactNode;
   /** Sends the prompt; true once the session took it, so the field empties. */
@@ -162,13 +161,13 @@ function Notes({ slash, dictationError, offline, t }: NotesProps) {
 }
 
 /** The composer, at the foot of the conversation. */
-export function Composer({ session, name, maxText, settings, onSend, onStop, t }: Props) {
+export function Composer({ session, maxText, settings, onSend, onStop, t }: Props) {
   const { text, add, clear } = useComposerText();
   const off = !session.stationOnline;
   const working = isWorking(session);
   // A station with slash commands off refuses them: say so, and where they were turned off, before sending.
   const slash = !session.allowSlashCommands && isSlashCommand(text) ? slashText(session, t) : null;
-  const placeholder = working ? t.queuePlaceholder : fill(t.composerPlaceholder, { name });
+  const placeholder = working ? t.queuePlaceholder : t.composerPlaceholder;
   const dictation = useDictation(add);
   return (
     <div className="grid gap-1.5">
