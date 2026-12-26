@@ -58,7 +58,7 @@ export function DrivenSessionView({ lang, station, session }: { lang: Language; 
   const name = nameOf(at);
   return (
     <AppShell lang={lang} place={{ nav: "stations", here: name, stationId: at.stationId, sessionId: at.sessionId }}>
-      <main className="relative h-full overflow-hidden">
+      <main className="relative h-full overflow-hidden pb-(--safe-bottom)">
         <SessionPage
           initial={read.state}
           title={fill(t.session.title, { name })}

@@ -67,7 +67,7 @@ export const EN_SESSION = {
   sendHint: "Return sends, Ctrl+Return makes a new line",
   sendHintMac: "Return sends, ⌘+Return makes a new line",
   composer: "Prompt",
-  composerPlaceholder: "Reply to {name}",
+  composerPlaceholder: "Reply",
   queuePlaceholder: "Queue message",
   dictate: "Dictate",
   stopDictating: "Stop dictating",

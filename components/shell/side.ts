@@ -12,3 +12,6 @@ export const SIDE_LIST = "grid grid-cols-[minmax(0,1fr)] gap-px px-2";
 export const SIDE_CURRENT = "bg-primary-soft hover:bg-primary-soft";
 /** A group's heading (Needs you, Pinned, Recents). */
 export const SIDE_SECTION = "px-4.5 pt-4 pb-1 text-[13px] text-muted-foreground max-nav:text-[14px]";
+
+/** The inspector as a sheet from the right: room for its close button on top, and the phone's clock, home indicator and rounded edge kept clear (#56). */
+export const INSPECTOR_SHEET = "overflow-auto pt-[calc(3rem+var(--safe-top))] pr-[calc(1rem+var(--safe-right))] pb-[calc(1rem+var(--safe-bottom))] pl-4";

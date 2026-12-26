@@ -69,7 +69,7 @@ export const DE_SESSION: Copy["session"] = {
   sendHint: "Enter sendet, Strg+Enter macht eine neue Zeile",
   sendHintMac: "Enter sendet, ⌘+Enter macht eine neue Zeile",
   composer: "Prompt",
-  composerPlaceholder: "Antworte {name}",
+  composerPlaceholder: "Antworten",
   queuePlaceholder: "Nachricht einreihen",
   dictate: "Diktieren",
   stopDictating: "Diktat beenden",

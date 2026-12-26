@@ -3,6 +3,7 @@
 // the server's read and stays live through /api/live/workspace, which sends the whole view again whenever a message is sent here.
 import { useMemo, type ReactNode } from "react";
 import type { WorkspaceGrid, WorkspaceMember } from "@/client/types";
+import { INSPECTOR_SHEET } from "@/components/shell/side";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Inspector, type InspectorActions, type OwnAgent } from "./Inspector";
@@ -36,7 +37,7 @@ export function WorkspaceView(props: WorkspaceViewProps) {
   return (
     <div className="grid h-full min-h-0 wide:grid-cols-[minmax(0,1fr)_320px]">
       <Tabs defaultValue="graph" className="h-full min-h-0 gap-0">
-        <main className="flex h-full min-h-0 flex-col overflow-auto bg-card">
+        <main className="flex h-full min-h-0 flex-col overflow-auto bg-card pb-(--safe-bottom)">
           <ViewHeader {...header} rain={v.reduce ? null : v.rain} t={t} />
           <GraphTab v={v} stations={props.stations} idleMinutes={props.idleMinutes} t={t} />
           <OtherTab value="agents">
@@ -91,11 +92,14 @@ function InspectorColumn({ v, own, actions, activityMinutes, t }: WorkspaceViewP
   );
   return (
     <>
-      <aside aria-label={t.detailsTitle} className="hidden min-h-0 overflow-auto border-l border-border bg-card p-4 wide:block">
+      <aside
+        aria-label={t.detailsTitle}
+        className="hidden min-h-0 overflow-auto border-l border-border bg-card p-4 pb-[calc(1rem+var(--safe-bottom))] wide:block"
+      >
         {inspector}
       </aside>
       <Sheet open={v.drawer} onOpenChange={v.setDrawer}>
-        <SheetContent side="right" closeLabel={t.close} className="overflow-auto p-4 pt-12">
+        <SheetContent side="right" closeLabel={t.close} className={INSPECTOR_SHEET}>
           <SheetTitle className="sr-only">{t.detailsTitle}</SheetTitle>
           {inspector}
         </SheetContent>

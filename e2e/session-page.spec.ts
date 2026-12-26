@@ -19,6 +19,8 @@ async function addStation(page: Page, email = "bea@example.com"): Promise<string
   return install.match(/STATION_TOKEN=(\S+)/)![1]!;
 }
 
+/** What the question of the batch asks. */
+const QUESTION = "Which branch should the pull request go to?";
 const SNAPSHOT_DRIVEN = "snapshot-driven.json";
 
 type DrivenSnapshot = {
@@ -31,7 +33,7 @@ function snapshotAsking(): DrivenSnapshot {
   const snap = fixture<DrivenSnapshot>(SNAPSHOT_DRIVEN);
   snap.sessions
     .find(x => x.sessionId === SESSION)!
-    .requests!.push({ id: QUESTION_ID, kind: "question", title: "Which branch should the pull request go to?", at: "2026-12-05T09:21:14.000Z" });
+    .requests!.push({ id: QUESTION_ID, kind: "question", title: QUESTION, at: "2026-12-05T09:21:14.000Z" });
   return snap;
 }
 
@@ -75,11 +77,11 @@ const acps = (st: FakeStation): Record<string, unknown>[] => st.acp;
 /** The question in the batch is a form: its choice and checkbox are filled in and answered, and the station gets the values as typed. */
 async function answerQuestion(page: Page, st: FakeStation) {
   const needsYou = page.getByTestId("needs-you");
-  await expect(needsYou).toContainText("Which branch should the pull request go to?");
+  await expect(needsYou).toContainText(QUESTION);
   await needsYou.getByLabel("Target branch").selectOption("fix-login");
   await needsYou.getByLabel("Open as draft").check();
   await needsYou.getByRole("button", { name: "Answer", exact: true }).click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Answered." }).last()).toBeVisible();
+  await expect(page.getByTestId("answered").filter({ hasText: QUESTION })).toBeVisible();
   const elicitation = fixture<{ id: string }>("acp-answer-elicitation.json");
   await expect
     .poll(() => acps(st).find(m => m.id === elicitation.id))
@@ -157,12 +159,12 @@ async function reloadWith(page: Page, tick: (dialog: Locator) => Promise<void>) 
   await expect(page.getByRole("menu")).toHaveCount(0);
 }
 
-/** Answers the permission prompt: the first answer wins (ADR 0055), and the prompt stays, saying who answered it, until the station drops it. */
+/** Answers the permission prompt: the first answer wins (ADR 0055), and it stays as one line that says who answered it. */
 async function answerPermission(page: Page, st: FakeStation) {
   await page.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Answered." })).toBeVisible();
+  await expect(page.getByTestId("heard")).toHaveText("Answered.");
   expect(acps(st)).toContainEqual(fixture("acp-answer-permission.json"));
-  const permission = page.getByTestId("request").filter({ hasText: "git push -u origin fix-login" });
+  const permission = page.getByTestId("answered").filter({ hasText: "git push -u origin fix-login" });
   await expect(permission).toContainText(/Answered by \S+\./);
   await expect(permission.getByRole("button")).toHaveCount(0);
 }
@@ -194,7 +196,7 @@ test("a driven session's page: history, live updates, an answer and a prompt", a
 
   await page.getByRole("textbox", { name: "Prompt" }).fill("Also run the linter.");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Sent." })).toBeVisible();
+  await expect(page.getByTestId("heard")).toHaveText("Sent.");
   expect(acps(st).at(-1)).toMatchObject({ method: "session/prompt", params: { sessionId: SESSION, prompt: [{ type: "text", text: "Also run the linter." }] } });
 
   await cancelAndStop(page, st);
