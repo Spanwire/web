@@ -3,6 +3,8 @@
 // Consecutive chunks of one message join into one block; a tool call is one row, updated in place; the plan, the usage, the mode, the
 // title and the subagents are the latest the session said. Updates of a subagent's own session count only towards its activity.
 
+import { imageUrlOf } from "./prompt";
+
 /** One update as the history and the live stream carry it. */
 export type Update = { sessionUpdate: string; [key: string]: unknown };
 
@@ -11,7 +13,8 @@ export type Diff = { path: string; oldText: string | null; newText: string };
 
 /** A row of the timeline. */
 export type Item =
-  | { kind: "user" | "agent" | "thought"; key: string; text: string }
+  /** What was said; the person's images as data URLs (Spanwire #299). */
+  | { kind: "user" | "agent" | "thought"; key: string; text: string; images?: string[] }
   | {
       kind: "tool";
       key: string;
@@ -49,6 +52,9 @@ export type Timeline = {
 /** The timeline before any update. */
 export const EMPTY: Timeline = { items: [], plan: [], usage: null, mode: null, title: null, subagents: [] };
 
+/** A row of something said: a prompt, an answer, a thought. */
+type Said = Extract<Item, { images?: string[] }>;
+
 const str = (x: unknown) => (typeof x === "string" ? x : "");
 
 /** The text of a content block; empty for one that isn't text (an image, a resource). */
@@ -70,6 +76,23 @@ function chunk(items: Item[], kind: "user" | "agent" | "thought", text: string, 
     return [...items.slice(0, -1), { ...last, text: last.text + text }];
   }
   return [...items, { kind, key: `${kind}-${n}`, text }];
+}
+
+/** What the station's history says in place of an older image, which it doesn't send again. */
+const IMAGE_LEFT_OUT = "[image]";
+
+/** Joins one of the person's blocks onto their prompt: its text, or its image. */
+function promptChunk(items: Item[], content: unknown, n: number): Item[] {
+  const image = imageUrlOf(content);
+  const said = textOf(content);
+  const last = items.at(-1);
+  const text = said === IMAGE_LEFT_OUT && last?.kind === "user" && last.text ? `\n${said}` : said;
+  if (!image) {
+    return text ? chunk(items, "user", text, n) : items;
+  }
+  const joined = chunk(items, "user", "", n);
+  const prompt = joined.at(-1) as Said;
+  return [...joined.slice(0, -1), { ...prompt, images: [...(prompt.images ?? []), image] }];
 }
 
 type ToolContent = { type?: string; path?: string; oldText?: string | null; newText?: string; content?: unknown };
@@ -163,6 +186,9 @@ export function apply(t: Timeline, u: Update, n: number, of?: string): Timeline 
     return subagentActivity(t, of, u);
   }
   const kind = CHUNKS[u.sessionUpdate];
+  if (kind === "user") {
+    return { ...t, items: promptChunk(t.items, u.content, n) };
+  }
   if (kind) {
     const text = textOf(u.content);
     return text ? { ...t, items: chunk(t.items, kind, text, n) } : t;

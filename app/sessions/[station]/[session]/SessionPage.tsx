@@ -1,7 +1,7 @@
 // A driven session's page (#222, #319, Spanwire/web #15, #16): the page is an ACP client of its session (session-connection.ts) over its
 // SessionSource, and assistant-ui draws the conversation (useExternalStoreRuntime). Around it: what keeps it from being live, what it waits
 // on, its panels and the composer. After a reconnect the page reads the history anew: no update lost or doubled (Review Focus 3).
-import { AssistantRuntimeProvider } from "@assistant-ui/react";
+import { AssistantRuntimeProvider, ComposerPrimitive } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -177,30 +177,33 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
   return (
     <SESSION_SOURCE value={source}>
       <AssistantRuntimeProvider runtime={c.runtime}>
-        <SessionThread
-          loaded={c.loaded}
-          header={header}
-          intro={<p className="text-[12px] text-muted-foreground max-nav:hidden">{intro}</p>}
-          above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
-          panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
-          live={c.live}
-          t={t}
-        >
-          <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} t={t} />
-          {readOnly ? (
-            <ArchivedBanner session={s} words={readOnly} />
-          ) : (
-            <Composer
-              session={s}
-              name={nameOf(s)}
-              maxText={maxText}
-              settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
-              onSend={c.send}
-              onStop={c.cancel}
-              t={t}
-            />
-          )}
-        </SessionThread>
+        {/* An image can be dropped anywhere on the conversation; the composer shows that it takes it. */}
+        <ComposerPrimitive.AttachmentDropzone className="group/drop h-full" disabled={readOnly !== undefined}>
+          <SessionThread
+            loaded={c.loaded}
+            header={header}
+            intro={<p className="text-[12px] text-muted-foreground max-nav:hidden">{intro}</p>}
+            above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
+            panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
+            live={c.live}
+            t={t}
+          >
+            <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} t={t} />
+            {readOnly ? (
+              <ArchivedBanner session={s} words={readOnly} />
+            ) : (
+              <Composer
+                session={s}
+                name={nameOf(s)}
+                maxText={maxText}
+                settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
+                onSend={c.send}
+                onStop={c.cancel}
+                t={t}
+              />
+            )}
+          </SessionThread>
+        </ComposerPrimitive.AttachmentDropzone>
       </AssistantRuntimeProvider>
     </SESSION_SOURCE>
   );

@@ -542,6 +542,47 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "room": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "free": {
+                                        "type": "boolean"
+                                      },
+                                      "reason": {
+                                        "type": "string",
+                                        "maxLength": 20000
+                                      },
+                                      "why": {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      "at": {
+                                        "type": "string",
+                                        "maxLength": 40
+                                      }
+                                    },
+                                    "required": [
+                                      "free",
+                                      "at"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -552,7 +593,8 @@
                               "defaultMode",
                               "remoteControl",
                               "connectors",
-                              "wait"
+                              "wait",
+                              "room"
                             ],
                             "additionalProperties": false
                           }
@@ -1177,6 +1219,22 @@
                   "default": false,
                   "type": "boolean"
                 },
+                "promptCapabilities": {
+                  "default": {
+                    "image": false
+                  },
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "default": false,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "image"
+                  ],
+                  "additionalProperties": false
+                },
                 "label": {
                   "type": "string"
                 },
@@ -1264,6 +1322,54 @@
                 },
                 "archived": {
                   "type": "boolean"
+                },
+                "task": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "poster": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "person": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "person"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "path",
+                        "poster"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The task Spanwire started it for, and who posted it; null for every other session"
                 }
               },
               "required": [
@@ -1294,6 +1400,7 @@
                 "continuedAs",
                 "selection",
                 "remoteControl",
+                "promptCapabilities",
                 "label",
                 "state",
                 "stopped",
@@ -1306,7 +1413,8 @@
                 "codingAgent",
                 "agentWorkspaces",
                 "dismissed",
-                "archived"
+                "archived",
+                "task"
               ],
               "additionalProperties": false
             }
@@ -2289,6 +2397,10 @@
                             "no_fit",
                             "busy",
                             "refused",
+                            "agent_tasks_off",
+                            "agent_limit",
+                            "not_allowed",
+                            "chained",
                             "stopped"
                           ]
                         },
@@ -3036,6 +3148,22 @@
                 "default": false,
                 "type": "boolean"
               },
+              "promptCapabilities": {
+                "default": {
+                  "image": false
+                },
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "image"
+                ],
+                "additionalProperties": false
+              },
               "label": {
                 "type": "string"
               },
@@ -3103,6 +3231,7 @@
               "continuedAs",
               "selection",
               "remoteControl",
+              "promptCapabilities",
               "label",
               "station",
               "stationId",

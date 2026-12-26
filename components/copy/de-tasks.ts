@@ -60,6 +60,11 @@ export const DE_TASKS: typeof EN_TASKS = {
       claude_limit: "{name}s Claude-Login ist fast an seinem Limit",
     },
     refused: "{stations} hat sie nicht gestartet: {detail}",
+    agent_tasks_off: "Du lässt Aufgaben deiner Agenten keine Sitzungen starten. Ein Agent kann sie trotzdem übernehmen.",
+    agent_limit: "Es laufen so viele Sitzungen aus Aufgaben deiner Agenten, wie du erlaubst. Sie startet, sobald eine endet.",
+    not_allowed: "Der Agent, der sie hinzugefügt hat, darf keine Arbeit an eine neue Sitzung geben.",
+    chained:
+      "Sie kommt aus einer Sitzung, die eine Aufgabe gestartet hat, deshalb startet Spanwire keine Sitzung für sie. Ein Agent kann sie trotzdem übernehmen.",
     stopped: "Spanwire startet sie nicht mehr: Drei Starts endeten ohne Ergebnis. Brich sie ab und füge sie klarer formuliert neu hinzu.",
   },
   turnOnTasks: "Einstellungen von {station}",

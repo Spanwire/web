@@ -9,7 +9,7 @@ import {
   newest,
   pageSteps,
   prepended,
-  textOfAppend,
+  promptOfAppend,
   waitForAnswer,
   withTaken,
   type Asking,
@@ -17,6 +17,7 @@ import {
 } from "@/app/sessions/[station]/[session]/use-session-thread";
 import { fold, type Step } from "@/app/sessions/[station]/[session]/timeline";
 import type { DrivenView, OpenRequest } from "@/client/types";
+import { promptOf } from "@/app/sessions/[station]/[session]/prompt";
 
 const view = (status: string, stationOnline = true) => ({ status, stationOnline }) as unknown as DrivenView;
 const REQUEST = { sessionId: "s", toolCall: { toolCallId: "t1", title: "Run ls" }, options: [] } as RequestPermissionRequest;
@@ -37,15 +38,18 @@ describe("the session page's hook", () => {
     expect(isWorking(view("working", false))).toBe(false);
   });
 
-  it("sends the composer's text parts, trimmed", () => {
+  it("sends the composer's text parts, trimmed, and the images added", () => {
     const m = {
       content: [
         { type: "text", text: " fix " },
-        { type: "image", image: "x" },
         { type: "text", text: "it " },
       ],
+      attachments: [{ content: [{ type: "image", image: "data:image/png;base64,QUJD" }], status: { type: "complete" } }],
     } as unknown as AppendMessage;
-    expect(textOfAppend(m)).toBe("fix it");
+    expect(promptOfAppend(m)).toEqual([
+      { type: "text", text: "fix it" },
+      { type: "image", mimeType: "image/png", data: "QUJD" },
+    ]);
   });
 
   it("ends a prompt with the option picked, and lists it as being sent until the session took the answer", async () => {
@@ -124,7 +128,7 @@ describe("requests someone answered", () => {
 describe("prompts a broken connection may have lost", () => {
   it("shows each again after the history, saying it may not have arrived", () => {
     const update = { sessionUpdate: "agent_message_chunk" as const, content: { type: "text" as const, text: "done" } };
-    const load = { updates: [{ sessionId: "s", update }], before: null, unconfirmed: ["run it"] };
+    const load = { updates: [{ sessionId: "s", update }], before: null, unconfirmed: [promptOf("run it")] };
     expect(fold(pageSteps(load, "s", "May not have arrived")).items.map(x => [x.kind, "text" in x ? x.text : ""])).toEqual([
       ["agent", "done"],
       ["user", "run it"],

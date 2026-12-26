@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { localSession, type Bridge, type Relayed } from "@/app/sessions/[station]/[session]/local-source";
 import type { State } from "@/app/sessions/[station]/[session]/session-connection";
 import type { DoorStation } from "@/client/local";
+import { promptOf } from "@/app/sessions/[station]/[session]/prompt";
 import { fixture, PERMISSION_ID, QUESTION_ID } from "./fake-station";
 
 type Frame = { ok?: boolean; result?: unknown; error?: string };
@@ -72,7 +73,7 @@ describe("a local station's session", () => {
   it("prompts, cancels, switches the mode and reloads with the messages the station expects", async () => {
     const door = fakeBridge();
     const source = localSession(STATION, SESSION, door.bridge);
-    await source.prompt("Also run the linter before you push.");
+    await source.prompt(promptOf("Also run the linter before you push."));
     await source.cancel();
     await source.mode("plan");
     await source.reload();
@@ -170,7 +171,7 @@ describe("following a local station's session", () => {
     const door = fakeBridge();
     const source = localSession(STATION, SESSION, door.bridge);
     const { told } = follow(source, 41);
-    await source.prompt("hello");
+    await source.prompt(promptOf("hello"));
     const id = (door.asked.at(-1)!.args.message as { id: string }).id;
     const refusal = (answers: string) => ({ sessionId: SESSION, seq: 42, message: { id: answers, error: { message: "Invalid params" } } });
     door.emit(ACP_EVENT, { station: STATION, messages: [refusal("sw-other"), refusal(id), refusal(id)] });

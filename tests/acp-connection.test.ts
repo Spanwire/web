@@ -5,6 +5,7 @@ import { RequestError } from "@agentclientprotocol/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { connectSession } from "@/app/sessions/[station]/[session]/acp-connection";
 import { TicketRefused, openAcpStream } from "@/client/acp-socket";
+import { promptOf } from "@/app/sessions/[station]/[session]/prompt";
 import { ID, WHERE, ASK, chunk, connected, fakeClient, pause, state, textOf, until } from "./acp-client-setup";
 import { fakeAcpHub } from "./fake-acp-hub";
 
@@ -112,13 +113,13 @@ describe("a reconnect", () => {
 
   it("says a prompt may not have arrived when the history read after the break doesn't hold it", async () => {
     const { hub, c, conn } = await connected();
-    await conn.agent.prompt("kept");
-    await conn.agent.prompt("lost");
+    await conn.agent.prompt(promptOf("kept"));
+    await conn.agent.prompt(promptOf("lost"));
     await until(() => hub.askedFor(PROMPT).length === 2);
     hub.script.history = [{ update: chunk("kept", "user_message_chunk") }];
     hub.last().drop();
     await until(() => c.told.resets === 1);
-    expect(await conn.agent.load(null)).toMatchObject({ ok: true, value: { unconfirmed: ["lost"] } });
+    expect(await conn.agent.load(null)).toMatchObject({ ok: true, value: { unconfirmed: [promptOf("lost")] } });
     expect(c.told.refused).toEqual([]);
   });
 
@@ -143,16 +144,33 @@ describe("a reconnect", () => {
 describe("prompting", () => {
   it("shows the prompt at once and sends it without waiting for the turn", async () => {
     const { hub, c, conn } = await connected();
-    expect(await conn.agent.prompt("hello")).toMatchObject({ ok: true });
+    expect(await conn.agent.prompt(promptOf("hello"))).toMatchObject({ ok: true });
     expect(c.heard).toEqual([{ sessionId: "se-1", update: chunk("hello", "user_message_chunk") }]);
     await until(() => hub.askedFor(PROMPT).length);
     expect(hub.askedFor(PROMPT)).toEqual([{ sessionId: ID, prompt: [{ type: "text", text: "hello" }] }]);
   });
 
+  it("sends the prompt's images as ACP's blocks, and shows each block", async () => {
+    const { hub, c, conn } = await connected();
+    const prompt = promptOf("look", ["data:image/png;base64,QUJD"]);
+    await conn.agent.prompt(prompt);
+    expect(c.heard.map(n => n.update)).toEqual(prompt.map(content => ({ sessionUpdate: "user_message_chunk", content })));
+    await until(() => hub.askedFor(PROMPT).length);
+    expect(hub.askedFor(PROMPT)).toEqual([
+      {
+        sessionId: ID,
+        prompt: [
+          { type: "text", text: "look" },
+          { type: "image", mimeType: "image/png", data: "QUJD" },
+        ],
+      },
+    ]);
+  });
+
   it("tells the agent's refusal", async () => {
     const { hub, c, conn } = await connected();
     hub.script.prompt = () => Promise.reject(RequestError.invalidParams(undefined, "it is a subagent session"));
-    await conn.agent.prompt("hello");
+    await conn.agent.prompt(promptOf("hello"));
     await until(() => c.told.refused.length);
     expect(c.told.refused[0]).toContain("it is a subagent session");
   });
@@ -160,7 +178,7 @@ describe("prompting", () => {
   it("loads again when whether the turn ended is not known", async () => {
     const { hub, c, conn } = await connected();
     hub.script.prompt = () => Promise.reject(new RequestError(-32603, "lost", { "spanwire.app/turnEnd": "unknown" }));
-    await conn.agent.prompt("hello");
+    await conn.agent.prompt(promptOf("hello"));
     await until(() => c.told.resets);
     expect(c.told.refused).toEqual([]);
   });
@@ -176,12 +194,12 @@ describe("prompting", () => {
 
   it("doesn't call a connection the page closed a refusal", async () => {
     const { hub, c, conn } = await connected();
-    await conn.agent.prompt("hello");
+    await conn.agent.prompt(promptOf("hello"));
     await until(() => hub.askedFor(PROMPT).length);
     await hub.last().client.notify(RELOAD, { sessionId: ID });
     await until(() => c.told.resets);
     expect(c.told.refused).toEqual([]);
-    expect(await conn.agent.load(null)).toMatchObject({ ok: true, value: { unconfirmed: ["hello"] } });
+    expect(await conn.agent.load(null)).toMatchObject({ ok: true, value: { unconfirmed: [promptOf("hello")] } });
   });
 
   it("refuses to send while there is no connection", async () => {
@@ -189,7 +207,7 @@ describe("prompting", () => {
     hub.last().drop();
     await pause(0);
     const offline = { ok: false, error: "offline" };
-    expect(await conn.agent.prompt("x")).toEqual(offline);
+    expect(await conn.agent.prompt(promptOf("x"))).toEqual(offline);
     expect(await conn.agent.cancel()).toEqual(offline);
     // Its retry would otherwise open a socket in a later test.
     conn.close();

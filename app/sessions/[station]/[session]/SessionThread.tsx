@@ -2,7 +2,13 @@
 // Claude's answers, thinking and tool calls on the left, messages other agents sent through Spanwire marked as kept there. assistant-ui keeps
 // the newest turn in view while the person is at the bottom and loads the page before when they scroll up to the top; the look is ours.
 import { MessagePrimitive, ThreadPrimitive, useAui, useAuiState } from "@assistant-ui/react";
-import type { DataMessagePartProps, ReasoningMessagePartProps, TextMessagePartProps, ToolCallMessagePartProps } from "@assistant-ui/react";
+import type {
+  DataMessagePartProps,
+  ImageMessagePartProps,
+  ReasoningMessagePartProps,
+  TextMessagePartProps,
+  ToolCallMessagePartProps,
+} from "@assistant-ui/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, type PropsWithChildren, type ReactNode, type RefObject } from "react";
 import { Markdown } from "@/components/Markdown";
 import { ACTION_ICONS, Icon } from "@/components/icons";
@@ -121,11 +127,23 @@ function AssistantMessage({ t }: { t: SessionCopy }) {
   );
 }
 
-/** The person's prompt as a bubble on the right, or a message another agent sent in through Spanwire: one item of the conversation. */
+/** An image of the person's prompt. */
+export function PromptImage({ image, t }: { image: string; t: SessionCopy }) {
+  return (
+    <img
+      src={image}
+      alt={t.sentImage}
+      className="max-h-80 max-w-[85%] justify-self-end rounded-[20px] border border-border bg-card object-contain"
+      data-testid="timeline-image"
+    />
+  );
+}
+
+/** The person's prompt as a bubble on the right, its images over it, or a message another agent sent in through Spanwire: one item of the conversation. */
 function UserMessage({ t }: { t: SessionCopy }) {
   return (
     <MessagePrimitive.Root asChild>
-      <li className="grid" aria-live={useLive()}>
+      <li className="grid gap-1.5" aria-live={useLive()}>
         <MessagePrimitive.Parts
           components={{
             Text: ({ text }: TextMessagePartProps) => (
@@ -137,6 +155,7 @@ function UserMessage({ t }: { t: SessionCopy }) {
                 <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">{text}</p>
               </div>
             ),
+            Image: ({ image }: ImageMessagePartProps) => <PromptImage image={image} t={t} />,
             data: { by_name: { message: ({ data }: DataMessagePartProps<Message>) => <MessageRow x={data} t={t} /> } },
           }}
         />

@@ -7,6 +7,7 @@ import type { DrivenView, HistoryPage, OpenRequest, PermissionOption } from "@/c
 import type { Done } from "../../run-as";
 import type { StreamState } from "@/client/hub";
 import { connectLocal } from "./local-connection";
+import type { PromptBlock } from "./prompt";
 import type { State } from "./session-connection";
 import type { Answering, SessionSource } from "./session-source";
 
@@ -29,7 +30,7 @@ export type SessionEvents = {
 export type LocalSource = SessionSource & {
   /** A page of the history before `before` (null: the newest), and the seq the live part goes on after. */
   history: (before: string | null) => Promise<Done<{ page: HistoryPage; seq: number }>>;
-  prompt: (text: string) => Promise<Done<unknown>>;
+  prompt: (prompt: PromptBlock[]) => Promise<Done<unknown>>;
   /** Cancels the session's turn. */
   cancel: () => Promise<Done<unknown>>;
   /** Switches its permission mode. */
@@ -88,7 +89,18 @@ export function localView(station: string, door: DoorStation | undefined, sessio
   if (!session) {
     return null;
   }
-  const defaults = { activity: null, title: null, continuedAs: null, requests: [], modes: [], clones: [], subagents: [], usage: null, lastSeq: 0 };
+  const defaults = {
+    activity: null,
+    title: null,
+    continuedAs: null,
+    requests: [],
+    modes: [],
+    clones: [],
+    subagents: [],
+    usage: null,
+    lastSeq: 0,
+    promptCapabilities: { image: false },
+  };
   // The station enforces its own limits; the page offers no bypass it may refuse, and leaves slash commands to it.
   const onStation = { station, stationId: station, stationOnline: Boolean(door?.hello) && !door?.error, allowBypass: false, allowSlashCommands: true };
   // Its label as This Mac lists it: the hub, which labels the sessions it lists (#417), never sees a session that stays on its machine.
@@ -224,10 +236,10 @@ export function localSession(station: string, sessionId: string, bridge: Bridge 
     connect: client => connectLocal(source, sessionId, client),
     history: before =>
       ask(bridge, station, "history", { sessionId, before: before === null ? null : Number(before), limit: HISTORY_LIMIT }, r => pageOf(r, lastSeqOf(view()))),
-    prompt: text => {
+    prompt: prompt => {
       const id = `sw-${crypto.randomUUID()}`;
       prompts.add(id);
-      return own("session/prompt", { prompt: [{ type: "text", text }] }, id);
+      return own("session/prompt", { prompt }, id);
     },
     cancel: () => acp({ jsonrpc: "2.0", method: "session/cancel", params: { sessionId } }),
     answer: async a => {

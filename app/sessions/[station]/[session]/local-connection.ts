@@ -161,7 +161,7 @@ export function connectLocal(source: LocalSource, sessionId: string, client: Ses
     const updates = r.value.page.entries.map(e => ({ sessionId, update: e.update as SessionUpdate }));
     return { ok: true, value: { updates, before: r.value.page.before, unconfirmed: [] } };
   };
-  const agent: SessionAgent = { load, prompt: text => source.prompt(text), cancel: () => source.cancel(), setMode: mode => source.mode(mode) };
+  const agent: SessionAgent = { load, prompt: prompt => source.prompt(prompt), cancel: () => source.cancel(), setMode: mode => source.mode(mode) };
   return {
     agent,
     close: () => {

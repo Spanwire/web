@@ -7,6 +7,7 @@ export type WhoamiOk = {
   email: string;
   handle: string;
   personAgentId: string;
+  agentTasksAtOnce: number;
 };
 /** Change your handle */
 export type SetHandleOk = {
@@ -14,6 +15,7 @@ export type SetHandleOk = {
   email: string;
   handle: string;
   personAgentId: string;
+  agentTasksAtOnce: number;
 };
 /** What setHandle takes in its body. */
 export type SetHandleBody = {
@@ -32,6 +34,21 @@ export type DeleteAccountQuery = {
    * The person's handle, typed again: deleting an account deletes their agents and messages for good.
    */
   confirmHandle?: string;
+};
+/** How many sessions your agents' tasks may run at once */
+export type SetAgentTasksAtOnceOk = {
+  id: string;
+  email: string;
+  handle: string;
+  personAgentId: string;
+  agentTasksAtOnce: number;
+};
+/** What setAgentTasksAtOnce takes in its body. */
+export type SetAgentTasksAtOnceBody = {
+  /**
+   * How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none.
+   */
+  atOnce: number;
 };
 /** Your sign-in account: time zone, passkeys, sessions, API tokens and connected clients */
 export type ReadMyAccountOk = {
@@ -947,6 +964,12 @@ export type ListStationsOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -964,6 +987,12 @@ export type ListStationsOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1096,6 +1125,12 @@ export type AddStationOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1113,6 +1148,12 @@ export type AddStationOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1303,6 +1344,12 @@ export type ApprovePairingOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1320,6 +1367,12 @@ export type ApprovePairingOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1409,7 +1462,7 @@ export type EditStationBody = {
    */
   tasks?: "on" | "last" | "off";
   /**
-   * How many tasks Spanwire runs on this station at once (1-20); null: automatic (the default), as many as its machine, its model server and its Claude login have room for.
+   * The most tasks Spanwire runs on this station at once (1-20); null (the default): as many as the station says it has room for, at most 8. A number never takes more than the station has room for.
    */
   tasksAtOnce?: number | null;
 };
@@ -1525,6 +1578,12 @@ export type ReissueStationOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1542,6 +1601,12 @@ export type ReissueStationOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1757,6 +1822,12 @@ export type ListSessionsOk = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -1774,6 +1845,12 @@ export type ListSessionsOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -1877,6 +1954,9 @@ export type ListSessionsOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -1896,6 +1976,17 @@ export type ListSessionsOk = {
     }[];
     dismissed: boolean;
     archived: boolean;
+    /**
+     * The task Spanwire started it for, and who posted it; null for every other session
+     */
+    task: {
+      id: string;
+      path: string;
+      poster: {
+        name: string;
+        person: string;
+      } | null;
+    } | null;
   }[];
 };
 /** What listSessions takes in its query. */
@@ -2131,6 +2222,9 @@ export type ReadSessionOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;
@@ -2152,6 +2246,10 @@ export type ReadSessionOk = {
       update: {
         sessionUpdate: string;
         [k: string]: unknown;
+      };
+      _meta?: {
+        "spanwire.app/subagent": string;
+        "spanwire.app/parent": string;
       };
     }[];
     before: string | null;
@@ -2274,6 +2372,9 @@ export type GetSessionStateOk = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;
@@ -2828,7 +2929,7 @@ export type ListTasksOk = {
     result: string | null;
     result_cut: boolean;
     waiting: {
-      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
       stations: {
         id: string;
         name: string;
@@ -2924,7 +3025,7 @@ export type PostTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3015,7 +3116,7 @@ export type GetTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3083,7 +3184,7 @@ export type ClaimTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3151,7 +3252,7 @@ export type CompleteTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3230,7 +3331,7 @@ export type FailTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3309,7 +3410,7 @@ export type ReleaseTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3384,7 +3485,7 @@ export type CancelTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3452,7 +3553,7 @@ export type FinishTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3644,6 +3745,7 @@ export type Operations = {
   whoami: { method: "GET"; path: "/me"; params: never; query: never; body: never; ok: WhoamiOk };
   setHandle: { method: "PATCH"; path: "/me"; params: never; query: never; body: SetHandleBody; ok: SetHandleOk };
   deleteAccount: { method: "DELETE"; path: "/me"; params: never; query: DeleteAccountQuery; body: never; ok: DeleteAccountOk };
+  setAgentTasksAtOnce: { method: "PUT"; path: "/me/agent-tasks"; params: never; query: never; body: SetAgentTasksAtOnceBody; ok: SetAgentTasksAtOnceOk };
   readMyAccount: { method: "GET"; path: "/me/account"; params: never; query: never; body: never; ok: ReadMyAccountOk };
   setTimeZone: { method: "PUT"; path: "/me/time-zone"; params: never; query: never; body: SetTimeZoneBody; ok: SetTimeZoneOk };
   createApiToken: { method: "POST"; path: "/me/tokens"; params: never; query: never; body: CreateApiTokenBody; ok: CreateApiTokenOk };
@@ -3896,6 +3998,7 @@ export const OPERATIONS = {
   whoami: { method: "GET", path: "/me" },
   setHandle: { method: "PATCH", path: "/me" },
   deleteAccount: { method: "DELETE", path: "/me" },
+  setAgentTasksAtOnce: { method: "PUT", path: "/me/agent-tasks" },
   readMyAccount: { method: "GET", path: "/me/account" },
   setTimeZone: { method: "PUT", path: "/me/time-zone" },
   createApiToken: { method: "POST", path: "/me/tokens" },
@@ -4108,6 +4211,12 @@ export type LiveSessionsSessions = {
             ms: number | null;
             at: string;
           } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
+            at: string;
+          } | null;
         },
         ...{
           id: string;
@@ -4125,6 +4234,12 @@ export type LiveSessionsSessions = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          room: {
+            free: boolean;
+            reason?: string;
+            why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
         }[],
@@ -4228,6 +4343,9 @@ export type LiveSessionsSessions = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -4247,6 +4365,17 @@ export type LiveSessionsSessions = {
     }[];
     dismissed: boolean;
     archived: boolean;
+    /**
+     * The task Spanwire started it for, and who posted it; null for every other session
+     */
+    task: {
+      id: string;
+      path: string;
+      poster: {
+        name: string;
+        person: string;
+      } | null;
+    } | null;
   }[];
 };
 /** The notifications event of /api/live/notifications. */
@@ -4475,7 +4604,7 @@ export type LiveTasksTasks = {
     result: string | null;
     result_cut: boolean;
     waiting: {
-      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
       stations: {
         id: string;
         name: string;
@@ -4598,6 +4727,9 @@ export type LiveSessionSession = {
         )
       | null;
     remoteControl: boolean;
+    promptCapabilities: {
+      image: boolean;
+    };
     label: string;
     station: string;
     stationId: string;

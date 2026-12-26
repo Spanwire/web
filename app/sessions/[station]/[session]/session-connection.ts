@@ -6,6 +6,7 @@ import type { RequestPermissionRequest, RequestPermissionResponse, SessionNotifi
 import type { StreamState } from "@/client/hub";
 import type { OpenRequest } from "@/client/types";
 import type { Done } from "../../run-as";
+import type { PromptBlock } from "./prompt";
 
 /** What the session is now and the requests it waits on. */
 export type State = { session: import("@/client/types").DrivenView; requests: OpenRequest[] };
@@ -36,14 +37,14 @@ export type SessionClient = {
  * One page of the history: its updates, oldest first, and the cursor of the page before it (null: this is the start). `unconfirmed` are
  * prompts sent into a connection that broke which the history read after it doesn't hold.
  */
-export type HistoryLoad = { updates: SessionNotification[]; before: string | null; unconfirmed: string[] };
+export type HistoryLoad = { updates: SessionNotification[]; before: string | null; unconfirmed: PromptBlock[][] };
 
 /** What the view asks of the session. */
 export type SessionAgent = {
   /** The newest page of the history (null), or the page before `before`; the newest one also starts what comes live after it. */
   load: (before: string | null) => Promise<Done<HistoryLoad>>;
   /** Hands the prompt to the session; what the agent answers to it comes as updates, a refusal to `refused`. */
-  prompt: (text: string) => Promise<Done<unknown>>;
+  prompt: (prompt: PromptBlock[]) => Promise<Done<unknown>>;
   cancel: () => Promise<Done<unknown>>;
   setMode: (mode: string) => Promise<Done<unknown>>;
 };
@@ -54,5 +55,5 @@ export type SessionConnection = { agent: SessionAgent; close: () => void };
 /** Whether a request of the session's state is a permission prompt still to be answered. */
 export const isOpenPermission = (q: OpenRequest) => q.kind === "permission" && !q.answeredBy;
 
-/** A prompt as the update the session's history will hold it as. */
-export const promptUpdate = (text: string): SessionUpdate => ({ sessionUpdate: "user_message_chunk", content: { type: "text", text } });
+/** A prompt as the updates the session's history will hold it as: one for each block. */
+export const promptUpdates = (prompt: PromptBlock[]): SessionUpdate[] => prompt.map(content => ({ sessionUpdate: "user_message_chunk", content }));
