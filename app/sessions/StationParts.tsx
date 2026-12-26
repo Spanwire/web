@@ -3,7 +3,7 @@ import Link from "@/components/Link";
 import { useDates } from "next-app-kit-ui";
 import type { SessionsList, StationView } from "@/client/types";
 import { count, fill } from "@/components/fill";
-import { ACTION_ICONS, Icon } from "@/components/icons";
+import { ACTION_ICONS, Icon, NAV_ICONS } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -198,17 +198,30 @@ export function stationActsOf(d: StationDialogs, say: Say, t: SessionsCopy) {
   };
 }
 
+/** The way to the set-up keys (#77), with which machines add their own stations, beside Add station. */
+export function SetUpKeysLink({ t }: { t: SessionsCopy }) {
+  return (
+    <Button asChild size="sm" variant="secondary">
+      <Link href="/set-up-keys">
+        <Icon icon={NAV_ICONS.tokens} />
+        {t.setUpKeys}
+      </Link>
+    </Button>
+  );
+}
+
 /** What the person sees before they have a station: how to add the first. */
 export function NoStations({ t, onAdd }: { t: SessionsCopy; onAdd: () => void }) {
   return (
     <div className={`${CARD} grid max-w-3xl gap-3 p-6`}>
       <h2 className="text-[0.9375rem] font-semibold">{t.emptyStationsTitle}</h2>
       <p className="text-sm text-muted-foreground">{t.emptyStationsBody}</p>
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={onAdd}>
           <Icon icon={ACTION_ICONS.add} />
           {t.addStation}
         </Button>
+        <SetUpKeysLink t={t} />
       </div>
     </div>
   );
@@ -261,7 +274,7 @@ export function HeaderAction(props: { data: SessionsList; t: SessionsCopy; stati
     return station.boundary === "presence" && !canStart ? null : start;
   }
   return (
-    <span className="flex gap-2">
+    <span className="flex flex-wrap justify-end gap-2">
       {canStart && start}
       {data.stations.length > 0 && (
         <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
@@ -269,6 +282,7 @@ export function HeaderAction(props: { data: SessionsList; t: SessionsCopy; stati
           {t.addStation}
         </Button>
       )}
+      {data.stations.length > 0 && <SetUpKeysLink t={t} />}
     </span>
   );
 }

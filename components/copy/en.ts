@@ -6,6 +6,7 @@ import { EN_NOTIFICATIONS } from "./en-notifications";
 import { EN_PAIR } from "./en-pair";
 import { EN_SESSION } from "./en-session";
 import { EN_SESSIONS } from "./en-sessions";
+import { EN_SET_UP_KEYS } from "./en-set-up-keys";
 import { EN_TASKS } from "./en-tasks";
 
 /** The web app's English strings; every other language is typed against this one (conventions: language). */
@@ -147,6 +148,7 @@ export const EN = {
   notifications: EN_NOTIFICATIONS,
   tasks: EN_TASKS,
   pair: EN_PAIR,
+  setUpKeys: EN_SET_UP_KEYS,
 };
 
 /** The shape every language's strings have: the English ones'. */

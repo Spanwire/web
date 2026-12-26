@@ -110,6 +110,8 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
       failed: "Eine tmux-Sitzung auf {station} zu schließen ist fehlgeschlagen",
     },
     "station.add": { label: "Station hinzugefügt", done: "Station {station} hinzugefügt" },
+    "station.set_up": { label: "Station eingerichtet", done: "{station} hat sich mit einem Einrichtungsschlüssel hinzugefügt" },
+    "station.set_up_again": { label: "Station neu eingerichtet", done: "{station} wurde mit einem Einrichtungsschlüssel neu eingerichtet" },
     "station.rename": { label: "Station umbenannt", done: "Station {detail} in {station} umbenannt" },
     "station.reissue": { label: "Neuer Installationsbefehl", done: "Neuen Installationsbefehl für {station} erstellt" },
     "station.settings": {
@@ -138,6 +140,8 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
     "token.revoke": { label: "Agenten-Token widerrufen", done: "Token von {agent} widerrufen" },
     "api_token.create": { label: "API-Token erstellt", done: "API-Token {detail} erstellt" },
     "api_token.revoke": { label: "API-Token widerrufen", done: "API-Token {detail} widerrufen" },
+    "set_up_key.create": { label: "Einrichtungsschlüssel erstellt", done: "Einrichtungsschlüssel {detail} erstellt" },
+    "set_up_key.revoke": { label: "Einrichtungsschlüssel widerrufen", done: "Einrichtungsschlüssel {detail} widerrufen" },
     "task.done": { label: "Aufgabe erledigt", done: "{agent} hat die Aufgabe „{detail}“ erledigt" },
     "task.failed": { label: "Aufgabe gescheitert", failed: "{agent} konnte die Aufgabe „{detail}“ nicht erledigen" },
     "task.marked_done": { label: "Aufgabe als erledigt markiert", done: "{agent} hat die Aufgabe „{detail}“ als erledigt markiert" },
