@@ -149,8 +149,7 @@ describe("the last clean-up on the station's page (#68)", () => {
     const out = page(cleaned());
     expect(out).toContain(T.cleanUpTitle);
     expect(out).toContain(T.cleanUpNothingYet);
-    expect(out).not.toContain(T.cleanUpRemoved);
-    expect(out).not.toContain(T.cleanUpKept);
+    expect(out).not.toContain("<details");
   });
 
   it("says when it ran and what it freed, and lists what it removed by the path's last two parts", () => {
@@ -166,7 +165,7 @@ describe("the last clean-up on the station's page (#68)", () => {
       }),
     );
     expect(out).toMatch(/The last clean-up ran .+ and freed 12\.4 MB/);
-    expect(out).toContain(T.cleanUpRemoved);
+    expect(out).toContain("Removed (2)");
     expect(out).toContain("Working copy");
     expect(out).toContain("spanwire/web");
     expect(out).toContain(`title="${WEB_PATH}"`);
@@ -178,7 +177,7 @@ describe("the last clean-up on the station's page (#68)", () => {
 
   it("lists the copies that stayed, each with the word for why and the station's reason", () => {
     const out = page(cleaned({ kept: [{ path: WEB_PATH, why: "uncommitted", reason: "three files are not committed" }] }));
-    expect(out).toContain(T.cleanUpKept);
+    expect(out).toContain("Kept (1)");
     expect(out).toContain(T.cleanUpWhy.uncommitted);
     expect(out).toContain("three files are not committed");
     expect(out).toContain(`title="${WEB_PATH}"`);

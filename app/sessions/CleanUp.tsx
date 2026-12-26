@@ -1,6 +1,7 @@
 // What the last clean-up of working copies did (#68), on the station's own page: when it ran, what it freed, the copies and build
 // outputs it removed, and the copies it kept with the word for why and the station's reason as a detail. A station that reports no
 // clean-up shows nothing at all.
+import type { ReactNode } from "react";
 import { useDates } from "next-app-kit-ui";
 import type { StationView } from "@/client/types";
 import { fill } from "@/components/fill";
@@ -26,7 +27,17 @@ function bytes(n: number): string {
   return `${shown} ${units[i]}`;
 }
 
-/** The last clean-up's own line and what it removed; "nothing went yet" where it hasn't run. */
+/** A list that is closed at first, since a station may keep dozens of copies; its heading says how many. */
+function Folded({ title, n, children }: { title: string; n: number; children: ReactNode }) {
+  return (
+    <details>
+      <summary className="cursor-pointer text-muted-foreground">{fill(title, { n })}</summary>
+      <div className="grid gap-1 pt-1">{children}</div>
+    </details>
+  );
+}
+
+/** The last clean-up's own line and what it removed; that none ran yet where it hasn't. */
 function LastRun({ c, when, t }: { c: Clean; when: string; t: SessionsCopy }) {
   const { last } = c;
   if (!last) {
@@ -36,8 +47,7 @@ function LastRun({ c, when, t }: { c: Clean; when: string; t: SessionsCopy }) {
     <div className="grid gap-1">
       <span>{fill(t.cleanUpRan, { when, freed: bytes(last.freedBytes) })}</span>
       {last.removed.length > 0 && (
-        <>
-          <span className="text-muted-foreground">{t.cleanUpRemoved}</span>
+        <Folded title={t.cleanUpRemoved} n={last.removed.length}>
           {last.removed.map(r => (
             <span key={r.path} title={r.path}>
               {t.cleanUpWhat[r.what]}
@@ -47,7 +57,7 @@ function LastRun({ c, when, t }: { c: Clean; when: string; t: SessionsCopy }) {
               {bytes(r.bytes)}
             </span>
           ))}
-        </>
+        </Folded>
       )}
     </div>
   );
@@ -59,8 +69,7 @@ function KeptList({ kept, t }: { kept: Clean["kept"]; t: SessionsCopy }) {
     return null;
   }
   return (
-    <>
-      <span className="text-muted-foreground">{t.cleanUpKept}</span>
+    <Folded title={t.cleanUpKept} n={kept.length}>
       {kept.map(k => (
         <span key={k.path} title={k.path}>
           {pathWhere(k.path)}
@@ -70,7 +79,7 @@ function KeptList({ kept, t }: { kept: Clean["kept"]; t: SessionsCopy }) {
           <span className="text-muted-foreground">{k.reason}</span>
         </span>
       ))}
-    </>
+    </Folded>
   );
 }
 
