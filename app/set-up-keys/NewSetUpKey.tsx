@@ -15,8 +15,12 @@ import type { SetUpKeysCopy } from "./SetUpKeysView";
 function Copyable({ text, label, testId, t }: { text: string; label: string; testId: string; t: SetUpKeysCopy }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
-    await navigator.clipboard?.writeText(text).catch(() => {});
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      setCopied(false); // the text stays selectable; "Copied" would lose a key that is shown only once
+    }
   }
   return (
     <div className="flex items-start gap-2">
