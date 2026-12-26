@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CARD } from "../sessions/session-text";
+import { NewSetUpKey } from "./NewSetUpKey";
 import { useSetUpKeys, type SetUpKey } from "./set-up-keys";
 
 /** The page's words. */
@@ -108,7 +109,7 @@ export function KeysList({ keys, t, onRevoke }: ListProps) {
 export function SetUpKeysView({ lang }: { lang: Language }) {
   const t = copyFor(lang).setUpKeys;
   const read = useSetUpKeys();
-  const [, setMaking] = useState(false);
+  const [making, setMaking] = useState(false);
   const [, setRevoking] = useState<SetUpKey | null>(null);
   const action = (
     <Button type="button" size="sm" onClick={() => setMaking(true)}>
@@ -124,6 +125,7 @@ export function SetUpKeysView({ lang }: { lang: Language }) {
           <p className="max-w-3xl text-sm text-muted-foreground">{t.intro}</p>
           {read && <KeysList keys={read.keys} t={t} onRevoke={setRevoking} />}
         </div>
+        <NewSetUpKey open={making} onClose={() => setMaking(false)} orgs={read?.orgs ?? []} origin={window.location.origin} t={t} />
       </main>
     </AppShell>
   );

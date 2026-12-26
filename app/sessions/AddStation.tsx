@@ -44,8 +44,8 @@ export function InstallCommand({ made, close, t }: { made: Made; close: () => vo
   );
 }
 
-/** The owner of the new station: the person, or one of the organizations they are an admin of. */
-function OwnerField({ orgs, t }: { orgs: Org[]; t: SessionsCopy }) {
+/** The owner of a new station or set-up key (#77): the person, or one of the organizations they are an admin of. */
+export function OwnerField({ orgs, t }: { orgs: Org[]; t: Pick<SessionsCopy, "owner" | "ownerYou"> }) {
   return (
     <label className="grid gap-1.5">
       <span className="text-[0.8125rem] font-medium">{t.owner}</span>
