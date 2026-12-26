@@ -44,6 +44,15 @@ export async function makeKey(input: { name: string; orgId?: string; expiresInDa
   return done(call("createSetUpKey", { body: { ...given(input), name: input.name } }), (r): MadeKey => ({ name: r.setUpKey.name, key: r.key }));
 }
 
+/** Makes the key the dialog's form describes. */
+export const makeKeyOf = (f: FormData) =>
+  makeKey({
+    name: String(f.get("name") ?? ""),
+    orgId: String(f.get("orgId") ?? ""),
+    expiresInDays: Number(f.get("days")),
+    maxStations: Number(f.get("maxStations")),
+  });
+
 /** Revokes a set-up key: it adds no more stations; those it added stay connected. */
 export async function revokeKey(id: string) {
   return done(call("revokeSetUpKey", { params: { setUpKey: id } }));

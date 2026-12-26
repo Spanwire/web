@@ -8,7 +8,7 @@ import { DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { OwnerField } from "../sessions/AddStation";
 import { Dialog, FormButtons } from "../sessions/SessionDialogs";
-import { makeKey, setUpCommand, type MadeKey, type Org } from "./set-up-keys";
+import { makeKeyOf, setUpCommand, type MadeKey, type Org } from "./set-up-keys";
 import type { SetUpKeysCopy } from "./SetUpKeysView";
 
 /** A text in monospace with a button that copies it. */
@@ -101,24 +101,6 @@ export function NewKeyForm({ orgs, error, pending, onSubmit, onCancel, t }: Form
   );
 }
 
-/** Makes the key the form describes; the key or the refusal comes back through the setters. */
-async function makeFrom(form: HTMLFormElement, setMade: (m: MadeKey) => void, setError: (e: string) => void, setPending: (p: boolean) => void) {
-  const f = new FormData(form);
-  setPending(true);
-  const r = await makeKey({
-    name: String(f.get("name") ?? ""),
-    orgId: String(f.get("orgId") ?? ""),
-    expiresInDays: Number(f.get("days")),
-    maxStations: Number(f.get("maxStations")),
-  });
-  setPending(false);
-  if (r.ok) {
-    setMade(r.value);
-  } else {
-    setError(r.error);
-  }
-}
-
 /** The dialog that makes a set-up key and then shows it once; `origin` is the address the command points the machines to. */
 export function NewSetUpKey({ open, onClose, orgs, origin, t }: { open: boolean; onClose: () => void; orgs: Org[]; origin: string; t: SetUpKeysCopy }) {
   const [made, setMade] = useState<MadeKey | null>(null);
@@ -131,7 +113,11 @@ export function NewSetUpKey({ open, onClose, orgs, origin, t }: { open: boolean;
   };
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    await makeFrom(e.currentTarget, setMade, setError, setPending);
+    setPending(true);
+    const r = await makeKeyOf(new FormData(e.currentTarget));
+    setPending(false);
+    setMade(r.ok ? r.value : null);
+    setError(r.ok ? null : r.error);
   }
   return (
     <Dialog open={open} onClose={close} labelledBy="new-key-h">
