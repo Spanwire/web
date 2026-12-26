@@ -1,6 +1,7 @@
 // The Set-up keys page's dialog that makes a key (#77): its name, owner, days until it ends and how many stations it may add; then the key,
 // shown this once with a copy button, and the command each machine runs with it.
 import { useState, type FormEvent } from "react";
+import { copyText } from "@/components/copy-text";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -15,12 +16,7 @@ import type { SetUpKeysCopy } from "./SetUpKeysView";
 function Copyable({ text, label, testId, t }: { text: string; label: string; testId: string; t: SetUpKeysCopy }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      setCopied(false); // the text stays selectable; "Copied" would lose a key that is shown only once
-    }
+    setCopied(await copyText(text));
   }
   return (
     <div className="flex items-start gap-2">
