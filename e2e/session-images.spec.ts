@@ -60,21 +60,23 @@ test("images go in by button, paste and drop, one is removed, and the rest reach
       return acpDefault(m);
     }
     const replay = loadOf(m);
-    const chunk = {
+    const chunks = prompts(st)[0]!.map(content => ({
       jsonrpc: "2.0",
       method: "session/update",
-      params: { sessionId: m.params!.sessionId, update: { sessionUpdate: "user_message_chunk", content: images[1] }, _meta: { "spanwire.app/load": m.id } },
-    };
-    return [...replay.slice(0, -1), chunk, replay.at(-1)];
+      params: { sessionId: m.params!.sessionId, update: { sessionUpdate: "user_message_chunk", content }, _meta: { "spanwire.app/load": m.id } },
+    }));
+    return [...replay.slice(0, -1), ...chunks, replay.at(-1)];
   };
   await page.reload();
-  await expect(sent.last()).toHaveAttribute("src", `data:image/png;base64,${images[1]!.data}`);
+  await expect(sent).toHaveCount(3);
+  expect(await sent.evaluateAll(all => all.map(x => x.getAttribute("src")))).toEqual(images.map(b => `data:image/png;base64,${b.data}`));
   await st.disconnect();
 });
 
 test("an image alone can be sent, a file that is none is refused, and an agent that takes none offers no button", async ({ page, baseURL }) => {
   const st = await openSession(page, baseURL!, "images-alone@example.com", "alone-box");
-  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  // The session works, so without anything to send the bar has only its stop button.
+  await expect(page.getByRole("button", { name: "Send" })).toHaveCount(0);
   await hand(page, "drop", { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("notes") });
   await expect(page.getByTestId("toast").filter({ hasText: "Only PNG, JPEG, GIF and WebP" })).toBeVisible();
   await hand(page, "drop", { name: "broken.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
