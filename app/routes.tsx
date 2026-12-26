@@ -16,6 +16,7 @@ import { OverviewView } from "./OverviewView";
 import { PairView } from "./pair/PairView";
 import { NotFound, Root } from "./Root";
 import { SessionsPageView } from "./sessions/SessionsPageView";
+import { SetUpKeysView } from "./set-up-keys/SetUpKeysView";
 import { TasksView } from "./tasks/TasksView";
 import { TaskView } from "./tasks/TaskView";
 import { TokensView } from "./tokens/TokensView";
@@ -108,6 +109,8 @@ const TREE = ROOT.addChildren([
   page("/tokens", TokensView),
   page("/workspaces", WorkspacesView),
   page("/sessions", SessionsPageView),
+  // The keys with which machines add their own stations (#77, Spanwire #483), reached from Stations.
+  page("/set-up-keys", SetUpKeysView),
   // The task board (#453, Spanwire ADR 0090); a hub without tasks makes it say so, and the side bar leaves it out.
   page("/tasks", TasksView),
   // Where a station installed without a token is approved by the code it printed (#398, Spanwire ADR 0080); its link is /pair?code=….
