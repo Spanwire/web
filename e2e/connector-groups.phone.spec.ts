@@ -46,6 +46,8 @@ test("a group saved from the ticks is picked with one tap and starts with its co
   await mail.click();
   await expect(mail).toHaveAttribute("aria-pressed", "true");
   await expect(form.getByRole("button", { name: "Mail: more" })).toBeVisible();
+  // Axe measures the colours as they are now: a button still fading to its pressed colour would fail.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map(x => (x instanceof CSSTransition ? x.finished : null))));
   const a11y = await new AxeBuilder({ page }).include("[role=dialog]").analyze();
   expect(a11y.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target.join(" ")) }))).toEqual([]);
 
