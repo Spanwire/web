@@ -47,13 +47,17 @@
                     },
                     "personAgentId": {
                       "type": "string"
+                    },
+                    "agentTasksAtOnce": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "id",
                     "email",
                     "handle",
-                    "personAgentId"
+                    "personAgentId",
+                    "agentTasksAtOnce"
                   ],
                   "additionalProperties": false
                 }
@@ -163,13 +167,17 @@
                     },
                     "personAgentId": {
                       "type": "string"
+                    },
+                    "agentTasksAtOnce": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "id",
                     "email",
                     "handle",
-                    "personAgentId"
+                    "personAgentId",
+                    "agentTasksAtOnce"
                   ],
                   "additionalProperties": false
                 }
@@ -325,6 +333,139 @@
           },
           "409": {
             "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/agent-tasks": {
+      "put": {
+        "operationId": "setAgentTasksAtOnce",
+        "summary": "How many sessions your agents' tasks may run at once",
+        "description": "The REST counterpart of the MCP tool `set_agent_tasks_at_once`.",
+        "tags": [
+          "You"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "atOnce": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none."
+                  }
+                },
+                "required": [
+                  "atOnce"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "You, with the new limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "personAgentId": {
+                      "type": "string"
+                    },
+                    "agentTasksAtOnce": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "handle",
+                    "personAgentId",
+                    "agentTasksAtOnce"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -7168,6 +7309,47 @@
                                               "type": "null"
                                             }
                                           ]
+                                        },
+                                        "room": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "free": {
+                                                  "type": "boolean"
+                                                },
+                                                "reason": {
+                                                  "type": "string",
+                                                  "maxLength": 20000
+                                                },
+                                                "why": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "tasks",
+                                                    "starting",
+                                                    "unmeasured",
+                                                    "cpu",
+                                                    "memory",
+                                                    "model_server",
+                                                    "claude_limit"
+                                                  ]
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "free",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -7178,7 +7360,8 @@
                                         "defaultMode",
                                         "remoteControl",
                                         "connectors",
-                                        "wait"
+                                        "wait",
+                                        "room"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -7973,6 +8156,47 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "room": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "free": {
+                                                "type": "boolean"
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "maxLength": 20000
+                                              },
+                                              "why": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "tasks",
+                                                  "starting",
+                                                  "unmeasured",
+                                                  "cpu",
+                                                  "memory",
+                                                  "model_server",
+                                                  "claude_limit"
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "free",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -7983,7 +8207,8 @@
                                       "defaultMode",
                                       "remoteControl",
                                       "connectors",
-                                      "wait"
+                                      "wait",
+                                      "room"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -8930,6 +9155,47 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "room": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "free": {
+                                                "type": "boolean"
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "maxLength": 20000
+                                              },
+                                              "why": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "tasks",
+                                                  "starting",
+                                                  "unmeasured",
+                                                  "cpu",
+                                                  "memory",
+                                                  "model_server",
+                                                  "claude_limit"
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "free",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -8940,7 +9206,8 @@
                                       "defaultMode",
                                       "remoteControl",
                                       "connectors",
-                                      "wait"
+                                      "wait",
+                                      "room"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -9578,7 +9845,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "How many tasks Spanwire runs on this station at once (1-20); null: automatic (the default), as many as its machine, its model server and its Claude login have room for."
+                    "description": "The most tasks Spanwire runs on this station at once (1-20); null (the default): as many as the station says it has room for, at most 8. A number never takes more than the station has room for."
                   }
                 }
               }
@@ -10287,6 +10554,47 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "room": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "free": {
+                                                "type": "boolean"
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "maxLength": 20000
+                                              },
+                                              "why": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "tasks",
+                                                  "starting",
+                                                  "unmeasured",
+                                                  "cpu",
+                                                  "memory",
+                                                  "model_server",
+                                                  "claude_limit"
+                                                ]
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "free",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -10297,7 +10605,8 @@
                                       "defaultMode",
                                       "remoteControl",
                                       "connectors",
-                                      "wait"
+                                      "wait",
+                                      "room"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -11681,6 +11990,47 @@
                                               "type": "null"
                                             }
                                           ]
+                                        },
+                                        "room": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "free": {
+                                                  "type": "boolean"
+                                                },
+                                                "reason": {
+                                                  "type": "string",
+                                                  "maxLength": 20000
+                                                },
+                                                "why": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "tasks",
+                                                    "starting",
+                                                    "unmeasured",
+                                                    "cpu",
+                                                    "memory",
+                                                    "model_server",
+                                                    "claude_limit"
+                                                  ]
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "free",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -11691,7 +12041,8 @@
                                         "defaultMode",
                                         "remoteControl",
                                         "connectors",
-                                        "wait"
+                                        "wait",
+                                        "room"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -12403,6 +12754,54 @@
                           },
                           "archived": {
                             "type": "boolean"
+                          },
+                          "task": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "path": {
+                                    "type": "string"
+                                  },
+                                  "poster": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "person": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "person"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "path",
+                                  "poster"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The task Spanwire started it for, and who posted it; null for every other session"
                           }
                         },
                         "required": [
@@ -12445,7 +12844,8 @@
                           "codingAgent",
                           "agentWorkspaces",
                           "dismissed",
-                          "archived"
+                          "archived",
+                          "task"
                         ],
                         "additionalProperties": false
                       }
@@ -13866,6 +14266,24 @@
                                   "sessionUpdate"
                                 ],
                                 "additionalProperties": {}
+                              },
+                              "_meta": {
+                                "type": "object",
+                                "properties": {
+                                  "spanwire.app/subagent": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "spanwire.app/parent": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "spanwire.app/subagent",
+                                  "spanwire.app/parent"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -18194,6 +18612,10 @@
                                       "no_fit",
                                       "busy",
                                       "refused",
+                                      "agent_tasks_off",
+                                      "agent_limit",
+                                      "not_allowed",
+                                      "chained",
                                       "stopped"
                                     ]
                                   },
@@ -18787,6 +19209,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -19306,6 +19732,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -19815,6 +20245,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -20352,6 +20786,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -20899,6 +21337,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -21439,6 +21881,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -21958,6 +22404,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -22503,6 +22953,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },

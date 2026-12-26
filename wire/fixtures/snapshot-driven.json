@@ -24,7 +24,8 @@
         ],
         "defaultMode": "auto",
         "remoteControl": true,
-        "connectors": true
+        "connectors": true,
+        "room": { "free": true, "at": "2026-12-05T09:21:00.000Z" }
       },
       {
         "id": "qwen-code",
@@ -39,7 +40,8 @@
         "defaultMode": "default",
         "remoteControl": false,
         "connectors": false,
-        "wait": { "ms": 320, "at": "2026-12-05T09:20:30.000Z" }
+        "wait": { "ms": 320, "at": "2026-12-05T09:20:30.000Z" },
+        "room": { "free": true, "at": "2026-12-05T09:21:00.000Z" }
       }
     ],
     "roots": [
