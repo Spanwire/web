@@ -1,56 +1,18 @@
 // A hub session's connection (Spanwire/web #16, ADR 0079): an ACP client of /api/live/acp. Against a fake hub that runs the SDK's agent: the
 // session is loaded on every connect with its newest page, a reconnect doubles and loses nothing and leaves nothing hanging, a permission
 // prompt is answered over ACP, and a refused prompt is told.
-import { RequestError, type RequestPermissionRequest, type RequestPermissionResponse, type SessionNotification } from "@agentclientprotocol/sdk";
+import { RequestError } from "@agentclientprotocol/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { connectSession } from "@/app/sessions/[station]/[session]/acp-connection";
-import type { SessionClient, State } from "@/app/sessions/[station]/[session]/session-connection";
 import { TicketRefused, openAcpStream } from "@/client/acp-socket";
+import { ID, WHERE, ASK, chunk, connected, fakeClient, pause, state, textOf, until } from "./acp-client-setup";
 import { fakeAcpHub } from "./fake-acp-hub";
 
-const ID = "st-1~se-1";
 const LOAD = "session/load";
 const UPDATE = "session/update";
 const PROMPT = "session/prompt";
-const WHERE = { station: "st-1", session: "se-1" };
 const RELOAD = "_spanwire.app/reload";
 const PERMIT = "session/request_permission";
-const chunk = (text: string, sessionUpdate = "agent_message_chunk") => ({ sessionUpdate, content: { type: "text", text } }) as never;
-const textOf = (n: SessionNotification) => (n.update as { content?: { text?: string } }).content?.text;
-const pause = (ms = 20) => new Promise(r => setTimeout(r, ms));
-const until = (check: () => unknown) => vi.waitFor(() => expect(check()).toBeTruthy(), { timeout: 3000, interval: 5 });
-
-/** A client that keeps what it hears; permission prompts wait until the test answers them. */
-function fakeClient() {
-  const heard: SessionNotification[] = [];
-  const asked: { request: RequestPermissionRequest; signal: AbortSignal; answer: (r: RequestPermissionResponse) => void }[] = [];
-  const lives: string[] = [];
-  const told = { resets: 0, answered: 0, taken: [] as [string, string | null][], refused: [] as string[], states: [] as State[] };
-  const client: SessionClient = {
-    sessionUpdate: n => heard.push(n),
-    requestPermission: (request, signal) => new Promise(answer => asked.push({ request, signal, answer })),
-    state: s => told.states.push(s),
-    live: s => lives.push(s),
-    reset: () => (told.resets += 1),
-    answered: () => (told.answered += 1),
-    taken: (request, by) => told.taken.push([request, by]),
-    refused: e => told.refused.push(e),
-  };
-  return { client, heard, asked, lives, told };
-}
-
-async function connected() {
-  const hub = fakeAcpHub();
-  const c = fakeClient();
-  const conn = connectSession(WHERE, c.client);
-  const loaded = await conn.agent.load(null);
-  return { hub, c, conn, loaded };
-}
-
-const state = (requests: unknown[], stationOnline = true) => ({ session: { stationOnline }, requests });
-const PERMISSION = { id: 7, kind: "permission", title: "Run ls", toolCall: { toolCallId: "t1" } };
-const ASK = { sessionId: ID, toolCall: { toolCallId: "t1", title: "Run ls" }, options: [{ optionId: "allow", name: "Allow", kind: "allow_once" as const }] };
-const ALLOW: RequestPermissionResponse = { outcome: { outcome: "selected", optionId: "allow" } };
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -226,58 +188,9 @@ describe("prompting", () => {
     const { hub, conn } = await connected();
     hub.last().drop();
     await pause(0);
-    const offline = { ok: false, error: "no connection to the hub" };
+    const offline = { ok: false, error: "offline" };
     expect(await conn.agent.prompt("x")).toEqual(offline);
     expect(await conn.agent.cancel()).toEqual(offline);
-  });
-});
-
-describe("permission prompts", () => {
-  it("sends the option picked over ACP, and is done once the state no longer waits", async () => {
-    const { hub, c } = await connected();
-    hub.stream("session", state([PERMISSION]));
-    const answer = hub.last().client.request(PERMIT, ASK);
-    await until(() => c.asked.length);
-    c.asked[0]!.answer(ALLOW);
-    expect(await answer).toEqual(ALLOW);
-    hub.stream("session", state([PERMISSION]));
-    expect([c.asked[0]!.signal.aborted, c.told.answered]).toEqual([false, 0]);
-    hub.stream("session", state([]));
-    expect([c.asked[0]!.signal.aborted, c.told.answered]).toEqual([true, 1]);
-  });
-
-  it("is done as soon as the stream says who answered", async () => {
-    const { hub, c } = await connected();
-    hub.stream("session", state([PERMISSION]));
-    hub.last().client.request(PERMIT, ASK);
-    await until(() => c.asked.length);
-    c.asked[0]!.answer(ALLOW);
-    await pause();
-    hub.stream("answered", { requestId: 7, answeredBy: "me" });
-    expect([c.asked[0]!.signal.aborted, c.told.answered]).toEqual([true, 1]);
-  });
-
-  it("is withdrawn when the hub cancels it, and replaced when the hub asks it again", async () => {
-    const { hub, c } = await connected();
-    const stop = new AbortController();
-    hub
-      .last()
-      .client.request(PERMIT, ASK, { cancellationSignal: stop.signal, stopWaitingOnCancel: true })
-      .catch(() => {});
-    await until(() => c.asked.length);
-    stop.abort();
-    await until(() => c.asked[0]!.signal.aborted);
-    hub
-      .last()
-      .client.request(PERMIT, ASK)
-      .catch(() => {});
-    hub
-      .last()
-      .client.request(PERMIT, ASK)
-      .catch(() => {});
-    await until(() => c.asked.length === 3);
-    expect(c.asked.map(a => a.signal.aborted)).toEqual([true, true, false]);
-    expect(c.told.answered).toBe(0);
   });
 });
 
@@ -328,7 +241,7 @@ describe("giving up and retrying", () => {
     await expect(openAcpStream()).rejects.toThrow(TicketRefused);
     const c = fakeClient();
     const conn = connectSession(WHERE, c.client);
-    expect(await conn.agent.load(null)).toEqual({ ok: false, error: "the hub answered 401" });
+    expect(await conn.agent.load(null)).toEqual({ ok: false, error: "refused 401" });
     expect(c.lives.at(-1)).toBe("lost");
     conn.close();
   });

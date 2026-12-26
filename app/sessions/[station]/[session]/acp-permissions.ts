@@ -3,7 +3,7 @@
 // station didn't take.
 import type { RequestPermissionRequest, RequestPermissionResponse } from "@agentclientprotocol/sdk";
 import type { OpenRequest } from "@/client/types";
-import type { SessionClient } from "./session-connection";
+import { isOpenPermission, type SessionClient } from "./session-connection";
 
 type Ask = { stop: AbortController; sent: boolean };
 
@@ -37,7 +37,7 @@ export class PermissionAsks {
   /** The session's state: an answer sent for a prompt it no longer waits on was taken. */
   state(now: OpenRequest[]): void {
     this.requests = now;
-    const open = new Set(now.filter(q => q.kind === "permission" && !q.answeredBy).map(toolCallOf));
+    const open = new Set(now.filter(isOpenPermission).map(toolCallOf));
     [...this.asks.keys()].filter(id => !open.has(id)).forEach(id => this.took(id));
   }
 

@@ -85,6 +85,7 @@ function fakeClient() {
     reset: () => (resets += 1),
     answered: r => answered.push(r),
     taken: (request, by) => taken.push([request, by]),
+    words: { offline: "offline", hubRefused: status => `refused ${status}` },
     refused: error => refusals.push(error),
   };
   return { client, heard, asked, answered, taken, states, refusals, resets: () => resets };

@@ -164,6 +164,8 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
     modeChanged: t.modeChanged,
     refusedText: t.refused,
     unconfirmedText: t.unconfirmed,
+    offlineText: t.offline,
+    hubRefusedText: t.hubRefused,
   });
   const s = c.state.session;
   useFollow(source, s, initial.session.continuedAs);

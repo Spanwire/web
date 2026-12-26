@@ -87,6 +87,8 @@ export const DE_SESSION: Copy["session"] = {
   modeChanged: "Sie arbeitet jetzt im Modus {mode}.",
   refused: "Der Agent hat das abgelehnt",
   unconfirmed: "Vielleicht ist das nicht angekommen: Die Verbindung brach beim Senden ab.",
+  offline: "Es gibt keine Verbindung zum Hub.",
+  hubRefused: "Der Hub hat die Verbindung abgelehnt ({status}).",
   reload: "Neu laden",
   remoteControlItem: "Auf claude.ai (Remote Control)",
   remoteControlOn: "{name} ist wieder auf claude.ai (Remote Control an).",

@@ -32,7 +32,12 @@ type Ctx = {
   doubtful: string[];
 };
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+function errorText(ctx: Ctx, e: unknown) {
+  if (e instanceof TicketRefused) {
+    return ctx.client.words.hubRefused(e.status);
+  }
+  return e instanceof Error ? e.message : String(e);
+}
 const codeOf = (e: unknown) => (e as { code?: unknown }).code;
 
 /** The client side of the endpoint: what it asks and tells. */
@@ -94,7 +99,7 @@ async function loadNewest(ctx: Ctx, link: Link): Promise<Done<HistoryLoad>> {
       return { ok: true, value: await loadOn(ctx, agent) };
     } catch (e) {
       if (!agent || link.now() === agent) {
-        return { ok: false, error: errorText(e) };
+        return { ok: false, error: errorText(ctx, e) };
       }
     }
   }
@@ -110,13 +115,13 @@ async function loadBefore(ctx: Ctx, before: string): Promise<Done<HistoryLoad>> 
   }));
 }
 
-const OFFLINE: Done<never> = { ok: false, error: "no connection to the hub" };
+const offline = (ctx: Ctx): Done<never> => ({ ok: false, error: ctx.client.words.offline });
 
 /** Sends the prompt, shows it, and hears how the agent answers it: the answer comes at the turn's end. */
 function prompt(ctx: Ctx, link: Link, text: string): Done<unknown> {
   const agent = link.now();
   if (!agent) {
-    return OFFLINE;
+    return offline(ctx);
   }
   const sent = { text };
   ctx.pending.add(sent);
@@ -131,7 +136,7 @@ function prompt(ctx: Ctx, link: Link, text: string): Done<unknown> {
       if ((e as { data?: Record<string, unknown> }).data?.[META_TURN_END]) {
         link.restart();
       } else {
-        ctx.client.refused(errorText(e));
+        ctx.client.refused(errorText(ctx, e));
       }
     },
   );
@@ -141,15 +146,15 @@ function prompt(ctx: Ctx, link: Link, text: string): Done<unknown> {
 }
 
 /** Sends one thing over the connection, as Done. */
-async function send(link: Link, what: (agent: ClientContext) => Promise<unknown>): Promise<Done<unknown>> {
+async function send(ctx: Ctx, link: Link, what: (agent: ClientContext) => Promise<unknown>): Promise<Done<unknown>> {
   const agent = link.now();
   if (!agent) {
-    return OFFLINE;
+    return offline(ctx);
   }
   try {
     return { ok: true, value: await what(agent) };
   } catch (e) {
-    return { ok: false, error: errorText(e) };
+    return { ok: false, error: errorText(ctx, e) };
   }
 }
 
@@ -200,12 +205,17 @@ export function connectSession(at: Where, client: SessionClient): SessionConnect
   const { link, loaded } = linkOf(ctx);
   let newest: Promise<Done<HistoryLoad>> | null = null;
   let failed = false;
+  let closed = false;
   const unfollow = followState(ctx, () => failed);
   const load = (before: string | null) => {
     if (before !== null) {
       return loadBefore(ctx, before);
     }
     newest ??= loadNewest(ctx, link).then(r => {
+      // A view that left is told nothing, so it says no failure of its own leaving.
+      if (closed) {
+        return new Promise<never>(() => {});
+      }
       newest = null;
       failed = !r.ok;
       if (r.ok) {
@@ -219,10 +229,11 @@ export function connectSession(at: Where, client: SessionClient): SessionConnect
     agent: {
       load,
       prompt: async text => prompt(ctx, link, text),
-      cancel: () => send(link, a => a.notify("session/cancel", { sessionId: ctx.id })),
-      setMode: modeId => send(link, a => a.request("session/set_mode", { sessionId: ctx.id, modeId })),
+      cancel: () => send(ctx, link, a => a.notify("session/cancel", { sessionId: ctx.id })),
+      setMode: modeId => send(ctx, link, a => a.request("session/set_mode", { sessionId: ctx.id, modeId })),
     },
     close: () => {
+      closed = true;
       unfollow();
       ctx.asks.close();
       link.close();

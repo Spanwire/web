@@ -5,7 +5,7 @@ import type { PermissionOption, RequestPermissionRequest, RequestPermissionRespo
 import type { OpenRequest } from "@/client/types";
 import type { Done } from "../../run-as";
 import type { LocalSource, Relayed } from "./local-source";
-import type { HistoryLoad, SessionAgent, SessionClient, SessionConnection, State } from "./session-connection";
+import { isOpenPermission, type HistoryLoad, type SessionAgent, type SessionClient, type SessionConnection, type State } from "./session-connection";
 
 /** A relayed message as an ACP notification, when it is a `session/update` with an update in it. */
 export function notificationOf(message: Relayed, sessionId: string): SessionNotification | null {
@@ -32,7 +32,7 @@ export function permissionOf(q: OpenRequest, sessionId: string): RequestPermissi
 }
 
 /** The permission prompts still to be answered, by their request id. */
-const openPermissions = (requests: OpenRequest[]) => new Map(requests.filter(q => q.kind === "permission" && !q.answeredBy).map(q => [String(q.id), q]));
+const openPermissions = (requests: OpenRequest[]) => new Map(requests.filter(isOpenPermission).map(q => [String(q.id), q]));
 
 type Ctx = { source: LocalSource; sessionId: string; client: SessionClient };
 
