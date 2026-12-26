@@ -64,6 +64,15 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
     testTitle: "Spanwire",
     testBody: "Benachrichtigungen erreichen dieses Gerät.",
   },
+  grants: {
+    start: "Sitzungen starten",
+    read: "Sitzungen lesen und ihnen schreiben",
+    answer: "Fragen von Sitzungen beantworten",
+    stop: "Sitzungen stoppen, neu laden und archivieren",
+    own: "nur seine eigenen",
+    all: "alle deine",
+    nothing: "Er darf jetzt nichts für dich tun.",
+  },
   tones: { done: "Erledigt", failed: "Fehlgeschlagen", attention: "Braucht dich", info: "Info" },
   kinds: {
     "session.start": {
@@ -126,6 +135,7 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
     },
     "agent.bind": { label: "Agent gebunden", done: "{agent} an {session} auf {station} gebunden" },
     "agent.unbind": { label: "Agent gelöst", done: "{agent} von seiner Sitzung gelöst" },
+    "agent.grants": { label: "Rechte eines Agenten geändert", done: "Geändert, was {agent} für dich tun darf" },
     "token.create": { label: "Agenten-Token erstellt", done: "Neues Token für {agent} erstellt" },
     "token.revoke": { label: "Agenten-Token widerrufen", done: "Token von {agent} widerrufen" },
     "api_token.create": { label: "API-Token erstellt", done: "API-Token {detail} erstellt" },

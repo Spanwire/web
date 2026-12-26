@@ -1,5 +1,6 @@
 import type { Copy } from "./en";
 import { DE_CHAT } from "./de-chat";
+import { DE_AGENT_GRANTS } from "./de-grants";
 import { DE_GRID } from "./de-grid";
 import { DE_MESSAGES_PAGE, DE_DASH, DE_AGENTS_PAGE, DE_WORKSPACES_PAGE, DE_ORGS_PAGE } from "./de-pages";
 import { DE_NOTIFICATIONS } from "./de-notifications";
@@ -142,6 +143,7 @@ export const DE: Copy = {
   chat: DE_CHAT,
   dash: DE_DASH,
   agentsPage: DE_AGENTS_PAGE,
+  agentGrants: DE_AGENT_GRANTS,
   workspacesPage: DE_WORKSPACES_PAGE,
   orgsPage: DE_ORGS_PAGE,
   sessions: DE_SESSIONS,

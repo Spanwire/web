@@ -8,6 +8,8 @@ import { fill } from "@/components/fill";
 import { Icon, kindIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { AgentCalls } from "./AgentCalls";
+import { AgentGrants } from "./AgentGrants";
 import type { AgentForms } from "./agents";
 
 /** How an agent stands by its last call. */
@@ -149,16 +151,30 @@ function TokenAndDelete({ a, t, f }: { a: MyAgent; t: Copy; f: Fields }) {
   );
 }
 
-type InspectorProps = { a: MyAgent; status: Status; t: Copy; stamp: Stamp; workspaces: { id: string; name: string }[]; forms: AgentForms };
+type InspectorProps = { a: MyAgent; status: Status; t: Copy; stamp: Stamp; workspaces: { id: string; name: string }[]; forms: AgentForms; again: () => void };
 
-/** The selected agent: its facts, the session it is bound to, its workspaces, and its token and deletion. */
-export function AgentInspector({ a, status, t, stamp, workspaces, forms }: InspectorProps) {
+/** What the agent may do for its person, and what it did (Spanwire #289); nothing where the hub doesn't have it yet. */
+function ActsForYou({ a, t, stamp, again }: Pick<InspectorProps, "a" | "t" | "stamp" | "again">) {
+  const grants = a.grants as MyAgent["grants"] | undefined;
+  return (
+    grants && (
+      <>
+        <AgentGrants key={`grants-${a.id}`} agentId={a.id} first={grants} after={again} t={t} />
+        <AgentCalls key={`calls-${a.id}`} agentId={a.id} t={t} stamp={stamp} />
+      </>
+    )
+  );
+}
+
+/** The selected agent: its facts, the session it is bound to, its workspaces, what it may do for its person, and its token and deletion. */
+export function AgentInspector({ a, status, t, stamp, workspaces, forms, again }: InspectorProps) {
   const f = fieldsFor(a.id, forms);
   return (
     <div className="flex flex-col gap-4" data-testid="inspector">
       <AgentHead a={a} status={status} t={t} />
       <SessionFacts a={a} t={t} stamp={stamp} f={f} />
       <Memberships a={a} workspaces={workspaces} t={t} f={f} />
+      <ActsForYou a={a} t={t} stamp={stamp} again={again} />
       <TokenAndDelete a={a} t={t} f={f} />
     </div>
   );

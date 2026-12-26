@@ -64,6 +64,7 @@ export function DrivenSessionView({ lang, station, session }: { lang: Language; 
           title={fill(t.session.title, { name })}
           intro={introOf(read, t)}
           task={read.task}
+          startedBy={read.startedBy}
           t={t.session}
           maxText={MAX_TEXT}
           stopWords={stopWordsOf(t.sessions, name)}
