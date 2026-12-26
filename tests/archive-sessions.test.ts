@@ -7,7 +7,8 @@ import { archivedWordsOf } from "@/app/sessions/[station]/[session]/DrivenSessio
 import { ArchivedBanner } from "@/app/sessions/[station]/[session]/SessionPage";
 import { actionsOf, countsOf, shownOf } from "@/app/sessions/session-text";
 import { archiveEach, archiveMany, archiveNote } from "@/app/sessions/useArchive";
-import type { DrivenView, SessionView } from "@/client/types";
+import type { DrivenView, SessionView, StationView } from "@/client/types";
+import { DE } from "@/components/copy/de";
 import { EN } from "@/components/copy/en";
 import { hub } from "./fake-hub";
 
@@ -70,6 +71,17 @@ describe("archiving", () => {
     expect(many).toEqual({ ok: false, text: "Archived 2 sessions; write to one or resume it, and it is back. That didn't work: running: station offline" });
     expect(asked).toEqual(["id-stopped"]);
   });
+
+  it("says the working copies go too where the station cleans up (#68), and not for Back to Stopped", async () => {
+    const one = await archiveEach([STOPPED], async () => ({ ok: true }), T, true);
+    expect(one.text).toBe(`Archived stopped; write to it or resume it, and it is back. ${T.archivedCleared}`);
+    const many = await archiveEach([STOPPED, ARCHIVED], async () => ({ ok: true }), T, true);
+    expect(many.text).toContain(T.archivedCleared);
+    expect(archiveNote({ ok: true }, ARCHIVED, true, T, true)).not.toContain(T.archivedCleared);
+    const plain = await archiveEach([STOPPED], async () => ({ ok: true }), T);
+    expect(plain.text).not.toContain(T.archivedCleared);
+    expect(DE.sessions.archivedCleared).toContain("Arbeitskopien");
+  });
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -96,6 +108,20 @@ describe("archiving through the hub", () => {
     expect(archiveNote({ ok: true }, STOPPED, false, T)).toContain("stopped");
     expect(archiveNote({ ok: true }, ARCHIVED, true, T)).toContain("archived");
     expect(archiveNote({ ok: false, error: "no such session" }, STOPPED, false, T)).toBe("no such session");
+  });
+
+  it("says the working copies go too when one of the stations cleans up (#68)", async () => {
+    hub([200, {}]);
+    const said: [boolean, string][] = [];
+    await archiveMany(
+      [STOPPED],
+      T,
+      () => {},
+      (ok, text) => said.push([ok, text]),
+      [{ id: "box", host: { workingCopies: "clean" } } as StationView],
+    );
+    expect(said).toHaveLength(1);
+    expect(said[0]![1]).toContain(T.archivedCleared);
   });
 });
 

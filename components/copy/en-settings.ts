@@ -29,5 +29,10 @@ export const EN_SETTINGS = {
   stopIdleLabel: "Stop a driven session after this many idle minutes",
   stopIdleHint:
     "0 never stops one. A stopped session keeps its conversation and goes on with your next prompt here; in the Claude app it stays gone until then.",
+  workingCopiesLabel: "Working copies",
+  workingCopiesKeep: "Keep working copies; after 14 days without use, remove what can be built again",
+  workingCopiesClean: "Remove a session's working copies once it is finished (archived, or its task done or cancelled), if everything in them is pushed",
+  workingCopiesOff: "Clearing up working copies is turned off on the machine.",
+  workingCopiesKeepOnly: "The machine's own configuration allows only keeping working copies.",
   settingsSaved: "{name} applied the settings.",
 };

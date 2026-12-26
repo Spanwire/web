@@ -1,3 +1,4 @@
+import { EN_CLEAN_UP } from "./en-clean-up";
 import { EN_CONNECTORS } from "./en-connectors";
 import { EN_HELD } from "./en-held";
 import { EN_SETTINGS } from "./en-settings";
@@ -11,6 +12,7 @@ export const EN_SESSIONS = {
   ...EN_HELD,
   ...EN_SETTINGS,
   ...EN_UPDATE,
+  ...EN_CLEAN_UP,
   ...EN_WAKE,
   taskSetting: EN_TASKS.setting,
   title: "Stations",
@@ -213,15 +215,6 @@ export const EN_SESSIONS = {
   dismissedNote: "dismissed",
   undismiss: "Bring back",
   undismissed: "{name} is back in Needs you.",
-  archive: "Archive",
-  archiveFilter: "Archived",
-  archivedOne: "Archived {name}; write to it or resume it, and it is back.",
-  archivedMany: "Archived {n} sessions; write to one or resume it, and it is back.",
-  archivedNote: "archived",
-  archiveSelected: "Archive selected",
-  unarchive: "Back to Stopped",
-  unarchived: "{name} is back among the stopped sessions.",
-  archivedBanner: "Archived: its conversation is shown read only. Resume it to go on; it is back in the lists once it runs.",
   resumeSession: "Resume",
   resumed: "{name} runs again.",
   inTerminal: "Runs in a terminal; Continue in Spanwire (in its ⋯ menu) moves it here",

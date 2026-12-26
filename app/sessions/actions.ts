@@ -142,6 +142,8 @@ export async function configure(input: {
   roots: string[];
   stopIdleAfterMinutes?: number;
   defaultRemoteControl: boolean;
+  /** What becomes of a session's working copies once it is finished (#68); left out for a station that doesn't report it. */
+  workingCopies?: "keep" | "clean";
 }) {
   const { stationId, roots, ...settings } = input;
   const body = { ...settings, ...(roots.length && { roots: roots as [string, ...string[]] }) };

@@ -1,6 +1,7 @@
 // A station's settings (#222, #301), in one dialog of two parts. Session settings: how sessions on it run (slash commands, bypassPermissions,
 // the mode new driven sessions start in, the allowed folders, after how many idle minutes a driven session is stopped where the station
-// reports it, whether new driven sessions start on claude.ai too, #293), sent to the running station and live at once; what the machine
+// reports it, whether new driven sessions start on claude.ai too, #293, and what becomes of a session's working copies once it is
+// finished, #68), sent to the running station and live at once; what the machine
 // turned off in its own configuration is shown off and can't be turned on. Station settings: its name, which only Spanwire uses, and what
 // its install command carries (default folder, Claude command, Claude configuration folder), which take effect after reinstalling it.
 // Between them, where the hub has tasks (#453), whether Spanwire starts the person's tasks on it, and how many at once (TasksPart).
@@ -28,6 +29,7 @@ type Settings = {
   roots: string;
   stopIdleAfterMinutes?: string;
   defaultRemoteControl: boolean;
+  workingCopies?: "keep" | "clean";
 };
 const MODES = ["auto", "default", "acceptEdits", "plan"];
 const FIELD = "text-[0.8125rem] font-medium";
@@ -127,6 +129,47 @@ function IdleField({ s, set, t }: { s: Settings; set: (s: Settings) => void; t: 
   );
 }
 
+/** The machine's word on working copies (#68): why there is no choice at all, or why cleaning is refused; nothing where the choice stands. */
+function workingCopiesHint(limit: Host["limits"]["workingCopies"], t: SessionsCopy): string | undefined {
+  if (limit === "off") {
+    return t.workingCopiesOff;
+  }
+  return limit === "keep" ? t.workingCopiesKeepOnly : undefined;
+}
+
+/** What becomes of a session's working copies once it is finished (#68): keep or clean; shown only where the station reports it, and
+ * where the machine's own configuration allows only keeping, cleaning is refused there. */
+function WorkingCopiesField({ s, set, host, t }: { s: Settings; set: (s: Settings) => void; host: Host; t: SessionsCopy }) {
+  if (host.workingCopies === undefined) {
+    return null;
+  }
+  const limit = host.limits.workingCopies;
+  const hint = workingCopiesHint(limit, t);
+  return (
+    <label className="grid gap-1.5">
+      <span className={FIELD}>{t.workingCopiesLabel}</span>
+      {limit !== "off" && (
+        <NativeSelect
+          name="workingCopies"
+          value={s.workingCopies ?? "keep"}
+          aria-describedby={hint ? "working-copies-hint" : undefined}
+          onChange={e => set({ ...s, workingCopies: e.target.value as "keep" | "clean" })}
+        >
+          <NativeSelectOption value="keep">{t.workingCopiesKeep}</NativeSelectOption>
+          <NativeSelectOption value="clean" disabled={limit === "keep"}>
+            {t.workingCopiesClean}
+          </NativeSelectOption>
+        </NativeSelect>
+      )}
+      {hint && (
+        <span id="working-copies-hint" className={HINT}>
+          {hint}
+        </span>
+      )}
+    </label>
+  );
+}
+
 /** The settings with bypass on or off; turning it off takes bypassPermissions away as the default mode too. */
 const withBypass = (s: Settings, on: boolean): Settings => ({
   ...s,
@@ -181,6 +224,7 @@ function SessionSettingsForm({ station, host, say, t }: { station: StationView; 
     roots: host.roots.join("\n"),
     stopIdleAfterMinutes: host.stopIdleAfterMinutes === undefined ? undefined : String(host.stopIdleAfterMinutes),
     defaultRemoteControl: host.defaultRemoteControl,
+    workingCopies: host.workingCopies,
   });
   const { error, pending, submit } = useSave(() => save(station, s, say, t));
   return (
@@ -189,6 +233,7 @@ function SessionSettingsForm({ station, host, say, t }: { station: StationView; 
       <ModeField s={s} set={set} t={t} />
       <RootsField s={s} set={set} host={host} t={t} />
       <IdleField s={s} set={set} t={t} />
+      <WorkingCopiesField s={s} set={set} host={host} t={t} />
       <Failed error={error} t={t} />
       <SaveRow label={t.sessionSettingsSave} pending={pending} />
     </form>

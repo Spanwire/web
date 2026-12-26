@@ -32,5 +32,11 @@ export const DE_SETTINGS: Pick<Copy["sessions"], keyof typeof EN_SETTINGS> = {
   stopIdleLabel: "Gesteuerte Sitzung nach so vielen untätigen Minuten beenden",
   stopIdleHint:
     "0 beendet keine. Eine beendete Sitzung behält ihr Gespräch und läuft mit deinem nächsten Prompt hier weiter; in der Claude-App ist sie bis dahin weg.",
+  workingCopiesLabel: "Arbeitskopien",
+  workingCopiesKeep: "Arbeitskopien behalten; nach 14 Tagen ohne Nutzung wird entfernt, was neu gebaut werden kann",
+  workingCopiesClean:
+    "Die Arbeitskopien einer Sitzung entfernen, sobald sie fertig ist (archiviert oder ihre Aufgabe erledigt oder abgebrochen), wenn alles darin gepusht ist",
+  workingCopiesOff: "Das Aufräumen der Arbeitskopien ist auf der Maschine ausgeschaltet.",
+  workingCopiesKeepOnly: "Die eigene Konfiguration der Maschine erlaubt nur, Arbeitskopien zu behalten.",
   settingsSaved: "{name} hat die Einstellungen übernommen.",
 };
