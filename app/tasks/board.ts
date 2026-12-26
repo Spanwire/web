@@ -1,7 +1,7 @@
 // The task board's logic (#453, Spanwire ADR 0090), apart from its markup: the three groups, a task's first lines, its holder's session
-// (whether that needs the person is read live from the session, never from the task), since when it is where it is, and why an open task
-// waits, with the way to the setting that would start it.
-import type { SessionState, SessionView, Task, TaskState, TaskWaiting } from "@/client/types";
+// (whether that needs the person is read live from the session, never from the task), since when it is where it is, why an open task
+// waits, with the way to the setting that would start it, and an agent's room for another task (#490) as one line of that setting.
+import type { CodingAgent, SessionState, SessionView, Task, TaskState, TaskWaiting } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 
@@ -103,7 +103,9 @@ export function waitingText(w: TaskWaiting, t: TasksCopy): string {
     case "offline":
       return w.stations.length ? fill(x.offlineNamed, { stations: names(w) }) : x.offline;
     case "busy":
-      return fill(x.busy, { stations: w.stations.map(s => busyStation(s, x)).join(", ") });
+      return w.detail !== null && w.stations.every(s => s.why === null)
+        ? fill(x.busy, { stations: w.detail })
+        : fill(x.busy, { stations: w.stations.map(s => busyStation(s, x)).join(", ") });
     case "refused":
       return fill(x.refused, { stations: names(w), detail: w.detail ?? "" });
     default:
@@ -127,4 +129,20 @@ export function waitingLinks(w: TaskWaiting, t: TasksCopy): { href: string; labe
     return [{ href: "/sessions", label: t.stations }];
   }
   return w.stations.map(s => ({ href: taskSettingsHref(s.id), label: fill(t.turnOnTasks, { station: s.name }) }));
+}
+
+/** One line of a station's setting about an agent's room for another task (#490): null when the agent has no room to report, or none and no words for it. */
+export function roomLine(agent: CodingAgent, w: TasksCopy["setting"]): string | null {
+  const { room } = agent;
+  if (!room) {
+    return null;
+  }
+  if (room.free) {
+    return fill(w.roomTakes, { name: agent.name });
+  }
+  const why = room.why && room.why !== "tasks" ? w.roomWhy[room.why] : undefined;
+  if (why) {
+    return fill(why, { name: agent.name });
+  }
+  return room.reason ? fill(w.roomBusy, { name: agent.name, reason: room.reason }) : null;
 }

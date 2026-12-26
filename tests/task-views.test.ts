@@ -1,7 +1,7 @@
 // What the task pages draw (#453): a card's "Needs you" leads to the holder's session in one click and says so to a screen reader; an open
 // task says why it waits and links to the setting; a task from a GitHub issue shows its issue's title and links the issue (#491); a station's
-// setting for tasks offers its three choices, off by default; the side bar shows Tasks only where the hub has them; the notifications about
-// tasks are sentences in either language.
+// setting for tasks offers its three choices, off by default, and lists its agents' room for another task (#490); the side bar shows Tasks
+// only where the hub has them; the notifications about tasks are sentences in either language.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -39,6 +39,34 @@ const ISSUE = {
   title: "Tasks from labelled issues",
   labelled_by: "ana",
 };
+/** The station's agents with their room for another task (#490): one with room, one busy by its why, one without a room. */
+const HOST = {
+  agents: [
+    {
+      id: "claude-code",
+      name: "Claude Code",
+      model: null,
+      modes: [],
+      defaultMode: "auto",
+      remoteControl: true,
+      connectors: true,
+      wait: null,
+      room: { free: true, at: EIGHT },
+    },
+    {
+      id: "qwen-code",
+      name: "Qwen Code",
+      model: null,
+      modes: [],
+      defaultMode: "default",
+      remoteControl: false,
+      connectors: false,
+      wait: null,
+      room: { free: false, why: "cpu", at: EIGHT },
+    },
+    { id: "opencode", name: "OpenCode", model: null, modes: [], defaultMode: null, remoteControl: false, connectors: false, wait: null, room: null },
+  ],
+} as unknown as StationView["host"];
 const when = (at: string) => at.slice(11, 16);
 const card = (t: ReturnType<typeof task>, sessions: SessionView[] = []) =>
   renderToStaticMarkup(createElement(TaskCard, { task: t, sessions, t: EN.tasks, when }));
@@ -170,6 +198,14 @@ describe("a station's setting for tasks", () => {
     expect(field).toContain('value=""');
     expect(field).toContain('placeholder="Automatic"');
     expect(field).not.toContain("required");
+  });
+
+  it("lists the station's agents and whether each takes another task, and nothing where tasks are off or an agent has no room", () => {
+    const html = part(station({ tasks: "on", host: HOST }));
+    expect(html).toContain("Claude Code takes another task");
+    expect(html).toContain("Qwen Code&#x27;s processor is busy");
+    expect(html).not.toContain("OpenCode");
+    expect(part(station({ tasks: "off", host: HOST }))).not.toContain("takes another task");
   });
 });
 

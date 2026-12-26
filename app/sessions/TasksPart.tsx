@@ -1,10 +1,12 @@
 // The Tasks part of a station's settings (#453, Spanwire ADR 0091): whether Spanwire starts the person's tasks here (On; Only when no
-// other station is available; Off) and how many at once. The hub keeps it; the station never sees it, so it applies at once, online or not.
+// other station is available; Off) and how many at once, with the station's agents and their room for another task (#490) above the
+// choices. The hub keeps it; the station never sees it, so it applies at once, online or not.
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { SessionsList, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { Input } from "@/components/ui/input";
 import { saveTaskSetting } from "../tasks/actions";
+import { roomLine } from "../tasks/board";
 import { Failed, HINT, PART, SaveRow, useSave } from "./StationPart";
 import type { SessionsCopy } from "./copy";
 import type { Say } from "./SessionDialogs";
@@ -82,12 +84,20 @@ export function TasksPart({ station, setData, say, t, focus = false }: Props) {
     say(true, fill(w.saved, { name: station.name }));
     return null;
   });
+  const lines = station.tasks === "off" ? [] : (station.host?.agents ?? []).map(a => roomLine(a, w)).filter((l): l is string => l !== null);
   return (
     <section className={PART} aria-labelledby="tasks-settings-h" data-testid="tasks-setting">
       <h3 id="tasks-settings-h" className="text-[0.9375rem] font-semibold">
         {w.title}
       </h3>
       <p className="text-sm text-muted-foreground">{w.body}</p>
+      {lines.length > 0 && (
+        <ul className="grid gap-1 text-sm">
+          {lines.map(l => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      )}
       <form className="grid gap-4" onSubmit={submit} aria-labelledby="tasks-settings-h">
         <ModeChoices s={s} set={set} w={w} focus={focus} />
         <AtOnce s={s} set={set} w={w} focus={false} />
