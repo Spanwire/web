@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CARD } from "../sessions/session-text";
 import { NewSetUpKey } from "./NewSetUpKey";
+import { RevokeSetUpKey } from "./RevokeSetUpKey";
 import { useSetUpKeys, type SetUpKey } from "./set-up-keys";
 
 /** The page's words. */
@@ -110,7 +111,7 @@ export function SetUpKeysView({ lang }: { lang: Language }) {
   const t = copyFor(lang).setUpKeys;
   const read = useSetUpKeys();
   const [making, setMaking] = useState(false);
-  const [, setRevoking] = useState<SetUpKey | null>(null);
+  const [revoking, setRevoking] = useState<SetUpKey | null>(null);
   const action = (
     <Button type="button" size="sm" onClick={() => setMaking(true)}>
       <Icon icon={ACTION_ICONS.add} />
@@ -126,6 +127,7 @@ export function SetUpKeysView({ lang }: { lang: Language }) {
           {read && <KeysList keys={read.keys} t={t} onRevoke={setRevoking} />}
         </div>
         <NewSetUpKey open={making} onClose={() => setMaking(false)} orgs={read?.orgs ?? []} origin={window.location.origin} t={t} />
+        <RevokeSetUpKey revoking={revoking} onClose={() => setRevoking(null)} t={t} />
       </main>
     </AppShell>
   );
