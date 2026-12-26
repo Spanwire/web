@@ -2846,6 +2846,13 @@ export type ListTasksOk = {
     claimed_at: string | null;
     finished_at: string | null;
     stalled_at: string | null;
+    issue: {
+      url: string;
+      repository: string;
+      number: number;
+      title: string;
+      labelled_by: string;
+    } | null;
     path: string;
     url: string;
   }[];
@@ -2935,6 +2942,13 @@ export type PostTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3019,6 +3033,13 @@ export type GetTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3080,6 +3101,13 @@ export type ClaimTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3141,6 +3169,13 @@ export type CompleteTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3213,6 +3248,13 @@ export type FailTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3285,6 +3327,13 @@ export type ReleaseTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3353,6 +3402,13 @@ export type CancelTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3414,6 +3470,13 @@ export type FinishTaskOk = {
   claimed_at: string | null;
   finished_at: string | null;
   stalled_at: string | null;
+  issue: {
+    url: string;
+    repository: string;
+    number: number;
+    title: string;
+    labelled_by: string;
+  } | null;
   path: string;
   url: string;
 };
@@ -3508,6 +3571,72 @@ export type ChangeConnectorGroupBody = {
 /** Delete a connector group */
 export type DeleteConnectorGroupOk = {
   deleted: true;
+};
+/** The GitHub repositories whose labelled issues become tasks in the workspace */
+export type ListGithubRepositoriesOk = {
+  repositories: {
+    id: string;
+    workspaceId: string;
+    repository: string;
+    label: string;
+    postsAs: string | null;
+    webhookUrl: string;
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+  }[];
+};
+/** Connect a GitHub repository; the answer has its webhook address and, this once, the secret */
+export type AddGithubRepositoryOk = {
+  repository: {
+    id: string;
+    workspaceId: string;
+    repository: string;
+    label: string;
+    postsAs: string | null;
+    webhookUrl: string;
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+  };
+  secret: string;
+};
+/** What addGithubRepository takes in its body. */
+export type AddGithubRepositoryBody = {
+  /**
+   * The GitHub repository as owner/name.
+   */
+  repository: string;
+  /**
+   * The label that makes an issue a task, in any case: "spanwire" unless named. Whoever may label there may post.
+   */
+  label?: string;
+};
+/** Change which label makes an issue a task */
+export type EditGithubRepositoryOk = {
+  id: string;
+  workspaceId: string;
+  repository: string;
+  label: string;
+  postsAs: string | null;
+  webhookUrl: string;
+  /**
+   * An ISO 8601 time
+   */
+  createdAt: string;
+};
+/** What editGithubRepository takes in its body. */
+export type EditGithubRepositoryBody = {
+  /**
+   * The label that makes an issue a task, in any case: "spanwire" unless named. Whoever may label there may post.
+   */
+  label: string;
+};
+/** Disconnect a GitHub repository; its tasks stay */
+export type RemoveGithubRepositoryOk = {
+  removed: true;
 };
 
 /** Every operation of /api/v1 by its operationId. */
@@ -3728,6 +3857,38 @@ export type Operations = {
     ok: ChangeConnectorGroupOk;
   };
   deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
+  listGithubRepositories: {
+    method: "GET";
+    path: "/workspaces/{workspace}/github-repositories";
+    params: "workspace";
+    query: never;
+    body: never;
+    ok: ListGithubRepositoriesOk;
+  };
+  addGithubRepository: {
+    method: "POST";
+    path: "/workspaces/{workspace}/github-repositories";
+    params: "workspace";
+    query: never;
+    body: AddGithubRepositoryBody;
+    ok: AddGithubRepositoryOk;
+  };
+  editGithubRepository: {
+    method: "PATCH";
+    path: "/github-repositories/{repository}";
+    params: "repository";
+    query: never;
+    body: EditGithubRepositoryBody;
+    ok: EditGithubRepositoryOk;
+  };
+  removeGithubRepository: {
+    method: "DELETE";
+    path: "/github-repositories/{repository}";
+    params: "repository";
+    query: never;
+    body: never;
+    ok: RemoveGithubRepositoryOk;
+  };
 };
 
 /** Where each operation is, for the hub client. */
@@ -3829,6 +3990,10 @@ export const OPERATIONS = {
   createConnectorGroup: { method: "POST", path: "/connector-groups" },
   changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
   deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
+  listGithubRepositories: { method: "GET", path: "/workspaces/{workspace}/github-repositories" },
+  addGithubRepository: { method: "POST", path: "/workspaces/{workspace}/github-repositories" },
+  editGithubRepository: { method: "PATCH", path: "/github-repositories/{repository}" },
+  removeGithubRepository: { method: "DELETE", path: "/github-repositories/{repository}" },
 } as const;
 
 /** The sessions event of /api/live/sessions. */
@@ -4328,6 +4493,13 @@ export type LiveTasksTasks = {
     claimed_at: string | null;
     finished_at: string | null;
     stalled_at: string | null;
+    issue: {
+      url: string;
+      repository: string;
+      number: number;
+      title: string;
+      labelled_by: string;
+    } | null;
     path: string;
   }[];
   counts: {
