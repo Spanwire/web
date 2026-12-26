@@ -1,11 +1,13 @@
 // The iPhone app's half of the push card (Spanwire/spanwire#464, step 3): the bridge's detection, the token this iPhone remembers,
-// the pure decisions apple.ts makes, and the card's markup in the app's states — on, off, and the server that does not push.
+// the pure decisions apple.ts makes, removing a device, and the card's markup in the app's states — on, off, and the server that does
+// not push.
 import { DisplaySettings } from "next-app-kit-ui";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PushCard } from "@/app/account/PushCard";
 import { appleRead, forgetToken, pushBridge, rememberedToken, rememberToken, thisDevice, type PushDevice } from "@/app/account/apple";
+import { removeStep } from "@/app/account/push";
 import { pushCopy } from "@/app/account/useAccountPage";
 import { copyFor } from "@/components/copy";
 import { FORMAT } from "@/components/dates";
@@ -157,5 +159,36 @@ describe("the push card in the app", () => {
     expect(markup).toContain(T.intro);
     expect(markup).not.toContain(T.appIntro);
     expect(markup).not.toContain(T.devicesTitle);
+  });
+});
+
+describe("removeStep", () => {
+  /** The app's window, with a hub whose `request` records what the page asked of it; the storage too, so the token store works. */
+  function inTheAppWithHub() {
+    const request = vi.fn(async () => ({ status: 200, body: { removed: true } }));
+    vi.stubGlobal("window", { spanwireNative: { hub: { request } }, dispatchEvent: () => true });
+    const storage = fakeStorage();
+    vi.stubGlobal("localStorage", storage);
+    return request;
+  }
+
+  it("takes this iPhone's own row back through the bridge, so the app does not register it again at the next start", async () => {
+    const request = inTheAppWithHub();
+    rememberToken("abc123");
+    const off = vi.fn(async () => {});
+    const r = await removeStep(T, IPHONE, IPHONE, { on: async () => "abc123", off });
+    expect(r).toEqual({ ok: true, text: "iPhone removed" });
+    expect(off).toHaveBeenCalledOnce();
+    expect(request).not.toHaveBeenCalled();
+    expect(rememberedToken()).toBeNull();
+  });
+
+  it("removes another device through the hub, and keeps this iPhone's token", async () => {
+    const request = inTheAppWithHub();
+    rememberToken("abc123");
+    const r = await removeStep(T, BROWSER, IPHONE, { on: async () => "abc123", off: async () => {} });
+    expect(r).toEqual({ ok: true, text: "Browser removed" });
+    expect(request).toHaveBeenCalledWith("DELETE", "/api/v1/me/push/devices/dev-2", undefined);
+    expect(rememberedToken()).toBe("abc123");
   });
 });

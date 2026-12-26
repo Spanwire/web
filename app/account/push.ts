@@ -174,9 +174,17 @@ async function appStep(what: Act, bridge: NativePush["apple"], t: PushCopy, lang
   }
 }
 
-/** Takes one of the hub's devices off the list; this iPhone's token goes with it when that is the one removed. */
-async function removeStep(t: PushCopy, device: PushDevice, mine: PushDevice | null): Promise<Result> {
+/**
+ * Takes one of the hub's devices off the list. This iPhone's own row goes through the bridge — the app remembers that notifications are
+ * on and registers its token again at every start, so removing the device alone would bring it back — and every other through the hub.
+ */
+export async function removeStep(t: PushCopy, device: PushDevice, mine: PushDevice | null, bridge?: NativePush["apple"]): Promise<Result> {
   try {
+    if (mine?.id === device.id && bridge !== undefined) {
+      await bridge.off();
+      forgetToken();
+      return { ok: true, text: fill(t.deviceRemoved, { name: kindName(t, device) }) };
+    }
     const done = doneOf(await call("removePushDevice", { params: { device: device.id } }));
     if (!done.ok) {
       return { ok: false, text: `${t.failed}: ${done.error}` };
@@ -249,7 +257,7 @@ export function usePush(t: PushCopy, lang: string): Push {
       const bridge = pushBridge();
       let step: Promise<Result>;
       if (device !== undefined) {
-        step = removeStep(t, device, thisDevice);
+        step = removeStep(t, device, thisDevice, bridge);
       } else if (bridge !== undefined) {
         step = appStep(what, bridge, t, lang, thisDevice);
       } else {
