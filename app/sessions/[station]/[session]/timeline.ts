@@ -13,8 +13,8 @@ export type Diff = { path: string; oldText: string | null; newText: string };
 
 /** A row of the timeline. */
 export type Item =
-  /** What was said; the person's images as data URLs (Spanwire #299). */
-  | { kind: "user" | "agent" | "thought"; key: string; text: string; images?: string[] }
+  /** What was said; the person's images as data URLs (Spanwire #299), and the message's id when its chunks name one. */
+  | { kind: "user" | "agent" | "thought"; key: string; text: string; images?: string[]; messageId?: string }
   | {
       kind: "tool";
       key: string;
@@ -69,30 +69,50 @@ const CHUNKS: Record<string, "user" | "agent" | "thought"> = {
   agent_thought_chunk: "thought",
 };
 
-/** Joins a chunk onto the last row when it continues the same message, or starts a new row. */
-function chunk(items: Item[], kind: "user" | "agent" | "thought", text: string, n: number): Item[] {
+/** A chunk's place: its kind, the message it is of ("" when it names none), and the number a new row takes. */
+type Place = { kind: Said["kind"]; id: string; n: number };
+
+/** The last row when a chunk at `at` continues it: the same kind, and the same message as far as both name theirs (ACP's messageId, #298). */
+function continued(items: Item[], at: Place): Said | null {
   const last = items.at(-1);
-  if (last && last.kind === kind) {
-    return [...items.slice(0, -1), { ...last, text: last.text + text }];
+  if (last?.kind !== at.kind) {
+    return null;
   }
-  return [...items, { kind, key: `${kind}-${n}`, text }];
+  const row = last as Said;
+  return !at.id || !row.messageId || row.messageId === at.id ? row : null;
+}
+
+/** Joins a chunk onto the last row when it continues the same message, or starts a new row. */
+function chunk(items: Item[], text: string, at: Place): Item[] {
+  const last = continued(items, at);
+  const messageId = at.id || last?.messageId;
+  const row = last ? { ...last, text: last.text + text } : { kind: at.kind, key: `${at.kind}-${at.n}`, text };
+  return [...(last ? items.slice(0, -1) : items), messageId ? { ...row, messageId } : row];
 }
 
 /** What the station's history says in place of an older image, which it doesn't send again. */
 const IMAGE_LEFT_OUT = "[image]";
 
 /** Joins one of the person's blocks onto their prompt: its text, or its image. */
-function promptChunk(items: Item[], content: unknown, n: number): Item[] {
+function promptChunk(items: Item[], content: unknown, at: Place): Item[] {
   const image = imageUrlOf(content);
   const said = textOf(content);
-  const last = items.at(-1);
-  const text = said === IMAGE_LEFT_OUT && last?.kind === "user" && last.text ? `\n${said}` : said;
+  const text = said === IMAGE_LEFT_OUT && continued(items, at)?.text ? `\n${said}` : said;
   if (!image) {
-    return text ? chunk(items, "user", text, n) : items;
+    return text ? chunk(items, text, at) : items;
   }
-  const joined = chunk(items, "user", "", n);
+  const joined = chunk(items, "", at);
   const prompt = joined.at(-1) as Said;
   return [...joined.slice(0, -1), { ...prompt, images: [...(prompt.images ?? []), image] }];
+}
+
+/** Joins a chunk of anything said onto the rows; one without text or image changes nothing. */
+function saidChunk(items: Item[], content: unknown, at: Place): Item[] {
+  if (at.kind === "user") {
+    return promptChunk(items, content, at);
+  }
+  const text = textOf(content);
+  return text ? chunk(items, text, at) : items;
 }
 
 type ToolContent = { type?: string; path?: string; oldText?: string | null; newText?: string; content?: unknown };
@@ -186,12 +206,8 @@ export function apply(t: Timeline, u: Update, n: number, of?: string): Timeline 
     return subagentActivity(t, of, u);
   }
   const kind = CHUNKS[u.sessionUpdate];
-  if (kind === "user") {
-    return { ...t, items: promptChunk(t.items, u.content, n) };
-  }
   if (kind) {
-    const text = textOf(u.content);
-    return text ? { ...t, items: chunk(t.items, kind, text, n) } : t;
+    return { ...t, items: saidChunk(t.items, u.content, { kind, id: str(u.messageId), n }) };
   }
   switch (u.sessionUpdate) {
     case "tool_call":
@@ -250,10 +266,13 @@ function withMessages(items: Item[]): Item[] {
   });
 }
 
+/** Whether a row draws nothing: something said that is only white space, without an image. A tool call or a notice always shows (#298). */
+const isBlank = (x: Item) => (x.kind === "user" || x.kind === "agent" || x.kind === "thought") && !x.text.trim() && !x.images?.length;
+
 /** The timeline of every step, oldest first. */
 export const fold = (steps: Step[]): Timeline => {
   const t = steps.reduce((t, s, i) => apply(t, s.update, s.n ?? i, s.of), EMPTY);
-  return { ...t, items: withMessages(t.items) };
+  return { ...t, items: withMessages(t.items.filter(x => !isBlank(x))) };
 };
 
 /** A tool's title for people: an MCP tool (mcp__spanwire__send_message) as its server and what it does ("spanwire · send message"). */

@@ -119,7 +119,7 @@ function AssistantMessage({ t }: { t: SessionCopy }) {
   return (
     <MessagePrimitive.Root asChild>
       <li aria-live={useLive()}>
-        <ol className="grid min-w-0 gap-5">
+        <ol className="grid min-w-0 grid-cols-1 gap-5">
           <MessagePrimitive.Parts components={assistantParts(t)} />
         </ol>
       </li>
@@ -152,7 +152,7 @@ function UserMessage({ t }: { t: SessionCopy }) {
                 data-testid="timeline-user"
               >
                 <span className="sr-only">{t.you}</span>
-                <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">{text}</p>
+                <p className="text-[15px] leading-relaxed whitespace-pre-wrap wrap-anywhere">{text}</p>
               </div>
             ),
             Image: ({ image }: ImageMessagePartProps) => <PromptImage image={image} t={t} />,
@@ -292,7 +292,7 @@ function Conversation({ top, list, earlier, loaded, children, t }: ConversationP
         </h2>
         <div ref={top} />
         <Head loaded={loaded} earlier={earlier} t={t} />
-        <ol ref={list} className="grid gap-5">
+        <ol ref={list} className="grid grid-cols-1 gap-5">
           <ThreadPrimitive.Messages components={{ UserMessage: () => <UserMessage t={t} />, AssistantMessage: () => <AssistantMessage t={t} /> }} />
         </ol>
       </div>
