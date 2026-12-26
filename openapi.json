@@ -6972,6 +6972,14 @@
                                           "type": "string",
                                           "maxLength": 20000
                                         }
+                                      },
+                                      "workingCopies": {
+                                        "type": "string",
+                                        "enum": [
+                                          "off",
+                                          "keep",
+                                          "clean"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -7020,6 +7028,13 @@
                                   "defaultRemoteControl": {
                                     "default": false,
                                     "type": "boolean"
+                                  },
+                                  "workingCopies": {
+                                    "type": "string",
+                                    "enum": [
+                                      "keep",
+                                      "clean"
+                                    ]
                                   },
                                   "connectors": {
                                     "default": [],
@@ -7672,6 +7687,131 @@
                             ],
                             "additionalProperties": false,
                             "description": "The station updating itself (#473); update says whether a newer release is known"
+                          },
+                          "cleanUp": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kept": {
+                                    "default": [],
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "path": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 4096
+                                        },
+                                        "why": {
+                                          "default": "unknown",
+                                          "type": "string",
+                                          "enum": [
+                                            "uncommitted",
+                                            "unpushed",
+                                            "stash",
+                                            "operation",
+                                            "ignored_files",
+                                            "submodules",
+                                            "in_use",
+                                            "shared",
+                                            "needed",
+                                            "outside",
+                                            "mounted",
+                                            "remote",
+                                            "failed",
+                                            "unknown"
+                                          ]
+                                        },
+                                        "reason": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 1000
+                                        }
+                                      },
+                                      "required": [
+                                        "path",
+                                        "why",
+                                        "reason"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "last": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "at": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 100
+                                          },
+                                          "freedBytes": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "removed": {
+                                            "maxItems": 100,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "path": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 4096
+                                                },
+                                                "what": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "copy",
+                                                    "build_output"
+                                                  ]
+                                                },
+                                                "bytes": {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991
+                                                }
+                                              },
+                                              "required": [
+                                                "path",
+                                                "what",
+                                                "bytes"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "at",
+                                          "freedBytes",
+                                          "removed"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kept",
+                                  "last"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                           }
                         },
                         "required": [
@@ -7695,7 +7835,8 @@
                           "tasksAtOnce",
                           "machine",
                           "wake",
-                          "selfUpdate"
+                          "selfUpdate",
+                          "cleanUp"
                         ],
                         "additionalProperties": false
                       }
@@ -8020,6 +8161,14 @@
                                         "type": "string",
                                         "maxLength": 20000
                                       }
+                                    },
+                                    "workingCopies": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "keep",
+                                        "clean"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -8068,6 +8217,13 @@
                                 "defaultRemoteControl": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "workingCopies": {
+                                  "type": "string",
+                                  "enum": [
+                                    "keep",
+                                    "clean"
+                                  ]
                                 },
                                 "connectors": {
                                   "default": [],
@@ -8720,6 +8876,131 @@
                           ],
                           "additionalProperties": false,
                           "description": "The station updating itself (#473); update says whether a newer release is known"
+                        },
+                        "cleanUp": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kept": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "why": {
+                                        "default": "unknown",
+                                        "type": "string",
+                                        "enum": [
+                                          "uncommitted",
+                                          "unpushed",
+                                          "stash",
+                                          "operation",
+                                          "ignored_files",
+                                          "submodules",
+                                          "in_use",
+                                          "shared",
+                                          "needed",
+                                          "outside",
+                                          "mounted",
+                                          "remote",
+                                          "failed",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "reason": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "path",
+                                      "why",
+                                      "reason"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "last": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100
+                                        },
+                                        "freedBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "removed": {
+                                          "maxItems": 100,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "path": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 4096
+                                              },
+                                              "what": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "copy",
+                                                  "build_output"
+                                                ]
+                                              },
+                                              "bytes": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "required": [
+                                              "path",
+                                              "what",
+                                              "bytes"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "freedBytes",
+                                        "removed"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kept",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                         }
                       },
                       "required": [
@@ -8743,7 +9024,8 @@
                         "tasksAtOnce",
                         "machine",
                         "wake",
-                        "selfUpdate"
+                        "selfUpdate",
+                        "cleanUp"
                       ],
                       "additionalProperties": false
                     },
@@ -9220,6 +9502,14 @@
                                         "type": "string",
                                         "maxLength": 20000
                                       }
+                                    },
+                                    "workingCopies": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "keep",
+                                        "clean"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -9268,6 +9558,13 @@
                                 "defaultRemoteControl": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "workingCopies": {
+                                  "type": "string",
+                                  "enum": [
+                                    "keep",
+                                    "clean"
+                                  ]
                                 },
                                 "connectors": {
                                   "default": [],
@@ -9920,6 +10217,131 @@
                           ],
                           "additionalProperties": false,
                           "description": "The station updating itself (#473); update says whether a newer release is known"
+                        },
+                        "cleanUp": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kept": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "why": {
+                                        "default": "unknown",
+                                        "type": "string",
+                                        "enum": [
+                                          "uncommitted",
+                                          "unpushed",
+                                          "stash",
+                                          "operation",
+                                          "ignored_files",
+                                          "submodules",
+                                          "in_use",
+                                          "shared",
+                                          "needed",
+                                          "outside",
+                                          "mounted",
+                                          "remote",
+                                          "failed",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "reason": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "path",
+                                      "why",
+                                      "reason"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "last": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100
+                                        },
+                                        "freedBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "removed": {
+                                          "maxItems": 100,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "path": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 4096
+                                              },
+                                              "what": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "copy",
+                                                  "build_output"
+                                                ]
+                                              },
+                                              "bytes": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "required": [
+                                              "path",
+                                              "what",
+                                              "bytes"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "freedBytes",
+                                        "removed"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kept",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                         }
                       },
                       "required": [
@@ -9943,7 +10365,8 @@
                         "tasksAtOnce",
                         "machine",
                         "wake",
-                        "selfUpdate"
+                        "selfUpdate",
+                        "cleanUp"
                       ],
                       "additionalProperties": false
                     }
@@ -10847,6 +11270,14 @@
                                         "type": "string",
                                         "maxLength": 20000
                                       }
+                                    },
+                                    "workingCopies": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "keep",
+                                        "clean"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -10895,6 +11326,13 @@
                                 "defaultRemoteControl": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "workingCopies": {
+                                  "type": "string",
+                                  "enum": [
+                                    "keep",
+                                    "clean"
+                                  ]
                                 },
                                 "connectors": {
                                   "default": [],
@@ -11547,6 +11985,131 @@
                           ],
                           "additionalProperties": false,
                           "description": "The station updating itself (#473); update says whether a newer release is known"
+                        },
+                        "cleanUp": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kept": {
+                                  "default": [],
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "why": {
+                                        "default": "unknown",
+                                        "type": "string",
+                                        "enum": [
+                                          "uncommitted",
+                                          "unpushed",
+                                          "stash",
+                                          "operation",
+                                          "ignored_files",
+                                          "submodules",
+                                          "in_use",
+                                          "shared",
+                                          "needed",
+                                          "outside",
+                                          "mounted",
+                                          "remote",
+                                          "failed",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "reason": {
+                                        "default": "",
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "path",
+                                      "why",
+                                      "reason"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "last": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100
+                                        },
+                                        "freedBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "removed": {
+                                          "maxItems": 100,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "path": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 4096
+                                              },
+                                              "what": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "copy",
+                                                  "build_output"
+                                                ]
+                                              },
+                                              "bytes": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "required": [
+                                              "path",
+                                              "what",
+                                              "bytes"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "freedBytes",
+                                        "removed"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kept",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                         }
                       },
                       "required": [
@@ -11570,7 +12133,8 @@
                         "tasksAtOnce",
                         "machine",
                         "wake",
-                        "selfUpdate"
+                        "selfUpdate",
+                        "cleanUp"
                       ],
                       "additionalProperties": false
                     },
@@ -11708,6 +12272,14 @@
                   "defaultRemoteControl": {
                     "description": "Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.",
                     "type": "boolean"
+                  },
+                  "workingCopies": {
+                    "type": "string",
+                    "enum": [
+                      "keep",
+                      "clean"
+                    ],
+                    "description": "What a finished session (its task done or cancelled, or archived) leaves of the Git clones and worktrees it made on the station's machine: keep, the default, leaves them and removes only the build output of those unused for 14 days; clean removes the whole copy, unless something exists only there. The machine's own configuration may allow less. Needs a station that reports it."
                   }
                 }
               }
@@ -11755,6 +12327,13 @@
                         "defaultRemoteControl": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "workingCopies": {
+                          "type": "string",
+                          "enum": [
+                            "keep",
+                            "clean"
+                          ]
                         }
                       },
                       "required": [
@@ -12718,6 +13297,14 @@
                                           "type": "string",
                                           "maxLength": 20000
                                         }
+                                      },
+                                      "workingCopies": {
+                                        "type": "string",
+                                        "enum": [
+                                          "off",
+                                          "keep",
+                                          "clean"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -12766,6 +13353,13 @@
                                   "defaultRemoteControl": {
                                     "default": false,
                                     "type": "boolean"
+                                  },
+                                  "workingCopies": {
+                                    "type": "string",
+                                    "enum": [
+                                      "keep",
+                                      "clean"
+                                    ]
                                   },
                                   "connectors": {
                                     "default": [],
@@ -13418,6 +14012,131 @@
                             ],
                             "additionalProperties": false,
                             "description": "The station updating itself (#473); update says whether a newer release is known"
+                          },
+                          "cleanUp": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kept": {
+                                    "default": [],
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "path": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 4096
+                                        },
+                                        "why": {
+                                          "default": "unknown",
+                                          "type": "string",
+                                          "enum": [
+                                            "uncommitted",
+                                            "unpushed",
+                                            "stash",
+                                            "operation",
+                                            "ignored_files",
+                                            "submodules",
+                                            "in_use",
+                                            "shared",
+                                            "needed",
+                                            "outside",
+                                            "mounted",
+                                            "remote",
+                                            "failed",
+                                            "unknown"
+                                          ]
+                                        },
+                                        "reason": {
+                                          "default": "",
+                                          "type": "string",
+                                          "maxLength": 1000
+                                        }
+                                      },
+                                      "required": [
+                                        "path",
+                                        "why",
+                                        "reason"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "last": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "at": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 100
+                                          },
+                                          "freedBytes": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "removed": {
+                                            "maxItems": 100,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "path": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 4096
+                                                },
+                                                "what": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "copy",
+                                                    "build_output"
+                                                  ]
+                                                },
+                                                "bytes": {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991
+                                                }
+                                              },
+                                              "required": [
+                                                "path",
+                                                "what",
+                                                "bytes"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "at",
+                                          "freedBytes",
+                                          "removed"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kept",
+                                  "last"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it"
                           }
                         },
                         "required": [
@@ -13441,7 +14160,8 @@
                           "tasksAtOnce",
                           "machine",
                           "wake",
-                          "selfUpdate"
+                          "selfUpdate",
+                          "cleanUp"
                         ],
                         "additionalProperties": false
                       }

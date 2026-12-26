@@ -2,6 +2,7 @@ import { EN_CONNECTORS } from "./en-connectors";
 import { EN_HELD } from "./en-held";
 import { EN_SETTINGS } from "./en-settings";
 import { EN_TASKS } from "./en-tasks";
+import { EN_UPDATE } from "./en-update";
 import { EN_WAKE } from "./en-wake";
 
 /** The English copy of the Stations page. */
@@ -9,6 +10,7 @@ export const EN_SESSIONS = {
   ...EN_CONNECTORS,
   ...EN_HELD,
   ...EN_SETTINGS,
+  ...EN_UPDATE,
   ...EN_WAKE,
   taskSetting: EN_TASKS.setting,
   title: "Stations",
@@ -20,7 +22,7 @@ export const EN_SESSIONS = {
   lostBody: "The list below is from {time} and may be out of date. It reconnects by itself; if it doesn't within a minute, reload the page.",
   reconnect: "Reconnect now",
   stationsSearch: "Search stations",
-  stationsSearchPlaceholder: "Search stations by name or system",
+  stationsSearchPlaceholder: "Search stations by name, system, or machine",
   stationsFilterLabel: "Filter stations",
   filterOnline: "Online",
   filterOffline: "Offline",
@@ -34,6 +36,7 @@ export const EN_SESSIONS = {
   stationsPage: "{from}–{to} of {total}",
   previousPage: "Previous page",
   nextPage: "Next page",
+  machineOnline: "{online} of {total} online",
   colStationStatus: "Status",
   colStationDetail: "Details",
   online: "online",
@@ -69,9 +72,6 @@ export const EN_SESSIONS = {
   presenceIntro:
     "This station keeps its sessions on its machine: Spanwire sees only whether it is online and how many of them need you. Open them in Spanwire on that machine.",
   updateStation: "Update this station: it speaks an old protocol",
-  updateAvailable: "{version} available",
-  updateNotice: "This station runs version {current}; {latest} is newer.",
-  updateRestart: "After the update, the station's service has to be restarted.",
   revoke: "Revoke",
   revokeTitle: "Revoke {name}?",
   revokeBody: "Its token stops working and it is disconnected at once. Sessions on the server keep running; agents bound to it are unbound.",

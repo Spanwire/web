@@ -1,8 +1,9 @@
 // The Stations tab of the Stations page (ADR 0059): one table of every station, for a company with hundreds of them: search, a filter by
 // online, offline and needs you, and a page of PAGE at a time. A row's name opens the station's page; Start session and its ⋯ menu are on it.
-// In Spanwire's app a station on this machine is one row, its door's data where the hub has none (#364, joined-stations.ts).
+// In Spanwire's app a station on this machine is one row, its door's data where the hub has none (#364, joined-stations.ts). Stations that
+// name the same machine stand together under one heading (#484, station-groups.ts).
 import Link from "@/components/Link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { Boundary, LocalStation } from "@/client/local";
 import { localPlatform } from "@/client/local";
 import type { SessionView, StationView } from "@/client/types";
@@ -15,8 +16,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { SessionsCopy } from "./copy";
 import { CARD, LINKED, since } from "./session-text";
 import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
-import { PresenceBadge, StartLink, StationMenu, UpdateBadge, UsageBadge, type StationsProps } from "./StationParts";
+import { groupByMachine, pageOf, shortName, wholeOf } from "./station-groups";
+import { MachineHeading, PresenceBadge, reachable, StartLink, StationMenu, UsageBadge, type StationsProps } from "./StationParts";
 import { StationWake } from "./StationWake";
+import { StatusBadge, UpdateBadge, UpdateButton } from "./StationUpdates";
 
 const PAGE = 25;
 const NONE = "—";
@@ -28,14 +31,15 @@ type Acts = Pick<StationsProps, "onReissue" | "onRevoke" | "onSettings" | "onRef
   /** Start session over a station's door here, in the start dialog with that station chosen (its startValueOf). */
   onStartHere: (key: string) => void;
 };
+type ToolbarProps = { rows: Row[]; filter: Filter; setFilter: (f: Filter) => void; query: string; setQuery: (q: string) => void; t: SessionsCopy };
+type TableProps = { stations: StationView[]; doors: LocalStation[] | null; sessions: SessionView[]; now: number; t: SessionsCopy } & Acts;
+type Grouped = { machine?: string | null; grouped?: boolean };
+type CellProps = { now: number; t: SessionsCopy } & Grouped;
 
-/** Whether the station can be reached: online on the hub, or for a door alone, open. */
-const reachable = (j: JoinedStation) => (j.hub ? j.hub.online : j.door?.door === "open");
-
-/** Whether a station passes the filter and the search. */
+/** Whether a station passes the filter and the search: by name, system or machine (#484). */
 function keeps(r: Row, filter: Filter, query: string): boolean {
   const q = query.trim().toLowerCase();
-  if (q && !`${r.j.name} ${r.j.hub?.host?.os ?? ""}`.toLowerCase().includes(q)) {
+  if (q && !`${r.j.name} ${r.j.hub?.host?.os ?? ""} ${r.j.hub?.machine ?? ""}`.toLowerCase().includes(q)) {
     return false;
   }
   const online = reachable(r.j);
@@ -71,21 +75,7 @@ function filterLabel(f: Filter, t: SessionsCopy) {
 }
 
 /** The search field and the filter buttons with their counts. */
-function Toolbar({
-  rows,
-  filter,
-  setFilter,
-  query,
-  setQuery,
-  t,
-}: {
-  rows: Row[];
-  filter: Filter;
-  setFilter: (f: Filter) => void;
-  query: string;
-  setQuery: (q: string) => void;
-  t: SessionsCopy;
-}) {
+function Toolbar({ rows, filter, setFilter, query, setQuery, t }: ToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Input
@@ -143,24 +133,30 @@ function detailOf(j: JoinedStation, t: SessionsCopy): string {
 /** A station's name: cut short when long, never narrower than a short name. */
 const NAME = "min-w-16 max-w-full truncate font-medium";
 
-function NameCell({ j, now, t }: { j: JoinedStation; now: number; t: SessionsCopy }) {
+function NameCell({ j, now, t, machine = null, grouped = false }: { j: JoinedStation } & CellProps) {
   const shut = j.door?.door === "shut";
+  // Under its machine's heading the name shows only what the machine's name doesn't already say ("Studio One" under "Studio" is "One"),
+  // with the whole name for a screen reader; everywhere else it stands whole.
+  const shown = grouped ? shortName(j.name, machine) : j.name;
   return (
     // The name takes the room the other columns leave, and no more: a long name is cut short rather than pushing the row's actions out of
     // the card (the table scrolls sideways otherwise). It keeps a readable minimum, and the badges wrap under it rather than squeeze it:
     // WebKit, the app's engine, otherwise gave a cut-short name beside them no room at all.
-    <TableCell className="max-nav:flex-1 nav:w-full nav:max-w-0">
+    <TableCell className={`max-nav:flex-1 nav:w-full nav:max-w-0 ${grouped ? "pl-8" : ""}`}>
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         {j.hub ? (
-          <Link href={`/sessions/${encodeURIComponent(j.hub.id)}`} className={`${NAME} hover:underline`}>
-            {j.name}
+          <Link href={`/sessions/${encodeURIComponent(j.hub.id)}`} className={`${NAME} hover:underline`} aria-label={shown === j.name ? undefined : j.name}>
+            {shown}
           </Link>
         ) : (
-          <span className={NAME}>{j.name}</span>
+          <span className={NAME} aria-label={shown === j.name ? undefined : j.name}>
+            {shown}
+          </span>
         )}
         {j.hub && <PresenceBadge s={j.hub} t={t} />}
         {j.hub && <UsageBadge s={j.hub} now={now} t={t} />}
         {j.hub && <UpdateBadge s={j.hub} t={t} />}
+        {j.hub && <UpdateButton s={j.hub} t={t} />}
         {j.door && (
           <Badge variant="neutral" data-testid="on-this-mac">
             {t.onThisMac[localPlatform() ?? "macos"]}
@@ -172,14 +168,10 @@ function NameCell({ j, now, t }: { j: JoinedStation; now: number; t: SessionsCop
   );
 }
 
-/** Online or offline on the hub; for a door alone, whether it is open, opening or shut. */
+/** Being updated, online or offline on the hub; for a door alone, whether it is open, opening or shut. */
 function StatusCell({ j, t }: { j: JoinedStation; t: SessionsCopy }) {
   if (j.hub) {
-    return (
-      <Badge variant={j.hub.online ? "success" : "neutral"} dot>
-        {j.hub.online ? t.online : t.offline}
-      </Badge>
-    );
+    return <StatusBadge s={j.hub} t={t} />;
   }
   const d = j.door as LocalStation;
   const words = { open: t.online, opening: t.boundaryUnknown, shut: t.doorShut }[d.door];
@@ -227,11 +219,11 @@ function ActionsCell({ j, t, now, onStartHere, ...acts }: { j: JoinedStation; t:
 }
 
 /** One station's row: its name (to its page) and system, whether it is online, its sessions, how many need the person, when it was seen. */
-function StationRow({ r, now, t, ...acts }: { r: Row; now: number; t: SessionsCopy } & Acts) {
+function StationRow({ r, now, t, machine = null, grouped = false, ...acts }: { r: Row } & CellProps & Acts) {
   const { j } = r;
   return (
     <TableRow id={`station-${j.hub?.id ?? j.key}`} data-testid="station" data-online={reachable(j)} className={LINKED}>
-      <NameCell j={j} now={now} t={t} />
+      <NameCell j={j} now={now} t={t} machine={machine} grouped={grouped} />
       <TableCell>
         <StatusCell j={j} t={t} />
       </TableCell>
@@ -305,16 +297,14 @@ function useStationsView(stations: JoinedStation[], sessions: SessionView[]) {
 }
 
 /** The Stations tab: every station, searched, filtered and paged; in Spanwire's app, this machine's joined in (`doors`). */
-export function StationsTable({
-  stations,
-  doors,
-  sessions,
-  now,
-  t,
-  ...acts
-}: { stations: StationView[]; doors: LocalStation[] | null; sessions: SessionView[]; now: number; t: SessionsCopy } & Acts) {
+export function StationsTable({ stations, doors, sessions, now, t, ...acts }: TableProps) {
   const joined = useMemo(() => joinStations(stations, doors), [stations, doors]);
   const { rows, shown, filter, setFilter, query, setQuery, page, setPage } = useStationsView(joined, sessions);
+  // Stations that name the same machine stand together under one heading (#484); a heading's counts are the whole group's, even where a page
+  // cuts the group and the heading stands on both of its pages.
+  const grouped = useMemo(() => groupByMachine(shown, r => r.j.hub?.machine ?? null), [shown]);
+  const pageRows = useMemo(() => pageOf(grouped, page, PAGE), [grouped, page]);
+  const whole = useMemo(() => wholeOf(grouped), [grouped]);
   return (
     <section aria-label={t.stationsLabel} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <Toolbar rows={rows} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} t={t} />
@@ -323,9 +313,18 @@ export function StationsTable({
           <Table>
             <Head t={t} />
             <TableBody>
-              {shown.slice(page * PAGE, (page + 1) * PAGE).map(r => (
-                <StationRow key={r.j.key} r={r} now={now} t={t} {...acts} />
-              ))}
+              {pageRows.map(row =>
+                row.kind === "machine" ? (
+                  <Fragment key={`machine-${row.machine}`}>
+                    <MachineHeading machine={row.machine} rows={whole.get(row.machine) ?? row.items} t={t} />
+                    {row.items.map(r => (
+                      <StationRow key={r.j.key} r={r} now={now} t={t} machine={row.machine} grouped {...acts} />
+                    ))}
+                  </Fragment>
+                ) : (
+                  <StationRow key={row.item.j.key} r={row.item} now={now} t={t} {...acts} />
+                ),
+              )}
             </TableBody>
           </Table>
         ) : (

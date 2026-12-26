@@ -8,7 +8,7 @@ import { chosenOf, placesOf } from "@/app/sessions/start-places";
 import { copyFor } from "@/components/copy";
 
 const hub = (id: string, name: string, tokenPrefix: string, more: Partial<StationView> = {}) =>
-  ({ id, name, tokenPrefix, online: true, ...more }) as StationView;
+  ({ id, name, tokenPrefix, online: true, machine: null, ...more }) as StationView;
 
 const door = (name: string, tokenPrefix: string | null, more: Partial<LocalStation> = {}): LocalStation => ({
   name,

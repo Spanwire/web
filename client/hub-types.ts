@@ -902,6 +902,7 @@ export type ListStationsOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -911,6 +912,7 @@ export type ListStationsOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1069,6 +1071,45 @@ export type ListStationsOk = {
        */
       blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
     };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1121,6 +1162,7 @@ export type AddStationOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -1130,6 +1172,7 @@ export type AddStationOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1288,6 +1331,45 @@ export type AddStationOk = {
        */
       blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
     };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   };
   token: string;
   install: string;
@@ -1398,6 +1480,7 @@ export type ApprovePairingOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -1407,6 +1490,7 @@ export type ApprovePairingOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1565,6 +1649,45 @@ export type ApprovePairingOk = {
        */
       blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
     };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   };
 };
 /** What approvePairing takes in its body. */
@@ -1700,6 +1823,7 @@ export type ReissueStationOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -1709,6 +1833,7 @@ export type ReissueStationOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -1867,6 +1992,45 @@ export type ReissueStationOk = {
        */
       blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
     };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   };
   token: string;
   install: string;
@@ -1884,6 +2048,7 @@ export type ConfigureStationOk = {
     roots: string[];
     stopIdleAfterMinutes: number;
     defaultRemoteControl: boolean;
+    workingCopies?: "keep" | "clean";
   };
 };
 /** What configureStation takes in its body. */
@@ -1915,6 +2080,10 @@ export type ConfigureStationBody = {
    * Whether a new driven session starts with Remote Control (on claude.ai) when its start doesn't say; off by default.
    */
   defaultRemoteControl?: boolean;
+  /**
+   * What a finished session (its task done or cancelled, or archived) leaves of the Git clones and worktrees it made on the station's machine: keep, the default, leaves them and removes only the build output of those unused for 14 days; clean removes the whole copy, unless something exists only there. The machine's own configuration may allow less. Needs a station that reports it.
+   */
+  workingCopies?: "keep" | "clean";
 };
 /** Stop a station's done sessions, remove its stopped ones that are done, and close its tmux leftovers (or, with dryRun, list them) */
 export type CleanUpOk = {
@@ -2036,6 +2205,7 @@ export type ListSessionsOk = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -2045,6 +2215,7 @@ export type ListSessionsOk = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -2203,6 +2374,45 @@ export type ListSessionsOk = {
        */
       blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
     };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   }[];
   sessions: {
     sessionId: string;
@@ -4714,6 +4924,7 @@ export type LiveSessionsSessions = {
          * @maxItems 100
          */
         roots: string[];
+        workingCopies?: "off" | "keep" | "clean";
       };
       runner: ("acp" | "stream-json" | "installing") | null;
       runnerReason: string;
@@ -4723,6 +4934,7 @@ export type LiveSessionsSessions = {
       roots: string[];
       stopIdleAfterMinutes: number;
       defaultRemoteControl: boolean;
+      workingCopies?: "keep" | "clean";
       /**
        * @maxItems 500
        */
@@ -4881,6 +5093,45 @@ export type LiveSessionsSessions = {
        */
       blocked: ("presence" | "running" | "offline" | "not_reported" | "too_old" | "cannot" | "up_to_date") | null;
     };
+    /**
+     * What went the last time the station cleared up after finished sessions (last), and the working copies that were to go and stay, with why (kept) (#472); null when it says nothing of it
+     */
+    cleanUp: {
+      /**
+       * @maxItems 100
+       */
+      kept: {
+        path: string;
+        why:
+          | "uncommitted"
+          | "unpushed"
+          | "stash"
+          | "operation"
+          | "ignored_files"
+          | "submodules"
+          | "in_use"
+          | "shared"
+          | "needed"
+          | "outside"
+          | "mounted"
+          | "remote"
+          | "failed"
+          | "unknown";
+        reason: string;
+      }[];
+      last: {
+        at: string;
+        freedBytes: number;
+        /**
+         * @maxItems 100
+         */
+        removed: {
+          path: string;
+          what: "copy" | "build_output";
+          bytes: number;
+        }[];
+      } | null;
+    } | null;
   }[];
   sessions: {
     sessionId: string;

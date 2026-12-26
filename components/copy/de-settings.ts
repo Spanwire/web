@@ -14,6 +14,8 @@ export const DE_SETTINGS: Pick<Copy["sessions"], keyof typeof EN_SETTINGS> = {
   stationSettingsBody:
     "Wie die Station auf ihrer Maschine eingerichtet ist. Nur Spanwire verwendet den Namen, er ändert sich sofort; auf dem Server ändert sich nichts, und ihre Sitzungen laufen weiter.",
   stationSettings: "Stationseinstellungen",
+  machine: "Maschine",
+  machineHint: "Stationen mit derselben Maschine stehen zusammen.",
   defaultOutside: "Der Standardordner {folder} liegt in keinem erlaubten Ordner, deshalb wird eine Sitzung ohne Ordner abgelehnt.",
   sessionSettingsSave: "Sitzungseinstellungen speichern",
   sessionSettingsPresence: "{name} behält ihre Sitzungen auf ihrer Maschine, deshalb werden deren Einstellungen dort geändert.",
