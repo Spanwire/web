@@ -12,7 +12,7 @@ export const EN_WAKE = {
   wakeMachineBlocked: {
     presence: "This station keeps its sessions on its machine, so it doesn't say how to wake it.",
     no_address:
-      "This station hasn't said how to reach its machine's network card, so it can't be woken. It says so by itself while it runs, once its station is up to date, unless its machine's owner turned that off or it reaches Spanwire over a VPN.",
+      "This station hasn't said how to reach its machine's network card, so it can't be woken. It says so by itself while it runs and is up to date, unless its machine's owner turned that off or it reaches Spanwire over a VPN.",
     no_helper:
       "A wake-up packet only travels inside the machine's own network, and no other online station of the same owner is in it, so it can't be woken now.",
   },

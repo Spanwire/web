@@ -14,7 +14,7 @@ export const DE_WAKE: typeof EN_WAKE = {
   wakeMachineBlocked: {
     presence: "Diese Station behält ihre Sitzungen auf ihrem Rechner, deshalb sagt sie nicht, wie man ihn weckt.",
     no_address:
-      "Diese Station hat nicht gesagt, wie man die Netzwerkkarte ihres Rechners erreicht, deshalb kann sie nicht geweckt werden. Er sagt es selbst an, solange er läuft, sobald seine Station aktuell ist, außer der Besitzer des Rechners hat das abgeschaltet oder er verbindet sich über ein VPN mit Spanwire.",
+      "Diese Station hat nicht gesagt, wie man die Netzwerkkarte ihres Rechners erreicht, deshalb kann sie nicht geweckt werden. Sie sagt es von selbst, solange sie läuft und aktuell ist, außer der Besitzer des Rechners hat das abgeschaltet oder er verbindet sich über ein VPN mit Spanwire.",
     no_helper:
       "Ein Weckpaket wirkt nur im eigenen Netzwerk des Rechners, und keine andere Online-Station desselben Besitzers ist darin, deshalb kann sie gerade nicht geweckt werden.",
   },
