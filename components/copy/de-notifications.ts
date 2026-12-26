@@ -113,8 +113,8 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
     "station.online": { label: "Station online", event: "{station} ist online" },
     "station.offline": { label: "Station offline", event: "{station} ist offline gegangen" },
     "station.wake": {
-      label: "Maschine geweckt",
-      done: "Wake-up-Paket an {station} geschickt",
+      label: "Rechner geweckt",
+      done: "Weckpaket an {station} geschickt",
       failed: "Das Wecken von {station} ist fehlgeschlagen",
     },
     "agent.wake": {

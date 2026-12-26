@@ -1,6 +1,7 @@
 // Waking a switched-off machine (#61, Spanwire/spanwire#322): a Wake button on a station whose machine can be woken, "Waking…" with the
-// time since it was asked while the wake-up is in flight, the causes and Wake again once it failed, and the hub's reason when it can't be
-// woken. The hub sends the wake-up packet from an online station in the machine's network; this control only asks and reports.
+// time since it was asked while the wake-up is in flight, and the sentence and Wake again once it failed. The long texts — the causes and
+// the hub's reason a machine can't be woken — only on the station's own page (full). The hub sends the wake-up packet from an online
+// station in the machine's network; this control only asks and reports.
 import { useState } from "react";
 import type { StationView } from "@/client/types";
 import { fill } from "@/components/fill";
@@ -9,12 +10,11 @@ import { wakeMachine } from "./actions";
 import type { SessionsCopy } from "./copy";
 import { since } from "./session-text";
 
-type Props = { s: StationView | null; t: SessionsCopy; now: number };
+type Props = { s: StationView | null; t: SessionsCopy; now: number; full?: boolean };
 
-/** The wake control of one station: nothing when it is online or the row has no hub station, else the button, the waiting time, the
- * causes after a failed wake-up, or the hub's reason it can't be woken. */
-export function StationWake({ s, t, now }: Props) {
-  const [asked, setAsked] = useState<string | null>(null);
+/** The wake control of one station: nothing when it is online, the row has no hub station, or (short) it can't be woken; else the button,
+ * "Waking…" with the time since it was asked, or the failed sentence with Wake again. With full, the causes and the hub's reason too. */
+export function StationWake({ s, t, now, full = false }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const w = s?.wake;
@@ -26,9 +26,7 @@ export function StationWake({ s, t, now }: Props) {
     setPending(true);
     const r = await wakeMachine(s.id);
     setPending(false);
-    if (r.ok) {
-      setAsked(r.value.askedAt);
-    } else {
+    if (!r.ok) {
       setError(r.error);
     }
   };
@@ -37,22 +35,25 @@ export function StationWake({ s, t, now }: Props) {
       {text}
     </Button>
   );
-  const askedAt = w.askedAt ?? asked;
   let body;
-  if (w.state === "waking" || (asked !== null && w.state === null)) {
+  if (w.state === "waking") {
     body = (
-      <span aria-live="polite" className="text-xs text-muted-foreground">
-        {t.wakeMachineWaking}
-        {askedAt !== null ? ` ${fill(t.wakeMachineAsked, { ago: since(now, askedAt, t) })}` : ""}
+      <span className="text-xs text-muted-foreground">
+        <span aria-live="polite">{t.wakeMachineWaking}</span>
+        {w.askedAt !== null ? ` ${fill(t.wakeMachineAsked, { ago: since(now, w.askedAt, t) })}` : ""}
       </span>
     );
   } else if (w.blocked !== null) {
+    if (!full) {
+      return null;
+    }
     body = <span className="text-xs text-muted-foreground">{t.wakeMachineBlocked[w.blocked]}</span>;
   } else if (w.state === "failed") {
     body = (
       <span className="grid gap-1 text-xs text-muted-foreground">
         <span>
-          {t.wakeMachineFailed} {t.wakeMachineCauses}
+          {t.wakeMachineFailed}
+          {full ? ` ${t.wakeMachineCauses}` : ""}
         </span>
         {button(fill(t.wakeMachineAgainNamed, { name: s.name }), t.wakeMachineAgain)}
       </span>

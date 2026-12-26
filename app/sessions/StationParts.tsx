@@ -144,7 +144,7 @@ function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, on
         <small className="truncate tabular-nums text-label text-muted-foreground">{stationDetail(s, now, t)}</small>
       </span>
       {s.online && s.boundary === "connected" && !single && <StartLink s={s} t={t} />}
-      <StationWake s={s} t={t} now={now} />
+      <StationWake s={s} t={t} now={now} full={single} />
       <StationMenu s={s} t={t} onReissue={onReissue} onRevoke={onRevoke} onSettings={onSettings} onRefresh={onRefresh} />
       {single && s.boundary === "presence" && <p className="basis-full border-t border-border pt-2 text-sm text-muted-foreground">{t.presenceIntro}</p>}
       {single && <UpdateNotice s={s} t={t} />}

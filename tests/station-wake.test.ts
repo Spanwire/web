@@ -20,7 +20,7 @@ const ASKED_AT = "2026-12-26T12:00:00Z";
 const NOW = Date.parse(ASKED_AT);
 const wake = (x: Partial<StationView["wake"]>): StationView =>
   ({ id: "s1", name: "devbox", wake: { forTasks: false, state: null, askedAt: null, blocked: null, message: null, ...x } }) as unknown as StationView;
-const markup = (s: StationView | null, t = EN) => renderToStaticMarkup(createElement(StationWake, { s, t, now: NOW }));
+const markup = (s: StationView | null, t = EN, full = false) => renderToStaticMarkup(createElement(StationWake, { s, t, now: NOW, full }));
 /** Copy as static markup shows it: an apostrophe becomes `&#x27;`. */
 const esc = (s: string) => s.replaceAll("'", "&#x27;");
 
@@ -37,19 +37,16 @@ describe("the wake control (#61)", () => {
     expect(markup(null)).toBe("");
   });
 
-  it.each(["presence", "no_address", "no_helper"] as const)("says why it can't be woken, with no button: %s", b => {
-    const html = markup(wake({ blocked: b }));
-    expect(html).toContain(esc(EN.wakeMachineBlocked[b]));
-    expect(html).not.toContain("<button");
-    expect(markup(wake({ blocked: b }), DE)).toContain(esc(DE.wakeMachineBlocked[b]));
+  it("shows the button again once a wake-up ended and the hub carries no state", () => {
+    const html = markup(wake({ state: null, blocked: null }));
+    expect(html).toContain(">Wake</button>");
   });
 
-  it("shows the time since a wake-up was asked, announced to a screen reader", () => {
+  it("announces only Waking… to a screen reader, the ticking time beside it", () => {
     const html = markup(wake({ state: "waking", askedAt: "2026-12-26T11:57:30Z" }));
-    expect(html).toContain(EN.wakeMachineWaking);
+    expect(html).toContain(`<span aria-live="polite">${EN.wakeMachineWaking}</span>`);
     expect(html).toContain("asked 2 min ago");
-    expect(html).toContain("aria-live");
-    expect(markup(wake({ state: "waking", askedAt: "2026-12-26T11:57:30Z" }), DE)).toContain("seit 2 min angefragt");
+    expect(markup(wake({ state: "waking", askedAt: "2026-12-26T11:57:30Z" }), DE)).toContain("vor 2 min angefragt");
   });
 
   it("shows Waking… without a time when the hub gave none", () => {
@@ -57,25 +54,44 @@ describe("the wake control (#61)", () => {
     expect(html).toContain(EN.wakeMachineWaking);
     expect(html).not.toContain("ago");
   });
-
-  it("lists the causes and offers Wake again after a wake-up failed", () => {
-    const html = markup(wake({ state: "failed" }));
-    expect(html).toContain(esc(EN.wakeMachineFailed));
-    expect(html).toContain(esc(EN.wakeMachineCauses));
-    expect(html).toContain("Wake again");
-    expect(html).toContain('aria-label="Wake devbox again"');
-    const de = markup(wake({ state: "failed" }), DE);
-    expect(de).toContain(esc(DE.wakeMachineFailed));
-    expect(de).toContain("Erneut wecken");
-  });
-
   it("keeps the causes out of a station that is waking or wakeable", () => {
     expect(markup(wake({ state: "waking", askedAt: null }))).not.toContain(EN.wakeMachineCauses);
     expect(markup(wake({ blocked: null }))).not.toContain(EN.wakeMachineCauses);
   });
 });
 
-describe("waking a machine (#61)", () => {
+describe("a blocked or failed machine (#61)", () => {
+  it.each(["presence", "no_address", "no_helper"] as const)("on the station's page says why it can't be woken, with no button: %s", b => {
+    const html = markup(wake({ blocked: b }), EN, true);
+    expect(html).toContain(esc(EN.wakeMachineBlocked[b]));
+    expect(html).not.toContain("<button");
+    expect(markup(wake({ blocked: b }), DE, true)).toContain(esc(DE.wakeMachineBlocked[b]));
+  });
+
+  it.each(["presence", "no_address", "no_helper"] as const)("in the table and the list says nothing about a machine that can't be woken: %s", b => {
+    expect(markup(wake({ blocked: b }))).toBe("");
+  });
+
+  it("in the table and the list shows the failed sentence and Wake again, without the causes", () => {
+    const html = markup(wake({ state: "failed" }));
+    expect(html).toContain(esc(EN.wakeMachineFailed));
+    expect(html).not.toContain(EN.wakeMachineCauses);
+    expect(html).toContain("Wake again");
+  });
+
+  it("on the station's page lists the causes and offers Wake again after a wake-up failed", () => {
+    const html = markup(wake({ state: "failed" }), EN, true);
+    expect(html).toContain(esc(EN.wakeMachineFailed));
+    expect(html).toContain(esc(EN.wakeMachineCauses));
+    expect(html).toContain("Wake again");
+    expect(html).toContain('aria-label="Wake devbox again"');
+    const de = markup(wake({ state: "failed" }), DE, true);
+    expect(de).toContain(esc(DE.wakeMachineFailed));
+    expect(de).toContain("Erneut wecken");
+  });
+});
+
+describe("the wake action (#61)", () => {
   it("asks the hub once, with the station in the path, and answers what the control takes", async () => {
     const asked = hub([200, { station: "s1", state: "waking", sentBy: "bench", askedAt: ASKED_AT, givesUpAt: "2026-12-26T12:05:00Z" }]);
     expect(await wakeMachine("st 1")).toEqual({
@@ -131,7 +147,7 @@ describe("the wake notification (#61)", () => {
   it("has a sentence for a wake-up sent and one for a failed one, in both languages", () => {
     expect(headline(copyFor("en").notifications, { ...about, tone: "done" })).toBe("Sent devbox a wake-up packet");
     expect(headline(copyFor("en").notifications, { ...about, tone: "failed" })).toBe("Waking devbox failed");
-    expect(headline(copyFor("de").notifications, { ...about, tone: "done" })).toBe("Wake-up-Paket an devbox geschickt");
+    expect(headline(copyFor("de").notifications, { ...about, tone: "done" })).toBe("Weckpaket an devbox geschickt");
     expect(headline(copyFor("de").notifications, { ...about, tone: "failed" })).toBe("Das Wecken von devbox ist fehlgeschlagen");
   });
 });
