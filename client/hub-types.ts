@@ -2831,12 +2831,31 @@ export type SetAgentsSortBody = {
    */
   sort: "recent" | "name" | "created";
 };
-/** The server's push key (null when push is off) and your devices with push on */
+/** The server's push key (null when Web Push is off), whether it pushes to iPhones, and your devices with push on */
 export type ReadPushOk = {
   publicKey: string | null;
+  /**
+   * Whether this server sends notifications to iPhones
+   */
+  apple: boolean;
   devices: {
     id: string;
-    endpoint: string;
+    /**
+     * web: a browser, through Web Push; apple: an iPhone, through Apple's push service
+     */
+    kind: "web" | "apple";
+    /**
+     * A browser's push endpoint; null for an iPhone
+     */
+    endpoint: string | null;
+    /**
+     * An iPhone's device token, in hex; null for a browser
+     */
+    token: string | null;
+    /**
+     * Which of Apple's push services the token is for; null for a browser
+     */
+    environment: ("development" | "production") | null;
     lang: string;
     /**
      * An ISO 8601 time
@@ -2877,7 +2896,41 @@ export type TurnOffPushQuery = {
    */
   endpoint?: string;
 };
-/** Send a device the test notification */
+/** Remove one of your devices with push on, a browser or an iPhone; no error when it is gone already */
+export type RemovePushDeviceOk = {
+  removed: boolean;
+};
+/** Turn notifications on for an iPhone, from its device token at Apple's push service */
+export type TurnOnApplePushOk = {
+  id: string;
+};
+/** What turnOnApplePush takes in its body. */
+export type TurnOnApplePushBody = {
+  /**
+   * The iPhone's device token from Apple's push service, in hex.
+   */
+  token: string;
+  /**
+   * Which of Apple's push services the token is for: development for a development build, production for a released app (TestFlight included).
+   */
+  environment: "development" | "production";
+  /**
+   * The language the device's notifications are written in (en or de).
+   */
+  lang: string;
+};
+/** Turn notifications off for an iPhone; no error when they were off */
+export type TurnOffApplePushOk = {
+  removed: boolean;
+};
+/** What turnOffApplePush takes in its body. */
+export type TurnOffApplePushBody = {
+  /**
+   * The iPhone's device token from Apple's push service, in hex.
+   */
+  token: string;
+};
+/** Send one of your devices the test notification: a browser by its endpoint, or any device by its id */
 export type TestPushOk = {
   sent: true;
 };
@@ -2886,7 +2939,11 @@ export type TestPushBody = {
   /**
    * The device's push endpoint, from its browser's push subscription.
    */
-  endpoint: string;
+  endpoint?: string;
+  /**
+   * A device's id, from readPush's devices.
+   */
+  id?: string;
 };
 /** The tasks you see, newest first, as previews, with counts per state */
 export type ListTasksOk = {
@@ -3938,6 +3995,9 @@ export type Operations = {
   readPush: { method: "GET"; path: "/me/push"; params: never; query: never; body: never; ok: ReadPushOk };
   turnOnPush: { method: "POST"; path: "/me/push/devices"; params: never; query: never; body: TurnOnPushBody; ok: TurnOnPushOk };
   turnOffPush: { method: "DELETE"; path: "/me/push/devices"; params: never; query: TurnOffPushQuery; body: never; ok: TurnOffPushOk };
+  removePushDevice: { method: "DELETE"; path: "/me/push/devices/{device}"; params: "device"; query: never; body: never; ok: RemovePushDeviceOk };
+  turnOnApplePush: { method: "POST"; path: "/me/push/apple"; params: never; query: never; body: TurnOnApplePushBody; ok: TurnOnApplePushOk };
+  turnOffApplePush: { method: "DELETE"; path: "/me/push/apple"; params: never; query: never; body: TurnOffApplePushBody; ok: TurnOffApplePushOk };
   testPush: { method: "POST"; path: "/me/push/test"; params: never; query: never; body: TestPushBody; ok: TestPushOk };
   listTasks: { method: "GET"; path: "/tasks"; params: never; query: ListTasksQuery; body: never; ok: ListTasksOk };
   postTask: { method: "POST"; path: "/tasks"; params: never; query: never; body: PostTaskBody; ok: PostTaskOk };
@@ -4079,6 +4139,9 @@ export const OPERATIONS = {
   readPush: { method: "GET", path: "/me/push" },
   turnOnPush: { method: "POST", path: "/me/push/devices" },
   turnOffPush: { method: "DELETE", path: "/me/push/devices" },
+  removePushDevice: { method: "DELETE", path: "/me/push/devices/{device}" },
+  turnOnApplePush: { method: "POST", path: "/me/push/apple" },
+  turnOffApplePush: { method: "DELETE", path: "/me/push/apple" },
   testPush: { method: "POST", path: "/me/push/test" },
   listTasks: { method: "GET", path: "/tasks" },
   postTask: { method: "POST", path: "/tasks" },
