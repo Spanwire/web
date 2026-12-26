@@ -27,6 +27,7 @@ export function task(more: Partial<Task> = {}): Task {
     path: "/tasks/t1",
     stalled_at: null,
     finished_by: null,
+    issue: null,
     ...more,
   };
 }

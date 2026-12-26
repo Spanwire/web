@@ -7,7 +7,7 @@
 }
 
 :3000 {
-	@hub path /api/auth/* /api/v1/* /api/live/* /api/view/* /api/test/* /mcp /agent/v1/* /station/v1/* /.well-known/* /health
+	@hub path /api/auth/* /api/v1/* /api/live/* /api/view/* /api/test/* /mcp /agent/v1/* /station/v1/* /webhooks/* /.well-known/* /health
 	handle @hub {
 		# Event streams (live views, the stations' command stream) go through as they are written.
 		reverse_proxy {$SPANWIRE_HUB_ADDRESS:hub:3001} {
