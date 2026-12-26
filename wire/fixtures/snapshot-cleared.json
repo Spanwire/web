@@ -38,7 +38,8 @@
         ],
         "defaultMode": "default",
         "remoteControl": false,
-        "connectors": false
+        "connectors": false,
+        "wait": { "ms": 320, "at": "2026-12-05T09:20:30.000Z" }
       }
     ],
     "roots": [
@@ -46,6 +47,7 @@
     ],
     "stopIdleAfterMinutes": 60,
     "defaultRemoteControl": false,
+    "load": { "cpu": 0.42, "memoryFree": 0.37, "at": "2026-12-05T09:20:45.000Z" },
     "limits": {
       "allowSlashCommands": true,
       "allowBypass": false,

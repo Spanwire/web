@@ -35,7 +35,7 @@ function toTheHub(): Record<string, ProxyOptions> {
     .map(p => p.replaceAll(".", "\\."))
     .map(p => (p.endsWith("*") ? p.slice(0, -1) : `${p}(\\?|$)`))
     .join("|");
-  return { [`^(${pattern})`]: { target: process.env.SPANWIRE_HUB_URL ?? "http://localhost:3001", changeOrigin: false } };
+  return { [`^(${pattern})`]: { target: process.env.SPANWIRE_HUB_URL ?? "http://localhost:3001", changeOrigin: false, ws: true } };
 }
 
 // `--mode native` is the build Spanwire's app bundles (npm run build:native): the same pages without the hub's sign-in and consent

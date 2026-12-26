@@ -1,9 +1,10 @@
-// One task on the board (#453): its first lines, linking to its page; who has it, on which station, since when; "Needs you" from its
-// holder's live session, one click to that session; and for an open task, in plain words, why it waits, with the way to the setting.
+// One task on the board (#453): its first lines, linking to its page — an issue's task shows its issue's title and links to the issue (#491);
+// who has it, on which station, since when; "Needs you" from its holder's live session, one click to that session; and for an open task, in
+// plain words, why it waits, with the way to the setting.
 import Link from "@/components/Link";
 import type { SessionView, Task } from "@/client/types";
 import { fill } from "@/components/fill";
-import { Icon, TONE_ICONS } from "@/components/icons";
+import { ACTION_ICONS, Icon, TONE_ICONS } from "@/components/icons";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { FinishButtons, type Finish } from "./FinishTask";
@@ -83,13 +84,25 @@ export function whoOf(task: Task, t: TasksCopy): string | null {
   return task.poster && fill(t.postedBy, { name: posterName(task.poster) });
 }
 
-/** Who has the task, where, and since when, in one line. */
+/** Who has the task, where, and since when, in one line; an issue's task links to its issue (#491), above the link that covers the card. */
 function Facts({ task, session, t, when }: { task: Task; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
   const at = sinceOf(task);
   const station = session?.station ?? task.holder?.station?.name;
   const who = whoOf(task, t);
   return (
     <p className="flex flex-wrap items-baseline gap-x-1.5 text-label text-muted-foreground">
+      {task.issue && (
+        <a
+          href={task.issue.url}
+          target="_blank"
+          rel="noreferrer"
+          className="relative z-10 inline-flex items-baseline gap-1 text-primary underline underline-offset-2"
+        >
+          {`${task.issue.repository}#${task.issue.number}`}
+          <Icon icon={ACTION_ICONS.external} />
+          <span className="sr-only">{` (${t.issueOpens})`}</span>
+        </a>
+      )}
       {who && <span>{who}</span>}
       {station && <span>{fill(t.onStation, { station })}</span>}
       <time dateTime={at} className="tabular-nums">
@@ -137,7 +150,7 @@ export function TaskCard({ task, sessions, finish, t, when }: CardProps) {
       className="relative grid gap-1.5 rounded-xl border border-border bg-card p-3 focus-within:ring-2 focus-within:ring-ring hover:bg-muted/50"
     >
       <Link href={task.path} className="text-sm break-words whitespace-pre-line outline-none after:absolute after:inset-0 after:rounded-xl line-clamp-3">
-        {firstLines(task.text)}
+        {task.issue ? task.issue.title : firstLines(task.text)}
       </Link>
       <Facts task={task} session={session} t={t} when={when} />
       {(look || task.state !== "open") && (

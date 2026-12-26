@@ -33,6 +33,7 @@ export function useAccountPage(t: Copy, lang: string) {
     (n: number) => {
       setBusy(true);
       void saveAgentTasks(n).then(saved => {
+        setBusy(false);
         if (saved.ok) {
           setAtOnce(saved.atOnce);
           say(true, t.agentTasksSaved);

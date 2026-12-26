@@ -7,9 +7,10 @@ import { useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike } f
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { StreamState } from "@/client/hub";
 import type { DrivenView } from "@/client/types";
+import { fill } from "@/components/fill";
 import type { Done } from "../../run-as";
-import { connectSession, type HistoryLoad, type SessionConnection } from "./acp-connection";
-import type { SessionSource, State } from "./session-source";
+import { promptUpdate, type HistoryLoad, type SessionConnection, type State } from "./session-connection";
+import type { SessionSource } from "./session-source";
 import { stepOfNotification, threadOf } from "./session-thread";
 import { fold, type Step, type Timeline } from "./timeline";
 
@@ -77,6 +78,13 @@ type Options = {
   /** What the toasts say: an action failed, a permission prompt was answered. */
   failed: string;
   answeredText: string;
+  /** The lines under a prompt: the agent refused it, or it may not have arrived. */
+  refusedText: string;
+  unconfirmedText: string;
+  /** The connection's own errors: none to send over, and the hub refusing one. */
+  offlineText: string;
+  hubRefusedText: string;
+  hubRefusedPlainText: string;
 };
 
 /** The history read so far and what came live after it, and the number the next step heard live takes. */
@@ -109,10 +117,19 @@ export const heardLive = (x: Read, step: Step): Read => ({ ...x, live: [...x.liv
 /** How the live part goes: connecting, live or lost. */
 export type Live = StreamState;
 
+/** A line of the page's own under the conversation, as ACP's notice. */
+const noticeStep = (title: string, description = ""): Step => ({ update: { sessionUpdate: "notice", title, description } });
+
+/** The steps of a newest page, with the prompts that may not have arrived shown again at its end, said so. */
+export const pageSteps = (r: HistoryLoad, sessionId: string, unconfirmed: string) => [
+  ...r.updates.map(n => stepOfNotification(n, sessionId)),
+  ...r.unconfirmed.flatMap(text => [{ update: promptUpdate(text) as Step["update"] }, noticeStep(unconfirmed)]),
+];
+
 /** The history pages over the connection: the newest (again, after a reset), and the one before what is read. */
-function useHistory(conn: RefObject<SessionConnection | null>, { say, failed, sessionId }: Options) {
+function useHistory(conn: RefObject<SessionConnection | null>, { say, failed, sessionId, refusedText, unconfirmedText }: Options) {
   const [read, setRead] = useState<Read>({ older: [], live: [], before: null, loaded: false, next: 0 });
-  const steps = useCallback((r: HistoryLoad) => r.updates.map(n => stepOfNotification(n, sessionId)), [sessionId]);
+  const steps = useCallback((r: HistoryLoad) => pageSteps(r, sessionId, unconfirmedText), [sessionId, unconfirmedText]);
   const loadNewest = useCallback(async () => {
     const r = await conn.current?.agent.load(null);
     if (r?.ok === false) {
@@ -135,7 +152,8 @@ function useHistory(conn: RefObject<SessionConnection | null>, { say, failed, se
     }
   }, [conn, read.before, say, failed, steps]);
   const heard = useCallback((n: SessionNotification) => setRead(x => heardLive(x, stepOfNotification(n, sessionId))), [sessionId]);
-  return { read, loadNewest, loadEarlier, heard };
+  const refused = useCallback((error: string) => setRead(x => heardLive(x, noticeStep(refusedText, error))), [refusedText]);
+  return { read, loadNewest, loadEarlier, heard, refused };
 }
 
 /**
@@ -162,8 +180,8 @@ function useConnection(o: Options) {
   const { asking, ask } = useAsking();
   const conn = useRef<SessionConnection | null>(null);
   const h = useHistory(conn, o);
-  const { source, sessionId, say, failed, answeredText } = o;
-  const { loadNewest, heard } = h;
+  const { source, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText } = o;
+  const { loadNewest, heard, refused } = h;
   useEffect(() => {
     // loadNewest says itself when the read fails; nothing is left to catch.
     const readAgain = () => {
@@ -177,15 +195,17 @@ function useConnection(o: Options) {
       reset: readAgain,
       answered: (r: Done<unknown>) => say(r.ok, r.ok ? answeredText : `${failed} ${r.error}`),
       taken: onTaken,
+      refused,
+      words: { offline: offlineText, hubRefused: (status?: number) => (status ? fill(hubRefusedText, { status: String(status) }) : hubRefusedPlainText) },
     };
-    const c = connectSession(source, sessionId, client);
+    const c = source.connect(client);
     conn.current = c;
     readAgain();
     return () => {
       c.close();
       conn.current = null;
     };
-  }, [source, sessionId, ask, heard, loadNewest, say, failed, answeredText, onState, onTaken]);
+  }, [source, ask, heard, refused, loadNewest, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText, onState, onTaken]);
   const agent = useCallback(() => conn.current?.agent, []);
   return { state, live, read: h.read, asking, taken, clearTaken, loadEarlier: h.loadEarlier, agent };
 }
@@ -207,7 +227,7 @@ function useRun(say: Options["say"], failed: string) {
 }
 
 /** What the page draws: assistant-ui's runtime over the conversation, and around it the state, the folded timeline and what waits on the person. */
-export function useSessionThread(o: Options & { sent: string; cancelled: string }) {
+export function useSessionThread(o: Options & { sent: string; cancelled: string; modeChanged: string }) {
   const c = useConnection(o);
   const run = useRun(o.say, o.failed);
   const agent = c.agent;
@@ -242,5 +262,6 @@ export function useSessionThread(o: Options & { sent: string; cancelled: string 
   const cancel = useCallback(async () => {
     await run(agent() && (() => agent()!.cancel()), o.cancelled);
   }, [run, agent, o.cancelled]);
-  return { runtime, send, cancel, state: c.state, live: c.live, timeline, asking: c.asking, taken: c.taken, loaded: c.read.loaded };
+  const setMode = useCallback((mode: string) => run(agent() && (() => agent()!.setMode(mode)), fill(o.modeChanged, { mode })), [run, agent, o.modeChanged]);
+  return { runtime, send, cancel, setMode, state: c.state, live: c.live, timeline, asking: c.asking, taken: c.taken, loaded: c.read.loaded };
 }

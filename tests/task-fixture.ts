@@ -21,13 +21,13 @@ export function task(more: Partial<Task> = {}): Task {
     result: null,
     result_cut: false,
     waiting: null,
-    issue: null,
     created_at: EIGHT,
     claimed_at: null,
     finished_at: null,
     path: "/tasks/t1",
     stalled_at: null,
     finished_by: null,
+    issue: null,
     ...more,
   };
 }

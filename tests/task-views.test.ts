@@ -1,10 +1,11 @@
 // What the task pages draw (#453): a card's "Needs you" leads to the holder's session in one click and says so to a screen reader; an open
-// task says why it waits and links to the setting; a station's setting for tasks offers its three choices, off by default; the side bar
-// shows Tasks only where the hub has them; the notifications about tasks are sentences in either language.
+// task says why it waits and links to the setting; a task from a GitHub issue shows its issue's title and links the issue (#491); a station's
+// setting for tasks offers its three choices, off by default; the side bar shows Tasks only where the hub has them; the notifications about
+// tasks are sentences in either language.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { SessionView, StationView } from "@/client/types";
+import type { SessionView, StationView, TaskWhole } from "@/client/types";
 import { copyFor } from "@/components/copy";
 import { headline } from "@/components/notifications/text";
 import { sideLists } from "@/components/shell/side-lists";
@@ -23,13 +24,21 @@ vi.mock("@/client/navigation", () => {
 const { TaskCard } = await import("@/app/tasks/TaskCard");
 const { TasksPart } = await import("@/app/sessions/TasksPart");
 const { Sidebar } = await import("@/components/shell/Sidebar");
-const { Stalled, cancelAsk, handBackAsk } = await import("@/app/tasks/TaskView");
+const { Stalled, cancelAsk, handBackAsk, Facts } = await import("@/app/tasks/TaskView");
 const { NoBoard } = await import("@/app/tasks/TasksView");
 
 const EN = copyFor("en");
 const AGENT = "mac-claude-1";
 const SESSION_LINK = 'href="/sessions/st1/s1"';
 const HOLDER = { name: AGENT, person: "marcel", station: { id: "st1", name: "Mac" }, session: "s1" };
+/** A task's GitHub issue (#491): the hub gives its link, repository, number, title and who labelled it. */
+const ISSUE = {
+  url: "https://github.com/Spanwire/web/issues/12",
+  repository: "Spanwire/web",
+  number: 12,
+  title: "Tasks from labelled issues",
+  labelled_by: "ana",
+};
 const when = (at: string) => at.slice(11, 16);
 const card = (t: ReturnType<typeof task>, sessions: SessionView[] = []) =>
   renderToStaticMarkup(createElement(TaskCard, { task: t, sessions, t: EN.tasks, when }));
@@ -79,6 +88,28 @@ describe("a task on the board", () => {
   });
 });
 
+describe("a task from a GitHub issue", () => {
+  it("shows its issue's title on the card, not Spanwire's guide in its text, and links the issue", () => {
+    const html = card(
+      task({ text: `GitHub issue Spanwire/web#12: ${ISSUE.url}\n\nDo the work this issue describes, in the repository Spanwire/web.`, issue: ISSUE }),
+    );
+    expect(html).toContain("Tasks from labelled issues");
+    expect(html).not.toContain("Do the work");
+    expect(html).toContain('href="/tasks/t1"');
+    expect(html).toContain('href="https://github.com/Spanwire/web/issues/12"');
+    expect(html).toContain("Spanwire/web#12");
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noreferrer"');
+    expect(html).toContain("opens the issue on GitHub in a new tab");
+  });
+
+  it("shows a task without an issue its text's first lines, and links nothing off the hub", () => {
+    const html = card(task());
+    expect(html).toContain("Fix the link");
+    expect(html).not.toContain("target=");
+  });
+});
+
 describe("how a held task's session is doing", () => {
   it("says Working only while the holder's session works", () => {
     expect(card(task({ state: "claimed", holder: HOLDER }), live("needs_you"))).not.toContain("Working");
@@ -90,6 +121,26 @@ describe("how a held task's session is doing", () => {
     expect(html).toContain('aria-label="mac-claude-1 stopped without a result: open its session"');
     expect(html).toContain(SESSION_LINK);
     expect(card(task({ state: "claimed", holder: HOLDER, stalled_at: EIGHT }), live("working"))).not.toContain("Stopped without a result");
+  });
+});
+
+describe("a task's details", () => {
+  const facts = (t: ReturnType<typeof task>) => renderToStaticMarkup(createElement(Facts, { task: t as TaskWhole, session: null, t: EN.tasks, when }));
+
+  it("names the GitHub issue a task came from after the posting, and links it in a new tab", () => {
+    const html = facts(task({ issue: ISSUE }));
+    expect(html.indexOf("GitHub issue")).toBeGreaterThan(html.indexOf("Posted"));
+    expect(html).toContain("Spanwire/web#12: Tasks from labelled issues");
+    expect(html).toContain('href="https://github.com/Spanwire/web/issues/12"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noreferrer"');
+    expect(html).toContain("opens the issue on GitHub in a new tab");
+  });
+
+  it("says nothing of an issue for a task without one", () => {
+    const html = facts(task());
+    expect(html).not.toContain("GitHub issue");
+    expect(html).not.toContain("target=");
   });
 });
 

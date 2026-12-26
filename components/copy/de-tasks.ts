@@ -86,6 +86,8 @@ export const DE_TASKS: typeof EN_TASKS = {
   needs: "Braucht",
   needsAny: "Irgendeine Station",
   posted_at: "Hinzugefügt",
+  issue: "GitHub-Issue",
+  issueOpens: "öffnet das Issue auf GitHub in einem neuen Tab",
   takenBy: "Übernommen von",
   cancel: "Aufgabe abbrechen",
   cancelTitle: "Diese Aufgabe abbrechen?",

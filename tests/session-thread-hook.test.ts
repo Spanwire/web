@@ -7,6 +7,7 @@ import {
   heardLive,
   isWorking,
   newest,
+  pageSteps,
   prepended,
   textOfAppend,
   waitForAnswer,
@@ -117,5 +118,17 @@ describe("requests someone answered", () => {
   it("leaves out an answer to a request the session didn't list", () => {
     const none: ReturnType<typeof withTaken> = [];
     expect(withTaken(none, requests, "9", "bea")).toBe(none);
+  });
+});
+
+describe("prompts a broken connection may have lost", () => {
+  it("shows each again after the history, saying it may not have arrived", () => {
+    const update = { sessionUpdate: "agent_message_chunk" as const, content: { type: "text" as const, text: "done" } };
+    const load = { updates: [{ sessionId: "s", update }], before: null, unconfirmed: ["run it"] };
+    expect(fold(pageSteps(load, "s", "May not have arrived")).items.map(x => [x.kind, "text" in x ? x.text : ""])).toEqual([
+      ["agent", "done"],
+      ["user", "run it"],
+      ["notice", "May not have arrived"],
+    ]);
   });
 });

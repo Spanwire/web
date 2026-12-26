@@ -65,8 +65,24 @@ function Hands({ task, t }: { task: TaskWhole; t: TasksCopy }) {
   );
 }
 
-/** Who posted it and when, who has it and where, what it needs, and its session. */
-function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
+/** The GitHub issue a task came from, linked on GitHub (#491). */
+function IssueFact({ task, t }: { task: TaskWhole; t: TasksCopy }) {
+  if (!task.issue) {
+    return null;
+  }
+  return (
+    <Fact name={t.issue}>
+      <a href={task.issue.url} target="_blank" rel="noreferrer" className="inline-flex items-baseline gap-1 text-primary underline underline-offset-2">
+        {`${task.issue.repository}#${task.issue.number}: ${task.issue.title}`}
+        <Icon icon={ACTION_ICONS.external} />
+        <span className="sr-only">{` (${t.issueOpens})`}</span>
+      </a>
+    </Fact>
+  );
+}
+
+/** Who posted it and when, which GitHub issue it came from (#491), who has it and where, what it needs, and its session. */
+export function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
   const finished = task.state !== "open" && task.state !== "claimed";
   const needs = [task.needs.station?.name, task.needs.coding_agent, task.needs.os].filter(Boolean).join(" · ");
   return (
@@ -80,6 +96,7 @@ function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSes
           {task.poster ? `${posterName(task.poster)}, ` : ""}
           <time dateTime={task.created_at}>{when(task.created_at)}</time>
         </Fact>
+        <IssueFact task={task} t={t} />
         <Hands task={task} t={t} />
         <Fact name={t.needs}>{needs || t.needsAny}</Fact>
         {(session || !finished) && (
