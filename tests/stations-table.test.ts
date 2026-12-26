@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { SessionView, StationView } from "@/client/types";
 import { copyFor } from "@/components/copy";
+import { NEVER_ASKED } from "./update-fixture";
 
 vi.mock("@/client/navigation", () => {
   const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
@@ -23,6 +24,8 @@ const station = (id: string, name: string, more: Partial<StationView> = {}) =>
     boundary: "connected",
     online: true,
     machine: null,
+    update: null,
+    selfUpdate: NEVER_ASKED,
     install: { startDir: null, claudeCommand: null, claudeConfigDir: null },
     ...more,
   }) as StationView;

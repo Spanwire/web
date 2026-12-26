@@ -11,6 +11,7 @@ import { TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { refresh } from "./actions";
 import type { Closing, Say } from "./SessionDialogs";
+import { StatusBadge, UpdateBadge } from "./StationUpdates";
 import { UpdateNotice } from "./UpdateNotice";
 import { CARD, LINKED, stationDetail, usageOf } from "./session-text";
 import type { JoinedStation } from "./joined-stations";
@@ -78,19 +79,6 @@ export function UsageBadge({ s, now, t }: { s: StationView; now: number; t: Sess
   );
 }
 
-/** The badge of a station Spanwire knows a newer release of (#487): the version it is behind; nothing when it is up to date or the hub
- * knows no latest. */
-export function UpdateBadge({ s, t }: { s: StationView; t: SessionsCopy }) {
-  if (!s.update) {
-    return null;
-  }
-  return (
-    <Badge variant="warning" data-testid="station-update">
-      {fill(t.updateAvailable, { version: s.update.latest })}
-    </Badge>
-  );
-}
-
 /** Start session on a station: its page, with the start form open. */
 export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
   return (
@@ -132,9 +120,7 @@ function CardTitle({ s, now, t }: { s: StationView; now: number; t: SessionsCopy
       <Link href={`/sessions/${encodeURIComponent(s.id)}`} className="truncate font-medium hover:underline">
         {s.name}
       </Link>
-      <Badge variant={s.online ? "success" : "neutral"} dot>
-        {s.online ? t.online : t.offline}
-      </Badge>
+      <StatusBadge s={s} t={t} />
       <PresenceBadge s={s} t={t} />
       <UsageBadge s={s} now={now} t={t} />
       <UpdateBadge s={s} t={t} />
@@ -143,7 +129,7 @@ function CardTitle({ s, now, t }: { s: StationView; now: number; t: SessionsCopy
 }
 
 /** One station's card: its name, whether it is online, what it runs, Start session while it can, in its ⋯ menu refreshing it, its
- * settings, a new install command and revoking it, and on its own page the tmux leftovers of an online one and the update notice (#487). */
+ * settings, a new install command and revoking it, and on its own page the tmux leftovers of an online one and its update (#487, #67). */
 function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, onCloseTmux, single }: RowProps) {
   return (
     <li
@@ -159,7 +145,7 @@ function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, on
       {s.online && s.boundary === "connected" && !single && <StartLink s={s} t={t} />}
       <StationMenu s={s} t={t} onReissue={onReissue} onRevoke={onRevoke} onSettings={onSettings} onRefresh={onRefresh} />
       {single && s.boundary === "presence" && <p className="basis-full border-t border-border pt-2 text-sm text-muted-foreground">{t.presenceIntro}</p>}
-      {single && s.update && <UpdateNotice s={s} t={t} />}
+      {single && <UpdateNotice s={s} t={t} />}
       {single && s.online && s.leftovers.length > 0 && (
         <div className="grid basis-full gap-2 border-t border-border pt-2 text-sm">
           <Leftovers s={s} t={t} onClose={onCloseTmux} />
