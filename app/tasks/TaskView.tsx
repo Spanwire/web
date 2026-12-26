@@ -16,7 +16,7 @@ import { DialogTitle } from "@/components/ui/dialog";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
 import type { Done } from "../sessions/run-as";
 import { eventText } from "./actions";
-import { holderLook, holderSession, type HolderSession, type TasksCopy } from "./board";
+import { holderLook, holderSession, posterName, type HolderSession, type TasksCopy } from "./board";
 import { HolderState, Waiting } from "./TaskCard";
 import { FinishButtons, type Finish } from "./FinishTask";
 import { useTask } from "./task";
@@ -93,7 +93,7 @@ export function Facts({ task, session, t, when }: { task: TaskWhole; session: Ho
       <dl className="grid gap-3">
         <Fact name={t.inWorkspace}>{task.workspace.name}</Fact>
         <Fact name={t.posted_at}>
-          {task.poster ? `${task.poster.name}, ` : ""}
+          {task.poster ? `${posterName(task.poster)}, ` : ""}
           <time dateTime={task.created_at}>{when(task.created_at)}</time>
         </Fact>
         <IssueFact task={task} t={t} />

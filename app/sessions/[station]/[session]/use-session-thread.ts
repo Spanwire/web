@@ -76,7 +76,9 @@ type Options = {
   sessionId: string;
   initial: State;
   say: (ok: boolean, text: string) => void;
-  /** What the toasts say: an action failed, a permission prompt was answered. */
+  /** Tells a screen reader what the conversation itself shows, without a toast. */
+  hear: (text: string) => void;
+  /** What is said: a toast when an action failed, and to a screen reader that a permission prompt was answered. */
   failed: string;
   answeredText: string;
   /** The lines under a prompt: the agent refused it, or it may not have arrived. */
@@ -169,7 +171,11 @@ function useStateAndTaken(initial: State) {
     requests.current = s.requests;
     setState(s);
   }, []);
-  const onTaken = useCallback((id: string, by: string | null) => setTaken(t => withTaken(t, requests.current, id, by)), []);
+  const onTaken = useCallback((id: string, by: string | null) => {
+    // Read now: the state without the request may come before React runs the update.
+    const listed = requests.current;
+    setTaken(t => withTaken(t, listed, id, by));
+  }, []);
   const clearTaken = useCallback(() => setTaken([]), []);
   return { state, onState, taken, onTaken, clearTaken };
 }
@@ -181,7 +187,7 @@ function useConnection(o: Options) {
   const { asking, ask } = useAsking();
   const conn = useRef<SessionConnection | null>(null);
   const h = useHistory(conn, o);
-  const { source, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText } = o;
+  const { source, say, hear, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText } = o;
   const { loadNewest, heard, refused } = h;
   useEffect(() => {
     // loadNewest says itself when the read fails; nothing is left to catch.
@@ -194,7 +200,7 @@ function useConnection(o: Options) {
       state: onState,
       live: setLive,
       reset: readAgain,
-      answered: (r: Done<unknown>) => say(r.ok, r.ok ? answeredText : `${failed} ${r.error}`),
+      answered: (r: Done<unknown>) => (r.ok ? hear(answeredText) : say(false, `${failed} ${r.error}`)),
       taken: onTaken,
       refused,
       words: { offline: offlineText, hubRefused: (status?: number) => (status ? fill(hubRefusedText, { status: String(status) }) : hubRefusedPlainText) },
@@ -206,21 +212,21 @@ function useConnection(o: Options) {
       c.close();
       conn.current = null;
     };
-  }, [source, ask, heard, refused, loadNewest, say, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText, onState, onTaken]);
+  }, [source, ask, heard, refused, loadNewest, say, hear, failed, answeredText, offlineText, hubRefusedText, hubRefusedPlainText, onState, onTaken]);
   const agent = useCallback(() => conn.current?.agent, []);
   return { state, live, read: h.read, asking, taken, clearTaken, loadEarlier: h.loadEarlier, agent };
 }
 
-/** Runs an action on the session and says how it went. */
+/** Runs an action on the session and says how it went: a failure as a toast, that it is done with `tell` (a toast too, unless given). */
 function useRun(say: Options["say"], failed: string) {
   return useCallback(
-    async (action: (() => Promise<Done<unknown>>) | undefined, done: string) => {
+    async (action: (() => Promise<Done<unknown>>) | undefined, done: string, tell = (text: string) => say(true, text)) => {
       const r = await action?.();
       if (r && !r.ok) {
         say(false, `${failed} ${r.error}`);
         return false;
       }
-      say(true, done);
+      tell(done);
       return true;
     },
     [say, failed],
@@ -248,19 +254,20 @@ export function useSessionThread(o: Options & { sent: string; cancelled: string;
     // Only where the session's agent takes images: without an adapter nothing can be pasted, dropped or picked.
     adapters: s.promptCapabilities.image ? { attachments: IMAGE_ATTACHMENTS } : undefined,
     onNew: async m => {
-      await run(agent() && (() => agent()!.prompt(promptOfAppend(m))), o.sent);
+      await run(agent() && (() => agent()!.prompt(promptOfAppend(m))), o.sent, o.hear);
     },
   });
   const { clearTaken } = c;
+  const { sent: sentText, hear } = o;
   const send = useCallback(
     async (prompt: PromptBlock[]) => {
-      const sent = await run(agent() && (() => agent()!.prompt(prompt)), o.sent);
+      const sent = await run(agent() && (() => agent()!.prompt(prompt)), sentText, hear);
       if (sent) {
         clearTaken();
       }
       return sent;
     },
-    [run, agent, o.sent, clearTaken],
+    [run, agent, sentText, hear, clearTaken],
   );
   const cancel = useCallback(async () => {
     await run(agent() && (() => agent()!.cancel()), o.cancelled);

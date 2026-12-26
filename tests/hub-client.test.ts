@@ -85,7 +85,7 @@ describe("in a browser", () => {
     expect(FakeSource.last.url).toBe(SESSIONS);
   });
 
-  it("tells how a stream's connection goes: live when open, connecting after a drop, lost when the browser gave up", () => {
+  it("tells how a stream's connection goes: live when open, connecting after a drop", () => {
     vi.stubGlobal("EventSource", FakeSource);
     const states: string[] = [];
     follow(SESSIONS, {}, {}, s => states.push(s));
@@ -93,9 +93,8 @@ describe("in a browser", () => {
     const none = { data: "" };
     source.listeners.get("open")!(none);
     source.listeners.get("error")!(none);
-    source.readyState = FakeSource.CLOSED;
-    source.listeners.get("error")!(none);
-    expect(states).toEqual(["live", "connecting", "lost"]);
+    // What happens when the browser gives up for good is tests/live-stream.test.ts (#55).
+    expect(states).toEqual(["live", "connecting"]);
   });
 });
 

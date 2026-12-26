@@ -285,7 +285,7 @@ type ConversationProps = {
 /** The turns, oldest first, with the composer and what waits on the person at their foot. */
 function Conversation({ top, list, earlier, loaded, children, t }: ConversationProps) {
   return (
-    <section aria-labelledby="timeline-h" className="grid min-h-full grid-rows-[1fr_auto]">
+    <section aria-labelledby="timeline-h" className="grid grow grid-rows-[1fr_auto]">
       <div className="mx-auto grid w-full max-w-[820px] content-start gap-5 pb-6">
         <h2 id="timeline-h" className="sr-only">
           {t.timeline}
@@ -305,18 +305,24 @@ function Conversation({ top, list, earlier, loaded, children, t }: ConversationP
 
 /**
  * The page as a chat: everything scrolls in assistant-ui's viewport, which keeps the newest turn in view while the person is at the bottom;
- * the turns, oldest first, and the composer at their foot, always in reach.
+ * the turns, oldest first, and the composer at the foot of the screen, always in reach: the conversation takes the height a short one
+ * leaves free, and the page around it the home indicator's area, as assistant-ui stops following a footer that shrinks when a keyboard
+ * opens (#56).
  */
 export function SessionThread({ loaded, header, intro, above, panels, children, live, t }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const { top, list, earlier } = useEarlier(viewport);
   return (
-    <ThreadPrimitive.Viewport ref={viewport} className="h-full overflow-y-auto" data-testid="session-thread">
+    <ThreadPrimitive.Viewport ref={viewport} className="flex h-full flex-col overflow-y-auto" data-testid="session-thread">
       {header}
-      <div className="mx-auto grid max-w-[1100px] gap-4 px-5 py-4 max-nav:px-3">
+      <div className="mx-auto flex w-full max-w-[1100px] shrink-0 grow flex-col gap-4 px-5 pt-4 max-nav:px-3">
         {intro}
-        <div className="grid gap-4 lg:grid-flow-col lg:grid-cols-[minmax(0,1fr)] lg:auto-cols-[300px]" data-testid="driven-session" data-live={live}>
-          <div className="grid min-w-0 content-start gap-4">
+        <div
+          className="flex grow flex-col gap-4 lg:grid lg:grid-flow-col lg:grid-cols-[minmax(0,1fr)] lg:auto-cols-[300px]"
+          data-testid="driven-session"
+          data-live={live}
+        >
+          <div className="flex min-w-0 grow flex-col gap-4">
             {above}
             <Conversation top={top} list={list} earlier={earlier} loaded={loaded} t={t}>
               {children}

@@ -115,7 +115,7 @@ describe("an image added", () => {
 /** The composer of a session whose agent takes images or doesn't, as HTML. */
 function composer(image: boolean, lang: "en" | "de" = "en") {
   const session = { stationOnline: true, status: "idle", station: "devbox", allowSlashCommands: true, promptCapabilities: { image } } as unknown as DrivenView;
-  const props = { session, name: "devbox", maxText: 100, settings: null, onSend: async () => true, onStop: async () => {}, t: copyFor(lang).session };
+  const props = { session, maxText: 100, settings: null, onSend: async () => true, onStop: async () => {}, t: copyFor(lang).session };
   function Page({ children }: { children?: ReactNode }) {
     const adapters = image ? { attachments: IMAGE_ATTACHMENTS } : undefined;
     const runtime = useExternalStoreRuntime<ThreadMessageLike>({ messages: [], convertMessage: m => m, onNew: async () => {}, adapters });

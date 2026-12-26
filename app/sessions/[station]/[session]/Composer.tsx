@@ -22,7 +22,6 @@ import { isWorking } from "./use-session-thread";
 
 type Props = {
   session: DrivenView;
-  name: string;
   maxText: number;
   settings: ReactNode;
   /** Sends the prompt; true once the session took it, so the field empties. */
@@ -207,12 +206,12 @@ function noteOf({ slash, tooLarge }: { slash: string | null; tooLarge: boolean }
 }
 
 /** The composer, at the foot of the conversation. */
-export function Composer({ session, name, maxText, settings, onSend, onStop, t }: Props) {
+export function Composer({ session, maxText, settings, onSend, onStop, t }: Props) {
   const draft = useDraft(session, t);
   const { text, count } = draft;
   const off = !session.stationOnline;
   const working = isWorking(session);
-  const placeholder = working ? t.queuePlaceholder : fill(t.composerPlaceholder, { name });
+  const placeholder = working ? t.queuePlaceholder : t.composerPlaceholder;
   const dictation = useDictation(draft.add);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
