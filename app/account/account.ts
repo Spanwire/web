@@ -2,6 +2,7 @@
 // end a connection, keep the time zone) through its account operations, the account read again after each.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AccountActions, AccountData, AccountProblem } from "next-app-kit/account";
+import type { Me } from "@/client/types";
 import { call, type Answer } from "@/client/hub";
 
 /** A refusal as the kit's cards take it. */
@@ -65,6 +66,21 @@ export function useAccount(): { account: AccountData | null; actions: AccountAct
   }, []);
   const actions = useMemo(() => accountActions(refresh), [refresh]);
   return { account, actions };
+}
+
+/** Who you are, as the hub has it: the handle and the agent-tasks setting (Spanwire #477); null when it can't be read. */
+export async function readWhoami(): Promise<Me | null> {
+  const r = await call("whoami");
+  return r.ok ? r.value : null;
+}
+
+/** What saving the agent-tasks setting answers: the number the hub then has, or why it refused. */
+export type SavedTasks = { ok: true; atOnce: number } | { ok: false; error: string };
+
+/** Saves how many sessions an agent's task starts at once (Spanwire #477). */
+export async function saveAgentTasks(atOnce: number): Promise<SavedTasks> {
+  const r = await call("setAgentTasksAtOnce", { body: { atOnce } });
+  return r.ok ? { ok: true, atOnce: r.value.agentTasksAtOnce } : { ok: false, error: r.error };
 }
 
 /** What deleting the account answers when it can't: the reason; null before it was tried. */

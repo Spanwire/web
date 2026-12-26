@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { PrList } from "./PrList";
-import { actionsOf, BADGE, CARD, LINKED, sessionKey, timerOf, workOf } from "./session-text";
+import { actionsOf, BADGE, CARD, LINKED, sessionKey, taskLineOf, timerOf, workOf } from "./session-text";
 import { SearchAndFilter, type Counts, type SessionsFilter } from "./SessionsFilterBar";
 
 export type { SessionsFilter } from "./SessionsFilterBar";
@@ -220,6 +220,7 @@ function SessionName({ x, t }: { x: SessionView; t: SessionsCopy }) {
 /** One session's row: selection, state, name and station, its work, its timer and its buttons. */
 function SessionRow({ x, now, t, choices, stations, onStop, onWake, onRemove, ...selection }: { x: SessionView } & Omit<TableProps, "shown" | "view">) {
   const { places, picker } = useRowWorkspaces(x, choices, t);
+  const task = x.task && taskLineOf(x.task, t);
   return (
     <TableRow id={`session-${x.sessionId}`} data-short={x.shortId ?? undefined} data-state={x.state} data-testid="session" className={LINKED}>
       <SelectCell x={x} t={t} {...selection} />
@@ -240,6 +241,13 @@ function SessionRow({ x, now, t, choices, stations, onStop, onWake, onRemove, ..
         <small className="block truncate text-label text-muted-foreground" title={agentText(x.codingAgent, x.model, t)} data-testid="session-agent">
           {agentText(x.codingAgent, x.model, t)}
         </small>
+        {task && (
+          <small className="block truncate text-label text-muted-foreground" data-testid="session-task">
+            <Link href={task.href} className="hover:underline">
+              {task.text}
+            </Link>
+          </small>
+        )}
       </TableCell>
       <WorkCell x={x} t={t} />
       <TableCell className="text-muted-foreground max-nav:order-4 max-nav:basis-full max-nav:text-label">{timerOf(x, now, t)}</TableCell>

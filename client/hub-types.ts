@@ -7,6 +7,7 @@ export type WhoamiOk = {
   email: string;
   handle: string;
   personAgentId: string;
+  agentTasksAtOnce: number;
 };
 /** Change your handle */
 export type SetHandleOk = {
@@ -14,6 +15,7 @@ export type SetHandleOk = {
   email: string;
   handle: string;
   personAgentId: string;
+  agentTasksAtOnce: number;
 };
 /** What setHandle takes in its body. */
 export type SetHandleBody = {
@@ -32,6 +34,21 @@ export type DeleteAccountQuery = {
    * The person's handle, typed again: deleting an account deletes their agents and messages for good.
    */
   confirmHandle?: string;
+};
+/** How many sessions your agents' tasks may run at once */
+export type SetAgentTasksAtOnceOk = {
+  id: string;
+  email: string;
+  handle: string;
+  personAgentId: string;
+  agentTasksAtOnce: number;
+};
+/** What setAgentTasksAtOnce takes in its body. */
+export type SetAgentTasksAtOnceBody = {
+  /**
+   * How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none.
+   */
+  atOnce: number;
 };
 /** Your sign-in account: time zone, passkeys, sessions, API tokens and connected clients */
 export type ReadMyAccountOk = {
@@ -1896,6 +1913,17 @@ export type ListSessionsOk = {
     }[];
     dismissed: boolean;
     archived: boolean;
+    /**
+     * The task Spanwire started it for, and who posted it; null for every other session
+     */
+    task: {
+      id: string;
+      path: string;
+      poster: {
+        name: string;
+        person: string;
+      } | null;
+    } | null;
   }[];
 };
 /** What listSessions takes in its query. */
@@ -2828,7 +2856,7 @@ export type ListTasksOk = {
     result: string | null;
     result_cut: boolean;
     waiting: {
-      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
       stations: {
         id: string;
         name: string;
@@ -2924,7 +2952,7 @@ export type PostTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3015,7 +3043,7 @@ export type GetTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3083,7 +3111,7 @@ export type ClaimTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3151,7 +3179,7 @@ export type CompleteTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3230,7 +3258,7 @@ export type FailTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3309,7 +3337,7 @@ export type ReleaseTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3384,7 +3412,7 @@ export type CancelTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3452,7 +3480,7 @@ export type FinishTaskOk = {
   result: string | null;
   result_cut: boolean;
   waiting: {
-    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
     stations: {
       id: string;
       name: string;
@@ -3644,6 +3672,7 @@ export type Operations = {
   whoami: { method: "GET"; path: "/me"; params: never; query: never; body: never; ok: WhoamiOk };
   setHandle: { method: "PATCH"; path: "/me"; params: never; query: never; body: SetHandleBody; ok: SetHandleOk };
   deleteAccount: { method: "DELETE"; path: "/me"; params: never; query: DeleteAccountQuery; body: never; ok: DeleteAccountOk };
+  setAgentTasksAtOnce: { method: "PUT"; path: "/me/agent-tasks"; params: never; query: never; body: SetAgentTasksAtOnceBody; ok: SetAgentTasksAtOnceOk };
   readMyAccount: { method: "GET"; path: "/me/account"; params: never; query: never; body: never; ok: ReadMyAccountOk };
   setTimeZone: { method: "PUT"; path: "/me/time-zone"; params: never; query: never; body: SetTimeZoneBody; ok: SetTimeZoneOk };
   createApiToken: { method: "POST"; path: "/me/tokens"; params: never; query: never; body: CreateApiTokenBody; ok: CreateApiTokenOk };
@@ -3896,6 +3925,7 @@ export const OPERATIONS = {
   whoami: { method: "GET", path: "/me" },
   setHandle: { method: "PATCH", path: "/me" },
   deleteAccount: { method: "DELETE", path: "/me" },
+  setAgentTasksAtOnce: { method: "PUT", path: "/me/agent-tasks" },
   readMyAccount: { method: "GET", path: "/me/account" },
   setTimeZone: { method: "PUT", path: "/me/time-zone" },
   createApiToken: { method: "POST", path: "/me/tokens" },
@@ -4247,6 +4277,17 @@ export type LiveSessionsSessions = {
     }[];
     dismissed: boolean;
     archived: boolean;
+    /**
+     * The task Spanwire started it for, and who posted it; null for every other session
+     */
+    task: {
+      id: string;
+      path: string;
+      poster: {
+        name: string;
+        person: string;
+      } | null;
+    } | null;
   }[];
 };
 /** The notifications event of /api/live/notifications. */
@@ -4475,7 +4516,7 @@ export type LiveTasksTasks = {
     result: string | null;
     result_cut: boolean;
     waiting: {
-      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "stopped";
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
       stations: {
         id: string;
         name: string;

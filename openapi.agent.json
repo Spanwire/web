@@ -1381,6 +1381,10 @@
                                       "no_fit",
                                       "busy",
                                       "refused",
+                                      "agent_tasks_off",
+                                      "agent_limit",
+                                      "not_allowed",
+                                      "chained",
                                       "stopped"
                                     ]
                                   },
@@ -1974,6 +1978,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -2493,6 +2501,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -3002,6 +3014,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -3539,6 +3555,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -4086,6 +4106,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -4626,6 +4650,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },
@@ -5145,6 +5173,10 @@
                                 "no_fit",
                                 "busy",
                                 "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
                                 "stopped"
                               ]
                             },

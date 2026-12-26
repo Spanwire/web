@@ -3,6 +3,8 @@ export const EN_SESSION = {
   back: "Stations",
   title: "{name}",
   intro: "On {station}{agent}. Spanwire relays this session and keeps nothing of it: the station keeps its history.",
+  startedByTask: "Started by {name} for a task",
+  startedForTask: "Started for a task",
   live: "live",
   connecting: "Connecting…",
   lost: "The live connection dropped; it reconnects by itself.",

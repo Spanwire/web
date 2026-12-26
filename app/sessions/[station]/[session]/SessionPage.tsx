@@ -19,6 +19,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { SessionPanels } from "./SessionPanels";
 import { SessionThread } from "./SessionThread";
 import { nameOf, stoppedText } from "./name";
+import { taskLineOf } from "../../session-text";
 import type { State } from "./session-connection";
 import { hubSession, SESSION_SOURCE, useSessionSource, type SessionSource } from "./session-source";
 import type { Timeline } from "./timeline";
@@ -124,6 +125,8 @@ type PageProps = {
   initial: State;
   title: string;
   intro: string;
+  /** The task Spanwire started the session for (Spanwire #477): a line next to the intro linking to the task; absent for other sessions. */
+  task?: { path: string; poster: { name: string; person: string } | null } | null;
   t: SessionCopy;
   maxText: number;
   stopWords: StopWords;
@@ -146,8 +149,34 @@ function Above({ session: s, timeline, live, t }: { session: DrivenView; timelin
   );
 }
 
+/** The line about the task the session was started for (Spanwire #477), after the intro: who posted it, linking to the task. */
+function TaskLine({ task, t }: { task: NonNullable<PageProps["task"]>; t: SessionCopy }) {
+  const line = taskLineOf(task, t);
+  return (
+    <>
+      {" · "}
+      <Link href={line.href} className="underline">
+        {line.text}
+      </Link>
+    </>
+  );
+}
+
 /** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
-export function SessionPage({ initial, title, intro, t, maxText, stopWords, workspaces, reload = null, local, archived, codingAgent = null }: PageProps) {
+export function SessionPage({
+  initial,
+  title,
+  intro,
+  task = null,
+  t,
+  maxText,
+  stopWords,
+  workspaces,
+  reload = null,
+  local,
+  archived,
+  codingAgent = null,
+}: PageProps) {
   const say = useToast();
   const at = initial.session;
   const hub = useMemo(() => hubSession({ station: at.stationId, session: at.sessionId }), [at.stationId, at.sessionId]);
@@ -180,7 +209,12 @@ export function SessionPage({ initial, title, intro, t, maxText, stopWords, work
         <SessionThread
           loaded={c.loaded}
           header={header}
-          intro={<p className="text-[12px] text-muted-foreground max-nav:hidden">{intro}</p>}
+          intro={
+            <p className="text-[12px] text-muted-foreground max-nav:hidden">
+              {intro}
+              {task && <TaskLine task={task} t={t} />}
+            </p>
+          }
           above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
           panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
           live={c.live}

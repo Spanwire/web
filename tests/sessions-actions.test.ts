@@ -147,6 +147,7 @@ describe("the Stations pages' reads", () => {
       offer: null,
       codingAgent: null,
       archived: true,
+      task: null,
     });
     hub([404, { error: "no such session", code: "not_found" }]);
     expect(await readDrivenPage("box", "gone")).toBeNull();
@@ -178,5 +179,14 @@ describe("the Stations pages' reads", () => {
     const asked = hub();
     await start({ station: "box", prompt: "", bindAgent: "", driven: true, codingAgent: "qwen-code" });
     expect(asked).toEqual([["POST", "/api/v1/sessions", { station: "box", driven: true, codingAgent: "qwen-code" }]]);
+  });
+});
+
+describe("the task a session was started for", () => {
+  it("comes with its path and poster on a driven session's read (Spanwire #477)", async () => {
+    const state = { session: { stationId: "st1", sessionId: "s1", station: "box", codingAgent: { id: CLAUDE.id, name: CLAUDE.name } }, requests: [] };
+    const started = { id: "t1", path: "/tasks/t1", poster: { name: "mac-claude-1", person: "marcel" } };
+    hub([200, state], [200, { stations: [], sessions: [{ sessionId: "s1", task: started }] }], [200, { workspaces: [], defaults: [] }]);
+    expect((await readDrivenPage("box", "s1"))?.task).toEqual(started);
   });
 });
