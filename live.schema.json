@@ -707,6 +707,80 @@
                     "number",
                     "null"
                   ]
+                },
+                "machine": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wake": {
+                  "type": "object",
+                  "properties": {
+                    "forTasks": {
+                      "type": "boolean",
+                      "description": "Whether a waiting task may wake its machine"
+                    },
+                    "state": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "waking",
+                            "failed"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "waking until its station connects; failed once it hasn't within 5 minutes"
+                    },
+                    "askedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "blocked": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "online",
+                            "presence",
+                            "no_address",
+                            "no_helper"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Why its machine can't be woken now; null when it can"
+                    },
+                    "message": {
+                      "description": "What can keep it from waking, once it failed",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "forTasks",
+                    "state",
+                    "askedAt",
+                    "blocked",
+                    "message"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Waking its switched-off machine (#322)"
                 }
               },
               "required": [
@@ -727,7 +801,9 @@
                 "leftovers",
                 "failingSources",
                 "tasks",
-                "tasksAtOnce"
+                "tasksAtOnce",
+                "machine",
+                "wake"
               ],
               "additionalProperties": false
             }
@@ -1464,6 +1540,11 @@
                     "station.rename",
                     "station.reissue",
                     "station.settings",
+                    "station.set_up",
+                    "station.set_up_again",
+                    "set_up_key.create",
+                    "set_up_key.revoke",
+                    "station.wake",
                     "station.revoke",
                     "station.online",
                     "station.offline",

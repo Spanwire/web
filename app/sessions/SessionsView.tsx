@@ -189,10 +189,12 @@ type DialogsProps = {
   t: SessionsCopy;
   orgs: Org[];
   maxText: number;
+  /** The person's stations, whose machines the station settings' Machine field offers to pick from (#484). */
+  stations: StationView[];
 };
 
 /** The page's dialogs, each open while its part of `d` names something. */
-function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, maxText }: DialogsProps) {
+function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, maxText, stations }: DialogsProps) {
   return (
     <>
       <StopDialog toStop={d.toStop} busy={d.busy} onClose={() => d.setToStop([])} onStop={stopNow} t={t} />
@@ -205,6 +207,7 @@ function SessionsDialogs({ d, stopNow, clearSelection, setData, say, t, orgs, ma
       <SettingsDialog
         configuring={d.configuring}
         setConfiguring={d.setConfiguring}
+        stations={stations}
         setData={setData}
         onReissue={d.setReissuing}
         say={say}
@@ -337,7 +340,17 @@ export function SessionsView(props: Props) {
         {b.live === "lost" && <Lost updated={b.updated} reconnect={b.reconnect} t={t} />}
         {station ? <OneStation b={b} t={t} /> : <EveryStation b={b} t={t} />}
         <StartDialog d={d} t={t} stations={data.stations} doors={b.doors} single={!!station} agents={agents} choices={choices} maxText={maxText} say={b.say} />
-        <SessionsDialogs d={d} stopNow={b.stopNow} clearSelection={b.clearSelection} setData={b.setData} say={b.say} t={t} orgs={orgs} maxText={maxText} />
+        <SessionsDialogs
+          d={d}
+          stopNow={b.stopNow}
+          clearSelection={b.clearSelection}
+          setData={b.setData}
+          say={b.say}
+          t={t}
+          orgs={orgs}
+          maxText={maxText}
+          stations={data.stations}
+        />
       </div>
     </>
   );

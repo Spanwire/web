@@ -64,16 +64,22 @@ export function filtered(workspaces: Workspace[], q: string): Workspace[] {
 const readAgents = async (workspaceId: string): Promise<WorkspaceAgent[]> =>
   pick(await call("listWorkspaceAgents", { params: { workspaceId } }), v => v.agents, []);
 
-/** The page's state from the hub; the filter, the selected workspace and the open dialog from the address. */
+/** The page's state from the hub; the filter, the selected workspace and the open dialog from the address, and whether the first read has come. */
 export function useWorkspaces(t: Copy) {
   const params = useSearchParams();
   const id = params.get("id") ?? undefined;
   const [read, setRead] = useState<Read>(NOTHING);
+  const [loaded, setLoaded] = useState(false);
   const [round, setRound] = useState(0);
   const again = useCallback(() => setRound(n => n + 1), []);
   useEffect(() => {
     let live = true;
-    void readWorkspaces().then(r => live && setRead(r));
+    void readWorkspaces().then(r => {
+      if (live) {
+        setRead(r);
+        setLoaded(true);
+      }
+    });
     return () => {
       live = false;
     };
@@ -83,5 +89,5 @@ export function useWorkspaces(t: Copy) {
   const agents = useListed(chosenId, round, readAgents);
   const actions = useMemo(() => workspaceActions(t, again), [t, again]);
   const q = params.get("q") ?? "";
-  return { id, q, make: params.get("new"), ...read, shown: filtered(read.workspaces, q), chosen, agents, actions };
+  return { id, q, make: params.get("new"), loaded, ...read, shown: filtered(read.workspaces, q), chosen, agents, actions };
 }

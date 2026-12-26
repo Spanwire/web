@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { connectSession } from "@/app/sessions/[station]/[session]/acp-connection";
 import { TicketRefused, openAcpStream } from "@/client/acp-socket";
 import { promptOf } from "@/app/sessions/[station]/[session]/prompt";
+import { stepOfNotification } from "@/app/sessions/[station]/[session]/session-thread";
+import { fold } from "@/app/sessions/[station]/[session]/timeline";
 import { ID, WHERE, ASK, chunk, connected, fakeClient, pause, state, textOf, until } from "./acp-client-setup";
 import { fakeAcpHub } from "./fake-acp-hub";
 
@@ -14,6 +16,7 @@ const UPDATE = "session/update";
 const PROMPT = "session/prompt";
 const RELOAD = "_spanwire.app/reload";
 const PERMIT = "session/request_permission";
+const IMAGE = "data:image/png;base64,QUJD";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -145,16 +148,24 @@ describe("prompting", () => {
   it("shows the prompt at once and sends it without waiting for the turn", async () => {
     const { hub, c, conn } = await connected();
     expect(await conn.agent.prompt(promptOf("hello"))).toMatchObject({ ok: true });
-    expect(c.heard).toEqual([{ sessionId: "se-1", update: chunk("hello", "user_message_chunk") }]);
+    expect(c.heard).toMatchObject([{ sessionId: "se-1", update: chunk("hello", "user_message_chunk") }]);
     await until(() => hub.askedFor(PROMPT).length);
     expect(hub.askedFor(PROMPT)).toEqual([{ sessionId: ID, prompt: [{ type: "text", text: "hello" }] }]);
   });
 
+  it("shows two prompts sent in a row as two (Spanwire #298)", async () => {
+    const { conn, c } = await connected();
+    await conn.agent.prompt(promptOf("Paint the door green", [IMAGE]));
+    await conn.agent.prompt(promptOf("And oil the hinges"));
+    const rows = fold(c.heard.map(n => stepOfNotification(n, n.sessionId))).items;
+    expect(rows).toMatchObject([{ text: "Paint the door green", images: [IMAGE] }, { text: "And oil the hinges" }]);
+  });
+
   it("sends the prompt's images as ACP's blocks, and shows each block", async () => {
     const { hub, c, conn } = await connected();
-    const prompt = promptOf("look", ["data:image/png;base64,QUJD"]);
+    const prompt = promptOf("look", [IMAGE]);
     await conn.agent.prompt(prompt);
-    expect(c.heard.map(n => n.update)).toEqual(prompt.map(content => ({ sessionUpdate: "user_message_chunk", content })));
+    expect(c.heard.map(n => n.update)).toMatchObject(prompt.map(content => ({ sessionUpdate: "user_message_chunk", content })));
     await until(() => hub.askedFor(PROMPT).length);
     expect(hub.askedFor(PROMPT)).toEqual([
       {

@@ -1011,6 +1011,29 @@ export type ListStationsOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
   }[];
 };
 /** Add a station; its token and install command are in the answer once */
@@ -1172,6 +1195,29 @@ export type AddStationOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
   };
   token: string;
   install: string;
@@ -1391,6 +1437,29 @@ export type ApprovePairingOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
   };
 };
 /** What approvePairing takes in its body. */
@@ -1426,7 +1495,7 @@ export type RevokeStationOk = {
   revoked: true;
   name: string;
 };
-/** Edit a station: its name, what its install command carries and its setting for tasks */
+/** Edit a station: its name, what its install command carries, its settings for tasks and its machine's name */
 export type EditStationOk = {
   id: string;
   name: string;
@@ -1438,6 +1507,8 @@ export type EditStationOk = {
   };
   tasks: "on" | "last" | "off";
   tasksAtOnce: number | null;
+  machine: string | null;
+  wakeForTasks: boolean;
 };
 /** What editStation takes in its body. */
 export type EditStationBody = {
@@ -1465,6 +1536,14 @@ export type EditStationBody = {
    * The most tasks Spanwire runs on this station at once (1-20); null (the default): as many as the station says it has room for, at most 8. A number never takes more than the station has room for.
    */
   tasksAtOnce?: number | null;
+  /**
+   * The machine the station runs on, as its person calls it; stations with the same machine are shown together. Empty: the station stands alone.
+   */
+  machine?: string | null;
+  /**
+   * Whether Spanwire may wake this station's machine (Wake-on-LAN) when a task waits because only stations that are offline would take it (#322). Off by default. Another online station of yours in the same network sends the packet.
+   */
+  wakeForTasks?: boolean;
 };
 /** Give a station a new token; its install command is in the answer once, and the old token stops */
 export type ReissueStationOk = {
@@ -1625,6 +1704,29 @@ export type ReissueStationOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
   };
   token: string;
   install: string;
@@ -1709,6 +1811,23 @@ export type KillTmuxOk = {
 /** Ask a station for a fresh snapshot */
 export type RefreshStationOk = {
   refreshed: string;
+};
+/** Wake an offline station's machine: another station in its network sends a Wake-on-LAN packet */
+export type WakeStationOk = {
+  station: string;
+  state: "waking";
+  /**
+   * The station that sent the packet
+   */
+  sentBy: string;
+  /**
+   * An ISO 8601 time
+   */
+  askedAt: string;
+  /**
+   * When Spanwire stops waiting for the station to connect
+   */
+  givesUpAt: string;
 };
 /** The sessions on your stations, what needs you first */
 export type ListSessionsOk = {
@@ -1869,6 +1988,29 @@ export type ListSessionsOk = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
   }[];
   sessions: {
     sessionId: string;
@@ -2646,6 +2788,11 @@ export type ListNotificationsOk = {
       | "station.rename"
       | "station.reissue"
       | "station.settings"
+      | "station.set_up"
+      | "station.set_up_again"
+      | "set_up_key.create"
+      | "set_up_key.revoke"
+      | "station.wake"
       | "station.revoke"
       | "station.online"
       | "station.offline"
@@ -2721,6 +2868,11 @@ export type ListNotificationsQuery = {
     | "station.rename"
     | "station.reissue"
     | "station.settings"
+    | "station.set_up"
+    | "station.set_up_again"
+    | "set_up_key.create"
+    | "set_up_key.revoke"
+    | "station.wake"
     | "station.revoke"
     | "station.online"
     | "station.offline"
@@ -2802,6 +2954,11 @@ export type ListNotificationFiltersOk = {
     | "station.rename"
     | "station.reissue"
     | "station.settings"
+    | "station.set_up"
+    | "station.set_up_again"
+    | "set_up_key.create"
+    | "set_up_key.revoke"
+    | "station.wake"
     | "station.revoke"
     | "station.online"
     | "station.offline"
@@ -3730,6 +3887,146 @@ export type ChangeConnectorGroupBody = {
 export type DeleteConnectorGroupOk = {
   deleted: true;
 };
+/** Your set-up keys and your organizations', newest first, with the stations each added */
+export type ListSetUpKeysOk = {
+  keys: {
+    id: string;
+    name: string;
+    /**
+     * The first characters of the key after swset_
+     */
+    prefix: string;
+    /**
+     * Whom its stations belong to
+     */
+    owner: {
+      kind: "person" | "org";
+      id: string;
+      name: string;
+    };
+    /**
+     * The handle of who made it; null once their account is gone
+     */
+    madeBy: string | null;
+    /**
+     * active, or why it adds no station; maker_left: who made it is gone or no admin of the organization any more
+     */
+    state: "active" | "expired" | "revoked" | "used_up" | "maker_left";
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+    /**
+     * An ISO 8601 time
+     */
+    expiresAt: string;
+    revokedAt: string | null;
+    maxStations: number;
+    /**
+     * How many stations it ever added, those revoked since included
+     */
+    added: number;
+    /**
+     * The stations it added that still exist
+     */
+    stations: {
+      id: string;
+      name: string;
+      /**
+       * An ISO 8601 time
+       */
+      addedAt: string;
+    }[];
+  }[];
+};
+/** Make a set-up key, with which machines add their own stations; the key is in the answer once */
+export type CreateSetUpKeyOk = {
+  setUpKey: {
+    id: string;
+    name: string;
+    /**
+     * The first characters of the key after swset_
+     */
+    prefix: string;
+    /**
+     * Whom its stations belong to
+     */
+    owner: {
+      kind: "person" | "org";
+      id: string;
+      name: string;
+    };
+    /**
+     * The handle of who made it; null once their account is gone
+     */
+    madeBy: string | null;
+    /**
+     * active, or why it adds no station; maker_left: who made it is gone or no admin of the organization any more
+     */
+    state: "active" | "expired" | "revoked" | "used_up" | "maker_left";
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+    /**
+     * An ISO 8601 time
+     */
+    expiresAt: string;
+    revokedAt: string | null;
+    maxStations: number;
+    /**
+     * How many stations it ever added, those revoked since included
+     */
+    added: number;
+    /**
+     * The stations it added that still exist
+     */
+    stations: {
+      id: string;
+      name: string;
+      /**
+       * An ISO 8601 time
+       */
+      addedAt: string;
+    }[];
+  };
+  key: string;
+};
+/** What createSetUpKey takes in its body. */
+export type CreateSetUpKeyBody = {
+  /**
+   * What the set-up key is for, so its owner recognizes it in the list (e.g. "Ansible, new racks").
+   */
+  name: string;
+  /**
+   * An organization's id.
+   */
+  orgId?: string;
+  /**
+   * Days until the set-up key stops adding stations (1-90, default 30). Stations it added stay.
+   */
+  expiresInDays?: number;
+  /**
+   * How many stations the set-up key may add in all (1-1000, default 50).
+   */
+  maxStations?: number;
+};
+/** Revoke a set-up key: it adds no more stations; those it added stay connected until each is revoked */
+export type RevokeSetUpKeyOk = {
+  revoked: true;
+  name: string;
+  /**
+   * The stations it added: they keep their tokens until each is revoked
+   */
+  stillConnected: {
+    id: string;
+    name: string;
+    /**
+     * An ISO 8601 time
+     */
+    addedAt: string;
+  }[];
+};
 /** The GitHub repositories whose labelled issues become tasks in the workspace */
 export type ListGithubRepositoriesOk = {
   repositories: {
@@ -3940,6 +4237,7 @@ export type Operations = {
   cleanUp: { method: "POST"; path: "/stations/{station}/cleanup"; params: "station"; query: never; body: CleanUpBody; ok: CleanUpOk };
   killTmux: { method: "DELETE"; path: "/stations/{station}/tmux/{name}"; params: "station" | "name"; query: never; body: never; ok: KillTmuxOk };
   refreshStation: { method: "POST"; path: "/stations/{station}/refresh"; params: "station"; query: never; body: never; ok: RefreshStationOk };
+  wakeStation: { method: "POST"; path: "/stations/{station}/wake"; params: "station"; query: never; body: never; ok: WakeStationOk };
   listSessions: { method: "GET"; path: "/sessions"; params: never; query: ListSessionsQuery; body: never; ok: ListSessionsOk };
   startSession: { method: "POST"; path: "/sessions"; params: never; query: never; body: StartSessionBody; ok: StartSessionOk };
   stopSession: { method: "POST"; path: "/sessions/{session}/stop"; params: "session"; query: never; body: StopSessionBody; ok: StopSessionOk };
@@ -4019,6 +4317,9 @@ export type Operations = {
     ok: ChangeConnectorGroupOk;
   };
   deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
+  listSetUpKeys: { method: "GET"; path: "/set-up-keys"; params: never; query: never; body: never; ok: ListSetUpKeysOk };
+  createSetUpKey: { method: "POST"; path: "/set-up-keys"; params: never; query: never; body: CreateSetUpKeyBody; ok: CreateSetUpKeyOk };
+  revokeSetUpKey: { method: "DELETE"; path: "/set-up-keys/{setUpKey}"; params: "setUpKey"; query: never; body: never; ok: RevokeSetUpKeyOk };
   listGithubRepositories: {
     method: "GET";
     path: "/workspaces/{workspace}/github-repositories";
@@ -4112,6 +4413,7 @@ export const OPERATIONS = {
   cleanUp: { method: "POST", path: "/stations/{station}/cleanup" },
   killTmux: { method: "DELETE", path: "/stations/{station}/tmux/{name}" },
   refreshStation: { method: "POST", path: "/stations/{station}/refresh" },
+  wakeStation: { method: "POST", path: "/stations/{station}/wake" },
   listSessions: { method: "GET", path: "/sessions" },
   startSession: { method: "POST", path: "/sessions" },
   stopSession: { method: "POST", path: "/sessions/{session}/stop" },
@@ -4156,6 +4458,9 @@ export const OPERATIONS = {
   createConnectorGroup: { method: "POST", path: "/connector-groups" },
   changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
   deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
+  listSetUpKeys: { method: "GET", path: "/set-up-keys" },
+  createSetUpKey: { method: "POST", path: "/set-up-keys" },
+  revokeSetUpKey: { method: "DELETE", path: "/set-up-keys/{setUpKey}" },
   listGithubRepositories: { method: "GET", path: "/workspaces/{workspace}/github-repositories" },
   addGithubRepository: { method: "POST", path: "/workspaces/{workspace}/github-repositories" },
   editGithubRepository: { method: "PATCH", path: "/github-repositories/{repository}" },
@@ -4321,6 +4626,29 @@ export type LiveSessionsSessions = {
     }[];
     tasks: "on" | "last" | "off";
     tasksAtOnce: number | null;
+    machine: string | null;
+    /**
+     * Waking its switched-off machine (#322)
+     */
+    wake: {
+      /**
+       * Whether a waiting task may wake its machine
+       */
+      forTasks: boolean;
+      /**
+       * waking until its station connects; failed once it hasn't within 5 minutes
+       */
+      state: ("waking" | "failed") | null;
+      askedAt: string | null;
+      /**
+       * Why its machine can't be woken now; null when it can
+       */
+      blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * What can keep it from waking, once it failed
+       */
+      message: string | null;
+    };
   }[];
   sessions: {
     sessionId: string;
@@ -4461,6 +4789,11 @@ export type LiveNotificationsNotifications = {
       | "station.rename"
       | "station.reissue"
       | "station.settings"
+      | "station.set_up"
+      | "station.set_up_again"
+      | "set_up_key.create"
+      | "set_up_key.revoke"
+      | "station.wake"
       | "station.revoke"
       | "station.online"
       | "station.offline"

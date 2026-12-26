@@ -42,7 +42,7 @@ export function ToolRow({ x, t }: { x: Tool; t: SessionCopy }) {
   const status = (t as Record<string, string>)[`toolStatus_${x.status}`] ?? x.status;
   const wire = sendsMessage(x.title);
   return (
-    <li className={cn("grid gap-1.5", wire && WIRE)} data-testid="tool-call" data-status={x.status}>
+    <li className={cn("grid grid-cols-1 gap-1.5", wire && WIRE)} data-testid="tool-call" data-status={x.status}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-data break-all">{stepName(x, t)}</span>
         {x.status !== "completed" && (
@@ -112,7 +112,7 @@ export function StepsRow({ steps, children, t }: { steps: Tool[]; children: Reac
           <span className="min-w-0 truncate">{stepsText(steps, t)}</span>
           <Icon icon={ACTION_ICONS.expand} className="shrink-0 self-center! transition-transform group-open:rotate-90" />
         </summary>
-        <ol className="mt-2 grid gap-3 border-l-2 border-border pl-3">{children}</ol>
+        <ol className="mt-2 grid grid-cols-1 gap-3 border-l-2 border-border pl-3">{children}</ol>
       </details>
     </li>
   );

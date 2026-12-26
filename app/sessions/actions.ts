@@ -105,8 +105,15 @@ export async function revoke(stationId: string) {
   return done(call("revokeStation", { params: { station: stationId } }));
 }
 
-/** Edits a station: its name and what its install command carries, an empty field the station's default (#273). */
-export async function edit(input: { stationId: string; name: string; startDir: string; claudeCommand: string; claudeConfigDir: string }) {
+/** Edits a station: its name, its machine's name and what its install command carries, an empty field the station's default (#273). */
+export async function edit(input: {
+  stationId: string;
+  name: string;
+  machine: string | null;
+  startDir: string;
+  claudeCommand: string;
+  claudeConfigDir: string;
+}) {
   const { stationId, ...body } = input;
   return done(call("editStation", { params: { station: stationId }, body }));
 }

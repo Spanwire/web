@@ -55,5 +55,8 @@ export type SessionConnection = { agent: SessionAgent; close: () => void };
 /** Whether a request of the session's state is a permission prompt still to be answered. */
 export const isOpenPermission = (q: OpenRequest) => q.kind === "permission" && !q.answeredBy;
 
-/** A prompt as the updates the session's history will hold it as: one for each block. */
-export const promptUpdates = (prompt: PromptBlock[]): SessionUpdate[] => prompt.map(content => ({ sessionUpdate: "user_message_chunk", content }));
+/** A prompt as the updates the session's history will hold it as: one for each block, under one messageId, so it stays apart from the prompt before (#298). */
+export function promptUpdates(prompt: PromptBlock[]): SessionUpdate[] {
+  const messageId = crypto.randomUUID();
+  return prompt.map(content => ({ sessionUpdate: "user_message_chunk", content, messageId }));
+}

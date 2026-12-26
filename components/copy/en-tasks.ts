@@ -1,6 +1,16 @@
 // The English copy of the task board (#453, Spanwire ADR 0090): the board with its three groups, the new task's field, a task's page, why
 // an open task waits, what happened to a task (its workspace activity, category "tasks") and a station's setting for tasks.
 
+/** Why a station is busy, as words with {name}; the same words say an agent's room for another task (#490). */
+const BUSY_WHY = {
+  starting: "{name} just started a task",
+  unmeasured: "{name} doesn't report its load, so it runs one at a time",
+  cpu: "{name}'s processor is busy",
+  memory: "{name}'s memory is nearly full",
+  model_server: "{name}'s model server answers too slowly",
+  claude_limit: "{name}'s Claude login is near its limit",
+};
+
 /** The English copy of the task board. */
 export const EN_TASKS = {
   title: "Tasks",
@@ -51,14 +61,7 @@ export const EN_TASKS = {
     busy: "Every fitting station is busy ({stations}). It starts when one is free.",
     busyOne: "{name} runs {running} of {atOnce}",
     busyCount: "{name} runs {running}",
-    busyWhy: {
-      starting: "{name} just started a task",
-      unmeasured: "{name} doesn't report its load, so it runs one at a time",
-      cpu: "{name}'s processor is busy",
-      memory: "{name}'s memory is nearly full",
-      model_server: "{name}'s model server answers too slowly",
-      claude_limit: "{name}'s Claude login is near its limit",
-    },
+    busyWhy: BUSY_WHY,
     refused: "{stations} didn't start it: {detail}",
     stopped: "Spanwire stopped starting it: three starts ended without a result. Cancel it and add it again, worded more clearly.",
     chained: "Posted from a session that a task started, so Spanwire starts none for it. An agent has to take it.",
@@ -138,7 +141,11 @@ export const EN_TASKS = {
     off: "Off",
     atOnce: "Tasks at once",
     automatic: "Automatic",
-    atOnceHint: "Leave empty for automatic: as many as the machine and its model server have room for. Or a fixed number, 1 to 20.",
+    atOnceHint:
+      "Leave empty: the station decides, by its load, its model server and its owner's limits. A number, 1 to 20, is the most it gets; it never takes more than it has room for.",
+    roomTakes: "{name} takes another task",
+    roomBusy: "{name}: {reason}",
+    roomWhy: BUSY_WHY,
     save: "Save tasks setting",
     saved: "{name} takes tasks as set.",
   },

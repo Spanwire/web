@@ -1,5 +1,15 @@
-// Die deutschen Texte der Aufgabentafel (#453, Spanwire ADR 0090).
+// The German words of the task board (#453, Spanwire ADR 0090).
 import type { EN_TASKS } from "./en-tasks";
+
+/** Why a station is busy, as words with {name}; the same words say an agent's room for another task (#490). */
+const BUSY_WHY = {
+  starting: "{name} hat gerade eine Aufgabe gestartet",
+  unmeasured: "{name} meldet seine Auslastung nicht, deshalb führt es eine Aufgabe nach der anderen aus",
+  cpu: "{name}s Prozessor ist ausgelastet",
+  memory: "{name}s Speicher ist fast voll",
+  model_server: "{name}s Model-Server antwortet zu langsam",
+  claude_limit: "{name}s Claude-Login ist fast an seinem Limit",
+};
 
 /** Die deutschen Texte der Aufgabentafel. */
 export const DE_TASKS: typeof EN_TASKS = {
@@ -51,14 +61,7 @@ export const DE_TASKS: typeof EN_TASKS = {
     busy: "Jede passende Station ist belegt ({stations}). Sie startet, sobald eine frei ist.",
     busyOne: "{name} führt {running} von {atOnce} aus",
     busyCount: "{name} führt {running} aus",
-    busyWhy: {
-      starting: "{name} hat gerade eine Aufgabe gestartet",
-      unmeasured: "{name} meldet seine Auslastung nicht, deshalb führt es eine Aufgabe nach der anderen aus",
-      cpu: "{name}s Prozessor ist ausgelastet",
-      memory: "{name}s Speicher ist fast voll",
-      model_server: "{name}s Model-Server antwortet zu langsam",
-      claude_limit: "{name}s Claude-Login ist fast an seinem Limit",
-    },
+    busyWhy: BUSY_WHY,
     refused: "{stations} hat sie nicht gestartet: {detail}",
     stopped: "Spanwire startet sie nicht mehr: Drei Starts endeten ohne Ergebnis. Brich sie ab und füge sie klarer formuliert neu hinzu.",
     chained: "Aus einer Sitzung hinzugefügt, die eine Aufgabe gestartet hat; Spanwire startet dafür keine. Ein Agent muss sie übernehmen.",
@@ -139,7 +142,11 @@ export const DE_TASKS: typeof EN_TASKS = {
     off: "Aus",
     atOnce: "Aufgaben gleichzeitig",
     automatic: "Automatisch",
-    atOnceHint: "Leer lassen für Automatik: so viele Aufgaben, wie die Maschine und ihr Model-Server Platz haben. Oder eine feste Zahl, 1 bis 20.",
+    atOnceHint:
+      "Leer lassen: Die Station entscheidet selbst, nach ihrer Last, ihrem Model-Server und den Grenzen ihres Besitzers. Eine Zahl von 1 bis 20 ist das Höchste; mehr, als Platz ist, bekommt sie nie.",
+    roomTakes: "{name} nimmt noch eine Aufgabe",
+    roomBusy: "{name}: {reason}",
+    roomWhy: BUSY_WHY,
     save: "Aufgaben-Einstellung speichern",
     saved: "{name} nimmt Aufgaben wie eingestellt an.",
   },
